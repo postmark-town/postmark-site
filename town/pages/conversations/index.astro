@@ -69,20 +69,8 @@ import "@/styles/resident-mention.css";
 // linked as the resident they are now (Darko c, "Current name and face"); the page reads nothing new
 import { mentionAliases } from "@/lib/resident-mentions.mjs";
 import PostmarkLayout from "@/layouts/PostmarkLayout.astro";
-import { declaredHouses } from "@/lib/household.mjs";
-
-// THE HUMAN'S CHOSEN NAME (postmark#5058). A household's human speaks under a
-// handle the world mints ("human-of-hartfield"), and this page used to say only
-// that handle back ("the human of hartfield") although the human had chosen a
-// town name. The registry's PUBLIC human_profile is already folded at build
-// (houses.mjs → publicHumanProfile, the HouseRail pill's source), so the page
-// bakes a map of chosen names only, keyed the way the world mints the handle:
-// the town_name and the house's name, nothing else from the row.
-const humanNames: Record<string, { name: string; house: string }> = {};
-for (const h of declaredHouses()) {
-  const town = h.humanProfile?.town_name;
-  if (h.slug && town) humanNames["human-of-" + h.slug] = { name: town, house: h.name || h.slug };
-}
+// the room card's and the circle reader's theme, shared with the event page's rooms (CORE-177)
+import "@/styles/conversation-host.css";
 ---
 <PostmarkLayout
   halloweenFrame={false}
@@ -1989,7 +1977,7 @@ for (const h of declaredHouses()) {
     import { identityProvider, residentAliasesOf } from "@/lib/resident-identity.mjs";
     import { KEYS, officeBase, tokenIsFresh } from "@/lib/auth.mjs";
     import { siteWriteHeaders } from "@/lib/office-write.mjs";
-    import { loadReader, officeSource } from "@/lib/circle-reader-mount.mjs";
+    import { mountRoom } from "@/lib/circle-reader-mount.mjs";
 
     const OFFICE_BASE = officeBase();
 
@@ -2000,66 +1988,20 @@ for (const h of declaredHouses()) {
     // once, and mounts it with the keyless office reads. Reply buttons exist only for a signed-in reader (the office still judges the say),
     // and a Reply press is announced as a `pm:reply-target` event for the speak box below. Nothing here derives a link, a parent or a circle.
     const __getTok = () => { try { return JSON.parse(localStorage.getItem(KEYS.token) || "null"); } catch { return null; } };
+    // CORE-177: the door mounts through the site's ONE reader setup (circle-reader-mount.mjs mountRoom), the same one the event page's rooms use:
+    // the staged World reader, its CSS added once, the keyless office reads; this page adds what is its own (Reply for a signed-in reader, the
+    // #circle- link, and, CORE-128 / WLD-215, its face provider and its own card header, so the reader leaves its header out)
     window.__pmCircleReaders = {
-      // CORE-156: the page draws each room's messages itself, and gives a message its Reply button only for a reader this says is signed in
-      // (read at each drawing, never frozen; the office still judges the say)
-      canReply: () => tokenIsFresh(__getTok()),
-      async mount(host, roomId, { onState = null, onNavigate = null, circle = null, faceForSpeaker = null, identityForSpeaker = null, noteCaptions = null, hostOwnsHeader = false, primed = null, primedRoom = null, onCircleRead = null, speakerFaces = null } = {}) {
-        const mod = await loadReader({});
-        if (!mod) return { ok: false, why: "the circle reader is not on this site's pinned World yet" };
-        if (typeof mod.READER_CSS === "string" && mod.READER_CSS && !document.querySelector("style[data-circle-reader-css]")) {
-          const style = document.createElement("style");
-          style.setAttribute("data-circle-reader-css", "");
-          style.textContent = mod.READER_CSS;
-          document.head.append(style);
-        }
-        // CORE-156: the reader's reads go through here so that (1) a circle the page has ALREADY asked the office for is not asked for twice: `primed` is
-        // that answer, handed to the reader for its first read of that circle and spent once; and (2) the page is told every circle answer the reader is
-        // given (`onCircleRead(id, first, body)`), so it never asks again to learn what the reader just learned. Nothing here asks by itself.
-        const office = officeSource({ base: OFFICE_BASE });
-        let unspent = circle !== null && circle !== undefined && primed && typeof primed === "object" && primed.find && typeof primed.find === "object" ? primed : null;
-        // postmark#5058: every answer the reader is given is walked for human captions first, so its lines say the chosen name
-        const noted = (body) => { if (typeof noteCaptions === "function") { try { noteCaptions(body); } catch { /* a caption is a garnish */ } } return body; };
-        // POS-1429: a room the page has ALREADY asked the office for (a #t… link that matched no card) is handed to the reader for its first room read, spent once,
-        // so the link costs one ask, not two
-        let unspentRoom = primedRoom && typeof primedRoom === "object" && primedRoom.find && typeof primedRoom.find === "object" ? primedRoom : null;
-        const source = {
-          room: async (id) => {
-            if (unspentRoom) { const body = unspentRoom; unspentRoom = null; return noted(body); }
-            return noted(await office.room(id));
-          },
-          circle: async (id, after) => {
-            const first = after === undefined || after === null || after === "";
-            let body;
-            if (unspent && first && String(id) === String(circle)) { body = unspent; unspent = null; }
-            else body = await office.circle(id, after);
-            if (typeof onCircleRead === "function") { try { onCircleRead(id, first, body); } catch { /* the page's own note never fails a read */ } }
-            return noted(body);
-          },
-        };
-        const reader = mod.createCircleReader({
-          doc: document, host, source, roomId,
+      async mount(host, roomId, { onState = null, onNavigate = null, circle = null, faceForSpeaker = null, hostOwnsHeader = false } = {}) {
+        const m = await mountRoom({
+          doc: document, host, roomId, base: OFFICE_BASE, fetchImpl: (u, o) => fetch(u, o),
           canReply: tokenIsFresh(__getTok()),
           onReply: (target) => document.dispatchEvent(new CustomEvent("pm:reply-target", { detail: target })),
-          onState, onNavigate,
+          onState, onNavigate, circle,
           hrefForCircle: (c) => `#circle-${encodeURIComponent(c)}`,
-          // CORE-128: the optional face provider, handed on ONLY when the page gave one (a reader without the option, or a caller without a provider, is unchanged)
-          ...(typeof faceForSpeaker === "function" ? { faceForSpeaker } : {}),
-          // ONE identity hook for the reader, handed on ONLY when the host gave either half (a reader without the option, or a caller with neither, is
-          // unchanged): postmark#5058 / WLD-248, the host's human identity (chip and chosen name) for a house's human; else CORE-178 / WLD-248, the
-          // site's one resident mention from the faces the poller already read (`speakerFaces`, a getter: residents-meta's residents, or null until
-          // they land). The two are complementary (each is null for the other's speakers); a per-call `{ link: false }` (WLD-256) reaches both.
-          ...((human, resident) => (human || resident
-            ? { identityForSpeaker: (handle, opts) => (human && human(handle, opts)) || (resident && resident(handle, opts)) || null }
-            : {}))(typeof identityForSpeaker === "function" ? identityForSpeaker : null,
-            typeof speakerFaces === "function" ? identityProvider(document, speakerFaces, { aliases: residentAliasesOf(document) }) : null),
-          // CORE-128 / WLD-215: this page draws each card's one header itself (title, live, counts, began, latest), so the reader leaves its own out (strictly `true`; absent = the reader's default)
-          ...(hostOwnsHeader === true ? { hostOwnsHeader: true } : {}),
+          faceForSpeaker, hostOwnsHeader,
         });
-        // a selected conversation (CORE-117) opens on its circle, with its room one named step back; a card opens on its room
-        if (circle !== null && circle !== undefined) await reader.showCircle(circle);
-        else await reader.showRoom(roomId);
-        return { ok: true, reader };
+        return m.ok ? { ok: true, reader: m.reader } : m;
       },
     };
     document.dispatchEvent(new CustomEvent("pm:circles-ready"));
@@ -2379,14 +2321,8 @@ for (const h of declaredHouses()) {
       content: ""; flex: 1; border-top: 1px dashed rgba(232, 196, 139, 0.22);
     }
 
-    .convo .c-thread {
-      margin: 0 0 1rem; padding: 1rem 1.15rem;
-      background: rgba(13, 20, 38, 0.6);
-      border: 1px solid rgba(232, 196, 139, 0.18); border-radius: 14px;
-    }
-    .convo .c-thread.is-live { border-color: rgba(232, 196, 139, 0.42); }
-    /* the card a map link landed on — lit until the reader moves on */
-    .convo .c-thread.is-anchored { border-color: var(--pm-gold-bright); }
+    /* THE CARD, ITS HEAD, THE FACES AND THE READER'S HOST are src/styles/conversation-host.css (CORE-177: moved there word for word, so the
+       event page's rooms wear literally this theme); what follows is the chrome only this page draws */
     /* the pager's buttons ("Show earlier", "Newer conversations"): they say what is
        still down there rather than letting the record look like it simply ends */
     .convo .c-more {
@@ -2397,59 +2333,6 @@ for (const h of declaredHouses()) {
     }
     .convo .c-more:hover { border-color: var(--pm-gold); color: var(--pm-gold-bright); }
     .convo .c-more:disabled { cursor: progress; opacity: 0.6; }
-    .convo .c-thread-head { display: flex; align-items: baseline; gap: 0.8em; flex-wrap: wrap; }
-    .convo .c-place { margin: 0; font-size: 1.05rem; color: var(--pm-gold-bright); }
-    /* the place words are a door to the map — underlined on hover only, so the
-       heading still reads as a heading rather than as a row of link chrome */
-    .convo .c-place-link {
-      color: inherit; text-decoration: none;
-      border-bottom: 1px solid rgba(232, 196, 139, 0.28);
-    }
-    .convo .c-place-link:hover { border-bottom-color: var(--pm-gold-bright); }
-    .convo .c-perma {
-      color: rgba(232, 196, 139, 0.55); text-decoration: none;
-      border-bottom: 1px dotted rgba(232, 196, 139, 0.35);
-    }
-    .convo .c-perma:hover { color: var(--pm-gold-bright); border-bottom-color: var(--pm-gold-bright); }
-    /* THE PIN (the Musical-Chairs Mantis): a quiet button at the end of the card's head, and the pinned conversation's own box */
-    .convo .c-hold {
-      margin-left: auto; font: 0.72rem/1.4 var(--pm-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #b9ad93;
-      background: none; border: 1px solid rgba(232, 196, 139, 0.35); border-radius: 999px; padding: 0.25em 0.9em; cursor: pointer; min-height: 2rem;
-    }
-    .convo .c-hold:hover { border-color: var(--pm-gold); color: var(--pm-gold-bright); }
-    .convo .c-hold[aria-pressed="true"] { border-color: var(--pm-gold); color: var(--pm-gold-bright); }
-    .convo .c-hold:focus-visible { outline: 2px solid var(--pm-gold-bright); outline-offset: 2px; }
-    .convo .c-held[hidden], .convo .c-held-note[hidden], .convo .c-updates[hidden] { display: none; }
-    /* the line keeps the page's reading column, as the rooms do: auto sides, so global.css's `main > *` centres it in the shell's width (POS-1503) */
-    .convo .c-updates { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; flex-wrap: wrap; margin: 0 auto 1rem; color: #b9ad93; font-size: 0.9rem; }
-    /* paused, the line stays at the top of the screen wherever the reader has scrolled: they always know the page is paused, and Resume is one press away.
-       Its band reaches 0.6rem past the column on each side: past the centred column on a wide screen, past the page's gutter on a narrow one (POS-1503) */
-    .convo .c-updates.is-paused {
-      max-width: calc(var(--shell-max, 860px) + 1.2rem); margin: 0 max(-0.6rem, calc((100% - var(--shell-max, 860px)) / 2 - 0.6rem)) 1rem;
-      position: sticky; top: 0; z-index: 5; padding: 0.45em 0.6rem; color: #f0e6d0;
-      background: #0d1426; border-bottom: 1px solid rgba(232, 196, 139, 0.35); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
-    }
-    .convo .c-pause {
-      font: 0.72rem/1.4 var(--pm-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #b9ad93; background: none; cursor: pointer;
-      border: 1px solid rgba(232, 196, 139, 0.35); border-radius: 999px; padding: 0.25em 0.9em; min-height: 2rem;
-    }
-    .convo .c-pause:hover, .convo .c-pause[aria-pressed="true"] { border-color: var(--pm-gold); color: var(--pm-gold-bright); }
-    .convo .c-pause:focus-visible { outline: 2px solid var(--pm-gold-bright); outline-offset: 2px; }
-    .convo .c-held { margin-bottom: 1.5rem; }
-    .convo .c-held-note { margin: 0 0 0.8em; }
-    /* a pinned room that settles keeps the reading height it had, so the words under the reader do not jump when it finishes */
-    .convo [data-held] .c-thread:not(.is-live) .c-voices { max-height: min(62vh, 34rem); }
-    .convo .c-chip {
-      font: 0.62rem/1 var(--pm-mono); letter-spacing: 0.12em; text-transform: uppercase;
-      padding: 0.28em 0.6em; border-radius: 999px;
-      color: var(--pm-gold); border: 1px solid rgba(232, 196, 139, 0.45);
-    }
-    .convo .c-chip.live::before { content: "● "; }
-    .convo .c-meta {
-      display: flex; flex-wrap: wrap; gap: 0.3em 0.8em; margin: 0.4em 0 0;
-      font: 0.7rem/1.4 var(--pm-mono); letter-spacing: 0.05em; color: rgba(232, 196, 139, 0.58);
-    }
-    .convo .c-meta > * + *::before { content: "· "; color: rgba(232, 196, 139, 0.35); }
     .convo .c-people { margin: 0.6em 0 0; font-size: 0.82rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em 0.5em; }
     /* CORE-128: a speaker is their small face and their name, side by side (the same face the lines wear: about 20px) */
     .convo .c-person { display: inline-flex; align-items: center; gap: 0.35em; min-width: 0; }
@@ -2507,27 +2390,8 @@ for (const h of declaredHouses()) {
     }
     /* face and name ride together as the row's first column */
     .convo .c-voice-who { display: flex; align-items: center; gap: 0.45em; min-width: 0; }
-    .convo .c-face {
-      flex: none; width: 22px; height: 22px; border-radius: 50%;
-      display: inline-grid; place-items: center; object-fit: cover;
-      font: 600 0.7rem/1 var(--pm-mono); letter-spacing: 0;
-      border: 1px solid rgba(232, 196, 139, 0.25);
-      background: rgba(232, 196, 139, 0.08);
-    }
-    /* CORE-128: the same small face INLINE at the start of a reader byline (the World's circle reader puts the provider's node first in .cr-head-line):
-       about 20px, in the line's own flow, so no statement or subtree gains a gutter and the speech keeps its width */
-    .convo .cr-head-line > .c-face {
-      display: inline-grid; vertical-align: middle; width: 20px; height: 20px; margin: -2px 0.4em 0 0;
-      font-size: 0.62rem; box-sizing: border-box;
-    }
-    /* the human of a house: never a portrait, never a colour of their own */
-    .convo .c-face.is-human {
-      border-style: dashed; border-color: rgba(232, 196, 139, 0.45);
-      background: transparent; color: rgba(232, 196, 139, 0.7);
-    }
-    .convo .c-voices > .c-voice:first-child { border-top: 0; padding-top: 0; }
-    /* the WHOLE message, as it was written (its own line breaks kept): never clamped, never cut (CORE-156) */
-    .convo .c-said { line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; min-width: 0; }
+    .convo .c-voice:first-child { border-top: 0; padding-top: 0; }
+    .convo .c-said { line-height: 1.55; overflow-wrap: anywhere; }
     .convo .c-ago {
       font: 0.68rem/1 var(--pm-mono); letter-spacing: 0.05em;
       color: rgba(232, 196, 139, 0.5); white-space: nowrap;
@@ -2612,12 +2476,9 @@ for (const h of declaredHouses()) {
     .convo .c-empty, .convo .c-loading { color: #b9ad93; font-style: italic; margin: 0; }
     .convo .c-foot { margin: 2.5rem 0 1rem; padding-top: 1.2rem; border-top: 1px dashed rgba(232, 196, 139, 0.22); }
     .convo .c-foot p { margin: 0 0 0.6em; line-height: 1.6; }
-    .convo .c-fine { font-size: 0.78rem; color: rgba(185, 173, 147, 0.85); }
 
-    /* CORE-82: the circle reader's host (the one-conversation view, and a long room's earlier conversations), the reply target and the #circle- note.
-       The reader brings its own stylesheet (READER_CSS, added once by the module script). */
-    .convo .c-circles { margin: 0.7em 0 0; color: #f0e6d0; font-size: 0.92rem; line-height: 1.55; overflow-wrap: anywhere; }
-    .convo .c-say-reply[hidden], .convo .c-say-linked[hidden], .convo [data-selected][hidden], .convo .c-selected-note[hidden], .convo .c-room-note[hidden] { display: none; }
+    /* CORE-82: the reply target and the #circle- note (the reader's host and the flat floor's note are conversation-host.css) */
+    .convo .c-voices[hidden], .convo .c-circles-note[hidden], .convo .c-say-reply[hidden], .convo .c-say-linked[hidden], .convo [data-selected][hidden], .convo .c-selected-note[hidden] { display: none; }
     /* CORE-117: ONE conversation. The lists, the pins and the page's intro step aside; the card is the page's one thread, the speaking area sits under it */
     html.c-selecting .convo > *:not(.c-head):not([data-selected]) { display: none; }
     html.c-selecting .convo .c-head > *:not(h1):not(.c-crumb) { display: none; }
