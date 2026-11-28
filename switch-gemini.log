@@ -1,0 +1,11 @@
+SWITCH Gemini: manifest lines changed: 1 ("show": "mark",)
+order kept: true
+ChatGPT: unchanged
+Claude: unchanged
+Gemini: CHANGED → <span class="logo word" data-company="Gemini"><b>Gemini</b></span>
+Meta AI: unchanged
+Dearest: unchanged
+Nomi: unchanged
+Letta: unchanged
+SWITCH RESULT: PASS: only Gemini changed, to its plain name
+rebuilt from the restored manifest; row restored: true
