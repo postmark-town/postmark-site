@@ -452,8 +452,10 @@ const isScalar = (v) => typeof v === "string" || typeof v === "number" || typeof
 //             pull-request join or a boarding) or any `*_note` key, shown as the office wrote it;
 //   LINKS     a string that is an http(s) URL (`pr_url`).
 // Nothing else comes out: an object or array (`card`, `verified_github`, `household`, `logged`) never becomes a fact or prose, a number or flag is not promoted, and
-// `credential` / `credential_note` are NOT read here: the once-shown credential keeps its one dedicated path (the top level above), and a wrapped one is left in the
-// whole answer exactly as before. The page names no act and no value; the sentence is the office's.
+// `credential` / `credential_note` never reach prose, links or facts. The once-shown credential has ONE dedicated place, the page's own box (label, note, copy):
+// the top level fills it, as it always did, and (UI-44) so does a string `credential` that the office returns inside this receipt's `result`, as declare does,
+// paired only with the `credential_note` of that same `result`. A flat credential keeps its place and its own note when both are present (never one source's key
+// with another's note). The page names no act and no value; the sentence is the office's.
 const RECEIPT_MESSAGE_KEYS = new Set([...PROSE_KEYS, "runtime_not_recorded"]);
 const NOT_READ_FROM_RECEIPT = new Set(["credential", "credential_note"]);
 const isPlainObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -508,6 +510,11 @@ export function replyShape(entry) {
   // the wrapped act receipt (UI-7): its reply's messages and links, one level down, by the narrow rule above; the raw answer stays whole beside them
   const reply = receiptResult(payload);
   if (reply) {
+    // the once-shown key the office returns inside `result` (UI-44): only a non-blank string, only when the top level gave none, with that result's own note
+    if (!out.credential && typeof reply.credential === "string" && reply.credential.trim()) {
+      out.credential = reply.credential;
+      out.credentialNote = typeof reply.credential_note === "string" ? reply.credential_note : "";
+    }
     for (const [k, v] of Object.entries(reply)) {
       if (NOT_READ_FROM_RECEIPT.has(k) || typeof v !== "string" || !v.trim()) continue;
       if (/^https?:\/\//.test(v)) { out.links.push({ label: k, href: v }); continue; }

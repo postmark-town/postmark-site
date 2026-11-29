@@ -536,19 +536,86 @@ test("UI-7: only known receipt fields come out: arbitrary nested objects, number
   assert.deepEqual(replyShape(asEntry({ did: "x", result: ["ARRAY-SENTINEL"] })).prose, []);
 });
 
-test("UI-7: the credential boundary: a wrapped credential and its note are NOT lifted into the reply; the flat dedicated path is unchanged", () => {
-  const wrapped = replyShape(asEntry({ did: "declare", dispatched_to: "declare", result: { resident: "fixture-agent", credential: "pmk_SENTINEL_NOT_REAL", credential_note: "CRED-NOTE-SENTINEL", note: "Admitted." } }));
-  assert.equal(wrapped.credential, null, "the dedicated credential path is the top level's alone: no new place a once-shown secret is drawn");
-  assert.equal(wrapped.credentialNote, "");
+test("UI-7 / UI-44: the credential boundary: a wrapped credential and its note go to the DEDICATED fields only (UI-44), never into prose, links or facts; the flat dedicated path is unchanged", () => {
+  const wrapped = replyShape(asEntry({ did: "declare", dispatched_to: "declare", result: { resident: "fixture-agent", credential: "invented-key-NOT-REAL-0001", credential_note: "CRED-NOTE-SENTINEL", note: "Admitted." } }));
+  assert.equal(wrapped.credential, "invented-key-NOT-REAL-0001", "UI-44: the key the office returns inside result reaches the one dedicated box");
+  assert.equal(wrapped.credentialNote, "CRED-NOTE-SENTINEL", "with that result's own note");
   const visible = JSON.stringify([wrapped.prose, wrapped.links, wrapped.facts]);
-  assert.ok(!visible.includes("pmk_SENTINEL_NOT_REAL") && !visible.includes("CRED-NOTE-SENTINEL"), "neither appears in prose, links or facts");
+  assert.ok(!visible.includes("invented-key-NOT-REAL-0001") && !visible.includes("CRED-NOTE-SENTINEL"), "neither appears in prose, links or facts");
   assert.deepEqual(wrapped.prose, ["Admitted."], "the receipt's other message still shows");
-  assert.equal(wrapped.whole.result.credential, "pmk_SENTINEL_NOT_REAL", "and it stays only where it was: the whole answer");
+  assert.equal(wrapped.whole.result.credential, "invented-key-NOT-REAL-0001", "and the raw whole answer keeps it, for its collapsed disclosure");
   // the flat reply, as before
   const flat = replyShape(asEntry({ resident: "fixture-agent", credential: "pmk_FLAT_SENTINEL", credential_note: "store it.", note: "Admitted." }));
   assert.equal(flat.credential, "pmk_FLAT_SENTINEL");
   assert.equal(flat.credentialNote, "store it.");
   assert.ok(!flat.facts.some(([k]) => k === "credential"));
+});
+
+// ── 7c. THE WRAPPED KEY IN ITS EXISTING BOX (UI-44) ──────────────────────────
+// Truey's UI-7 note: `credential` and `credential_note` return inside `result` for declare, and the dedicated box (data-reply-credential, with copy) only
+// ever read the top level, so the key sat only in the collapsed whole answer. The invented key below is a sentinel, never a real credential.
+const KEY = "invented-key-UI44-NOT-REAL-7q", NOTE = "Shown once. Store it like a password; the office will not show it again.";
+const wrap = (result, over = {}) => ({ did: "declare", dispatched_to: "declare_household", ...over, result });
+const leaks = (r) => JSON.stringify([r.prose, r.links, r.facts]);
+
+test("UI-44: a wrapped key reaches the dedicated box with its own note, and never prose, links or facts; the whole answer keeps it", () => {
+  const r = replyShape(asEntry(wrap({ resident: "fixture-agent", credential: KEY, credential_note: NOTE, note: "Admitted.", pr_url: "https://example.invalid/pr/1" })));
+  assert.equal(r.ok, true);
+  assert.equal(r.credential, KEY);
+  assert.equal(r.credentialNote, NOTE);
+  assert.ok(!leaks(r).includes(KEY) && !leaks(r).includes(NOTE), "the key and its note are in no generic output");
+  assert.deepEqual(r.prose, ["Admitted."], "unrelated act messages and links are as they were");
+  assert.deepEqual(r.links, [{ label: "pr_url", href: "https://example.invalid/pr/1" }]);
+  assert.equal(r.whole.result.credential, KEY, "the raw answer is kept whole");
+  // a key with no note of its own: the box gets the key and an empty note (the page's own label and warning stand)
+  const bare = replyShape(asEntry(wrap({ credential: KEY })));
+  assert.equal(bare.credential, KEY); assert.equal(bare.credentialNote, "");
+  // the OLD decoder's blind spot, as a falsifier: a wrapped key that is only in `whole` is the defect this repairs
+  assert.equal(replyShape(asEntry(wrap({ note: "n" }))).credential, null, "no key returned, no key box");
+});
+
+test("UI-44 PRECEDENCE: a flat credential keeps its place and its own note; a wrapped key never takes another source's note; a note alone is not a key", () => {
+  const both = replyShape(asEntry({ ...wrap({ credential: "WRAPPED-KEY-SENTINEL", credential_note: "WRAPPED-NOTE" }), credential: KEY, credential_note: "FLAT-NOTE" }));
+  assert.equal(both.credential, KEY, "the flat key wins");
+  assert.equal(both.credentialNote, "FLAT-NOTE", "with the flat note, never the wrapped one");
+  assert.ok(!leaks(both).includes("WRAPPED-KEY-SENTINEL"));
+  // flat note, wrapped key with no note: the flat note is another source's, so it is NOT paired with the wrapped key
+  const orphan = replyShape(asEntry({ ...wrap({ credential: KEY }), credential_note: "FLAT-ORPHAN-NOTE" }));
+  assert.equal(orphan.credential, KEY); assert.equal(orphan.credentialNote, "", "the flat note is not paired with the wrapped key");
+  assert.ok(!leaks(orphan).includes("FLAT-ORPHAN-NOTE"), "and it is not shown anywhere else");
+  // a wrapped note with no key: no box, and the note is not drawn as prose
+  const noteOnly = replyShape(asEntry(wrap({ credential_note: "NOTE-ALONE", note: "Admitted." })));
+  assert.equal(noteOnly.credential, null); assert.equal(noteOnly.credentialNote, "");
+  assert.deepEqual(noteOnly.prose, ["Admitted."], "a credential note never becomes prose");
+  // a blank flat key does not hold the place
+  assert.equal(replyShape(asEntry({ ...wrap({ credential: KEY }), credential: "" })).credential, KEY);
+});
+
+test("UI-44: only the existing one-level receipt: refusals, wrong types, arrays, deeper or arbitrary nesting never produce a key box", () => {
+  const none = (payload, why) => { const r = replyShape(asEntry(payload)); assert.equal(r.credential, null, why); assert.equal(r.credentialNote, "", why); assert.ok(!leaks(r).includes(KEY), `${why}: no key in generic output`); return r; };
+  // refused / error replies: the refusal is shown, a key is not
+  const refused = replyShape(asEntry(wrap({ credential: KEY }), { ok: false, status: 403 }));
+  assert.equal(refused.ok, false); assert.equal(refused.credential, null, "an HTTP refusal");
+  none({ ...wrap({ credential: KEY }), error: true, defect: "the office said no" }, "a flat error beside a result");
+  const isError = replyShape({ ok: true, status: 200, envelope: { result: { isError: true, content: [{ type: "text", text: JSON.stringify(wrap({ credential: KEY })) }] } } });
+  assert.equal(isError.ok, false); assert.equal(isError.credential, null, "an MCP isError");
+  // not the receipt: no `did`, a `did` that is not a word, a result that is not a plain object
+  none({ result: { credential: KEY } }, "no did");
+  none({ did: 7, result: { credential: KEY } }, "did is not a word");
+  none({ did: "", result: { credential: KEY } }, "an empty did");
+  none({ did: "declare", result: [{ credential: KEY }] }, "an array result");
+  // a `result` that is a plain STRING is just one more top-level scalar (shown as a fact, as any flat string field always was): not a receipt, so no key box
+  const asString = replyShape(asEntry({ did: "declare", result: JSON.stringify({ credential: KEY }) }));
+  assert.equal(asString.credential, null, "a string result is not unwrapped");
+  none({ did: "declare", result: null }, "a null result");
+  // wrong types and blanks for the key itself
+  for (const bad of [123, true, null, {}, [KEY], { value: KEY }, "", "   "]) none(wrap({ credential: bad, credential_note: NOTE }), `credential ${JSON.stringify(bad)}`);
+  // deeper or arbitrary nesting: one level only
+  none(wrap({ result: { credential: KEY } }), "result.result");
+  none(wrap({ household: { credential: KEY }, verified_github: { credential: KEY } }), "nested objects");
+  none(wrap({ list: [{ credential: KEY }] }), "inside an array");
+  none({ did: "declare", card: { credential: KEY }, result: {} }, "inside the card");
+  none(wrap({ Credential: KEY, api_credential: KEY, credentials: KEY }), "another key name is not the key");
 });
 
 test("UI-7: refusal priority and flat replies are unchanged: a bounced wrapped answer is a refusal in the office's words and shows no receipt prose; a flat success reads as before", () => {

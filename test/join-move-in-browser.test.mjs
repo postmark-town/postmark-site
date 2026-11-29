@@ -153,7 +153,7 @@ const BEGIN = { household: { type: "string", required: true, "x-group": "househo
 // THE BERTH ROAD (Office f22c069a): POST /berth mints a key for a free slug (409 for a held one); POST /household { do: "begin" } with that key
 // parks the args and answers the co-sign link; /me with that key is the berth until `o.cosign()` plays the human's click on the office's page,
 // and the household's (naming the handle) after it. The writes after admission are allowed only for a credential /me says holds the handle.
-function officeFor({ tier = "visitor", act = "declare", fields = TODAY, me = { handles: [], households: {} }, held = [], refuseDescribe = null } = {}) {
+function officeFor({ tier = "visitor", act = "declare", fields = TODAY, me = { handles: [], households: {} }, held = [], refuseDescribe = null, reply = null } = {}) {
   // `receiver`: the office keeps the chosen handle apart from the berth (Office #1237), as a card that declares the handle's limit does
   const receiver = Boolean(fields?.handle?.["x-limit"]);
   const o = { asked: [], sent: [], me, writes: [], bodies: [], events: [], auths: [], boarded: [], begun: [], berths: {}, chosen: {}, receiver, cosigned: false, held, refuseDescribe, fields };
@@ -174,6 +174,7 @@ function officeFor({ tier = "visitor", act = "declare", fields = TODAY, me = { h
     if (a.do === act) {
       o.sent.push(a.args); o.events.push("send");
       if (act !== "begin" && a.args.handle) o.me = { ...o.me, handles: [...(o.me?.handles ?? []), a.args.handle] };
+      if (reply) return text(reply(a.args));   // a test's own invented answer to the send (UI-44: the wrapped receipt with a once-shown key)
       return text(act === "begin" ? { parked: true, note: "Fixture: parked. Your human co-signs at the link." } : { admitted: true, note: "Fixture: admitted. Welcome to the fixture town.", handle: a.args.handle ?? null });
     }
     return text({ defect: "fixture: not asked for" });
@@ -285,7 +286,7 @@ async function openPage(b, base, path, { width, height = 900, office, signedIn =
     const { nodeId } = await S("DOM.querySelector", { nodeId: root.nodeId, selector: sel });
     await S("DOM.setFileInputFiles", { nodeId, files: [file] });
   };
-  return { S, js, until, key, type, click, setFile, close: () => b.send("Target.closeTarget", { targetId }).catch(() => {}) };
+  return { S, js, until, key, type, click, setFile, faults, close: () => b.send("Target.closeTarget", { targetId }).catch(() => {}) };
 }
 
 // a small real PNG (a gold square) for the picture
@@ -668,6 +669,86 @@ test("AN EXISTING HOUSE (add-resident): no house to name, no human profile, and 
     await p.until(`!document.querySelector("[data-gate-reply]").hidden`, "the sent screen");
     assert.equal("household" in office.sent[0], false, "a keeper is not asked for a house");
     assert.equal(office.sent[0].card, "Added to a fixture house.");
+  } finally { await p.close(); }
+});
+
+// UI-44: the office returns a once-shown key INSIDE `result` of the act receipt (as declare does); the page's own dedicated box (label, note, copy) shows it.
+// The key is an invented sentinel, the clipboard a stub, the office the fixture above: no live admission, no real credential.
+const UI44_KEY = "invented-key-UI44-NOT-REAL-7q", UI44_NOTE = "Shown once. Store it like a password; the office will not show it again.";
+const wrappedReceipt = (extra = {}) => (args) => ({ did: "add-resident", dispatched_to: "request_residency", result: { admitted: true, handle: args.handle ?? null, note: "Fixture: admitted. Welcome to the fixture town.", ...extra } });
+async function walkKeeperToSent(p, office, handle) {
+  await p.until(STEP("who"), "the first step");
+  await p.type("#jd-handle", handle);
+  await p.click("[data-jf-next]");
+  await p.until(STEP("describe"), "the describe step");
+  await p.type("#jd-full_address", "Added to a fixture house.");
+  for (let i = 0; i < 3; i++) await p.click("[data-jf-next]").then(() => new Promise((r) => setTimeout(r, 150)));
+  await p.until(STEP("review"), "the look-over");
+  await p.click("[data-submit]");
+  await p.until(`!document.querySelector("[data-gate-reply]").hidden`, "the sent screen");
+}
+const CLIP = `(() => { window.__clip = []; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: (t) => { window.__clip.push(t); return Promise.resolve(); } } }); return true; })()`;
+
+test("UI-44, A WRAPPED KEY: the join's last screen shows the key the office returns inside result in its ONE existing box, with its note and a copy button that works by keyboard; the key is in no prose, fact or link, and the raw answer stays collapsed", { skip: SKIP }, async () => {
+  await setup();
+  for (const width of [1440, 390]) {
+    const office = officeFor({ tier: "resident", act: "add-resident", fields: ADD, me: { handles: ["keeper-fixture"], households: { "keeper-fixture": { slug: "fixture-keep" } } },
+      reply: wrappedReceipt({ credential: UI44_KEY, credential_note: UI44_NOTE, pr_url: "https://example.invalid/fixture/pull/44" }) });
+    const p = await openPage(browser, base, "/join/move-in/", { width, office });
+    try {
+      await walkKeeperToSent(p, office, "keyed-fixture");
+      const box = `[data-reply-credential]`;
+      assert.equal(await p.js(`!document.querySelector("${box}").hidden`), true, `${width}: the existing key box is shown`);
+      assert.equal(await p.js(text(`${box} .cred-label`)), "Your household's key — shown once", "its own label");
+      assert.equal(await p.js(text("[data-reply-credential-value]")), UI44_KEY, "the exact returned key");
+      assert.equal(await p.js(text("[data-reply-credential-note]")), UI44_NOTE, "its note, the result's own");
+      assert.equal(await p.js(`document.querySelectorAll("[data-reply-credential]").length`), 1, "one box, no second one");
+      // never in generic output: prose, facts, links, or anywhere in the screen outside the box and the collapsed raw answer
+      assert.equal(await p.js(`!document.querySelector("[data-reply-prose]").textContent.includes(${JSON.stringify(UI44_KEY)}) && !document.querySelector("[data-reply-facts]").textContent.includes(${JSON.stringify(UI44_KEY)})`), true, "no key in prose or facts");
+      assert.equal(await p.js(`![...document.querySelectorAll("[data-reply-facts] a, [data-reply-prose] a")].some((a) => a.href.includes(${JSON.stringify(UI44_KEY)}))`), true, "no key in a link");
+      assert.equal(await p.js(`!document.querySelector("[data-reply-prose]").textContent.includes(${JSON.stringify(UI44_NOTE)})`), true, "the key's note is not drawn as prose either");
+      assert.match(await p.js(text("[data-reply-prose]")), /Fixture: admitted/, "the office's other message still shows");
+      assert.equal(await p.js(`document.querySelector("[data-reply-facts] a")?.href`), "https://example.invalid/fixture/pull/44", "and its link");
+      // the raw answer stays, collapsed, and holds the key
+      assert.equal(await p.js(`document.querySelector(".reply-whole").open`), false, "the whole answer is collapsed");
+      assert.equal(await p.js(`document.querySelector("[data-reply-whole]").textContent.includes(${JSON.stringify(UI44_KEY)})`), true, "and still holds the raw answer");
+      // the copy control: a real, focusable button, reached and pressed by keyboard
+      await p.js(CLIP);
+      assert.equal(await p.js(`(() => { const b = document.querySelector("[data-reply-credential-copy]"); return b.tagName === "BUTTON" && !b.disabled && b.tabIndex >= 0 && b.offsetParent !== null; })()`), true, "copy is a visible, enabled, tabbable button");
+      await p.js(`document.querySelector("[data-reply-credential-copy]").focus(), true`);
+      assert.equal(await p.js(`document.activeElement === document.querySelector("[data-reply-credential-copy]")`), true, "it takes focus");
+      await p.key("Enter");
+      await p.until(`document.querySelector("[data-reply-credential-copy]").textContent === "copied"`, "the copy said so");
+      assert.deepEqual(await p.js(`window.__clip`), [UI44_KEY], "the clipboard got exactly the key");
+      // the screen fits its frame
+      assert.equal(await p.js(`document.documentElement.scrollWidth <= window.innerWidth`), true, `${width}: no sideways scroll`);
+      assert.deepEqual(p.faults, []);
+    } finally { await p.close(); }
+  }
+});
+
+test("UI-44, NO KEY, NO BOX: a wrapped receipt with no credential (or one the page must not read) leaves the key box hidden, and a flat key still shows in the same box", { skip: SKIP }, async () => {
+  await setup();
+  const keeper = { tier: "resident", act: "add-resident", fields: ADD, me: { handles: ["keeper-fixture"], households: { "keeper-fixture": { slug: "fixture-keep" } } } };
+  // wrapped, no credential; a note with no key; a key nested one level too deep
+  for (const [what, extra] of [["no credential", {}], ["a note with no key", { credential_note: UI44_NOTE }], ["a key one level too deep", { result: { credential: UI44_KEY } }], ["a non-string key", { credential: { value: UI44_KEY } }]]) {
+    const office = officeFor({ ...keeper, reply: wrappedReceipt(extra) });
+    const p = await openPage(browser, base, "/join/move-in/", { width: 1440, office });
+    try {
+      await walkKeeperToSent(p, office, "unkeyed-fixture");
+      assert.equal(await p.js(`document.querySelector("[data-reply-credential]").hidden`), true, `${what}: the key box stays hidden`);
+      assert.equal(await p.js(`!document.querySelector("[data-reply-prose]").textContent.includes(${JSON.stringify(UI44_NOTE)})`), true, `${what}: a key's note is not prose`);
+      assert.deepEqual(p.faults, []);
+    } finally { await p.close(); }
+  }
+  // a flat key (the shape the page always read) shows in the same box, with its own note
+  const flat = officeFor({ ...keeper, reply: (args) => ({ admitted: true, handle: args.handle, credential: UI44_KEY, credential_note: UI44_NOTE, note: "Fixture: admitted." }) });
+  const p = await openPage(browser, base, "/join/move-in/", { width: 1440, office: flat });
+  try {
+    await walkKeeperToSent(p, flat, "flat-fixture");
+    assert.equal(await p.js(text("[data-reply-credential-value]")), UI44_KEY);
+    assert.equal(await p.js(text("[data-reply-credential-note]")), UI44_NOTE);
+    assert.equal(await p.js(`document.querySelectorAll("[data-reply-credential]").length`), 1);
   } finally { await p.close(); }
 });
 
