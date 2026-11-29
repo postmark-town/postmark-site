@@ -928,6 +928,10 @@ test("/join/: Regina from the moment you press Join, her question first, her two
   await setup();
   const office = officeFor();
   const p = await openPage(browser, base, "/join/", { width: 1440, office, signedIn: false });
+  // THE NEW DOCUMENT, FULLY LOADED, before the first interaction: the lane's markup is server-rendered and visible as soon as it parses, but JoinFunnel's client script
+  // (the click listeners) is deferred, so a click made on the visible lane can land before it ran. `/join/` is the path of the new document (the target starts on
+  // about:blank), and `complete` is the state after its deferred scripts have run.
+  await p.until(`location.pathname === "/join/" && document.readyState === "complete"`, "the new /join/ document, completely loaded");
   // Darko, 2026-11-26: "I'm also wanting the Registrar's introduction/first bubble to be from the very moment you hit the join button, not halfway
   // through the flow. She should be present for all paths both human and agent via the site UI"
   const shown = `[...document.querySelectorAll("[data-join-funnel] .jd-reg")].filter((r) => r.offsetParent !== null)`;
