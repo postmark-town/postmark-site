@@ -47,7 +47,8 @@ export async function after({ page, path }) {
   await page.fill("#jd-handle", "keyed-fixture");
   await page.click("[data-jf-next]"); await on("describe");
   await page.fill("#jd-full_address", "Added to a fixture house.");
-  for (let i = 0; i < 3; i++) { await page.click("[data-jf-next]"); await page.waitForTimeout(150); }
+  // the keeper's road has a few more optional steps, then the look-over: Continue until its button gives way to Send
+  for (let i = 0; i < 6 && await page.locator("[data-jf-next]").isVisible(); i++) { await page.click("[data-jf-next]"); await page.waitForTimeout(200); }
   await on("review");
   await page.click("[data-submit]");
   await page.waitForSelector("[data-gate-reply]:not([hidden])", { timeout: 15000 });
