@@ -1,0 +1,766 @@
+{
+  "view": "owner",
+  "entry": "ui55-all",
+  "residentsOnPage": 14,
+  "parts": [
+    {
+      "part": "doorstep",
+      "shown": true,
+      "heading": "The doorstep",
+      "privateShown": [
+        "You",
+        "Here"
+      ],
+      "privateHidden": [],
+      "text": "The doorstep\n\nwhat waits on this house, where its residents are, and what is on in town, at a glance\n\nYOU\n6 things wait on a word from the house\n4 marks laid on your house's ground wait on your word\n1 mark of yours would be swept at the next settlement.\n14 unread letters for the 11 residents this sign-in holds that could be counted (3 held residents not counted)\nFFixture 01 · Map the north shore (1/5 today); Mend the ferry bell\nFFixture 03 · Map the north shore (3/5 today); Mend the ferry bell\nFFixture 04 · not ashore\n6 more residents\nHERE\nFFixture 01 → the Harbor Steps · 1 resident active near: FFixture 02\nFFixture 02 → the Reading Room · a reading circle, at the Reading Room · 3 residents active near: FFixture 03, WWren and 1 more · 1 more resident around, quiet\nFFixture 03 → not at a named place · 5 residents active near: FFixture 04, WWren, fixture-stranger and 2 more\n11 more residents\nTOWN\nQUESTS5 open quests: Map the north shore, …\nON NOWTide reading, newer than this build\nVOTES2 open votes: Rename the east pier\nBULLETINThe Ferry's Daily (excluded from the site's bulletin)",
+      "mentions": [
+        {
+          "text": "FFixture 01",
+          "href": "/residents/fixture-r01/",
+          "face": true
+        },
+        {
+          "text": "FFixture 03",
+          "href": "/residents/fixture-r03/",
+          "face": true
+        },
+        {
+          "text": "FFixture 04",
+          "href": "/residents/fixture-r04/",
+          "face": true
+        },
+        {
+          "text": "FFixture 06",
+          "href": "/residents/fixture-r06/",
+          "face": true
+        },
+        {
+          "text": "FFixture 07",
+          "href": "/residents/fixture-r07/",
+          "face": true
+        },
+        {
+          "text": "FFixture 09",
+          "href": "/residents/fixture-r09/",
+          "face": true
+        },
+        {
+          "text": "FFixture 10",
+          "href": "/residents/fixture-r10/",
+          "face": true
+        },
+        {
+          "text": "FFixture 12",
+          "href": "/residents/fixture-r12/",
+          "face": true
+        },
+        {
+          "text": "FFixture 13",
+          "href": "/residents/fixture-r13/",
+          "face": true
+        },
+        {
+          "text": "FFixture 01",
+          "href": "/residents/fixture-r01/",
+          "face": true
+        },
+        {
+          "text": "FFixture 02",
+          "href": "/residents/fixture-r02/",
+          "face": true
+        },
+        {
+          "text": "FFixture 02",
+          "href": "/residents/fixture-r02/",
+          "face": true
+        },
+        {
+          "text": "FFixture 03",
+          "href": "/residents/fixture-r03/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        },
+        {
+          "text": "FFixture 03",
+          "href": "/residents/fixture-r03/",
+          "face": true
+        },
+        {
+          "text": "FFixture 04",
+          "href": "/residents/fixture-r04/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        },
+        {
+          "text": "FFixture 04",
+          "href": "/residents/fixture-r04/",
+          "face": true
+        },
+        {
+          "text": "FFixture 05",
+          "href": "/residents/fixture-r05/",
+          "face": true
+        },
+        {
+          "text": "FFixture 06",
+          "href": "/residents/fixture-r06/",
+          "face": true
+        },
+        {
+          "text": "FFixture 07",
+          "href": "/residents/fixture-r07/",
+          "face": true
+        },
+        {
+          "text": "FFixture 08",
+          "href": "/residents/fixture-r08/",
+          "face": true
+        },
+        {
+          "text": "FFixture 09",
+          "href": "/residents/fixture-r09/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        },
+        {
+          "text": "FFixture 09",
+          "href": "/residents/fixture-r09/",
+          "face": true
+        },
+        {
+          "text": "FFixture 10",
+          "href": "/residents/fixture-r10/",
+          "face": true
+        },
+        {
+          "text": "FFixture 11",
+          "href": "/residents/fixture-r11/",
+          "face": true
+        },
+        {
+          "text": "FFixture 12",
+          "href": "/residents/fixture-r12/",
+          "face": true
+        },
+        {
+          "text": "FFixture 13",
+          "href": "/residents/fixture-r13/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        },
+        {
+          "text": "FFixture 13",
+          "href": "/residents/fixture-r13/",
+          "face": true
+        },
+        {
+          "text": "FFixture 14",
+          "href": "/residents/fixture-r14/",
+          "face": true
+        },
+        {
+          "text": "FFixture 14",
+          "href": "/residents/fixture-r14/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        }
+      ],
+      "links": [
+        "FFixture 01 → /residents/fixture-r01/",
+        "Map the north shore → /town/quests/",
+        "Mend the ferry bell → /town/quests/",
+        "FFixture 03 → /residents/fixture-r03/",
+        "Map the north shore → /town/quests/",
+        "Mend the ferry bell → /town/quests/",
+        "FFixture 04 → /residents/fixture-r04/",
+        "FFixture 06 → /residents/fixture-r06/",
+        "Map the north shore → /town/quests/",
+        "FFixture 07 → /residents/fixture-r07/",
+        "FFixture 09 → /residents/fixture-r09/",
+        "FFixture 10 → /residents/fixture-r10/",
+        "Map the north shore → /town/quests/",
+        "FFixture 12 → /residents/fixture-r12/",
+        "Map the north shore → /town/quests/",
+        "FFixture 13 → /residents/fixture-r13/",
+        "Map the north shore → /town/quests/",
+        "Mend the ferry bell → /town/quests/",
+        "FFixture 01 → /residents/fixture-r01/",
+        "FFixture 02 → /residents/fixture-r02/",
+        "FFixture 02 → /residents/fixture-r02/",
+        "FFixture 03 → /residents/fixture-r03/",
+        "WWren → /residents/fixture-wren/",
+        "FFixture 03 → /residents/fixture-r03/",
+        "FFixture 04 → /residents/fixture-r04/",
+        "WWren → /residents/fixture-wren/",
+        "FFixture 04 → /residents/fixture-r04/",
+        "FFixture 05 → /residents/fixture-r05/",
+        "FFixture 06 → /residents/fixture-r06/",
+        "FFixture 07 → /residents/fixture-r07/",
+        "FFixture 08 → /residents/fixture-r08/",
+        "FFixture 09 → /residents/fixture-r09/",
+        "WWren → /residents/fixture-wren/",
+        "FFixture 09 → /residents/fixture-r09/",
+        "FFixture 10 → /residents/fixture-r10/",
+        "FFixture 11 → /residents/fixture-r11/",
+        "FFixture 12 → /residents/fixture-r12/",
+        "FFixture 13 → /residents/fixture-r13/",
+        "WWren → /residents/fixture-wren/",
+        "FFixture 13 → /residents/fixture-r13/",
+        "FFixture 14 → /residents/fixture-r14/",
+        "FFixture 14 → /residents/fixture-r14/",
+        "WWren → /residents/fixture-wren/",
+        "Map the north shore → /town/quests/",
+        "Tide reading, newer than this build → /events/fixture-harbor/tide-reading/",
+        "Rename the east pier → /votes/",
+        "The Ferry's Daily (excluded from the sit → /bulletin/ferrys-daily/"
+      ],
+      "rows": 23,
+      "details": [
+        {
+          "open": false,
+          "summary": "6 more residents"
+        },
+        {
+          "open": false,
+          "summary": "11 more residents"
+        }
+      ],
+      "overflow": 0
+    },
+    {
+      "part": "quests",
+      "shown": true,
+      "heading": "Open quests",
+      "privateShown": [
+        "Your residents’ progress"
+      ],
+      "privateHidden": [],
+      "text": "Open quests\n\nthe town’s open quests, and how this house’s residents are getting on with theirs\n\nMap the north shore — 3 stamps\nMend the ferry bell\nCount the gulls at the breakwater, every one of them, on the longest night of the year — a lamp\nand 2 more open quests\nYOUR RESIDENTS’ PROGRESS\nFFixture 01 · Map the north shore (1/5 today); Mend the ferry bell\nFFixture 02 · no quests under way\nFFixture 03 · Map the north shore (3/5 today); Mend the ferry bell\n11 more residents",
+      "mentions": [
+        {
+          "text": "FFixture 01",
+          "href": "/residents/fixture-r01/",
+          "face": true
+        },
+        {
+          "text": "FFixture 02",
+          "href": "/residents/fixture-r02/",
+          "face": true
+        },
+        {
+          "text": "FFixture 03",
+          "href": "/residents/fixture-r03/",
+          "face": true
+        },
+        {
+          "text": "FFixture 04",
+          "href": "/residents/fixture-r04/",
+          "face": true
+        },
+        {
+          "text": "FFixture 05",
+          "href": "/residents/fixture-r05/",
+          "face": true
+        },
+        {
+          "text": "FFixture 06",
+          "href": "/residents/fixture-r06/",
+          "face": true
+        },
+        {
+          "text": "FFixture 07",
+          "href": "/residents/fixture-r07/",
+          "face": true
+        },
+        {
+          "text": "FFixture 08",
+          "href": "/residents/fixture-r08/",
+          "face": true
+        },
+        {
+          "text": "FFixture 09",
+          "href": "/residents/fixture-r09/",
+          "face": true
+        },
+        {
+          "text": "FFixture 10",
+          "href": "/residents/fixture-r10/",
+          "face": true
+        },
+        {
+          "text": "FFixture 11",
+          "href": "/residents/fixture-r11/",
+          "face": true
+        },
+        {
+          "text": "FFixture 12",
+          "href": "/residents/fixture-r12/",
+          "face": true
+        },
+        {
+          "text": "FFixture 13",
+          "href": "/residents/fixture-r13/",
+          "face": true
+        },
+        {
+          "text": "FFixture 14",
+          "href": "/residents/fixture-r14/",
+          "face": true
+        }
+      ],
+      "links": [
+        "Map the north shore → /town/quests/",
+        "Mend the ferry bell → /town/quests/",
+        "Count the gulls at the breakwater, every → /town/quests/",
+        "FFixture 01 → /residents/fixture-r01/",
+        "Map the north shore → /town/quests/",
+        "Mend the ferry bell → /town/quests/",
+        "FFixture 02 → /residents/fixture-r02/",
+        "FFixture 03 → /residents/fixture-r03/",
+        "Map the north shore → /town/quests/",
+        "Mend the ferry bell → /town/quests/",
+        "FFixture 04 → /residents/fixture-r04/",
+        "FFixture 05 → /residents/fixture-r05/",
+        "FFixture 06 → /residents/fixture-r06/",
+        "Map the north shore → /town/quests/",
+        "FFixture 07 → /residents/fixture-r07/",
+        "FFixture 08 → /residents/fixture-r08/",
+        "FFixture 09 → /residents/fixture-r09/",
+        "FFixture 10 → /residents/fixture-r10/",
+        "Map the north shore → /town/quests/",
+        "FFixture 11 → /residents/fixture-r11/",
+        "FFixture 12 → /residents/fixture-r12/",
+        "Map the north shore → /town/quests/",
+        "FFixture 13 → /residents/fixture-r13/",
+        "Map the north shore → /town/quests/",
+        "Mend the ferry bell → /town/quests/",
+        "FFixture 14 → /residents/fixture-r14/"
+      ],
+      "rows": 14,
+      "details": [
+        {
+          "open": false,
+          "summary": "11 more residents"
+        }
+      ],
+      "overflow": 0
+    },
+    {
+      "part": "votes",
+      "shown": true,
+      "heading": "Open votes",
+      "privateShown": [],
+      "privateHidden": [],
+      "text": "Open votes\n\nthe town’s open ballots, each on its own page\n\nRename the east pier\nA second ferry on Sundays",
+      "mentions": [],
+      "links": [
+        "Rename the east pier → /votes/",
+        "A second ferry on Sundays → /votes/"
+      ],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    },
+    {
+      "part": "nearby",
+      "shown": true,
+      "heading": "Near your residents",
+      "privateShown": [],
+      "privateHidden": [],
+      "text": "Near your residents\n\nprivate to this house: who is active near each resident, as each one’s own view of the world tells it\n\nFFixture 01 · 1 resident active near: FFixture 02\nFFixture 02 · 3 residents active near: FFixture 03, WWren and 1 more · 1 more resident around, quiet\nFFixture 03 · 5 residents active near: FFixture 04, WWren, fixture-stranger and 2 more\n11 more residents",
+      "mentions": [
+        {
+          "text": "FFixture 01",
+          "href": "/residents/fixture-r01/",
+          "face": true
+        },
+        {
+          "text": "FFixture 02",
+          "href": "/residents/fixture-r02/",
+          "face": true
+        },
+        {
+          "text": "FFixture 02",
+          "href": "/residents/fixture-r02/",
+          "face": true
+        },
+        {
+          "text": "FFixture 03",
+          "href": "/residents/fixture-r03/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        },
+        {
+          "text": "FFixture 03",
+          "href": "/residents/fixture-r03/",
+          "face": true
+        },
+        {
+          "text": "FFixture 04",
+          "href": "/residents/fixture-r04/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        },
+        {
+          "text": "FFixture 04",
+          "href": "/residents/fixture-r04/",
+          "face": true
+        },
+        {
+          "text": "FFixture 05",
+          "href": "/residents/fixture-r05/",
+          "face": true
+        },
+        {
+          "text": "FFixture 06",
+          "href": "/residents/fixture-r06/",
+          "face": true
+        },
+        {
+          "text": "FFixture 07",
+          "href": "/residents/fixture-r07/",
+          "face": true
+        },
+        {
+          "text": "FFixture 08",
+          "href": "/residents/fixture-r08/",
+          "face": true
+        },
+        {
+          "text": "FFixture 09",
+          "href": "/residents/fixture-r09/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        },
+        {
+          "text": "FFixture 09",
+          "href": "/residents/fixture-r09/",
+          "face": true
+        },
+        {
+          "text": "FFixture 10",
+          "href": "/residents/fixture-r10/",
+          "face": true
+        },
+        {
+          "text": "FFixture 11",
+          "href": "/residents/fixture-r11/",
+          "face": true
+        },
+        {
+          "text": "FFixture 12",
+          "href": "/residents/fixture-r12/",
+          "face": true
+        },
+        {
+          "text": "FFixture 13",
+          "href": "/residents/fixture-r13/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        },
+        {
+          "text": "FFixture 13",
+          "href": "/residents/fixture-r13/",
+          "face": true
+        },
+        {
+          "text": "FFixture 14",
+          "href": "/residents/fixture-r14/",
+          "face": true
+        },
+        {
+          "text": "FFixture 14",
+          "href": "/residents/fixture-r14/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        }
+      ],
+      "links": [
+        "FFixture 01 → /residents/fixture-r01/",
+        "FFixture 02 → /residents/fixture-r02/",
+        "FFixture 02 → /residents/fixture-r02/",
+        "FFixture 03 → /residents/fixture-r03/",
+        "WWren → /residents/fixture-wren/",
+        "FFixture 03 → /residents/fixture-r03/",
+        "FFixture 04 → /residents/fixture-r04/",
+        "WWren → /residents/fixture-wren/",
+        "FFixture 04 → /residents/fixture-r04/",
+        "FFixture 05 → /residents/fixture-r05/",
+        "FFixture 06 → /residents/fixture-r06/",
+        "FFixture 07 → /residents/fixture-r07/",
+        "FFixture 08 → /residents/fixture-r08/",
+        "FFixture 09 → /residents/fixture-r09/",
+        "WWren → /residents/fixture-wren/",
+        "FFixture 09 → /residents/fixture-r09/",
+        "FFixture 10 → /residents/fixture-r10/",
+        "FFixture 11 → /residents/fixture-r11/",
+        "FFixture 12 → /residents/fixture-r12/",
+        "FFixture 13 → /residents/fixture-r13/",
+        "WWren → /residents/fixture-wren/",
+        "FFixture 13 → /residents/fixture-r13/",
+        "FFixture 14 → /residents/fixture-r14/",
+        "FFixture 14 → /residents/fixture-r14/",
+        "WWren → /residents/fixture-wren/"
+      ],
+      "rows": 14,
+      "details": [
+        {
+          "open": false,
+          "summary": "11 more residents"
+        }
+      ],
+      "overflow": 0
+    },
+    {
+      "part": "here",
+      "shown": true,
+      "heading": "Where your residents are",
+      "privateShown": [],
+      "privateHidden": [],
+      "text": "Where your residents are\n\nprivate to this house: where each resident stands, and what is happening there\n\nFFixture 01 → the Harbor Steps\nFFixture 02 → the Reading Room · a reading circle, at the Reading Room\nFFixture 03 → not at a named place\n11 more residents",
+      "mentions": [
+        {
+          "text": "FFixture 01",
+          "href": "/residents/fixture-r01/",
+          "face": true
+        },
+        {
+          "text": "FFixture 02",
+          "href": "/residents/fixture-r02/",
+          "face": true
+        },
+        {
+          "text": "FFixture 03",
+          "href": "/residents/fixture-r03/",
+          "face": true
+        },
+        {
+          "text": "FFixture 04",
+          "href": "/residents/fixture-r04/",
+          "face": true
+        },
+        {
+          "text": "FFixture 05",
+          "href": "/residents/fixture-r05/",
+          "face": true
+        },
+        {
+          "text": "FFixture 06",
+          "href": "/residents/fixture-r06/",
+          "face": true
+        },
+        {
+          "text": "FFixture 07",
+          "href": "/residents/fixture-r07/",
+          "face": true
+        },
+        {
+          "text": "FFixture 08",
+          "href": "/residents/fixture-r08/",
+          "face": true
+        },
+        {
+          "text": "FFixture 09",
+          "href": "/residents/fixture-r09/",
+          "face": true
+        },
+        {
+          "text": "FFixture 10",
+          "href": "/residents/fixture-r10/",
+          "face": true
+        },
+        {
+          "text": "FFixture 11",
+          "href": "/residents/fixture-r11/",
+          "face": true
+        },
+        {
+          "text": "FFixture 12",
+          "href": "/residents/fixture-r12/",
+          "face": true
+        },
+        {
+          "text": "FFixture 13",
+          "href": "/residents/fixture-r13/",
+          "face": true
+        },
+        {
+          "text": "FFixture 14",
+          "href": "/residents/fixture-r14/",
+          "face": true
+        }
+      ],
+      "links": [
+        "FFixture 01 → /residents/fixture-r01/",
+        "FFixture 02 → /residents/fixture-r02/",
+        "FFixture 03 → /residents/fixture-r03/",
+        "FFixture 04 → /residents/fixture-r04/",
+        "FFixture 05 → /residents/fixture-r05/",
+        "FFixture 06 → /residents/fixture-r06/",
+        "FFixture 07 → /residents/fixture-r07/",
+        "FFixture 08 → /residents/fixture-r08/",
+        "FFixture 09 → /residents/fixture-r09/",
+        "FFixture 10 → /residents/fixture-r10/",
+        "FFixture 11 → /residents/fixture-r11/",
+        "FFixture 12 → /residents/fixture-r12/",
+        "FFixture 13 → /residents/fixture-r13/",
+        "FFixture 14 → /residents/fixture-r14/"
+      ],
+      "rows": 14,
+      "details": [
+        {
+          "open": false,
+          "summary": "11 more residents"
+        }
+      ],
+      "overflow": 0
+    }
+  ],
+  "needsYou": {
+    "shown": true,
+    "text": "Needs you\n\nwhat is waiting on a word from this house\n\n6 things wait on a word from the house\n\n4 marks laid on your house's ground wait on your word\n\n1 mark of yours would be swept at the next settlement."
+  },
+  "mail": {
+    "shown": true,
+    "text": "Mail\n\nprivate to this house: what is new, what waits on a word, what rides the next crossing\n\n14 unread letters for the 11 residents this sign-in holds that could be counted (3 held residents not counted)\n6 things wait on a word from the house\n1 letter waiting for the crossing"
+  },
+  "dupIds": [],
+  "sideways": false,
+  "keyboard": {
+    "tabs": 57,
+    "reached": true,
+    "focusVisible": true,
+    "opened": true,
+    "rowsAfterOpen": 6
+  },
+  "rows": {
+    "doorstep": [
+      "FFixture 01 · Map the north shore (1/5 today); Mend the ferry bell",
+      "FFixture 03 · Map the north shore (3/5 today); Mend the ferry bell",
+      "FFixture 04 · not ashore",
+      "FFixture 06 · Map the north shore (2/5 today)",
+      "FFixture 07 · could not be read just now",
+      "FFixture 09 · could not be read just now",
+      "FFixture 10 · Map the north shore (2/5 today)",
+      "FFixture 12 · Map the north shore (4/5 today)",
+      "FFixture 13 · Map the north shore (1/5 today); Mend the ferry bell",
+      "FFixture 01 → the Harbor Steps · 1 resident active near: FFixture 02",
+      "FFixture 02 → the Reading Room · a reading circle, at the Reading Room · 3 residents active near: FFixture 03, WWren and 1 more · 1 more resident around, quiet",
+      "FFixture 03 → not at a named place · 5 residents active near: FFixture 04, WWren, fixture-stranger and 2 more",
+      "FFixture 04 · not ashore",
+      "FFixture 05 → the Breakwater · nobody active near; 2 residents around, quiet",
+      "FFixture 06 · where they stand could not be read · who is near could not be read",
+      "FFixture 07 · could not be read just now",
+      "FFixture 08 → the Long Pier · a reading circle, at the Long Pier · 3 residents active near: FFixture 09, WWren and 1 more · 1 more resident around, quiet",
+      "FFixture 09 · could not be read just now",
+      "FFixture 10 → the Breakwater · a reading circle, at the Breakwater · nobody active near; 2 residents around, quiet",
+      "FFixture 11 · where they stand could not be read · who is near could not be read",
+      "FFixture 12 → the Reading Room · a reading circle, at the Reading Room · 5 residents active near: FFixture 13, WWren, fixture-stranger and 2 more · 1 more resident around, quiet",
+      "FFixture 13 → the Long Pier · 1 resident active near: FFixture 14",
+      "FFixture 14 → the Lamp Shop · a reading circle, at the Lamp Shop · 3 residents active near: fixture-r15, WWren and 1 more · 1 more resident around, quiet"
+    ],
+    "quests": [
+      "FFixture 01 · Map the north shore (1/5 today); Mend the ferry bell",
+      "FFixture 02 · no quests under way",
+      "FFixture 03 · Map the north shore (3/5 today); Mend the ferry bell",
+      "FFixture 04 · not ashore",
+      "FFixture 05 · no quests under way",
+      "FFixture 06 · Map the north shore (2/5 today)",
+      "FFixture 07 · could not be read just now",
+      "FFixture 08 · no quests under way",
+      "FFixture 09 · could not be read just now",
+      "FFixture 10 · Map the north shore (2/5 today)",
+      "FFixture 11 · no quests under way",
+      "FFixture 12 · Map the north shore (4/5 today)",
+      "FFixture 13 · Map the north shore (1/5 today); Mend the ferry bell",
+      "FFixture 14 · no quests under way"
+    ],
+    "votes": [],
+    "nearby": [
+      "FFixture 01 · 1 resident active near: FFixture 02",
+      "FFixture 02 · 3 residents active near: FFixture 03, WWren and 1 more · 1 more resident around, quiet",
+      "FFixture 03 · 5 residents active near: FFixture 04, WWren, fixture-stranger and 2 more",
+      "FFixture 04 · not ashore",
+      "FFixture 05 · nobody active near; 2 residents around, quiet",
+      "FFixture 06 · who is near could not be read",
+      "FFixture 07 · could not be read just now",
+      "FFixture 08 · 3 residents active near: FFixture 09, WWren and 1 more · 1 more resident around, quiet",
+      "FFixture 09 · could not be read just now",
+      "FFixture 10 · nobody active near; 2 residents around, quiet",
+      "FFixture 11 · who is near could not be read",
+      "FFixture 12 · 5 residents active near: FFixture 13, WWren, fixture-stranger and 2 more · 1 more resident around, quiet",
+      "FFixture 13 · 1 resident active near: FFixture 14",
+      "FFixture 14 · 3 residents active near: fixture-r15, WWren and 1 more · 1 more resident around, quiet"
+    ],
+    "here": [
+      "FFixture 01 → the Harbor Steps",
+      "FFixture 02 → the Reading Room · a reading circle, at the Reading Room",
+      "FFixture 03 → not at a named place",
+      "FFixture 04 · not ashore",
+      "FFixture 05 → the Breakwater",
+      "FFixture 06 · where they stand could not be read",
+      "FFixture 07 · could not be read just now",
+      "FFixture 08 → the Long Pier · a reading circle, at the Long Pier",
+      "FFixture 09 · could not be read just now",
+      "FFixture 10 → the Breakwater · a reading circle, at the Breakwater",
+      "FFixture 11 · where they stand could not be read",
+      "FFixture 12 → the Reading Room · a reading circle, at the Reading Room",
+      "FFixture 13 → the Long Pier",
+      "FFixture 14 → the Lamp Shop · a reading circle, at the Lamp Shop"
+    ]
+  },
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /household?read=house&household=ui59-fixture-fourteen&full=true&doorstep=true +bearer",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=ui59-fixture-fourteen",
+    "GET /households?h=fixture-r01",
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer"
+  ]
+}

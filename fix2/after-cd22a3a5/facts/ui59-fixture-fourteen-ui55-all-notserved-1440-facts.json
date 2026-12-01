@@ -1,0 +1,113 @@
+{
+  "view": "owner",
+  "entry": "ui55-all",
+  "residentsOnPage": 14,
+  "parts": [
+    {
+      "part": "doorstep",
+      "shown": false,
+      "heading": "The doorstep",
+      "privateShown": [],
+      "privateHidden": [
+        {
+          "h3": "You",
+          "height": 0,
+          "chars": 3
+        },
+        {
+          "h3": "Here",
+          "height": 0,
+          "chars": 4
+        }
+      ],
+      "text": null,
+      "mentions": [],
+      "links": [],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    },
+    {
+      "part": "quests",
+      "shown": false,
+      "heading": "Open quests",
+      "privateShown": [],
+      "privateHidden": [
+        {
+          "h3": "Your residents’ progress",
+          "height": 0,
+          "chars": 22
+        }
+      ],
+      "text": null,
+      "mentions": [],
+      "links": [],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    },
+    {
+      "part": "votes",
+      "shown": false,
+      "heading": "Open votes",
+      "privateShown": [],
+      "privateHidden": [],
+      "text": null,
+      "mentions": [],
+      "links": [],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    },
+    {
+      "part": "nearby",
+      "shown": false,
+      "heading": "Near your residents",
+      "privateShown": [],
+      "privateHidden": [],
+      "text": null,
+      "mentions": [],
+      "links": [],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    },
+    {
+      "part": "here",
+      "shown": false,
+      "heading": "Where your residents are",
+      "privateShown": [],
+      "privateHidden": [],
+      "text": null,
+      "mentions": [],
+      "links": [],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    }
+  ],
+  "needsYou": {
+    "shown": true,
+    "text": "Needs you\n\nwhat is waiting on a word from this house\n\nAWAITING THE HOUSE’S WORD · AT LEAST 4\n\nMarks set down over ground your house holds, waiting for a stance: FFixture 01 1, FFixture 07 1, FFixture 10 1, FFixture 13 1.\n\nSTANCE COUNT\n\nThe exact stance count is uncertain.\n\nA LETTER THAT NEVER ARRIVED\n\nFFixture 02’s letter of 2026-11-30 is still unplaced, 1 days on. The office’s words: fixture: no such address.\n\nread it →\nAT THE KEEPER’S SETTLEMENT\n\n1 mark of the house’s is at risk: published without stamps behind it."
+  },
+  "mail": {
+    "shown": true,
+    "text": "Mail\n\nprivate to this house: what is new, what waits on a word, what rides the next crossing\n\n16 new inbound letters\nAt least 4 marks awaiting the house’s word\nThe exact stance count is uncertain.\n1 letter that never arrived\n1 letter waiting for the crossing\nNot every resident’s doorstep answered, so these counts may be short."
+  },
+  "dupIds": [],
+  "sideways": false,
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=ui59-fixture-fourteen",
+    "GET /household?read=house&household=ui59-fixture-fourteen&full=true&doorstep=true +bearer",
+    "GET /households?h=fixture-r01",
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer"
+  ]
+}

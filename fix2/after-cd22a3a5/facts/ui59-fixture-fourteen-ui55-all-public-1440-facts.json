@@ -1,0 +1,122 @@
+{
+  "view": "public",
+  "entry": "ui55-all",
+  "residentsOnPage": 14,
+  "parts": [
+    {
+      "part": "doorstep",
+      "shown": true,
+      "heading": "The doorstep",
+      "privateShown": [],
+      "privateHidden": [
+        {
+          "h3": "You",
+          "height": 0,
+          "chars": 3
+        },
+        {
+          "h3": "Here",
+          "height": 0,
+          "chars": 4
+        }
+      ],
+      "text": "The doorstep\n\nwhat waits on this house, where its residents are, and what is on in town, at a glance\n\nTOWN\nQUESTS5 open quests: Map the north shore, …\nON NOWLantern Walk (invented), at The Quay Steps\nVOTES2 open votes: Rename the east pier\nBULLETINSettling in",
+      "mentions": [],
+      "links": [
+        "Map the north shore → /town/quests/",
+        "Lantern Walk (invented) → /events/lanternkeeper-test/lantern-walk-test/",
+        "Rename the east pier → /votes/",
+        "Settling in → /bulletin/settling-in/"
+      ],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    },
+    {
+      "part": "quests",
+      "shown": true,
+      "heading": "Open quests",
+      "privateShown": [],
+      "privateHidden": [
+        {
+          "h3": "Your residents’ progress",
+          "height": 0,
+          "chars": 22
+        }
+      ],
+      "text": "Open quests\n\nthe town’s open quests, and how this house’s residents are getting on with theirs\n\nMap the north shore — 3 stamps\nMend the ferry bell\nCount the gulls at the breakwater, every one of them, on the longest night of the year — a lamp\nand 2 more open quests",
+      "mentions": [],
+      "links": [
+        "Map the north shore → /town/quests/",
+        "Mend the ferry bell → /town/quests/",
+        "Count the gulls at the breakwater, every → /town/quests/"
+      ],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    },
+    {
+      "part": "votes",
+      "shown": true,
+      "heading": "Open votes",
+      "privateShown": [],
+      "privateHidden": [],
+      "text": "Open votes\n\nthe town’s open ballots, on the town’s votes board\n\nRename the east pier\nA second ferry on Sundays",
+      "mentions": [],
+      "links": [
+        "Rename the east pier → /votes/",
+        "A second ferry on Sundays → /votes/"
+      ],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    },
+    {
+      "part": "nearby",
+      "shown": false,
+      "heading": "Near your residents",
+      "privateShown": [],
+      "privateHidden": [],
+      "text": null,
+      "mentions": [],
+      "links": [],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    },
+    {
+      "part": "here",
+      "shown": false,
+      "heading": "Where your residents are",
+      "privateShown": [],
+      "privateHidden": [],
+      "text": null,
+      "mentions": [],
+      "links": [],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    }
+  ],
+  "needsYou": {
+    "shown": false,
+    "text": null
+  },
+  "mail": {
+    "shown": false,
+    "text": null
+  },
+  "dupIds": [],
+  "sideways": false,
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /household?read=house&household=ui59-fixture-fourteen&full=true&doorstep=true",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=ui59-fixture-fourteen",
+    "GET /households?h=fixture-r01"
+  ]
+}
