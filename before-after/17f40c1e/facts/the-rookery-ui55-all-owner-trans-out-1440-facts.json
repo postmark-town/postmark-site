@@ -1,0 +1,181 @@
+{
+  "view": "owner",
+  "entry": "ui55-all",
+  "parts": [
+    {
+      "part": "doorstep",
+      "shown": true,
+      "heading": "The doorstep",
+      "privateShown": [
+        "You",
+        "Here"
+      ],
+      "privateHidden": [],
+      "text": "The doorstep\n\nwhat waits on this house, where its residents are, and what is on in town, at a glance\n\nYOU\nWhat needs the house could not be read just now.\nUnread letters could not be counted just now.\nBBeau · Map the north shore (1 of 5); Mend the ferry bell (started)\nLLeaper · Map the north shore (3 of 5); Mend the ferry bell (started)\nHHatch · not ashore\n2 more residents\nHERE\nBBeau → the Harbor Steps · 1 resident active near: crow\nCCrow → the Reading Room · a reading circle, at the Reading Room · 3 residents active near: leaper, WWren (1 more around, quiet)\nLLeaper → somewhere unnamed · 3 residents active near: margin-keeper\n5 more residents\nTOWN\nQUESTS5 open quests: Map the north shore, …\nON NOWLantern swap, at the Harbor Steps\nVOTES2 open votes: Rename the east pier\nBULLETINThe ferry runs late tonight",
+      "mentions": 15,
+      "rows": 13,
+      "details": [
+        {
+          "open": false,
+          "summary": "2 more residents"
+        },
+        {
+          "open": false,
+          "summary": "5 more residents"
+        }
+      ],
+      "overflow": 0
+    },
+    {
+      "part": "quests",
+      "shown": true,
+      "heading": "Open quests",
+      "privateShown": [
+        "Your residents’ progress"
+      ],
+      "privateHidden": [],
+      "text": "Open quests\n\nthe town’s open quests, and how this house’s residents are getting on with theirs\n\nMap the north shore — 3 stamps\nMend the ferry bell — a lamp\nCount the gulls at the breakwater\nand 2 more open quests\nYOUR RESIDENTS’ PROGRESS\nBBeau · Map the north shore (1 of 5); Mend the ferry bell (started)\nCCrow · no quests under way\nLLeaper · Map the north shore (3 of 5); Mend the ferry bell (started)\n5 more residents",
+      "mentions": 8,
+      "rows": 8,
+      "details": [
+        {
+          "open": false,
+          "summary": "5 more residents"
+        }
+      ],
+      "overflow": 0
+    },
+    {
+      "part": "votes",
+      "shown": true,
+      "heading": "Open votes",
+      "privateShown": [],
+      "privateHidden": [],
+      "text": "Open votes\n\nthe town’s open ballots, each on its own page\n\nRename the east pier\nA second ferry on Sundays",
+      "mentions": 0,
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    },
+    {
+      "part": "nearby",
+      "shown": true,
+      "heading": "Near your residents",
+      "privateShown": [],
+      "privateHidden": [],
+      "text": "Near your residents\n\nprivate to this house: who is active near each resident, as each one’s own view of the world tells it\n\nBBeau · 1 resident active near: crow\nCCrow · 3 residents active near: leaper, WWren (1 more around, quiet)\nLLeaper · 3 residents active near: margin-keeper\n5 more residents",
+      "mentions": 10,
+      "rows": 8,
+      "details": [
+        {
+          "open": false,
+          "summary": "5 more residents"
+        }
+      ],
+      "overflow": 0
+    },
+    {
+      "part": "here",
+      "shown": true,
+      "heading": "Where your residents are",
+      "privateShown": [],
+      "privateHidden": [],
+      "text": "Where your residents are\n\nprivate to this house: where each resident stands, and what is happening there\n\nBBeau → the Harbor Steps\nCCrow → the Reading Room · a reading circle, at the Reading Room\nLLeaper → somewhere unnamed\n5 more residents",
+      "mentions": 8,
+      "rows": 8,
+      "details": [
+        {
+          "open": false,
+          "summary": "5 more residents"
+        }
+      ],
+      "overflow": 0
+    }
+  ],
+  "dupIds": [],
+  "sideways": false,
+  "keyboard": {
+    "tabs": 47,
+    "reached": true,
+    "focusVisible": true,
+    "opened": true,
+    "rowsAfterOpen": 2,
+    "nextFocus": "a.rm PPerch"
+  },
+  "transition": {
+    "kind": "out",
+    "before": {
+      "view": "owner",
+      "doorstepPrivateVisible": [
+        "You",
+        "Here",
+        "Your residents’ progress",
+        "Near your residents",
+        "Where your residents are"
+      ],
+      "doorstepPrivateChars": 1704,
+      "mailVisible": false,
+      "needsVisible": true,
+      "placeNamesVisible": [
+        "the Reading Room",
+        "the Long Pier"
+      ]
+    },
+    "at": {
+      "view": "owner",
+      "doorstepPrivateVisible": [
+        "You",
+        "Here",
+        "Your residents’ progress",
+        "Near your residents",
+        "Where your residents are"
+      ],
+      "doorstepPrivateChars": 1704,
+      "mailVisible": false,
+      "needsVisible": true,
+      "placeNamesVisible": [
+        "the Reading Room",
+        "the Long Pier"
+      ]
+    },
+    "afterTwoSeconds": {
+      "view": "owner",
+      "doorstepPrivateVisible": [
+        "You",
+        "Here",
+        "Your residents’ progress",
+        "Near your residents",
+        "Where your residents are"
+      ],
+      "doorstepPrivateChars": 1704,
+      "mailVisible": false,
+      "needsVisible": true,
+      "placeNamesVisible": [
+        "the Reading Room",
+        "the Long Pier"
+      ]
+    },
+    "houseReadsAsked": [
+      "GET /household?read=house&household=the-rookery&full=true +bearer",
+      "GET /household?read=house&household=the-rookery&full=true"
+    ]
+  },
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /household?read=house&household=the-rookery&full=true +bearer",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=the-rookery",
+    "GET /households?h=beau",
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /household?read=house&household=the-rookery&full=true",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar"
+  ]
+}

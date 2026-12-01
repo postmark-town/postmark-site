@@ -1,0 +1,103 @@
+{
+  "view": "owner",
+  "entry": "doorstep",
+  "residentsOnPage": 14,
+  "parts": [
+    {
+      "part": "doorstep",
+      "shown": true,
+      "heading": "The doorstep",
+      "privateShown": [
+        "You",
+        "Here"
+      ],
+      "privateHidden": [],
+      "text": "The doorstep\n\nwhat waits on this house, where its residents are, and what is on in town, at a glance\n\nYOU\n2 things wait on a word from the house\n1 mark of yours would be swept at the next settlement.\n3 unread letters for the 2 residents this sign-in holds that could be counted (1 held resident not counted)\nFFixture 03 · Map the north shore (3/5 today); Mend the ferry bell\nFFixture 04 · not ashore\n\nThis sign-in holds 3 of the house’s 14 residents; the others’ rows are not shown here.\n\nHERE\nFFixture 02 → the Reading Room · a reading circle, at the Reading Room · 3 residents active near: FFixture 03, WWren and 1 more · 1 more resident around, quiet\nFFixture 03 → not at a named place · 5 residents active near: FFixture 04, WWren, fixture-stranger and 2 more\nFFixture 04 · not ashore\nTOWN\nQUESTS5 open quests: Map the north shore, …\nON NOWLantern swap, at the Harbor Steps\nVOTES2 open votes: Rename the east pier\nBULLETINThe ferry runs late tonight",
+      "mentions": [
+        {
+          "text": "FFixture 03",
+          "href": "/residents/fixture-r03/",
+          "face": true
+        },
+        {
+          "text": "FFixture 04",
+          "href": "/residents/fixture-r04/",
+          "face": true
+        },
+        {
+          "text": "FFixture 02",
+          "href": "/residents/fixture-r02/",
+          "face": true
+        },
+        {
+          "text": "FFixture 03",
+          "href": "/residents/fixture-r03/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        },
+        {
+          "text": "FFixture 03",
+          "href": "/residents/fixture-r03/",
+          "face": true
+        },
+        {
+          "text": "FFixture 04",
+          "href": "/residents/fixture-r04/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        },
+        {
+          "text": "FFixture 04",
+          "href": "/residents/fixture-r04/",
+          "face": true
+        }
+      ],
+      "links": [
+        "FFixture 03 → /residents/fixture-r03/",
+        "Map the north shore → /town/quests/",
+        "Mend the ferry bell → /town/quests/",
+        "FFixture 04 → /residents/fixture-r04/",
+        "FFixture 02 → /residents/fixture-r02/",
+        "FFixture 03 → /residents/fixture-r03/",
+        "WWren → /residents/fixture-wren/",
+        "FFixture 03 → /residents/fixture-r03/",
+        "FFixture 04 → /residents/fixture-r04/",
+        "WWren → /residents/fixture-wren/",
+        "FFixture 04 → /residents/fixture-r04/",
+        "Map the north shore → /town/quests/",
+        "Lantern swap → /events/fixture-harbor/lantern-swap/",
+        "Rename the east pier → /votes/",
+        "The ferry runs late tonight → /bulletin/fixture-ferry-late/"
+      ],
+      "rows": 5,
+      "details": [],
+      "overflow": 0
+    }
+  ],
+  "needsYou": null,
+  "mail": null,
+  "dupIds": [],
+  "sideways": false,
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /household?read=house&household=ui59-fixture-fourteen&full=true&doorstep=true +bearer",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=ui59-fixture-fourteen",
+    "GET /households?h=fixture-r01",
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer"
+  ]
+}

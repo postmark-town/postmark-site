@@ -1,0 +1,51 @@
+{
+  "view": "public",
+  "entry": "doorstep",
+  "residentsOnPage": 14,
+  "parts": [
+    {
+      "part": "doorstep",
+      "shown": true,
+      "heading": "The doorstep",
+      "privateShown": [],
+      "privateHidden": [
+        {
+          "h3": "You",
+          "height": 0,
+          "chars": 3
+        },
+        {
+          "h3": "Here",
+          "height": 0,
+          "chars": 4
+        }
+      ],
+      "text": "The doorstep\n\nwhat waits on this house, where its residents are, and what is on in town, at a glance\n\nTOWN\nQUESTS5 open quests: Map the north shore, …\nON NOWLantern swap, at the Harbor Steps\nVOTES2 open votes: Rename the east pier\nBULLETINThe ferry runs late tonight",
+      "mentions": [],
+      "links": [
+        "Map the north shore → /town/quests/",
+        "Lantern swap → /events/fixture-harbor/lantern-swap/",
+        "Rename the east pier → /votes/",
+        "The ferry runs late tonight → /bulletin/fixture-ferry-late/"
+      ],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    }
+  ],
+  "needsYou": null,
+  "mail": null,
+  "dupIds": [],
+  "sideways": false,
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /household?read=house&household=ui59-fixture-fourteen&full=true&doorstep=true",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=ui59-fixture-fourteen",
+    "GET /households?h=fixture-r01"
+  ]
+}

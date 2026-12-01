@@ -1,0 +1,61 @@
+{
+  "view": "owner",
+  "entry": "doorstep",
+  "residentsOnPage": 1,
+  "parts": [
+    {
+      "part": "doorstep",
+      "shown": true,
+      "heading": "The doorstep",
+      "privateShown": [
+        "You",
+        "Here"
+      ],
+      "privateHidden": [],
+      "text": "The doorstep\n\nwhat waits on this house, where its residents are, and what is on in town, at a glance\n\nYOU\n2 things wait on a word from the house\n1 mark laid on your house's ground wait on your word\n1 mark of yours would be swept at the next settlement.\nNo unread letters across the house\nWWren · Map the north shore (1/5 today); Mend the ferry bell\nHERE\nWWren → the Harbor Steps · 1 resident active near: fixture-stranger\nTOWN\nQUESTS5 open quests: Map the north shore, …\nON NOWLantern swap, at the Harbor Steps\nVOTES2 open votes: Rename the east pier\nBULLETINThe ferry runs late tonight",
+      "mentions": [
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        },
+        {
+          "text": "WWren",
+          "href": "/residents/fixture-wren/",
+          "face": true
+        }
+      ],
+      "links": [
+        "WWren → /residents/fixture-wren/",
+        "Map the north shore → /town/quests/",
+        "Mend the ferry bell → /town/quests/",
+        "WWren → /residents/fixture-wren/",
+        "Map the north shore → /town/quests/",
+        "Lantern swap → /events/fixture-harbor/lantern-swap/",
+        "Rename the east pier → /votes/",
+        "The ferry runs late tonight → /bulletin/fixture-ferry-late/"
+      ],
+      "rows": 2,
+      "details": [],
+      "overflow": 0
+    }
+  ],
+  "needsYou": null,
+  "mail": null,
+  "dupIds": [],
+  "sideways": false,
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=ui59-fixture-one",
+    "GET /households?h=fixture-wren",
+    "GET /household?read=house&household=ui59-fixture-one&full=true&doorstep=true +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer"
+  ]
+}
