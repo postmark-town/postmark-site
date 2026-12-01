@@ -17,7 +17,12 @@
 
 ## `before/` (f016d5fd) and `after/` (cd22a3a5): the two owner scenes, same kit
 
-In both, every "more residents" disclosure is opened for the frame, and each row's words are in `facts/` under `rows`.
+In both, every resident row's words are in `facts/` under `rows`: the kit opened every "more residents" disclosure to read them.
+
+**Correction (FIX 3 review):** the frames do not all show the disclosures open.
+- The **desktop** owner frames show the parts compact, with the disclosures closed.
+- The **phone** all-parts frames show them expanded.
+- So the rows behind a closed desktop disclosure are evidenced by the facts' `rows`, not by the desktop picture. No frame was retaken for this wording.
 
 | | before f016d5fd | after cd22a3a5 |
 |---|---|---|
