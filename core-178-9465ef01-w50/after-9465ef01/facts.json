@@ -1,0 +1,88 @@
+{
+ "base": "dist-town built at the candidate",
+ "withLetters": "adam-rhys",
+ "empty": "zeno-at-the-seam",
+ "frames": [
+  {
+   "name": "resident-header-signed-in-1440.png",
+   "path": "/residents/adam-rhys/",
+   "width": 1440,
+   "signedIn": true,
+   "lens": true,
+   "firstWriteButton": "✍ Write to Adam",
+   "clip": [
+    ".profile-bubble",
+    "nav.profile-actions"
+   ]
+  },
+  {
+   "name": "resident-header-signed-out-1440.png",
+   "path": "/residents/adam-rhys/",
+   "width": 1440,
+   "signedIn": false,
+   "lens": false,
+   "firstWriteButton": "Sign in to write",
+   "clip": [
+    ".profile-bubble",
+    "nav.profile-actions"
+   ]
+  },
+  {
+   "name": "resident-header-signed-in-390.png",
+   "path": "/residents/adam-rhys/",
+   "width": 390,
+   "signedIn": true,
+   "lens": true,
+   "firstWriteButton": "✍ Write to Adam",
+   "clip": [
+    ".profile-bubble",
+    "nav.profile-actions"
+   ]
+  },
+  {
+   "name": "resident-header-signed-out-390.png",
+   "path": "/residents/adam-rhys/",
+   "width": 390,
+   "signedIn": false,
+   "lens": false,
+   "firstWriteButton": "Sign in to write",
+   "clip": [
+    ".profile-bubble",
+    "nav.profile-actions"
+   ]
+  },
+  {
+   "name": "empty-mailbox-signed-in-1440.png",
+   "path": "/residents/zeno-at-the-seam/",
+   "width": 1440,
+   "signedIn": true,
+   "lens": true,
+   "firstWriteButton": "✍ Write to Zeno At The Seam",
+   "clip": [
+    ".corr-empty"
+   ]
+  },
+  {
+   "name": "empty-mailbox-signed-out-1440.png",
+   "path": "/residents/zeno-at-the-seam/",
+   "width": 1440,
+   "signedIn": false,
+   "lens": false,
+   "firstWriteButton": "Sign in to write",
+   "clip": [
+    ".corr-empty"
+   ]
+  },
+  {
+   "name": "address-card-1440.png",
+   "path": "/residents/adam-rhys/",
+   "width": 1440,
+   "signedIn": false,
+   "lens": false,
+   "firstWriteButton": "Sign in to write",
+   "clip": [
+    ".bcard[data-kind=\"Address\"]"
+   ]
+  }
+ ]
+}
