@@ -33,11 +33,18 @@ swap(`  const until = async (expr, what, ms = 15000) => {
       fs.writeFileSync(\`\${out}/\${name}.png\`, Buffer.from(data, "base64"));
     } catch (e) { fs.writeFileSync(\`\${out}/\${name}.err.txt\`, String(e)); }
   };
-  const PROOF_AT = /^step 1$|^the co-sign screen$/;
+  const PROOF_AT = /^step 1$|^the co-sign screen$|^the (unreachable|signin|defect) state$/;
+  // the co-sign screen on a phone: its top viewport stops above the office's handle and the raw link, so a second picture is taken with them in view
+  const shotLow = async (label) => {
+    await js(\`(() => { const e = document.querySelector("[data-cosign-url]") || document.querySelector("[data-cosign-handle]"); if (e) e.scrollIntoView({ block: "center" }); return true; })()\`);
+    await new Promise((r) => setTimeout(r, 300));
+    await shot(label + " handle and link");
+    await js("(() => { window.scrollTo(0, 0); return true; })()");
+  };
   const until = async (expr, what, ms = 15000) => {
     const t0 = Date.now();
     for (;;) {
-      try { if (await js(expr)) { if (PROOF_AT.test(what)) await shot(what); return; } } catch { /* not yet */ }
+      try { if (await js(expr)) { if (PROOF_AT.test(what)) { await shot(what); if (what === "the co-sign screen") await shotLow(what); } return; } } catch { /* not yet */ }
       if (Date.now() - t0 > ms) {
         await shot("timed out waiting for " + what);`);
 s = `import fs from "node:fs";\nconst W = Number(process.env.PROOF_WIDTH || 1440);\n` + s;
