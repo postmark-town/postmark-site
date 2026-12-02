@@ -1,0 +1,1 @@
+{"label":"the co-sign screen","width":390,"hash":"#review","sideways":false,"gates":["data-gate-cosign"],"noact":null,"error":null,"step":["review"],"cosign":{"handle":"fixture-two-of-the-long-name-handle-ok-x","link":"http://127.0.0.1:44517/api/oauth/berth-cosign?slug=fixture-two-of-the-long-name-ha&b=1764100000"}}

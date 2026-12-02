@@ -1,0 +1,1 @@
+{"label":"the co-sign screen","width":1440,"hash":"#review","sideways":false,"gates":["data-gate-cosign"],"noact":null,"error":null,"step":["review"],"cosign":{"handle":"quillon-fixture","link":"http://127.0.0.1:39561/api/oauth/berth-cosign?slug=quillon-fixture&b=1764100000"}}
