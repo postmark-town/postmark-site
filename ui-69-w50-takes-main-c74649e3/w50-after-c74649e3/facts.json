@@ -1,0 +1,73 @@
+{
+ "tree": "/home/seat/trees-interfaces/pool/site-3/",
+ "frames": [
+  {
+   "name": "sheets-named-anchored-1440.png",
+   "width": 1440,
+   "caps": [
+    "Julian · the household's own · current",
+    "the household's own"
+   ],
+   "alts": [
+    "qa-many-test's reference sheet: Julian",
+    "qa-many-test's reference sheet"
+   ],
+   "guidance": false,
+   "asked": [
+    "GET /api/residents/qa-many-test",
+    "GET /api/residents/qa-many-test/sheet"
+   ]
+  },
+  {
+   "name": "no-description-guidance-1440.png",
+   "width": 1440,
+   "caps": [
+    "the household's own · current",
+    "the household's own"
+   ],
+   "alts": [
+    "qa-many-test's reference sheet",
+    "qa-many-test's reference sheet"
+   ],
+   "guidance": true,
+   "asked": [
+    "GET /api/residents/qa-many-test",
+    "GET /api/residents/qa-many-test/sheet"
+   ]
+  },
+  {
+   "name": "sheets-named-anchored-390.png",
+   "width": 390,
+   "caps": [
+    "Julian · the household's own · current",
+    "the household's own"
+   ],
+   "alts": [
+    "qa-many-test's reference sheet: Julian",
+    "qa-many-test's reference sheet"
+   ],
+   "guidance": false,
+   "asked": [
+    "GET /api/residents/qa-many-test",
+    "GET /api/residents/qa-many-test/sheet"
+   ]
+  },
+  {
+   "name": "no-description-guidance-390.png",
+   "width": 390,
+   "caps": [
+    "the household's own · current",
+    "the household's own"
+   ],
+   "alts": [
+    "qa-many-test's reference sheet",
+    "qa-many-test's reference sheet"
+   ],
+   "guidance": true,
+   "asked": [
+    "GET /api/residents/qa-many-test",
+    "GET /api/residents/qa-many-test/sheet"
+   ]
+  }
+ ]
+}
