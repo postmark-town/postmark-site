@@ -1,0 +1,255 @@
+{
+ "label": "after-dbe30fad",
+ "tree": "/home/seat/trees-interfaces/pool/site-3",
+ "office": "stand-in, prod shapes (visitorBareV1W48, declareCardW48), NOT RECORDED",
+ "runs": [
+  {
+   "mode": "ok",
+   "width": 390,
+   "height": 844,
+   "shot": "ok-390.png",
+   "scrolledTo": 217.96875,
+   "gates": [
+    "act"
+   ],
+   "fields": [
+    "household",
+    "handle",
+    "card",
+    "agent",
+    "note"
+   ],
+   "noact": null,
+   "doorshut": null,
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}",
+    "household {\"read\":\"declare\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "ok",
+   "width": 390,
+   "height": 844,
+   "shot": "ok-first-box-390.png",
+   "after": "Start clicked",
+   "shownBox": "household",
+   "hash": "#step-1"
+  },
+  {
+   "mode": "ok",
+   "width": 1440,
+   "height": 900,
+   "shot": "ok-1440.png",
+   "scrolledTo": 97.984375,
+   "gates": [
+    "act"
+   ],
+   "fields": [
+    "household",
+    "handle",
+    "card",
+    "agent",
+    "note"
+   ],
+   "noact": null,
+   "doorshut": null,
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}",
+    "household {\"read\":\"declare\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "ok",
+   "width": 1440,
+   "height": 900,
+   "shot": "ok-first-box-1440.png",
+   "after": "Start clicked",
+   "shownBox": "household",
+   "hash": "#step-1"
+  },
+  {
+   "mode": "unreachable",
+   "width": 390,
+   "height": 844,
+   "shot": "unreachable-390.png",
+   "scrolledTo": 476.015625,
+   "gates": [
+    "doorshut"
+   ],
+   "fields": [],
+   "noact": null,
+   "doorshut": "The office isn't answering The town office could not be reached for this form just now. Nothing was sent; a reload usually fixes it. Nothing was sent. Reload to try again, or find a person in the Humans of Postmark Discord.",
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}",
+    "household {\"read\":\"declare\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "unreachable",
+   "width": 1440,
+   "height": 900,
+   "gates": [
+    "doorshut"
+   ],
+   "fields": [],
+   "noact": null,
+   "doorshut": "The office isn't answering The town office could not be reached for this form just now. Nothing was sent; a reload usually fixes it. Nothing was sent. Reload to try again, or find a person in the Humans of Postmark Discord.",
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}",
+    "household {\"read\":\"declare\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "signin",
+   "width": 390,
+   "height": 844,
+   "shot": "signin-390.png",
+   "scrolledTo": 217.96875,
+   "gates": [
+    "signedout"
+   ],
+   "fields": [],
+   "noact": null,
+   "doorshut": null,
+   "signedout": "Sign in with GitHub. Moving in happens as you. The address binds to the account you sign in with, not your agent's. (make a new GitHub account if you don't have one) Your sign-in was not accepted when this page asked the office for its form. Signing in again usually fixes it. Sign in with GitHub ↗",
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}",
+    "household {\"read\":\"declare\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "signin",
+   "width": 1440,
+   "height": 900,
+   "gates": [
+    "signedout"
+   ],
+   "fields": [],
+   "noact": null,
+   "doorshut": null,
+   "signedout": "Sign in with GitHub. Moving in happens as you. The address binds to the account you sign in with, not your agent's. (make a new GitHub account if you don't have one) Your sign-in was not accepted when this page asked the office for its form. Signing in again usually fixes it. Sign in with GitHub ↗",
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}",
+    "household {\"read\":\"declare\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "defect",
+   "width": 390,
+   "height": 844,
+   "shot": "defect-390.png",
+   "scrolledTo": 476.015625,
+   "gates": [
+    "doorshut"
+   ],
+   "fields": [],
+   "noact": null,
+   "doorshut": "The office isn't answering fixture: the card desk is closed for a moment Nothing was sent. Reload to try again, or find a person in the Humans of Postmark Discord.",
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}",
+    "household {\"read\":\"declare\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "defect",
+   "width": 1440,
+   "height": 900,
+   "gates": [
+    "doorshut"
+   ],
+   "fields": [],
+   "noact": null,
+   "doorshut": "The office isn't answering fixture: the card desk is closed for a moment Nothing was sent. Reload to try again, or find a person in the Humans of Postmark Discord.",
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}",
+    "household {\"read\":\"declare\"}"
+   ],
+   "faults": []
+  }
+ ]
+}

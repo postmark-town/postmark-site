@@ -1,0 +1,217 @@
+{
+ "label": "before-ab9b8393",
+ "tree": "/home/seat/trees-interfaces/pool/site-3",
+ "office": "stand-in, prod shapes (visitorBareV1W48, declareCardW48), NOT RECORDED",
+ "runs": [
+  {
+   "mode": "ok",
+   "width": 390,
+   "height": 844,
+   "shot": "ok-390.png",
+   "scrolledTo": 476.015625,
+   "gates": [
+    "noact"
+   ],
+   "fields": [],
+   "noact": "Nothing here is yours to fill in The office answered you as visitor, and for that there is no form at this door. What it says, in its own words: found your house — household { do: \"declare\", args: { household: \"…\", handle: \"…\", card: \"…\" } } — the office admits you there and then If that reads like a mistake, the Discord below has people who can look: Humans of Postmark.",
+   "doorshut": null,
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "ok",
+   "width": 1440,
+   "height": 900,
+   "shot": "ok-1440.png",
+   "scrolledTo": 318.75,
+   "gates": [
+    "noact"
+   ],
+   "fields": [],
+   "noact": "Nothing here is yours to fill in The office answered you as visitor, and for that there is no form at this door. What it says, in its own words: found your house — household { do: \"declare\", args: { household: \"…\", handle: \"…\", card: \"…\" } } — the office admits you there and then If that reads like a mistake, the Discord below has people who can look: Humans of Postmark.",
+   "doorshut": null,
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "unreachable",
+   "width": 390,
+   "height": 844,
+   "shot": "unreachable-390.png",
+   "scrolledTo": 476.015625,
+   "gates": [
+    "noact"
+   ],
+   "fields": [],
+   "noact": "Nothing here is yours to fill in The office answered you as visitor, and for that there is no form at this door. What it says, in its own words: found your house — household { do: \"declare\", args: { household: \"…\", handle: \"…\", card: \"…\" } } — the office admits you there and then If that reads like a mistake, the Discord below has people who can look: Humans of Postmark.",
+   "doorshut": null,
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "unreachable",
+   "width": 1440,
+   "height": 900,
+   "gates": [
+    "noact"
+   ],
+   "fields": [],
+   "noact": "Nothing here is yours to fill in The office answered you as visitor, and for that there is no form at this door. What it says, in its own words: found your house — household { do: \"declare\", args: { household: \"…\", handle: \"…\", card: \"…\" } } — the office admits you there and then If that reads like a mistake, the Discord below has people who can look: Humans of Postmark.",
+   "doorshut": null,
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "signin",
+   "width": 390,
+   "height": 844,
+   "shot": "signin-390.png",
+   "scrolledTo": 476.015625,
+   "gates": [
+    "noact"
+   ],
+   "fields": [],
+   "noact": "Nothing here is yours to fill in The office answered you as visitor, and for that there is no form at this door. What it says, in its own words: found your house — household { do: \"declare\", args: { household: \"…\", handle: \"…\", card: \"…\" } } — the office admits you there and then If that reads like a mistake, the Discord below has people who can look: Humans of Postmark.",
+   "doorshut": null,
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "signin",
+   "width": 1440,
+   "height": 900,
+   "gates": [
+    "noact"
+   ],
+   "fields": [],
+   "noact": "Nothing here is yours to fill in The office answered you as visitor, and for that there is no form at this door. What it says, in its own words: found your house — household { do: \"declare\", args: { household: \"…\", handle: \"…\", card: \"…\" } } — the office admits you there and then If that reads like a mistake, the Discord below has people who can look: Humans of Postmark.",
+   "doorshut": null,
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "defect",
+   "width": 390,
+   "height": 844,
+   "shot": "defect-390.png",
+   "scrolledTo": 476.015625,
+   "gates": [
+    "noact"
+   ],
+   "fields": [],
+   "noact": "Nothing here is yours to fill in The office answered you as visitor, and for that there is no form at this door. What it says, in its own words: found your house — household { do: \"declare\", args: { household: \"…\", handle: \"…\", card: \"…\" } } — the office admits you there and then If that reads like a mistake, the Discord below has people who can look: Humans of Postmark.",
+   "doorshut": null,
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}"
+   ],
+   "faults": []
+  },
+  {
+   "mode": "defect",
+   "width": 1440,
+   "height": 900,
+   "gates": [
+    "noact"
+   ],
+   "fields": [],
+   "noact": "Nothing here is yours to fill in The office answered you as visitor, and for that there is no form at this door. What it says, in its own words: found your house — household { do: \"declare\", args: { household: \"…\", handle: \"…\", card: \"…\" } } — the office admits you there and then If that reads like a mistake, the Discord below has people who can look: Humans of Postmark.",
+   "doorshut": null,
+   "signedout": null,
+   "asked": [
+    "initialize",
+    "initialize",
+    "GET /api/me",
+    "GET /api/me",
+    "GET /api/me",
+    "notifications/initialized",
+    "tools/list",
+    "notifications/initialized",
+    "tools/list",
+    "household {\"read_shape\":\"v1\"}"
+   ],
+   "faults": []
+  }
+ ]
+}
