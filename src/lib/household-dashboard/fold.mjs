@@ -140,7 +140,8 @@ export function lastActOf(handle, items) {
 export function standsAtOf(handle, walkers) {
   const w = asArray(walkers?.walkers).find((x) => x?.handle === handle);
   if (!w) return null;
-  if (w.moving && w.toward) return { place: leaf(w.toward), moving: true };
+  // `toward` is the destination point while walking; the destination's name is the walk's `to`, carried as mark_id
+  if (w.moving && w.toward) { const dest = typeof w.toward === "string" ? w.toward : w.mark_id; return { place: dest ? leaf(dest) : null, moving: true }; }
   if (w.mark_id) return { place: leaf(w.mark_id), moving: false };
   return null;
 }
@@ -226,12 +227,17 @@ export function stancesOf(handles, doorsteps) {
     if (!doorstep) { complete = false; continue; }
     const stances = doorstep.stances;
     const count = num(stances?.stances_awaiting);
-    if (count == null) { complete = false; continue; }
+    if (count == null || stances.unavailable) { complete = false; continue; }
     if (stances.stances_awaiting_ground === "household") {
-      const ids = asArray(stances.awaiting)
+      const awaiting = asArray(stances.awaiting);
+      const ids = awaiting
         .map((row) => typeof row?.mark === "string" ? row.mark : null)
         .filter(Boolean);
-      shared.push({ handle, count, ids, full: stances.complete === true && ids.length === count });
+      // The compact household aggregate can omit its list and flag at zero.
+      const full = count === 0
+        ? stances.stances_awaiting === 0 && stances.complete !== false && awaiting.length === 0
+        : stances.complete === true && ids.length === count;
+      shared.push({ handle, count, ids, full });
     } else if (count > 0) {
       // Legacy and explicitly resident-scoped decisions are independent.
       by.push({ handle, n: count });

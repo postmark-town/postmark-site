@@ -81,6 +81,19 @@ test("placesOf: residents grouped by the place they stand at; one with no place 
   assert.equal(placesOf(HOUSE, { walkers: "x" }), null);
 });
 
+test("placesOf: a walker headed to a place and a resident already standing there are two tiles, in either handle order (4933)", () => {
+  const w = { walkers: [
+    { handle: "stander", mark_id: "leo-hart/the-porch", moving: false },
+    { handle: "walker", moving: true, toward: { x: 940, y: 5640 }, mark_id: "leo-hart/the-porch" },
+    { handle: "drifter", moving: true, toward: { x: 1, y: 2 } },
+  ] };
+  const shape = (places) => places.map((p) => [p.place, p.moving, p.who]);
+  const want = [["the porch", false, ["stander"]], ["the porch", true, ["walker"]], [null, true, ["drifter"]]];
+  assert.deepEqual(shape(placesOf(["stander", "walker", "drifter"], w)), want);
+  assert.deepEqual(shape(placesOf(["drifter", "walker", "stander"], w)), want, "the handle order does not change the tiles or their movement");
+  for (const p of placesOf(["walker", "stander", "drifter"], w)) assert.ok(!String(p.place).includes("[object"), "no tile names an object");
+});
+
 test("chartOf: a bar per resident, scaled to the largest; a resident whose doorstep did not answer has NO number, not a zero; none answered is null", () => {
   const ds = { a1: { stamps: { assets: 50 } }, a2: { stamps: { assets: 100 } }, a3: null };
   const c = chartOf(["a1", "a2", "a3"], ds);
@@ -132,4 +145,19 @@ test("#4679: mail completeness reflects unavailable and conflicting stance count
   const zero = mailOf(HOUSE, { a1: { stances: { stances_awaiting: 0 } }, a2: { stances: { stances_awaiting: 0 } } });
   assert.equal(zero.complete, true);
   assert.equal(zero.awaitingStance, 0);
+});
+
+test("#5041: an explicit compact household zero is exact unless other evidence contradicts it", () => {
+  const row = (extra = {}) => ({ stances: { stances_awaiting: 0, stances_awaiting_ground: "household", ...extra } });
+  const exact = mailOf(HOUSE, { a1: row(), a2: row() });
+  assert.equal(exact.awaitingStance, 0);
+  assert.equal(exact.complete, true);
+  assert.equal(exact.stanceUncertain, false);
+
+  for (const other of [undefined, row({ stances_awaiting: undefined }), row({ unavailable: true }),
+    row({ complete: false }), row({ awaiting: [{ mark: "m1" }] })]) {
+    const result = mailOf(HOUSE, { a1: row(), a2: other });
+    assert.equal(result.stanceUncertain, true);
+    assert.equal(result.complete, false);
+  }
 });

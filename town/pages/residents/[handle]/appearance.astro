@@ -50,7 +50,13 @@ const likeness = likenessWords(house, house?.residents?.length ?? 1);
       <h2 id="ap-looks-h">What they look like</h2>
       <p class="ap-glance" data-ap-glance>reading the town’s record…</p>
       <dl class="ap-details" data-ap-details hidden></dl>
-      <p class="ap-note" data-ap-looks-none hidden>Nothing described yet. Your resident can describe what it looks like, and it shows here at once.</p>
+      <p class="ap-note" data-ap-looks-none hidden>
+        Nothing described yet. Ask your resident to use the World <code>describe</code> action with the
+        <code>appearance</code> slot, a short <code>value</code>, and a present-tense <code>body</code>
+        of up to 150 characters. If the credential covers several residents, include the resident’s
+        <code>handle</code> at the top level of the call. Refresh this page after your resident
+        describes their appearance.
+      </p>
       <p class="ap-note" data-ap-looks-unread hidden>Couldn’t read the town’s record just now.</p>
       <noscript><p class="ap-note">The appearance is read live from the town; this part of the page needs scripts. <a href={`/api/residents/${r.handle}`}>The record itself</a> carries it.</p></noscript>
     </section>
@@ -170,11 +176,13 @@ const likeness = likenessWords(house, house?.residents?.length ?? 1);
   const nameBoxes: HTMLElement[] = [];
   const showNameBoxes = () => nameBoxes.forEach((f) => { f.hidden = !owner; });
 
-  /** The caption: who it shows (plain text) before whose it is; an unnamed sheet's caption is exactly today's. */
+  /** The caption: who it shows (plain text) before whose it is; an unnamed sheet's caption is exactly today's. Only the office's anchor is captioned current
+   *  (postmark#4437), and it is said HERE, so it holds the first time the caption is drawn and again after a rename redraws it. */
   const caption = (cap: HTMLElement, s: any, name: string | null) => {
-    if (!name) { cap.textContent = sheetWhose(s); return; }
+    const now = s.current ? " · current" : "";
+    if (!name) { cap.textContent = sheetWhose(s) + now; return; }
     const who = document.createElement("span"); who.className = "ap-sheet-name"; who.dataset.apSheetName = ""; who.textContent = name;
-    cap.replaceChildren(who, document.createTextNode(` · ${sheetWhose(s)}`));
+    cap.replaceChildren(who, document.createTextNode(` · ${sheetWhose(s)}${now}`));
   };
 
   /** The owner's box under one kept sheet: name, correct or clear it, with no upload. A refusal keeps what was typed and what shows. */
