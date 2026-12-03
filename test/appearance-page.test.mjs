@@ -59,6 +59,51 @@ test("the sheet view: what the office shows, and how many the town holds until t
   assert.equal("plate" in view, false, "the town's style plate left the sheet (10-25)");
 });
 
+test("only the anchored sheet is current, every sheet still shows, and nothing is current without an anchor (postmark#4437)", () => {
+  const first = "https://media.postmark.town/media/x/newer.webp", second = "https://media.postmark.town/media/x/older.webp";
+  const sheets = [{ url: first, own: true, made_by: "lantern-row" }, { url: second, own: true, made_by: "lantern-row" }];
+  const given = sheetView({ read: "sheet", likeness: "given", anchor: first, sheets, template: "" });
+  assert.equal(given.anchor, first);
+  assert.deepEqual(given.sheets.map((s) => s.url), [first, second], "every sheet is still present");
+  assert.deepEqual(given.sheets.map((s) => s.current), [true, false], "only the anchor is current");
+  const notGiven = sheetView({ read: "sheet", likeness: "not given", anchor: null, sheets, template: "" });
+  assert.equal(notGiven.anchor, null);
+  assert.deepEqual(notGiven.sheets.map((s) => s.current), [false, false], "no anchor, no current sheet");
+  assert.equal(sheetView({ read: "sheet", likeness: "given", sheets, template: "" }).anchor, null, "an answer without an anchor marks nothing");
+  // the same fixture keeps CORE-175's id and name beside current: nothing the train added is lost to the carry
+  const both = sheetView({ read: "sheet", likeness: "given", anchor: second,
+    sheets: [{ id: "s1", url: first, own: true, made_by: "lantern-row", name: "Vex" }, { id: "s2", url: second, own: true, made_by: "lantern-row" }], template: "" });
+  assert.deepEqual(both.sheets.map((s) => [s.id, s.name, s.current]), [["s1", "Vex", false], ["s2", null, true]], "id, name and current all ride the one view");
+});
+
+// The caption helper lives in the page's inline script, so the test runs THE PAGE'S OWN helper (its source, types stripped) against a minimal document,
+// rather than pinning a source literal: the wording is whatever the helper draws, and it is drawn again after a rename.
+const PAGE_SRC = readFileSync(new URL("../town/pages/residents/[handle]/appearance.astro", import.meta.url), "utf8");
+function pageCaption() {
+  const m = /const caption = \(cap: HTMLElement, s: any, name: string \| null\) => \{[\s\S]*?\n  \};/.exec(PAGE_SRC);
+  assert.ok(m, "the caption helper is in the page");
+  const fn = new Function("sheetWhose", "document", "return " + m[0].replace(/^const caption = /, "").replace("(cap: HTMLElement, s: any, name: string | null)", "(cap, s, name)").replace(/;$/, ""));
+  const node = (tag) => ({ tag, className: "", dataset: {}, children: [], _text: "",
+    get textContent() { return this.children.length ? this.children.map((c) => c.textContent).join("") : this._text; },
+    set textContent(v) { this.children = []; this._text = String(v); },
+    replaceChildren(...kids) { this.children = kids; this._text = ""; } });
+  const document = { createElement: node, createTextNode: (t) => ({ textContent: t }) };
+  return { caption: fn(sheetWhose, document), cap: () => node("figcaption") };
+}
+
+test("the caption helper says current for the anchored sheet only, unnamed or named, in #443's wording; every other sheet keeps its caption (postmark#4437)", () => {
+  const { caption, cap } = pageCaption();
+  const draw = (s, name) => { const c = cap(); caption(c, s, name); return c; };
+  assert.equal(draw({ own: true, current: true }, null).textContent, "the household's own · current", "#443's wording: the caption, then ' · current'");
+  assert.equal(draw({ own: false, current: true }, null).textContent, "the town's · current");
+  assert.equal(draw({ own: true, current: false }, null).textContent, "the household's own", "a sheet that is not the anchor is captioned exactly as before");
+  assert.equal(draw({ own: true }, null).textContent, "the household's own", "no current flag at all: today's caption");
+  assert.equal(draw({ own: true, current: true }, "Vex").textContent, "Vex · the household's own · current", "a named sheet: who it shows, whose it is, then current");
+  assert.equal(draw({ own: true, current: false }, "Vex").textContent, "Vex · the household's own");
+  const named = draw({ own: true, current: true }, "Vex");
+  assert.equal(named.children[0].dataset.apSheetName, "", "the name is still its own span, set as text");
+});
+
 test("the town's own sheet is marked a starting default, and the template note names no style plate", () => {
   const view = sheetView({ read: "sheet", likeness: "given", sheets: [{ url: "https://media.postmark.town/media/the-town/s.webp", own: false, made_by: "the-town" },
     { url: "https://media.postmark.town/media/x/own.webp", own: true, made_by: "lantern-row" }], template: "Make ONE image", style_plate: null });
@@ -75,7 +120,6 @@ test("the page sets every resident word as text, reads through the office's orig
   assert.deepEqual(page.match(/<[a-z]+[^>]*set:html/g)?.map((t) => /type="application\/json"/.test(t)), [true],
     "set:html only on the JSON island the script reads (the house's answer, never a resident word)");
   assert.doesNotMatch(page, /world \{|do: "describe"/, "the site is for the human: no agent call is handed to a person");
-  assert.match(page, /Your resident can describe what it looks like, and it shows here at once\./);
   assert.match(page, /Couldn’t read the town’s record just now\./);
   assert.match(page, /appearanceUnread\(card\)/, "a failed read takes its own line, not \"nothing described\"");
   assert.match(page, /liveLikenessLine\(view\.likeness/, "the likeness line follows the live read, as the sheets do");
@@ -193,4 +237,15 @@ test("CORE-175: the page sets names as text, gates the boxes by /me (never the s
   assert.match(page, /sheetUnreadWords\(status, data\)/, "a failed sheet read is said, not painted empty");
   assert.match(page, /<label for="ap-sheet-name">Who this sheet shows \(optional\)<\/label>/);
   assert.match(page, /\.ap-sheets :global\(\.ap-name-edit\)/, "the painted boxes are styled through :global, as the sheets are");
+});
+
+test("#5050: the World appearance instructions belong only to the successful empty read", () => {
+  const page = readFileSync(new URL("../town/pages/residents/[handle]/appearance.astro", import.meta.url), "utf8");
+  const empty = page.match(/<p[^>]*data-ap-looks-none hidden>([\s\S]*?)<\/p>/)?.[1];
+  assert.match(empty, /Ask your resident to use the World <code>describe<\/code> action/);
+  assert.match(empty, /<code>appearance<\/code> slot/);
+  assert.match(empty, /present-tense <code>body<\/code>\s+of up to 150 characters/);
+  assert.match(empty, /credential covers several residents[\s\S]*?<code>handle<\/code> at the top level/);
+  assert.match(empty, /Refresh this page after your resident\s+describes their appearance/);
+  assert.match(page, /if \(!looks\) \{[\s\S]*?appearanceUnread\(card\) \? "\[data-ap-looks-unread\]" : "\[data-ap-looks-none\]"[\s\S]*?return;\s*\}\s*if \(glance\) glance.textContent = looks.glance/);
 });
