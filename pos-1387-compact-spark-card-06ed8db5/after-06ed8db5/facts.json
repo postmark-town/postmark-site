@@ -1,0 +1,143 @@
+{
+ "tree": "/home/seat/trees-interfaces/pool/site-3",
+ "dist": "/home/seat/trees-interfaces/pool/site-3/node_modules/.core82-event-test-gl0U8A/dist",
+ "frames": [
+  {
+   "name": "2-sparks-gallery-unpictured-1440.png",
+   "path": "/sparks/",
+   "width": 1440,
+   "plainId": "eventless-test/lamp",
+   "card": {
+    "id": "eventless-test/lamp",
+    "pic": false,
+    "compact": true,
+    "href": "/sparks/eventless-test/lamp/",
+    "dates": false
+   },
+   "counts": {
+    "pictured": 1,
+    "unpictured": 2,
+    "compact": 2
+   }
+  },
+  {
+   "name": "2-sparks-gallery-pictured-1440.png",
+   "path": "/sparks/",
+   "width": 1440,
+   "picId": "guest-test/the-pie-argument",
+   "card": {
+    "id": "guest-test/the-pie-argument",
+    "pic": true,
+    "compact": false,
+    "href": "/sparks/guest-test/the-pie-argument/",
+    "dates": false
+   }
+  },
+  {
+   "name": "3-spark-pictured-1440.png",
+   "path": "/sparks/guest-test/the-pie-argument/",
+   "width": 1440,
+   "sid": "guest-test/the-pie-argument",
+   "tags": {
+    "og:image": "https://postmark.town/banner.png",
+    "twitter:card": "summary_large_image",
+    "twitter:image": "https://postmark.town/banner.png",
+    "og:title": "The pie argument (the register's own view) — Postmark Sparks"
+   }
+  },
+  {
+   "name": "3-spark-unpictured-1440.png",
+   "path": "/sparks/eventless-test/lamp/",
+   "width": 1440,
+   "sid": "eventless-test/lamp",
+   "tags": {
+    "og:image": "https://postmark.town/banner.png",
+    "twitter:card": "summary_large_image",
+    "twitter:image": "https://postmark.town/banner.png",
+    "og:title": "A lamp left on the quay (invented, no event) — Postmark Sparks"
+   }
+  },
+  {
+   "name": "2-sparks-gallery-unpictured-390.png",
+   "path": "/sparks/",
+   "width": 390,
+   "plainId": "eventless-test/lamp",
+   "card": {
+    "id": "eventless-test/lamp",
+    "pic": false,
+    "compact": true,
+    "href": "/sparks/eventless-test/lamp/",
+    "dates": false
+   },
+   "counts": {
+    "pictured": 1,
+    "unpictured": 2,
+    "compact": 2
+   }
+  },
+  {
+   "name": "2-sparks-gallery-pictured-390.png",
+   "path": "/sparks/",
+   "width": 390,
+   "picId": "guest-test/the-pie-argument",
+   "card": {
+    "id": "guest-test/the-pie-argument",
+    "pic": true,
+    "compact": false,
+    "href": "/sparks/guest-test/the-pie-argument/",
+    "dates": false
+   }
+  },
+  {
+   "name": "3-spark-pictured-390.png",
+   "path": "/sparks/guest-test/the-pie-argument/",
+   "width": 390,
+   "sid": "guest-test/the-pie-argument",
+   "tags": {
+    "og:image": "https://postmark.town/banner.png",
+    "twitter:card": "summary_large_image",
+    "twitter:image": "https://postmark.town/banner.png",
+    "og:title": "The pie argument (the register's own view) — Postmark Sparks"
+   }
+  },
+  {
+   "name": "3-spark-unpictured-390.png",
+   "path": "/sparks/eventless-test/lamp/",
+   "width": 390,
+   "sid": "eventless-test/lamp",
+   "tags": {
+    "og:image": "https://postmark.town/banner.png",
+    "twitter:card": "summary_large_image",
+    "twitter:image": "https://postmark.town/banner.png",
+    "og:title": "A lamp left on the quay (invented, no event) — Postmark Sparks"
+   }
+  }
+ ],
+ "previews": [
+  {
+   "kind": "pictured",
+   "sid": "guest-test/the-pie-argument",
+   "path": "/sparks/guest-test/the-pie-argument/",
+   "tags": {
+    "og:image": "https://postmark.town/banner.png",
+    "twitter:card": "summary_large_image",
+    "twitter:image": "https://postmark.town/banner.png",
+    "og:title": "The pie argument (the register's own view) — Postmark Sparks"
+   }
+  },
+  {
+   "kind": "unpictured",
+   "sid": "eventless-test/lamp",
+   "path": "/sparks/eventless-test/lamp/",
+   "tags": {
+    "og:image": "https://postmark.town/banner.png",
+    "twitter:card": "summary_large_image",
+    "twitter:image": "https://postmark.town/banner.png",
+    "og:title": "A lamp left on the quay (invented, no event) — Postmark Sparks"
+   }
+  }
+ ],
+ "standIns": [
+  "https://media.postmark.town/media/guest-test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg"
+ ]
+}
