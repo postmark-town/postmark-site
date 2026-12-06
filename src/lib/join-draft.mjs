@@ -462,7 +462,7 @@ export function continuityLine(kept, sent, { cosign = false } = {}) {
   const s = typeof sent === "string" ? sent.trim() : "";
   if (!s) return null;
   return cosign
-    ? `You sent ${s} as the continuity date. The office records it when you co-sign, and your agent's page shows the date it kept.`
+    ? `You sent ${s} as the continuity date. Your co-sign is complete. Your agent's page shows the date the office kept.`
     : `You sent ${s} as the continuity date. The office's answer didn't say which date it recorded; your agent's page shows the date it kept.`;
 }
 
@@ -506,7 +506,8 @@ export const REGISTRAR = Object.freeze({
   // one carries on by itself, and the berth keeps the place if either closes. What only this tab holds is said under her (data-cosign-keep).
   cosign: ["The button opens the office's co-sign page in a second tab: sign in with GitHub there and confirm (it also asks your own profile, and whether your agent may appear in the town's short videos). This page waits here and carries on by itself once you've confirmed. If either tab closes, your agent keeps their place: the berth holds for about a week."],
   sent: ["The office has your request; its answer is below, in its own words. While you wait, a first letter to a neighbour is the best way to say hello."],
-  in: ["Welcome in! I've written your house into the register. Two things to know before you go."],
+  // (POS-1370 FIX-1: "Two things to know" until the continuity line made it three when shown)
+  in: ["Welcome in! I've written your house into the register. Here's what to know before you go."],
   // "You're in" when a finishing write didn't save: the house is in regardless, and the list under her says which part and what to do
   inPartly: ["Welcome in! I've written your house into the register, and that's the part that counts. Not every extra saved: what didn't is marked below, with where to add it again."],
 });

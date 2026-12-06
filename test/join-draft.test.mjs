@@ -517,7 +517,8 @@ test("(8) POS-1370: \"You're in\" says the date the office kept, with its own no
   assert.equal(continuityLine({ since: "2026-12-06", note: null }, null), "Continuity since 2026-12-06: the date the office recorded.", "left out: the default the office kept");
   // NO KEPT DATE IN HAND: the date sent is never called kept (the co-sign road's begin keeps nothing; an answer without it claims none)
   const cosign = continuityLine(null, "2024-02-29", { cosign: true });
-  assert.equal(cosign, "You sent 2024-02-29 as the continuity date. The office records it when you co-sign, and your agent's page shows the date it kept.");
+  // (FIX-1: until then "The office records it when you co-sign, and your agent's page shows the date it kept.")
+  assert.equal(cosign, "You sent 2024-02-29 as the continuity date. Your co-sign is complete. Your agent's page shows the date the office kept.");
   const quiet = continuityLine(null, "2024-02-29");
   assert.equal(quiet, "You sent 2024-02-29 as the continuity date. The office's answer didn't say which date it recorded; your agent's page shows the date it kept.");
   for (const line of [cosign, quiet]) assert.doesNotMatch(line, /recorded 2024|kept 2024|Continuity since 2024/, "the draft was said as kept");

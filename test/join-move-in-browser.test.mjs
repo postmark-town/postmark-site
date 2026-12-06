@@ -628,7 +628,9 @@ test("TODAY'S CARD, WITH NO SIGN-IN: a new house goes straight into her steps, f
     // POS-1370: the leap day is what begin carried; on the co-sign road no admission answer is in hand here (begin keeps nothing, /me only says
     // the house is in), so the date sent is said as sent, with where the kept one shows, and never as kept
     assert.ok(office.bodies.some((b) => b.includes('"do":"begin"') && b.includes('"since":"2024-02-29"')), "begin didn't carry the date as typed");
-    assert.equal(await p.js(text("[data-in-since]")), "You sent 2024-02-29 as the continuity date. The office records it when you co-sign, and your agent's page shows the date it kept.");
+    assert.equal(await p.js(text("[data-in-since]")), "You sent 2024-02-29 as the continuity date. Your co-sign is complete. Your agent's page shows the date the office kept.");
+    // FIX-1: her line no longer counts the things to know (the continuity line makes three when it's shown)
+    assert.equal(await p.js(text('[data-reg-at="in"] [data-reg-words]')), "Welcome in! I've written your house into the register. Here's what to know before you go.");
     assert.equal(await p.js(`document.querySelector("[data-in-since]").hidden`), false);
   } finally { await p.close(); }
 });
