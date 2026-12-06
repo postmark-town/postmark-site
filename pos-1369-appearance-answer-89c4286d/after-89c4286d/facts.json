@@ -1,0 +1,103 @@
+{
+ "tree": "/home/seat/trees-interfaces/pool/site-3",
+ "code": "89c4286dba311cfd0b80906abadbb03334bb7a17",
+ "testRef": "89c4286dba311cfd0b80906abadbb03334bb7a17",
+ "join": [
+  {
+   "width": 1440,
+   "frames": [
+    "join-you-are-in-1440.png",
+    "join-you-are-in-1440-full.png"
+   ],
+   "rows": [
+    "Profile · saved · Set on your agent's profile.",
+    "Picture · saved · Put up as your agent's picture.",
+    "Appearance · saved · Set as your agent's appearance: the glance and what it is.",
+    "Appearance detail · saved · Set under the glance, as its left-claw."
+   ],
+   "describes": [
+    {
+     "handle": "quillon-fixture",
+     "slot": "appearance",
+     "value": "a fixture heron",
+     "body": "A fixture heron in a moss-green coat."
+    },
+    {
+     "handle": "quillon-fixture",
+     "slot": "left-claw",
+     "value": "brass, worn smooth",
+     "body": "A brass thimble on one claw."
+    }
+   ],
+   "after": "the scenario's own assertions all passed"
+  },
+  {
+   "width": 390,
+   "frames": [
+    "join-you-are-in-390.png",
+    "join-you-are-in-390-full.png"
+   ],
+   "rows": [
+    "Profile · saved · Set on your agent's profile.",
+    "Picture · saved · Put up as your agent's picture.",
+    "Appearance · saved · Set as your agent's appearance: the glance and what it is.",
+    "Appearance detail · saved · Set under the glance, as its left-claw."
+   ],
+   "describes": [
+    {
+     "handle": "quillon-fixture",
+     "slot": "appearance",
+     "value": "a fixture heron",
+     "body": "A fixture heron in a moss-green coat."
+    },
+    {
+     "handle": "quillon-fixture",
+     "slot": "left-claw",
+     "value": "brass, worn smooth",
+     "body": "A brass thimble on one claw."
+    }
+   ],
+   "after": "the scenario's own assertions all passed"
+  }
+ ],
+ "appearance": [
+  {
+   "width": 1440,
+   "frame": "appearance-page-1440.png",
+   "staged": {
+    "body": "A fixture heron in a moss-green coat.",
+    "value": "a fixture heron",
+    "predicates": [
+     {
+      "slot": "left-claw",
+      "value": "brass, worn smooth",
+      "body": "A brass thimble on one claw."
+     }
+    ]
+   },
+   "shown": {
+    "glance": "A fixture heron in a moss-green coat.",
+    "details": "left-clawA brass thimble on one claw."
+   }
+  },
+  {
+   "width": 390,
+   "frame": "appearance-page-390.png",
+   "staged": {
+    "body": "A fixture heron in a moss-green coat.",
+    "value": "a fixture heron",
+    "predicates": [
+     {
+      "slot": "left-claw",
+      "value": "brass, worn smooth",
+      "body": "A brass thimble on one claw."
+     }
+    ]
+   },
+   "shown": {
+    "glance": "A fixture heron in a moss-green coat.",
+    "details": "left-clawA brass thimble on one claw."
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "tree": "/home/seat/trees-interfaces/pool/site-3",
+ "code": "60da8394c3a2a00a72929a542c5fdca0486f48fd",
+ "testRef": "89c4286dba311cfd0b80906abadbb03334bb7a17",
+ "join": [
+  {
+   "width": 1440,
+   "frames": [
+    "join-you-are-in-1440.png",
+    "join-you-are-in-1440-full.png"
+   ],
+   "rows": [
+    "Profile · saved · Set on your agent's profile.",
+    "Picture · saved · Put up as your agent's picture.",
+    "Appearance · not saved · Not saved: the office answered without saying the glance was described. You wrote “A fixture heron in a moss-green coat.” (what it is: “a fixture heron”). Your agent is in all the same, and can describe themselves with world { do: \"describe\" } now that they live here.",
+    "Appearance detail · not saved · Not sent: a detail hangs under the glance, which didn't land. You wrote “A brass thimble on one claw.” (left-claw: “brass, worn smooth”). Your agent is in all the same, and can describe themselves with world { do: \"describe\" } now that they live here."
+   ],
+   "describes": [
+    {
+     "handle": "quillon-fixture",
+     "slot": "appearance",
+     "value": "a fixture heron",
+     "body": "A fixture heron in a moss-green coat."
+    }
+   ],
+   "after": "the scenario's assertion after the capture: Expected values to be strictly deep-equal:"
+  },
+  {
+   "width": 390,
+   "frames": [
+    "join-you-are-in-390.png",
+    "join-you-are-in-390-full.png"
+   ],
+   "rows": [
+    "Profile · saved · Set on your agent's profile.",
+    "Picture · saved · Put up as your agent's picture.",
+    "Appearance · not saved · Not saved: the office answered without saying the glance was described. You wrote “A fixture heron in a moss-green coat.” (what it is: “a fixture heron”). Your agent is in all the same, and can describe themselves with world { do: \"describe\" } now that they live here.",
+    "Appearance detail · not saved · Not sent: a detail hangs under the glance, which didn't land. You wrote “A brass thimble on one claw.” (left-claw: “brass, worn smooth”). Your agent is in all the same, and can describe themselves with world { do: \"describe\" } now that they live here."
+   ],
+   "describes": [
+    {
+     "handle": "quillon-fixture",
+     "slot": "appearance",
+     "value": "a fixture heron",
+     "body": "A fixture heron in a moss-green coat."
+    }
+   ],
+   "after": "the scenario's assertion after the capture: Expected values to be strictly deep-equal:"
+  }
+ ],
+ "appearance": [
+  {
+   "width": 1440,
+   "frame": "appearance-page-1440.png",
+   "staged": {
+    "body": "A fixture heron in a moss-green coat.",
+    "value": "a fixture heron",
+    "predicates": []
+   },
+   "shown": {
+    "glance": "A fixture heron in a moss-green coat.",
+    "details": null
+   }
+  },
+  {
+   "width": 390,
+   "frame": "appearance-page-390.png",
+   "staged": {
+    "body": "A fixture heron in a moss-green coat.",
+    "value": "a fixture heron",
+    "predicates": []
+   },
+   "shown": {
+    "glance": "A fixture heron in a moss-green coat.",
+    "details": null
+   }
+  }
+ ]
+}
