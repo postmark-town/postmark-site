@@ -21,7 +21,17 @@
     "  a test that hands it to the page's response extraction wraps it in a JSON-RPC envelope it builds itself, and says so. UAT's office, not",
     "  prod's: it offers declare with full_address (prod's office, release/2026-w48.16, takes `card`: no prod claim here). declare and begin are absent from `acts`, offered in `next`.",
     "declareCard: SOURCE-DERIVED, NOT RECORDED: household { read: \"declare\" } (actSpecOf/actCard, :2388-2392, :1254-1270); the card's fields are",
-    "  DECLARE_SCHEMA's (declare.mjs:151ff, required household, handle, full_address), abbreviated to those three and two optional fields."
+    "  DECLARE_SCHEMA's (declare.mjs:151ff, required household, handle, full_address), abbreviated to those three and two optional fields.",
+    "describeWrapped: SOURCE-DERIVED, NOT RECORDED (POS-1369). No recorded Testing-office answer to a describe exists to copy: the tester's report",
+    "  (blueprints discussion 100, comment 20148349, 2026-12-04) quotes the page's words, not the office's reply. The shape is the office's own at",
+    "  train/2026-w50 0967c7a2: POST /world/apex answers worldApex's return with HTTP 200 (server.mjs:2930-2931), and the act branch returns",
+    "  { ...done, result } (world-apex.mjs § apexDo, :3771; a retried nonce's duplicate too, :3752), with done = { did, via, from, dispatched_to,",
+    "  terms, … } (:3648) and dispatched_to world_describe for describe (:843); `result` is worldDescribe's answer, { described: <node id>, revised,",
+    "  act, canon, appearance } (entity-predicates.mjs:310-314). A refusal is { ...bounce, ...done } with the bounce's own HTTP status (:2931,",
+    "  actCaught :3208-3218), so it carries no `result`. Kept here: did, dispatched_to and result's described, revised, act and canon, the fields the",
+    "  join reads or that say whose answer this is. Omitted: via, from and terms (they depend on the resident's class mark, not pinned from source),",
+    "  result.appearance (the tree folded after the write) and the glance's likeness ask (depictions.mjs § withPictureAsks). The act ids are invented.",
+    "  glance: quillon's root (`<handle>/appearance`); detail: one node under it (`<handle>/appearance.<slot>`, here left-claw)."
   ],
   "visitorBareV1": {
     "tier": "visitor",
@@ -814,6 +824,28 @@
         }
       },
       "dispatches_to": "household_begin"
+    }
+  },
+  "describeWrapped": {
+    "glance": {
+      "did": "describe",
+      "dispatched_to": "world_describe",
+      "result": {
+        "described": "quillon/appearance",
+        "revised": false,
+        "act": "fixture-act-1",
+        "canon": "live: everyone sees it now — a resident describing itself is sovereign, so nothing waits for a settlement"
+      }
+    },
+    "detail": {
+      "did": "describe",
+      "dispatched_to": "world_describe",
+      "result": {
+        "described": "quillon/appearance.left-claw",
+        "revised": false,
+        "act": "fixture-act-2",
+        "canon": "live: everyone sees it now — a resident describing itself is sovereign, so nothing waits for a settlement"
+      }
     }
   }
 }

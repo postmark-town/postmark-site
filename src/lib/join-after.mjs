@@ -20,6 +20,7 @@
 import { profileRequest, officeRefusal } from "./profile-edit.mjs";
 import { siteWriteHeaders, DOOR_PATHS } from "./office-write.mjs";
 import { ownerGate, setSheetFlow, uploadFileRequest } from "./sheet-upload.mjs";
+import { actAnswer } from "./join-berth.mjs";
 
 /** The largest side the picture travels at, as Edit profile renders it (Household.astro § renderFramed). */
 export const PICTURE_OUT_MAX = 512;
@@ -60,8 +61,10 @@ export function describeRequest(base, handle, node, token) {
 
 // what was written, said back so a refusal never loses it (the tab is the only place it lives)
 const said = (n) => `“${n.body}” (${n.slot === "appearance" ? "what it is" : n.slot}: “${n.value}”)`;
-// the office's answer names the node it described: anything else is not claimed as set
-const described = (r, id) => ok(r.status) && r.data && r.data.described === id;
+// the office's answer names the node it described: anything else is not claimed as set. The world door answers an act WRAPPED too,
+// `{ ...done, result }` (office src/world-apex.mjs § apexDo), so the describe's own answer is under `result`, read as begin's is (join-berth.mjs
+// § actAnswer, UI-63; a flat answer as it stands). POS-1369: read only at the top, every glance that landed was said not saved, and no detail went.
+const described = (r, id) => ok(r.status) && actAnswer(r.data)?.described === id;
 
 /**
  * Run the writes `argsFrom` named, for `handle`, after admission. `send(req)` answers `{status, data}` (status 0: unreachable). `picture` is an
