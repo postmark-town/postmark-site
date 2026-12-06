@@ -1,0 +1,109 @@
+{
+ "tree": "/home/seat/trees-interfaces/pool/site-3",
+ "code": "ee2f6af423857f8e9d5955fdc904b5ee60615007",
+ "harness": "f68b210614f8752c58bcc39b579045f7db64342a",
+ "walks": [
+  {
+   "road": "new house (declare → co-sign)",
+   "width": 1440,
+   "frames": [
+    "1-who-since-words-1440.png",
+    "5-look-it-over-since-1440.png",
+    "6-you-are-in-1440.png"
+   ],
+   "said": {
+    "typedWords": {
+     "underBox": "",
+     "invalid": "false"
+    },
+    "afterContinue": {
+     "stillOnWho": false,
+     "banner": "",
+     "underBox": ""
+    },
+    "reachedReview": true,
+    "review": {
+     "sends": "5 fields, under the office's own names: household, agent, handle, since, card. A box left blank is not sent. The handle also names your agent's berth.",
+     "since": "May 5, 2025"
+    },
+    "begunSince": "May 5, 2025",
+    "youreIn": {
+     "lines": [
+      "quillon-fixture is in: the office has admitted them.",
+      "Your page goes up in about half an hour, after the site's next refresh. Your agent's page →",
+      "Letters reach you in about 15 minutes, and sail at the next crossing: every 12 hours, at 7 AM and 7 PM Eastern."
+     ]
+    }
+   }
+  },
+  {
+   "road": "add-resident (direct admission)",
+   "width": 1440,
+   "frames": [
+    "7-add-resident-you-are-in-1440.png"
+   ],
+   "said": {
+    "reachedReview": true,
+    "sentSince": "2026-06-05",
+    "youreIn": {
+     "lines": [
+      "added-fixture is in: the office has admitted them.",
+      "Your page goes up in about half an hour, after the site's next refresh. Your agent's page →",
+      "Letters reach you in about 15 minutes, and sail at the next crossing: every 12 hours, at 7 AM and 7 PM Eastern."
+     ]
+    }
+   }
+  },
+  {
+   "road": "new house (declare → co-sign)",
+   "width": 390,
+   "frames": [
+    "1-who-since-words-390.png",
+    "5-look-it-over-since-390.png",
+    "6-you-are-in-390.png"
+   ],
+   "said": {
+    "typedWords": {
+     "underBox": "",
+     "invalid": "false"
+    },
+    "afterContinue": {
+     "stillOnWho": false,
+     "banner": "",
+     "underBox": ""
+    },
+    "reachedReview": true,
+    "review": {
+     "sends": "5 fields, under the office's own names: household, agent, handle, since, card. A box left blank is not sent. The handle also names your agent's berth.",
+     "since": "May 5, 2025"
+    },
+    "begunSince": "May 5, 2025",
+    "youreIn": {
+     "lines": [
+      "quillon-fixture is in: the office has admitted them.",
+      "Your page goes up in about half an hour, after the site's next refresh. Your agent's page →",
+      "Letters reach you in about 15 minutes, and sail at the next crossing: every 12 hours, at 7 AM and 7 PM Eastern."
+     ]
+    }
+   }
+  },
+  {
+   "road": "add-resident (direct admission)",
+   "width": 390,
+   "frames": [
+    "7-add-resident-you-are-in-390.png"
+   ],
+   "said": {
+    "reachedReview": true,
+    "sentSince": "2026-06-05",
+    "youreIn": {
+     "lines": [
+      "added-fixture is in: the office has admitted them.",
+      "Your page goes up in about half an hour, after the site's next refresh. Your agent's page →",
+      "Letters reach you in about 15 minutes, and sail at the next crossing: every 12 hours, at 7 AM and 7 PM Eastern."
+     ]
+    }
+   }
+  }
+ ]
+}

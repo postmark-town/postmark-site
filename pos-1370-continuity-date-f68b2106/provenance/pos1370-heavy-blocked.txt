@@ -1,0 +1,16 @@
+# POS-1370: the capped heavy command, as run from site-3 at 2026-12-06T21:56:44Z (head 0b75c1579)
+$ export XDG_RUNTIME_DIR=/run/user/$(id -u); systemd-run --user --scope -q -p MemoryMax=2G -p MemorySwapMax=0 run-heavy npm run build
+Failed to connect to bus: No such file or directory
+exit: 1
+$ ls -la /run/user/1000
+total 0
+drwxr-xr-x 4 seat seat 120 Dec  6 11:03 .
+drwxr-xr-x 4 root root  80 Dec  6 11:03 ..
+drwxrwxrwx 3 seat seat  60 Dec  6 11:03 dbus-1
+drwxrwxrwx 2 seat seat  80 Dec  6 11:03 pulse
+lrwxrwxrwx 1 root root  31 Dec  6 11:03 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 root root  36 Dec  6 11:03 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+$ loginctl show-user 1000 -p Linger -p State
+Failed to get user: User ID 1000 is not logged in or lingering
+$ pgrep -u 1000 -a systemd
+(none)
