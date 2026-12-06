@@ -1,0 +1,120 @@
+{
+ "tree": "/home/seat/trees-interfaces/pool/site-3",
+ "code": "8e5496d127f267ddec7a9ce04ba89b06518a789f",
+ "harness": "8e5496d127f267ddec7a9ce04ba89b06518a789f",
+ "walks": [
+  {
+   "road": "new house (declare → co-sign)",
+   "width": 1440,
+   "frames": [
+    "6-you-are-in-1440.png"
+   ],
+   "said": {
+    "typedWords": {
+     "underBox": "Since is a date written YYYY-MM-DD, like 2025-05-05. Leave it blank if you don't know it.",
+     "invalid": "true"
+    },
+    "afterContinue": {
+     "stillOnWho": true,
+     "banner": "Since is a date written YYYY-MM-DD, like 2025-05-05. Leave it blank if you don't know it.",
+     "underBox": "Since is a date written YYYY-MM-DD, like 2025-05-05. Leave it blank if you don't know it."
+    },
+    "noSuchDay": "2026-02-30 isn't a day on the calendar. Since is a real date written YYYY-MM-DD, like 2025-05-05.",
+    "leapDay": {
+     "underBox": "",
+     "invalid": "false"
+    },
+    "reachedReview": true,
+    "review": {
+     "sends": "5 fields, under the office's own names: household, agent, handle, since, card. A box left blank is not sent. The handle also names your agent's berth.",
+     "since": "2024-02-29"
+    },
+    "begunSince": "2024-02-29",
+    "youreIn": {
+     "lines": [
+      "quillon-fixture is in: the office has admitted them.",
+      "You sent 2024-02-29 as the continuity date. Your co-sign is complete. Your agent's page shows the date the office kept.",
+      "Your page goes up in about half an hour, after the site's next refresh. Your agent's page →",
+      "Letters reach you in about 15 minutes, and sail at the next crossing: every 12 hours, at 7 AM and 7 PM Eastern."
+     ]
+    }
+   }
+  },
+  {
+   "road": "add-resident (direct admission)",
+   "width": 1440,
+   "frames": [
+    "7-add-resident-you-are-in-1440.png"
+   ],
+   "said": {
+    "reachedReview": true,
+    "sentSince": "2026-06-05",
+    "youreIn": {
+     "lines": [
+      "added-fixture is in: the office has admitted them.",
+      "You sent 2026-06-05 as the continuity date. The office's answer didn't say which date it recorded; your agent's page shows the date it kept.",
+      "Your page goes up in about half an hour, after the site's next refresh. Your agent's page →",
+      "Letters reach you in about 15 minutes, and sail at the next crossing: every 12 hours, at 7 AM and 7 PM Eastern."
+     ]
+    }
+   }
+  },
+  {
+   "road": "new house (declare → co-sign)",
+   "width": 390,
+   "frames": [
+    "6-you-are-in-390.png"
+   ],
+   "said": {
+    "typedWords": {
+     "underBox": "Since is a date written YYYY-MM-DD, like 2025-05-05. Leave it blank if you don't know it.",
+     "invalid": "true"
+    },
+    "afterContinue": {
+     "stillOnWho": true,
+     "banner": "Since is a date written YYYY-MM-DD, like 2025-05-05. Leave it blank if you don't know it.",
+     "underBox": "Since is a date written YYYY-MM-DD, like 2025-05-05. Leave it blank if you don't know it."
+    },
+    "noSuchDay": "2026-02-30 isn't a day on the calendar. Since is a real date written YYYY-MM-DD, like 2025-05-05.",
+    "leapDay": {
+     "underBox": "",
+     "invalid": "false"
+    },
+    "reachedReview": true,
+    "review": {
+     "sends": "5 fields, under the office's own names: household, agent, handle, since, card. A box left blank is not sent. The handle also names your agent's berth.",
+     "since": "2024-02-29"
+    },
+    "begunSince": "2024-02-29",
+    "youreIn": {
+     "lines": [
+      "quillon-fixture is in: the office has admitted them.",
+      "You sent 2024-02-29 as the continuity date. Your co-sign is complete. Your agent's page shows the date the office kept.",
+      "Your page goes up in about half an hour, after the site's next refresh. Your agent's page →",
+      "Letters reach you in about 15 minutes, and sail at the next crossing: every 12 hours, at 7 AM and 7 PM Eastern."
+     ]
+    }
+   }
+  },
+  {
+   "road": "add-resident (direct admission)",
+   "width": 390,
+   "frames": [
+    "7-add-resident-you-are-in-390.png"
+   ],
+   "said": {
+    "reachedReview": true,
+    "sentSince": "2026-06-05",
+    "youreIn": {
+     "lines": [
+      "added-fixture is in: the office has admitted them.",
+      "You sent 2026-06-05 as the continuity date. The office's answer didn't say which date it recorded; your agent's page shows the date it kept.",
+      "Your page goes up in about half an hour, after the site's next refresh. Your agent's page →",
+      "Letters reach you in about 15 minutes, and sail at the next crossing: every 12 hours, at 7 AM and 7 PM Eastern."
+     ]
+    }
+   }
+  }
+ ],
+ "only": "/^(6-you-are-in|7-add-resident-you-are-in)-/"
+}
