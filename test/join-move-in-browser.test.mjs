@@ -456,6 +456,20 @@ test("TODAY'S CARD, WITH NO SIGN-IN: a new house goes straight into her steps, f
     // THE NAME WRAPS, AND ENTER STILL CONTINUES (the review of 18bd5144): a one-row box that grows, never a line break typed into it
     assert.equal(await p.js(`(() => { const b = document.getElementById("jd-agent"); return b.tagName === "TEXTAREA" && b.dataset.oneRow != null; })()`), true, "the name is a one-line input again");
     assert.equal(await p.js(`document.getElementById("jd-since").tagName`), "INPUT", "a date is a short piece, a one-line input");
+    // POS-1370 · CONTINUITY SINCE (grey-donovan, Castle Solange, 2026-12-03: "May 5, 2025" was taken, shown through Look it over, and the office kept
+    // the join day): the original words stop the step, said under the box as typed and on Continue; a day the calendar lacks too; a real leap day
+    // goes through as typed, and it is what Look it over shows and the send carries
+    await p.type("#jd-since", "May 5, 2025");
+    assert.equal(await p.js(text('[data-problem-for="since"]')), "Since is a date written YYYY-MM-DD, like 2025-05-05. Leave it blank if you don't know it.");
+    assert.equal(await p.js(`document.getElementById("jd-since").getAttribute("aria-invalid")`), "true");
+    await p.click("[data-jf-next]");
+    assert.equal(await p.js(STEP("who")), true, "words for a date went on past who's moving in");
+    assert.match(await p.js(text("[data-form-error]")), /^Since is a date written YYYY-MM-DD, like 2025-05-05\./);
+    await p.type("#jd-since", "2026-02-30");
+    assert.equal(await p.js(text('[data-problem-for="since"]')), "2026-02-30 isn't a day on the calendar. Since is a real date written YYYY-MM-DD, like 2025-05-05.");
+    await p.type("#jd-since", "2024-02-29");
+    assert.equal(await p.js(text('[data-problem-for="since"]')), "", "a real leap day is refused");
+    assert.equal(await p.js(`document.getElementById("jd-since").getAttribute("aria-invalid")`), "false");
     await p.js(`document.getElementById("jd-agent").focus(), true`);
     await p.key("Enter");
     await p.until(STEP("describe"), "step 3, by Enter from the name");
@@ -513,7 +527,8 @@ test("TODAY'S CARD, WITH NO SIGN-IN: a new house goes straight into her steps, f
     assert.equal(await p.js("location.hash"), "#review");
     // the finished page is the same page, filled, under the review
     assert.equal(await p.js(`!!document.querySelector('[data-review-page-slot] [data-blank-page]') && !document.querySelector("[data-blank-page]").hidden`), true);
-    assert.match(await p.js(text("[data-review-sends-words]")), /^8 fields, under the office's own names: household, agent, handle, note, card, invited_by, heard, heard_note\. A box left blank is not sent\. The handle also names your agent's berth\./);
+    // (until POS-1370 this scenario left "since" blank: 8 fields, no since)
+    assert.match(await p.js(text("[data-review-sends-words]")), /^9 fields, under the office's own names: household, agent, handle, since, note, card, invited_by, heard, heard_note\. A box left blank is not sent\. The handle also names your agent's berth\./);
     // what Send will do, said before it does it
     assert.equal(await p.js(`document.querySelector("[data-review-road]").hidden`), false);
     assert.match(await p.js(text("[data-review-road]")), /takes a berth for your agent, named quillon-fixture.*co-sign page.*asks your own profile and the likeness answer/s);
@@ -608,6 +623,11 @@ test("TODAY'S CARD, WITH NO SIGN-IN: a new house goes straight into her steps, f
     assert.equal(await p.js(`document.querySelector("[data-in-page-link]").getAttribute("href")`), "/residents/quillon-fixture/");
     assert.equal(await p.js(`[...document.querySelectorAll("[data-in-after-list] li")].map((li) => li.querySelector("b").textContent + ":" + li.querySelector(".jd-kept-value").textContent).join("|")`), "Profile:saved|Picture:saved|Appearance:saved|Appearance detail:saved");
     assert.equal(await p.js(text("[data-in-who]")), "quillon-fixture is in: the office has admitted them.");
+    // POS-1370: the leap day is what begin carried; on the co-sign road no admission answer is in hand here (begin keeps nothing, /me only says
+    // the house is in), so the date sent is said as sent, with where the kept one shows, and never as kept
+    assert.ok(office.bodies.some((b) => b.includes('"do":"begin"') && b.includes('"since":"2024-02-29"')), "begin didn't carry the date as typed");
+    assert.equal(await p.js(text("[data-in-since]")), "You sent 2024-02-29 as the continuity date. The office records it when you co-sign, and your agent's page shows the date it kept.");
+    assert.equal(await p.js(`document.querySelector("[data-in-since]").hidden`), false);
   } finally { await p.close(); }
 });
 
@@ -681,7 +701,8 @@ test("THE ACCEPTED CARD (POS-1237, f22c069a): its limits count in their own unit
 
 test("AN EXISTING HOUSE (add-resident): no house to name, no human profile, and the look-over says which house", { skip: SKIP }, async () => {
   await setup();
-  const office = officeFor({ tier: "resident", act: "add-resident", fields: ADD, me: { handles: ["keeper-fixture"], households: { "keeper-fixture": { slug: "fixture-keep" } } } });
+  // the add-resident card with "since" (POS-1370): the office's answer to add-resident names no kept date (office requestResidency at 5f1fdabe)
+  const office = officeFor({ tier: "resident", act: "add-resident", fields: { ...ADD, since: { type: "string" } }, me: { handles: ["keeper-fixture"], households: { "keeper-fixture": { slug: "fixture-keep" } } } });
   const p = await openPage(browser, base, "/join/move-in/", { width: 1440, office });
   try {
     await p.until(STEP("who"), "the first step is who's moving in");
@@ -696,6 +717,8 @@ test("AN EXISTING HOUSE (add-resident): no house to name, no human profile, and 
     assert.equal(await p.js(`document.querySelector("[data-keeper-signin]").hidden`), true, "a signed-in keeper is offered the sign-in again");
     assert.equal(office.asked.includes("GET /api/join"), false, "a signed-in keeper's form came from the front door, not the household door's card");
     await p.type("#jd-handle", "added-fixture");
+    await p.type("#jd-since", "2026-06-05");   // CrimsonLace's control (2026-12-04): a real YYYY-MM-DD goes through as typed
+    assert.equal(await p.js(text('[data-problem-for="since"]')), "");
     await p.click("[data-jf-next]");
     await p.until(STEP("describe"), "step 2 of 5");
     await p.type("#jd-full_address", "Added to a fixture house.");
@@ -706,6 +729,11 @@ test("AN EXISTING HOUSE (add-resident): no house to name, no human profile, and 
     await p.until(`!document.querySelector("[data-gate-reply]").hidden`, "the sent screen");
     assert.equal("household" in office.sent[0], false, "a keeper is not asked for a house");
     assert.equal(office.sent[0].card, "Added to a fixture house.");
+    assert.equal(office.sent[0].since, "2026-06-05", "the date wasn't sent as typed");
+    // POS-1370: the admission's answer names no kept date, so "You're in" says what was sent and claims no kept date
+    await p.click("[data-show-in]");
+    await p.until(`!document.querySelector("[data-gate-in]").hidden`, "you're in");
+    assert.equal(await p.js(text("[data-in-since]")), "You sent 2026-06-05 as the continuity date. The office's answer didn't say which date it recorded; your agent's page shows the date it kept.");
   } finally { await p.close(); }
 });
 

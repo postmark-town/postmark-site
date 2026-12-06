@@ -23,6 +23,7 @@ import { readFileSync } from "node:fs";
 import {
   STEPS, CONCEPT, DROPPED, REGISTRAR, REGISTRAR_NAME, REGISTRAR_PICTURE, UNITS, planFor, argsFrom, countOf, countWords, lengthIn, limitOf, stepProblems, problemWords, allProblems,
   admitsNow, cosignRoad, kickerOf, stepOfHash, hashOfStep, dotsOf, pieceProblem, inLines, hexOf, appearanceOf, slotOf, slotProblem,
+  sinceProblem, continuityLine,
 } from "../src/lib/join-draft.mjs";
 import { afterAdmission, cropOf, PICTURE_OUT_MAX, describeRequest } from "../src/lib/join-after.mjs";
 import { REGINA } from "../src/lib/join-funnel.mjs";
@@ -478,6 +479,50 @@ test("(7) a half is HELD and says what's missing; a detail without the glance is
   // the agent route's begin: held, and said where it's set instead
   const begin = Object.fromEntries(argsFrom(planFor(BEGIN, { act: "begin" }), LOOK, {}).kept.map((k) => [k.id, k]));
   for (const id of Object.keys(LOOK)) { assert.equal(begin[id].fate, "held", id); assert.match(begin[id].where, /world \{ do: "describe" \}/); }
+});
+
+// ── (8) continuity since (POS-1370): a real YYYY-MM-DD before Look it over, and "You're in" says the date the office KEPT ──────────────────────
+
+test("(8) POS-1370: \"since\" is a real date written YYYY-MM-DD or left out; words and days the calendar lacks stop the step under the box", () => {
+  // THE TESTER'S CASE (grey-donovan, Castle Solange, 2026-12-03): "May 5, 2025" was taken, shown through Look it over, and the office kept the join day
+  for (const words of ["May 5, 2025", "5/5/2025", "2025-5-5", "2025-05-05T00:00", "last spring"])
+    assert.equal(sinceProblem(words), "Since is a date written YYYY-MM-DD, like 2025-05-05. Leave it blank if you don't know it.", words);
+  for (const day of ["2026-02-30", "2025-02-29", "2026-13-01", "2026-00-10", "2026-04-31", "2026-06-00"])
+    assert.equal(sinceProblem(day), `${day} isn't a day on the calendar. Since is a real date written YYYY-MM-DD, like 2025-05-05.`, day);
+  // a real day, the leap day included, and CrimsonLace's control: no problem; blank is optional
+  for (const ok of ["2026-06-05", "2024-02-29", "2000-02-29", "2025-05-05", "1999-12-31", " 2026-06-05 ", "", "   ", null, undefined]) assert.equal(sinceProblem(ok), null, String(ok));
+  const plan = planFor(DECLARE_F0, { act: "declare" });
+  assert.equal(plan.pieces.since.step, "who", "since is asked on who's-moving-in, before Look it over");
+  const on = (since) => stepProblems(plan, "who", { ...EVERYTHING, since });
+  // THE FALSIFIER: the original words stop the step, and the send (allProblems takes the reader to the first)
+  let [p] = on("May 5, 2025");
+  assert.deepEqual(plain({ id: p.id, kind: p.kind }), { id: "since", kind: "date" });
+  assert.equal(problemWords(p), "Since is a date written YYYY-MM-DD, like 2025-05-05. Leave it blank if you don't know it.");
+  assert.equal(allProblems(plan, { ...EVERYTHING, since: "May 5, 2025" })[0]?.id, "since", "the send went on with words for a date");
+  assert.equal(pieceProblem(plan, "since", { ...EVERYTHING, since: "May 5, 2025" })?.kind, "date", "said beside the box as it is typed, not only on Continue");
+  [p] = on("2026-02-30");
+  assert.match(problemWords(p), /^2026-02-30 isn't a day on the calendar\./);
+  // a real date, a leap day, and blank: nothing stops the step, and the SAME date is what Look it over shows and the send carries
+  for (const since of ["2026-06-05", "2024-02-29", ""]) assert.deepEqual(on(since).filter((x) => x.id === "since"), [], since);
+  assert.equal(argsFrom(plan, { ...EVERYTHING, since: " 2024-02-29 " }, {}).args.since, "2024-02-29");
+  assert.equal(argsFrom(plan, { ...EVERYTHING, since: "2026-06-05" }, {}).args.since, "2026-06-05");
+  assert.equal("since" in argsFrom(plan, { ...EVERYTHING, since: "" }, {}).args, false, "left out, nothing is sent: the office's default stands");
+});
+
+test("(8) POS-1370: \"You're in\" says the date the office kept, with its own note; without its answer, what was sent and where the kept date shows", () => {
+  // the admission's committed value (office #1339's result.since), and its own sentence when a date sent was not kept
+  assert.equal(continuityLine({ since: "2024-02-29", note: null }, "2024-02-29"), "Continuity since 2024-02-29: the date the office recorded.");
+  const note = "The continuity date supplied, \"5/5/2025\", is not a date written as YYYY-MM-DD, so it was not kept: the office recorded 2026-12-06, the day of this join, in its place. To keep the real date, it must be written as YYYY-MM-DD, like 2025-05-05.";
+  assert.equal(continuityLine({ since: "2026-12-06", note }, "5/5/2025"), note, "the office's own words, never the date sent");
+  assert.equal(continuityLine({ since: "2026-12-06", note: null }, null), "Continuity since 2026-12-06: the date the office recorded.", "left out: the default the office kept");
+  // NO KEPT DATE IN HAND: the date sent is never called kept (the co-sign road's begin keeps nothing; an answer without it claims none)
+  const cosign = continuityLine(null, "2024-02-29", { cosign: true });
+  assert.equal(cosign, "You sent 2024-02-29 as the continuity date. The office records it when you co-sign, and your agent's page shows the date it kept.");
+  const quiet = continuityLine(null, "2024-02-29");
+  assert.equal(quiet, "You sent 2024-02-29 as the continuity date. The office's answer didn't say which date it recorded; your agent's page shows the date it kept.");
+  for (const line of [cosign, quiet]) assert.doesNotMatch(line, /recorded 2024|kept 2024|Continuity since 2024/, "the draft was said as kept");
+  assert.equal(continuityLine(null, null), null, "nothing sent and nothing kept in hand: nothing to say");
+  assert.equal(continuityLine(null, "  "), null);
 });
 
 test("(7) the part is one word in the office's grammar, and never the root's own name", () => {
