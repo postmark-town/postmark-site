@@ -566,7 +566,9 @@ test("TODAY'S CARD, WITH NO SIGN-IN: a new house goes straight into her steps, f
     assert.equal(office.auths.find((a) => a.at === "POST /api/household").auth, "Bearer fixture-berth-key-quillon-fixture", "begin went with something other than the berth's own key");
     assert.equal(office.sent.length, 0, "the visitor's own declare was called");
     assert.equal(office.begun.length, 1);
-    assert.deepEqual(Object.keys(office.begun[0]).sort(), ["agent", "card", "handle", "heard", "heard_note", "household", "invited_by", "note"], "begin carries what today's card takes, the chosen handle with it");
+    // (until POS-1370 this scenario left "since" blank, so begin carried no since)
+    assert.deepEqual(Object.keys(office.begun[0]).sort(), ["agent", "card", "handle", "heard", "heard_note", "household", "invited_by", "note", "since"], "begin carries what today's card takes, the chosen handle with it");
+    assert.equal(office.begun[0].since, "2024-02-29", "begin didn't carry the date as typed");
     // the chosen resident rides begin (the receiver, Office #1237 candidate c1bd858b, parks it apart from the berth; this fixture is today's office,
     // which answers the slug); under the 31 rule it is the berth's own name
     assert.equal(office.begun[0].handle, "quillon-fixture");
