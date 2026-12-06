@@ -1,0 +1,67 @@
+{
+ "tree": "/home/seat/trees-interfaces/pool/site-3",
+ "dist": "/home/seat/trees-interfaces/pool/site-3/dist-town",
+ "frames": [
+  {
+   "name": "1-bulletin-meeps-1440.png",
+   "path": "/bulletin/",
+   "width": 1440,
+   "found": true,
+   "roster": [
+    "The Meeps",
+    "the town's staff, 6 of them"
+   ]
+  },
+  {
+   "name": "1-quay-row-1440.png",
+   "path": "/meeps/",
+   "width": 1440,
+   "faces": [
+    "postmaster:sprite",
+    "illuminator:sprite",
+    "registrar:sprite",
+    "worldkeeper:monogram",
+    "architect:monogram",
+    "bugcatcher:sprite",
+    "meeplings:sprite"
+   ]
+  },
+  {
+   "name": "1-iris-panel-1440.png",
+   "path": "/meeps/#illuminator",
+   "width": 1440,
+   "panelImg": null
+  },
+  {
+   "name": "1-bulletin-meeps-390.png",
+   "path": "/bulletin/",
+   "width": 390,
+   "found": true,
+   "roster": [
+    "The Meeps",
+    "the town's staff, 6 of them"
+   ]
+  },
+  {
+   "name": "1-quay-row-390.png",
+   "path": "/meeps/",
+   "width": 390,
+   "faces": [
+    "postmaster:sprite",
+    "illuminator:sprite",
+    "registrar:sprite",
+    "worldkeeper:monogram",
+    "architect:monogram",
+    "bugcatcher:sprite",
+    "meeplings:sprite"
+   ]
+  },
+  {
+   "name": "1-iris-panel-390.png",
+   "path": "/meeps/#illuminator",
+   "width": 390,
+   "panelImg": null
+  }
+ ],
+ "previews": []
+}
