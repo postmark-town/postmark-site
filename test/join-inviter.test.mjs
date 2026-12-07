@@ -50,19 +50,31 @@ test("an exact handle gives that handle, and a picked row of a shared name gives
 });
 
 // Until 2026-12-07 this file asserted `ask("caelum").kind === "ambiguous"`. Truey's review of PR #571 (POS-1371) found that wrong: the invitation link
-// (POS-576) pre-fills the box with an exact handle, and a handle is unique and is what the office takes. Order: picked row, exact handle, shown name.
-test("an exact handle wins over a shared shown name: `caelum`, `wren` are handles even though Caelum and Wren are shared names", () => {
-  assert.deepEqual([ask("caelum").kind, ask("caelum").handle], ["resident", "caelum"], "the handle `caelum` is also a shared name; the handle wins");
+// (POS-576) pre-fills the box with an exact handle, and a handle is unique and is what the office takes. Order: picked row, handle typed EXACTLY
+// (case for case), shown name (folded), handle in other letters. The lead's call on #571: only the exact text wins, so a shown name typed by hand
+// is never silently credited to the one resident whose handle happens to spell it.
+test("a handle typed exactly wins over a shared shown name: `caelum`, `wren` are handles even though Caelum and Wren are shared names", () => {
+  assert.deepEqual([ask("caelum").kind, ask("caelum").handle], ["resident", "caelum"], "the handle `caelum` is also a shared name; typed exactly, the handle wins");
   assert.equal(ask("wren").handle, "wren");
   assert.equal(ask("wren-winter").handle, "wren-winter");
-  assert.equal(ask("@Wren").handle, "wren", "folded as the Households search folds it");
+  assert.equal(ask("  wren  ").handle, "wren", "the box's own padding is trimmed, nothing else is folded");
 });
 
-// The fold decides the typed-by-hand case: fold("Caelum") is "caelum", the handle's own folded spelling, so the handle wins there too. This pins it.
-test("a shown name typed by hand whose folded spelling IS a resident's handle gives that handle (\"Caelum\" is `caelum`); the picked row still names its own resident", () => {
-  assert.deepEqual([ask("Caelum").kind, ask("Caelum").handle], ["resident", "caelum"]);
-  assert.deepEqual([ask("WREN").kind, ask("WREN").handle], ["resident", "wren"]);
+test("a shown name typed by hand is NOT a handle match: \"Caelum\" and \"WREN\" are shared names, ambiguous, listing every handle including `caelum` and `wren`", () => {
+  const c = ask("Caelum");
+  assert.deepEqual([c.kind, c.handle], ["ambiguous", ""], "three residents carry the name; none is guessed");
+  assert.deepEqual(c.handles, ["caelum", "caelum-lumina", "caelum-reeves"]);
+  assert.equal(c.words, "There are three residents called Caelum: caelum, caelum-lumina and caelum-reeves. Pick one from the list.");
+  const w = ask("WREN");
+  assert.deepEqual([w.kind, w.handle, w.handles], ["ambiguous", "", ["wren", "wren-winter"]]);
+  assert.equal(ask("@Wren").kind, "ambiguous", "the @ and the case are dropped for a name, as the Households search does, and that makes it a name");
   assert.equal(ask("Caelum (caelum-lumina)").handle, "caelum-lumina", "a picked row of a shared name is still its own resident's");
+  assert.equal(ask("Caelum (caelum)").handle, "caelum", "and the picked row of the resident whose handle is the name is theirs");
+});
+
+test("a handle typed in other letters that no shown name takes still gives its one resident", () => {
+  assert.equal(ask("SEVEN-VERITY").handle, "seven-verity");
+  assert.equal(ask("PLAIN-HANDLE").handle, "plain-handle");
 });
 
 // What the invitation link does (move-in.astro: `inviteBox.value = invited`, `invited` a handle from recallInvite that is in the roll): the box holds a
@@ -114,7 +126,8 @@ test("what goes to the office: argsFrom gets the resolved handle as invited_by, 
   assert.deepEqual(sent("hh:lantern-row"), { invited_by: "hh:lantern-row" });
   assert.deepEqual(sent("Sven Verity"), {}, "an unknown name is not sent");
   assert.deepEqual(sent("Ada"), {}, "a shared name that is no handle is not sent");
-  assert.deepEqual(sent("Caelum"), { invited_by: "caelum" }, "a shared name that is also a handle is that handle");
+  assert.deepEqual(sent("Caelum"), {}, "a shared name is not sent, even when one of its residents' handle spells it");
+  assert.deepEqual(sent("caelum"), { invited_by: "caelum" }, "the handle typed exactly is sent");
   assert.deepEqual(sent(""), {});
   assert.deepEqual(argsFrom(plan, { invited_by: "Seven Verity" }, {}).args, { invited_by: "Seven Verity" }, "control: unresolved, argsFrom sends the typed words, which is the bug");
 });
