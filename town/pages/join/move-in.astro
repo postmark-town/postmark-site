@@ -250,7 +250,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
         <h2 class="jf-q">{stepOf("found").q}</h2>
         <div class="jd-sf" data-piece-field="invited_by">
           <label class="jd-sf-t" for="jd-invited_by">{C.invited_by.label}</label>
-          <input id="jd-invited_by" type="text" data-piece="invited_by" list="jd-inviters" placeholder={C.invited_by.placeholder} autocomplete="off" aria-describedby="jd-found-public jd-inviter-note" />
+          <input id="jd-invited_by" type="text" data-piece="invited_by" list="jd-inviters" placeholder={C.invited_by.placeholder} autocomplete="off" aria-describedby="jd-found-public" />
           <datalist id="jd-inviters">{INVITERS.map((o) => <option value={o.text}></option>)}</datalist>
           <p class="jd-sf-hint" id="jd-found-public" data-hint-for="invited_by">{C.invited_by.hint}</p>
           <p class="jd-sf-note" id="jd-inviter-note" data-inviter-note aria-live="polite"></p>
@@ -760,7 +760,12 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       if (box) box.setAttribute("aria-invalid", problem ? "true" : "false");
       fit(box);
       const text = (v[id] ?? "").trim();
-      if (id === "invited_by") { const note = $("[data-inviter-note]"); if (note) note.textContent = inviterOf(v).words; }
+      if (id === "invited_by") {
+        // the note is described by only while it says something, so an empty one is never read out as a second, blank description
+        const note = $("[data-inviter-note]"), words = inviterOf(v).words;
+        if (note) note.textContent = words;
+        box?.setAttribute("aria-describedby", words ? "jd-found-public jd-inviter-note" : "jd-found-public");
+      }
       if (id === "agent") show1("agent", text);
       else if (id === "household") fillHouseChip();
       else if (id === "color") {
