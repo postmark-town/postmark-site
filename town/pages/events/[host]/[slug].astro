@@ -649,6 +649,7 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
       // the sign-in loads as turns (event-host.mjs § hostLoader): each load first hides the section, closes the confirmation and forgets
       // the gate, and a /me or event read that lands after a later load is dropped, so a slow answer can't reopen the controls after a
       // sign-out; a write settles only for the sign-in that sent it (settleHostWrite)
+      const whenBox = hostBox.querySelector("[data-host-when]");
       const loader = hostLoader({
         built,
         readMe: async () => {
@@ -669,7 +670,6 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
         },
         onGate: (g, ev) => {
           gate = g; evNow = ev;
-          const whenBox = hostBox.querySelector("[data-host-when]");
           if (whenBox && !whenBox.value) whenBox.value = localInputValue(ev.starts);
           hostBox.hidden = !g.show;
           if (!g.show) return;
@@ -697,7 +697,8 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
           (r) => { if (r.kind === "recorded") tell.querySelector("[data-host-text]").value = ""; });
       });
 
-      // moving it instead of cancelling: the office's own amend, the same length at the same place; then the guests are told above
+      // moving it instead of cancelling: the office's own amend, the same length at the same place. The office tells the guests itself
+      // (office #1341), so the page prepares no note of its own and never touches the host's draft above
       hostBox.querySelector("[data-host-move-btn]")?.addEventListener("click", async () => {
         if (sending || !gate.open) return;
         const raw = hostBox.querySelector("[data-host-when]").value;
@@ -707,19 +708,9 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
         const times = shiftedTimes(evNow, when);
         const tok = getTok();
         if (!tokenIsFresh(tok)) { hostBox.hidden = true; return; }
-        sending = true;
-        paint({ kind: "pending", title: HOST_WORDS.moving(gate.handle) });
-        const r = await moveEvent({ base: officeBase(), token: tok.access_token, event: id, handle: gate.handle, times });
-        sending = false;
-        paint(r);
-        if (r.kind === "recorded") {
-          evNow = { ...evNow, ...times };
-          const said = hostBox.querySelector("[data-host-text]");
-          if (said) {
-            said.value = HOST_WORDS.movedNote(new Date(times.starts).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }));
-            said.focus();
-          }
-        }
+        paint({ kind: "pending", title: HOST_WORDS.moving(gate.handle) }, HOST_WORDS.moving);
+        await write(() => moveEvent({ base: officeBase(), token: tok.access_token, event: id, handle: gate.handle, times }),
+          (r) => { if (r.kind === "recorded") evNow = { ...evNow, ...times }; });
       });
 
       cancelBtn?.addEventListener("click", () => { confirmBox.hidden = false; cancelBtn.hidden = true; hostBox.querySelector("[data-host-no]")?.focus(); });

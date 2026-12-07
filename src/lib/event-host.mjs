@@ -31,11 +31,11 @@ export const HOST_WORDS = Object.freeze({
   tooLong: (n) => `At most ${ANNOUNCE_MAX} characters; this is ${n}.`,
   // moving it instead of cancelling (the office's own amend: `host` with `event:`), the same length at the same place
   move: "Or move it to another time",
-  moveHint: "Same place, same length; only the time moves. Guests aren't woken by a move, so tell them here once it's moved.",
+  // the office tells everyone who RSVPed when an event's time changes, as its own notice (Darko, 5 and 7 Dec; office #1341)
+  moveHint: "Same place, same length; only the time moves. The office tells everyone who RSVPed, so there's nothing more to send.",
   moveBtn: "Move it",
   moving: (h) => `asking the office to move this event as ${h}…`,
   moved: "moved",
-  movedNote: (when) => `Change of plans: we've moved to ${when}. Same place. Hope you can still come!`,
   badWhen: "Pick a date and time.",
   pastWhen: "That time has already passed. Pick one still to come.",
   sameWhen: "That's when it already starts.",
@@ -48,7 +48,7 @@ export const HOST_WORDS = Object.freeze({
   closed: { cancelled: "This event is cancelled.", ended: "This event has ended; an ended event is not cancelled." },
   // the coda under a cancellation's receipt: the office has it now; this page and the calendar say so on the site's next build
   rebuild: "The office has it now. This page and the calendar show the event as cancelled on the site's next build.",
-  rebuildMoved: "The office has it now. This page and the calendar show the new time on the site's next build.",
+  rebuildMoved: "The office has it now, and it tells your guests. This page and the calendar show the new time on the site's next build.",
   // the RSVP form's own line for a cancelled event (rsvp.mjs § rsvpGate), drawn in its place once the host has cancelled
   rsvpClosed: "Cancelled: there is nothing to RSVP to.",
   // an answer that never came, or came and could not be read: the act may or may not have landed, so nothing is taken as done, the
@@ -58,6 +58,7 @@ export const HOST_WORDS = Object.freeze({
   unsure: {
     cancel: "the office may or may not have cancelled it. Reload the page to see whether the event shows as cancelled before trying again.",
     announce: "your words may or may not have reached the guests. Reload the page and look under Announcements for your words (labelled From the host) before sending them again; they're kept here.",
+    move: "the office may or may not have moved it. Reload the page to see the event's time before trying again.",
   },
   // LANDED, NOT RECORDED (POS-1505; office events-store.mjs § stakeWindow): the cancellation's stake return landed in the town's ledger, and
   // the office's record of the event rolled back, so the event is NOT recorded as cancelled. Not done, not refused, not unknown: never
@@ -88,7 +89,7 @@ export function cancelBody({ event, handle }) {
 }
 
 /**
- * The office's answer as the page paints it, for one of the host's acts (`cancel`, `announce`): its receipt, or its refusal in its own
+ * The office's answer as the page paints it, for one of the host's acts (`cancel`, `announce`, `move`): its receipt, or its refusal in its own
  * words. Only a readable answer counts as done: no answer at all (unreachable), and an answer that came but could not be read (a body
  * that is not the office's JSON), are both `unsure`, said in the act's own words (Facet's read of #559). The latter holds WHATEVER the
  * status (Site584 FIX-1): a gateway's 502 or 504, or a proxy's page, may come after the office has acted, so it is never said as a refusal;
@@ -174,7 +175,7 @@ export function moveBody({ event, handle, times }) {
 /** Move it and read the answer, in the office's words. Never throws. */
 export async function moveEvent({ base, token, event, handle, times, fetchImpl = globalThis.fetch }) {
   const r = await sendAct({ base, door: "household", body: moveBody({ event, handle, times }), token, fetchImpl });
-  const out = cancelReceiptOf(r);
+  const out = receiptOf(r, "move");
   return out.kind === "recorded" ? { ...out, title: HOST_WORDS.moved, rebuild: HOST_WORDS.rebuildMoved } : out;
 }
 
