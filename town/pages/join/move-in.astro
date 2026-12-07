@@ -59,7 +59,12 @@ import { plateName } from "@/lib/houses.mjs";
 import residents from "@/data/postmark/residents.json";
 import householdsRead from "@/data/postmark/households-read.json";
 import { inviteRoll } from "@/lib/join-invite.mjs";
+import { inviterOptions } from "@/lib/join-inviter.mjs";
 const INVITE_ROLL = JSON.stringify([...inviteRoll({ households: registry, residents, live: householdsRead?.live === true })]);
+// WHO INVITED YOU (POS-1371): the box suggests residents as you type (a native datalist, as the mail composer's To box does), "Shown name (handle)";
+// with no live roll nothing can be checked, so the page says nothing about a name and sends it as typed
+const INVITERS = inviterOptions(residents);
+const INVITERS_LIVE = householdsRead?.live === true;
 import ConnectAgent from "@/components/ConnectAgent.astro";
 const houses = Object.fromEntries(Object.entries(registry.households ?? {}).map(([slug, row]: [string, any]) =>
   [slug, { name: plateName(row?.name, slug), provisional: row?.provisional === true }]));
@@ -132,7 +137,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     <!-- THE STEPS (CORE-188). Every step is here from the start and shown one at a time; the step lives in the URL hash (#step-N, #review), so the
          browser's Back walks them backwards and every answer stays in its box. Which pieces an act asks, and which it sends, is the office's card's
          (join-draft.mjs planFor); a piece the act does not take is still here, marked as kept for after joining. -->
-    <section class="act jf-act" data-gate-act data-houses={JSON.stringify(houses)} data-invite-roll={INVITE_ROLL} tabindex="-1" hidden>
+    <section class="act jf-act" data-gate-act data-houses={JSON.stringify(houses)} data-invite-roll={INVITE_ROLL} data-inviters-live={INVITERS_LIVE ? "1" : ""} data-inviters={JSON.stringify(INVITERS)} tabindex="-1" hidden>
       <div class="jd-top">
         <button type="button" class="jf-back" data-jf-back hidden>← Back</button>
         <div class="jf-dots" data-jf-dots aria-hidden="true"></div>
@@ -245,8 +250,10 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
         <h2 class="jf-q">{stepOf("found").q}</h2>
         <div class="jd-sf" data-piece-field="invited_by">
           <label class="jd-sf-t" for="jd-invited_by">{C.invited_by.label}</label>
-          <input id="jd-invited_by" type="text" data-piece="invited_by" placeholder={C.invited_by.placeholder} autocomplete="off" aria-describedby="jd-found-public" />
+          <input id="jd-invited_by" type="text" data-piece="invited_by" list="jd-inviters" placeholder={C.invited_by.placeholder} autocomplete="off" aria-describedby="jd-found-public jd-inviter-note" />
+          <datalist id="jd-inviters">{INVITERS.map((o) => <option value={o.text}></option>)}</datalist>
           <p class="jd-sf-hint" id="jd-found-public" data-hint-for="invited_by">{C.invited_by.hint}</p>
+          <p class="jd-sf-note" id="jd-inviter-note" data-inviter-note aria-live="polite"></p>
           <p class="jd-sf-count" data-count-for="invited_by" aria-live="polite"></p>
           <p class="jd-sf-problem" data-problem-for="invited_by" aria-live="polite"></p>
         </div>
@@ -425,6 +432,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       keepsHouse, fieldsForReader, houseOfMe, fieldsOfArrival,
     } from "@/lib/join-move-in.mjs";
     import { recallInvite } from "@/lib/join-invite.mjs";
+    import { resolveInviter, inviterReview, inviterSent } from "@/lib/join-inviter.mjs";
     import {
       STEPS, planFor, countOf, countWords, hexOf, stepProblems, problemWords, argsFrom, allProblems, pieceProblem,
       stepOfHash, hashOfStep, kickerOf, dotsOf, inLines, INVITE_HEARD, admitsNow, cosignRoad,
@@ -623,6 +631,13 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
 
     // ── the plan, on the page ────────────────────────────────────────────────
     const control = (id) => $(`[data-piece="${id}"]`);
+    // WHO INVITED YOU (POS-1371): what the box holds is said as a name; only a resolved handle is ever sent as `invited_by` (join-inviter.mjs)
+    const inviters = (() => { try { return JSON.parse(gateAct.dataset.inviters || "[]"); } catch { return []; } })();
+    const inviterKnown = (() => { try { return new Set(JSON.parse(gateAct.dataset.inviteRoll || "[]")); } catch { return new Set(); } })();
+    const inviterOpts = () => ({ known: inviterKnown, live: gateAct.dataset.invitersLive === "1" });
+    const inviterOf = (v) => resolveInviter(v.invited_by, inviters, inviterOpts());
+    /** The draft as the office is told it: `invited_by` becomes the resolved handle, or is left out. */
+    const sendValues = (v) => (plan.pieces.invited_by ? inviterSent(v, inviters, inviterOpts()) : v);
     function applyPlan() {
       for (const el of $$("[data-piece]")) {
         const id = el.dataset.piece;
@@ -745,6 +760,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       if (box) box.setAttribute("aria-invalid", problem ? "true" : "false");
       fit(box);
       const text = (v[id] ?? "").trim();
+      if (id === "invited_by") { const note = $("[data-inviter-note]"); if (note) note.textContent = inviterOf(v).words; }
       if (id === "agent") show1("agent", text);
       else if (id === "household") fillHouseChip();
       else if (id === "color") {
@@ -1051,12 +1067,12 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
         ...(P.household ? [["Household name", v.household]] : house ? [["Adding to", house.name]] : []),
       ]);
       rowsInto($("[data-review-found-list]"), [
-        ...(P.invited_by ? [["Who invited you?", v.invited_by, "public"]] : []),
+        ...(P.invited_by ? [["Who invited you?", inviterReview(inviterOf(v)), "public"]] : []),
         ...(P.heard ? [["Where you heard", control("heard")?.selectedOptions?.[0]?.value ? control("heard").selectedOptions[0].dataset.label ?? control("heard").selectedOptions[0].textContent : "", "private"]] : []),
         ...(P.heard_note ? [["Anything to add?", v.heard_note, "private"]] : []),
       ]);
       $("[data-review-found]").hidden = !(P.invited_by || P.heard || P.heard_note);
-      const { args, kept } = argsFrom(plan, v, media());
+      const { args, kept } = argsFrom(plan, sendValues(v), media());
       // on the co-sign road begin carries the handle too; the berth boards under the handle, or under a shorter name of its own (berthNameFor)
       const road = cosignRoad(act);
       const berthName = road ? berthNameFor(v.handle) : "";
@@ -1075,7 +1091,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       const v = values();
       const probs = allProblems(plan, v);
       if (probs.length) return refuse(probs[0]);
-      const { args, kept, writes } = argsFrom(plan, v, media());
+      const { args, kept, writes } = argsFrom(plan, sendValues(v), media());
       formError.hidden = true;
       // a new house's road rides its own berth, never the reader's sign-in, so it needs none
       if (cosignRoad(act)) return sendCosign(v, args, kept, writes);
@@ -1329,7 +1345,10 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     .jd-sf-count[data-over="1"], .jd-drawer :global(.profile-edit-count[data-over="1"]) { color: #f5b3a0; }
     /* a piece's problem, under it, as soon as it's wrong (the drawer's fields draw theirs through ResidentField: :global) */
     .jd-sf-problem, .jd-drawer :global(.profile-edit-problem) { margin: 0.3em 0 0; font-family: var(--pm-mono); font-size: 0.7rem; line-height: 1.45; color: #f5b3a0; }
-    .jd-sf-problem:empty, .jd-drawer :global(.profile-edit-problem:empty) { display: none; }
+    /* the plain words under the inviter box when what was typed is not a resident the town knows (POS-1371): a note, never a stopper */
+    .jd-sf-note { margin: 0.45em 0 0; font-size: 17px; line-height: 1.5; color: #f0d9a8; }
+    .jd-sf-note:empty { display: none; }
+    .jd-sf-problem:empty,.jd-drawer :global(.profile-edit-problem:empty) { display: none; }
     /* the last step in big words (UI-54): question-sized labels in the question's own face, big boxes, one short line each; this step only */
     .jd-found .jd-sf { margin-top: 1.6em; }
     .jd-found .jd-sf-t { font-family: inherit; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: normal; margin-bottom: 0.4em; }
