@@ -60,11 +60,16 @@ import residents from "@/data/postmark/residents.json";
 import householdsRead from "@/data/postmark/households-read.json";
 import { inviteRoll } from "@/lib/join-invite.mjs";
 import { inviterOptions } from "@/lib/join-inviter.mjs";
+import { publicFaces } from "@/lib/resident-mentions.mjs";
 const INVITE_ROLL = JSON.stringify([...inviteRoll({ households: registry, residents, live: householdsRead?.live === true })]);
 // WHO INVITED YOU (POS-1371): the box suggests residents as you type (a native datalist, as the mail composer's To box does), "Shown name (handle)";
-// with no live roll nothing can be checked, so the page says nothing about a name and sends it as typed
-const INVITERS = inviterOptions(residents);
-const INVITERS_LIVE = householdsRead?.live === true;
+// with no live roll (a kept registry snapshot) or no residents, nothing can be checked: the box offers no suggestions, the page says so beside the
+// box and on Look it over, and only a typed text that is itself a plausible handle is sent (join-inviter.mjs). The options and their faces travel
+// only when they will be used.
+const INVITERS_ON = householdsRead?.live === true && inviterOptions(residents).length > 0;
+const INVITERS = INVITERS_ON ? inviterOptions(residents) : [];
+// the resident's public face (name, colour, picture, initial) for the live half's mention on Look it over (resident-mentions.mjs § publicFaces)
+const INVITER_FACES = publicFaces(INVITERS.map((o) => o.handle));
 import ConnectAgent from "@/components/ConnectAgent.astro";
 const houses = Object.fromEntries(Object.entries(registry.households ?? {}).map(([slug, row]: [string, any]) =>
   [slug, { name: plateName(row?.name, slug), provisional: row?.provisional === true }]));
@@ -137,7 +142,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     <!-- THE STEPS (CORE-188). Every step is here from the start and shown one at a time; the step lives in the URL hash (#step-N, #review), so the
          browser's Back walks them backwards and every answer stays in its box. Which pieces an act asks, and which it sends, is the office's card's
          (join-draft.mjs planFor); a piece the act does not take is still here, marked as kept for after joining. -->
-    <section class="act jf-act" data-gate-act data-houses={JSON.stringify(houses)} data-invite-roll={INVITE_ROLL} data-inviters-live={INVITERS_LIVE ? "1" : ""} data-inviters={JSON.stringify(INVITERS)} tabindex="-1" hidden>
+    <section class="act jf-act" data-gate-act data-houses={JSON.stringify(houses)} data-invite-roll={INVITE_ROLL} data-inviters-live={INVITERS_ON ? "1" : ""} data-inviters={JSON.stringify(INVITERS)} data-inviter-faces={JSON.stringify(INVITER_FACES)} tabindex="-1" hidden>
       <div class="jd-top">
         <button type="button" class="jf-back" data-jf-back hidden>← Back</button>
         <div class="jf-dots" data-jf-dots aria-hidden="true"></div>
@@ -250,8 +255,8 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
         <h2 class="jf-q">{stepOf("found").q}</h2>
         <div class="jd-sf" data-piece-field="invited_by">
           <label class="jd-sf-t" for="jd-invited_by">{C.invited_by.label}</label>
-          <input id="jd-invited_by" type="text" data-piece="invited_by" list="jd-inviters" placeholder={C.invited_by.placeholder} autocomplete="off" aria-describedby="jd-found-public" />
-          <datalist id="jd-inviters">{INVITERS.map((o) => <option value={o.text}></option>)}</datalist>
+          <input id="jd-invited_by" type="text" data-piece="invited_by" list={INVITERS_ON ? "jd-inviters" : undefined} placeholder={C.invited_by.placeholder} autocomplete="off" aria-describedby="jd-found-public" />
+          {INVITERS_ON && <datalist id="jd-inviters">{INVITERS.map((o) => <option value={o.text}></option>)}</datalist>}
           <p class="jd-sf-hint" id="jd-found-public" data-hint-for="invited_by">{C.invited_by.hint}</p>
           <p class="jd-sf-note" id="jd-inviter-note" data-inviter-note aria-live="polite"></p>
           <p class="jd-sf-count" data-count-for="invited_by" aria-live="polite"></p>
@@ -432,7 +437,8 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       keepsHouse, fieldsForReader, houseOfMe, fieldsOfArrival,
     } from "@/lib/join-move-in.mjs";
     import { recallInvite } from "@/lib/join-invite.mjs";
-    import { resolveInviter, inviterReview, inviterSent } from "@/lib/join-inviter.mjs";
+    import { resolveInviter, inviterReview, inviterSent, inviterJudged, inviterMention } from "@/lib/join-inviter.mjs";
+    import { mentionNode } from "@/lib/resident-mention.mjs";
     import {
       STEPS, planFor, countOf, countWords, hexOf, stepProblems, problemWords, argsFrom, allProblems, pieceProblem,
       stepOfHash, hashOfStep, kickerOf, dotsOf, inLines, INVITE_HEARD, admitsNow, cosignRoad,
@@ -638,6 +644,12 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     const inviterOf = (v) => resolveInviter(v.invited_by, inviters, inviterOpts());
     /** The draft as the office is told it: `invited_by` becomes the resolved handle, or is left out. */
     const sendValues = (v) => (plan.pieces.invited_by ? inviterSent(v, inviters, inviterOpts()) : v);
+    /** The draft as the LIMITS judge it: `invited_by` is the handle the office will be given (64 at most), never the words in the box ("Name (handle)" can be longer). Every count, problem, Continue and Send reads this. */
+    const judged = (v) => (plan && plan.pieces.invited_by ? inviterJudged(v, inviters, inviterOpts()) : v);
+    // the resolved resident on Look it over wears the site's one mention (resident-mention.mjs § mentionNode): their public face from the build's
+    // roll, on the paper they sit on, and no link (the page must not leave the form), with the handle that is sent beside it in plain words
+    const inviterFaces = (() => { try { return JSON.parse(gateAct.dataset.inviterFaces || "{}"); } catch { return {}; } })();
+    const inviterWho = (res) => { const m = inviterMention(res, inviterFaces); return [mentionNode(document, m.model, m.opts), ` (${res.handle})`]; };
     function applyPlan() {
       for (const el of $$("[data-piece]")) {
         const id = el.dataset.piece;
@@ -743,17 +755,19 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     const stoppedFor = new Set();
     function paintPiece(id) {
       const v = values();
+      // what the limits judge: the inviter's handle, not the label in its box (POS-1371, Facet's read of #571)
+      const jv = judged(v);
       const p = plan && plan.pieces[id];
       // the live count, in the office's measure (code points)
       for (const el of $$(`[data-count-for="${id}"]`)) {
         const field = p ?? (id.startsWith("extra:") ? (() => { const x = plan.extra.find((e) => "extra:" + e.wire === id); return x ? { max: x.max } : null; })() : null);
         if (!field || (p && !p.counted)) { el.textContent = ""; continue; }
-        const c = countOf(field, v[id] ?? "");
+        const c = countOf(field, jv[id] ?? "");
         el.textContent = countWords(c);
         el.dataset.over = c.over ? "1" : "";
       }
       // THE PROBLEM BESIDE THE PIECE, AS SOON AS IT'S WRONG (Darko's lane brief, 2026-11-26: "not after Continue")
-      const problem = plan ? pieceProblem(plan, id, v, { missing: stoppedFor.has(id) }) : null;
+      const problem = plan ? pieceProblem(plan, id, jv, { missing: stoppedFor.has(id) }) : null;
       if (!problem) stoppedFor.delete(id);
       for (const el of $$(`[data-problem-for="${id}"]`)) el.textContent = problem ? problemWords(problem) : "";
       const box = boxOf(id);
@@ -994,7 +1008,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     function forward(skip) {
       const walked = [...plan.steps, "review"];
       if (!skip) {
-        const probs = stepProblems(plan, at, values());
+        const probs = stepProblems(plan, at, judged(values()));
         if (probs.length) return refuse(probs[0]);
       }
       go(returnTo ?? walked[walked.indexOf(at) + 1]);
@@ -1016,7 +1030,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     function refuse(p) {
       if (p.step && p.step !== at) go(p.step);
       // every piece this step stops on says so beside itself, not only the first
-      for (const q of stepProblems(plan, at, values())) { stoppedFor.add(q.id); paintPiece(q.id); }
+      for (const q of stepProblems(plan, at, judged(values()))) { stoppedFor.add(q.id); paintPiece(q.id); }
       showError(problemWords(p), null);
       const box = boxOf(p.id);
       if (box && typeof box.focus === "function") { box.focus({ preventScroll: true }); clearOfBubble(box, { centre: true }); }
@@ -1039,7 +1053,10 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
         const wrap = document.createElement("div");
         const dt = document.createElement("dt"); dt.textContent = k;
         if (tag) { const t = document.createElement("span"); t.className = "jd-tag" + (tag === "public" ? " is-public" : ""); t.textContent = tag; dt.append(" ", t); }
-        const dd = document.createElement("dd"); dd.textContent = v || "left blank"; if (!v) dd.className = "jd-blank";
+        const dd = document.createElement("dd");
+        // a row's value is words, or a list of nodes and words (the resolved inviter wears the site's one mention)
+        if (Array.isArray(v)) dd.append(...v); else dd.textContent = v || "left blank";
+        if (!v) dd.className = "jd-blank";
         wrap.append(dt, dd); host.appendChild(wrap);
       }
     }
@@ -1072,7 +1089,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
         ...(P.household ? [["Household name", v.household]] : house ? [["Adding to", house.name]] : []),
       ]);
       rowsInto($("[data-review-found-list]"), [
-        ...(P.invited_by ? [["Who invited you?", inviterReview(inviterOf(v)), "public"]] : []),
+        ...(P.invited_by ? [["Who invited you?", (() => { const r = inviterOf(v); return r.kind === "resident" ? inviterWho(r) : inviterReview(r); })(), "public"]] : []),
         ...(P.heard ? [["Where you heard", control("heard")?.selectedOptions?.[0]?.value ? control("heard").selectedOptions[0].dataset.label ?? control("heard").selectedOptions[0].textContent : "", "private"]] : []),
         ...(P.heard_note ? [["Anything to add?", v.heard_note, "private"]] : []),
       ]);
@@ -1094,7 +1111,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     submitBtn.addEventListener("click", async () => {
       if (sending || !plan || !act) return;
       const v = values();
-      const probs = allProblems(plan, v);
+      const probs = allProblems(plan, judged(v));
       if (probs.length) return refuse(probs[0]);
       const { args, kept, writes } = argsFrom(plan, sendValues(v), media());
       formError.hidden = true;

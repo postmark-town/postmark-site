@@ -12,6 +12,20 @@
 // a name the town knows.
 
 import { fold } from "./households-directory.mjs";
+import { INVITE_NAME } from "./join-invite.mjs";
+import { mentionModel } from "./resident-mention.mjs";
+
+// WITH NO LIVE ROLL (a build whose registry is a kept snapshot, or one with no residents) there is nothing to check a name against, and the box
+// offers no suggestions (move-in.astro), so no resident row can be picked and no shown name can be turned into a handle. Facet's read of PR #571:
+// the page must not send a LABEL ("Seven Verity (seven-verity)") as if it were a handle. So the one thing sent is a typed text that is, letter for
+// letter, a plausible handle (join-invite.mjs's grammar: what the invitation link pre-fills and what the box took before this PR); anything else
+// is not sent, and both ways the words say the name could not be checked.
+function uncheckedInviter(raw) {
+  if (INVITE_NAME.test(raw)) {
+    return { kind: "unchecked", handle: raw, words: "We can't check names right now, so this goes as typed. If it isn't a resident's handle, nobody will be thanked." };
+  }
+  return { kind: "unchecked", handle: "", words: "We can't check names right now, so what you typed isn't sent and nobody will be thanked. If you know their handle, type that, like moss." };
+}
 
 /**
  * The datalist's rows, one per resident: `{ handle, name, text }`. `text` is what the box holds once a row is picked, the shown name with the
@@ -37,12 +51,12 @@ const listOf = (items) => (items.length < 2 ? items.join("") : `${items.slice(0,
  * What the box holds, as the office will be told it.
  *
  * `options` is inviterOptions(); `known` holds names the page's roll knows that are not residents (a household's slug), which pass as typed;
- * `live` is false when this build's registry is a kept snapshot, so no roll: then nothing can be checked and the text goes as typed, as it did
- * before (the join works without a roll, join-invite.mjs).
+ * `live` is false when this build's registry is a kept snapshot, so no roll: then nothing can be checked (the join works without a roll,
+ * join-invite.mjs) and only a typed text that is itself a plausible handle goes, as it did before; `words` says the name was not checked.
  *
  * Answers `{ kind, handle, words }`:
  *   blank      nothing typed; handle "".
- *   unchecked  no live roll; handle is the typed text.
+ *   unchecked  no live roll or no residents; handle is the typed text when it is a plausible handle, else "" (nothing is sent); `words` says so.
  *   house      `hh:<slug>`, passed unchanged; the office takes it.
  *   known      a name in `known`, passed as typed.
  *   resident   resolved in this order: an option's exact text, then a handle typed exactly (case for case), then a shown name only one resident
@@ -56,7 +70,7 @@ export function resolveInviter(typed, options, { known = new Set(), live = true 
   if (!raw) return { kind: "blank", handle: "", words: "" };
   const q = fold(raw);
   if (/^hh:/.test(q)) return { kind: "house", handle: raw, words: "" };
-  if (!live || !options.length) return { kind: "unchecked", handle: raw, words: "" };
+  if (!live || !options.length) return uncheckedInviter(raw);
   const who = (o) => ({ kind: "resident", handle: o.handle, name: o.name, text: o.text, words: "" });
   // a picked row ("Shown name (handle)") names its resident outright
   const picked = options.find((o) => o.text.includes(" (") && fold(o.text) === q);
@@ -88,10 +102,32 @@ export function inviterSent(values, options, opts) {
   return { ...values, invited_by: resolveInviter(values?.invited_by, options, opts).handle };
 }
 
+/**
+ * The draft as the LIMITS judge it (the step's Continue, the live count and problem beside the box, Send): `invited_by` is what the office will be
+ * given, the resolved handle, never the words in the box. A picked row "Shown name (handle)" is longer than its handle, and the office's limit
+ * (INVITE_MAX, 64) is on the handle, so a 48-character name beside `lantern-keeper` (65 as a label, 14 as a handle) must pass. Text that resolves to
+ * no handle is not sent, but stays as typed here, so text longer than any name the office could take still says it is too long.
+ */
+export function inviterJudged(values, options, opts) {
+  const raw = values?.invited_by;
+  const handle = resolveInviter(raw, options, opts).handle;
+  return { ...values, invited_by: handle || raw };
+}
+
+/**
+ * The resolved resident on Look it over, as the site's one way of naming a resident (resident-mention.mjs; Facet's read of #571, CORE-178): the
+ * model from their PUBLIC face (`faces` is resident-mentions.mjs § publicFaces: name, colour, picture, initial), and the options it is drawn with,
+ * the letter paper it sits on and no link, because the page must not leave the form. The page draws it with `mentionNode(document, model, opts)`.
+ */
+export function inviterMention(res, faces) {
+  return { model: mentionModel({ handle: res.handle, face: faces?.[res.handle] ?? null }), opts: { surface: "paper", link: false } };
+}
+
 /** The words Look it over shows for the answer: the resolved resident, the handle as sent, or no inviter with the reason, never unknown words as if they will be credited. */
 export function inviterReview(res) {
   if (res.kind === "blank") return "";
   if (res.kind === "resident") return res.text;
+  if (res.kind === "unchecked" && res.handle) return `${res.handle}. ${res.words}`;
   if (res.handle) return res.handle;
   return `No inviter will be sent. ${res.words}`;
 }

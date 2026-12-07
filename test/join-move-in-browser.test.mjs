@@ -946,6 +946,7 @@ const FOUND_SAYS = `(() => {
     sideways: document.documentElement.scrollWidth > innerWidth + 1 };
 })()`;
 const THANKS = "We'll thank them on your house's public page.", TEAM = "Only the town team sees this.";
+const NOT_CHECKED = "We can't check names right now, so this goes as typed. If it isn't a resident's handle, nobody will be thanked.";
 const fewWords = (s, where) => {
   for (const old of ["OFFICE-LONG", "Public:", "Private", "operators", "weekly counts", "If an invite link", "resident's handle"]) assert.ok(!s.words.includes(old), `${where}: "${old}" is back on the step`);
   assert.equal(s.tags, 0, `${where}: a public/private badge is back`);
@@ -968,7 +969,9 @@ test("UI-54 · THE LAST STEP IN BIG WORDS: the office's long descriptions and a 
       assert.equal(s.her, "One last thing.", `${at}: her words`);
       assert.equal(await p.js(`document.querySelector('[data-step="found"] h2').textContent.trim()`), "How did you find us?");
       assert.deepEqual(s.labels, ["Who invited you?", "Where did you hear about us?", "Anything else?"], `${at}: the questions`);
-      assert.deepEqual([s.invited, s.heard, s.note], [THANKS, TEAM, TEAM], `${at}: each box's description, the line beside it`);
+      // (this build is the committed registry snapshot, `live: false`, so the restored invite is a name the page cannot check: its box says so
+      // beside itself, POS-1371; until 2026-12-07 the box said nothing)
+      assert.deepEqual([s.invited, s.heard, s.note], [`${THANKS} | ${NOT_CHECKED}`, TEAM, TEAM], `${at}: each box's description, the line beside it`);
       fewWords(s, at);
       // question-sized: 24px on a phone, 28px on a desktop; the follow-up a step down; the boxes' words 17px on a phone, 20px on a desktop
       assert.deepEqual(s.px, width < 600 ? [24, 24, 20, 17, 17, 17] : [28, 28, 22, 20, 20, 20], `${at}: the type`);

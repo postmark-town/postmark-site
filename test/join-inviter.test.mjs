@@ -9,8 +9,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { inviterOptions, resolveInviter, inviterReview, inviterSent } from "../src/lib/join-inviter.mjs";
-import { planFor, argsFrom } from "../src/lib/join-draft.mjs";
+import { inviterOptions, resolveInviter, inviterReview, inviterSent, inviterJudged, inviterMention } from "../src/lib/join-inviter.mjs";
+import { planFor, argsFrom, stepProblems, allProblems, pieceProblem, countOf } from "../src/lib/join-draft.mjs";
+import { mentionHtml, mentionModel } from "../src/lib/resident-mention.mjs";
 
 const res = (handle, agent) => ({ handle, address: { agent, household: "x" } });
 const RESIDENTS = [
@@ -108,14 +109,98 @@ test("a name no resident goes by gives NO handle, and says plainly that nobody w
   assert.equal(ask("seven").kind, "unknown", "part of a name is not a name: the suggestions are for finishing it");
 });
 
-test("hh:<slug> and a name the roll knows pass through unchanged, a blank is blank, and with no live roll the text goes as typed with nothing said", () => {
+test("hh:<slug> and a name the roll knows pass through unchanged, a blank is blank, and no residents is no roll", () => {
   assert.deepEqual([ask("hh:lantern-row").kind, ask("hh:lantern-row").handle], ["house", "hh:lantern-row"]);
   assert.equal(ask("hh:no-such-house").handle, "hh:no-such-house", "the office judges a household key; the page does not");
   assert.deepEqual([ask("lantern-row").kind, ask("lantern-row").handle], ["known", "lantern-row"]);
   assert.deepEqual(ask("   "), { kind: "blank", handle: "", words: "" });
-  const snap = ask("Seven Verity", { live: false });
-  assert.deepEqual([snap.kind, snap.handle, snap.words], ["unchecked", "Seven Verity", ""], "a kept snapshot has no roll: nothing is claimed about the name");
   assert.equal(resolveInviter("Seven Verity", [], { live: true }).kind, "unchecked", "no residents, no roll");
+});
+
+// Until 2026-12-07 this file asserted that `ask("Seven Verity", { live: false })` came back `unchecked` with handle "Seven Verity" and no words: with no
+// live roll the typed text went as typed. Facet's read of PR #571: with `live:false` the page still offered the datalist, so picking
+// "Seven Verity (seven-verity)" sent that whole LABEL, silently. Now an unchecked box sends a typed text only when it is itself a plausible handle.
+test("no live roll: the label of a row, and any name in words, is NOT sent, and the words say the name could not be checked; a plausible handle still goes", () => {
+  for (const typed of ["Seven Verity (seven-verity)", "Seven Verity", "seven verity", "Sven Verity"]) {
+    const r = ask(typed, { live: false });
+    assert.deepEqual([r.kind, r.handle], ["unchecked", ""], `${typed}: nothing is sent`);
+    assert.match(r.words, /^We can't check names right now, so what you typed isn't sent/, typed);
+    assert.match(inviterReview(r), /^No inviter will be sent\. We can't check names right now/, `${typed}: Look it over says so`);
+  }
+  for (const typed of ["seven-verity", "  wren  ", "moss"]) {
+    const r = ask(typed, { live: false });
+    assert.deepEqual([r.kind, r.handle], ["unchecked", typed.trim()], `${typed}: a plausible handle goes as typed (the old fallback)`);
+    assert.match(r.words, /^We can't check names right now, so this goes as typed/, typed);
+    assert.equal(inviterReview(r), `${typed.trim()}. ${r.words}`, `${typed}: Look it over says it was not checked`);
+  }
+  assert.equal(ask("Seven Verity", { live: false }).kind, "unchecked");
+  assert.equal(ask("@seven-verity", { live: false }).handle, "", "an @ is not part of a handle on the wire, and nothing can say it is one");
+  assert.deepEqual(ask("hh:lantern-row", { live: false }), { kind: "house", handle: "hh:lantern-row", words: "" }, "a household key is the office's to judge");
+  assert.deepEqual(ask("   ", { live: false }), { kind: "blank", handle: "", words: "" });
+  // and no residents is the same as no live roll: there is nothing to pick from
+  assert.deepEqual([resolveInviter("Seven Verity (seven-verity)", [], { live: true }).handle, resolveInviter("moss", [], { live: true }).handle], ["", "moss"]);
+});
+
+test("no live roll, what goes to the office: a picked label is not sent as invited_by, a plausible handle is", () => {
+  const plan = planFor({ invited_by: { type: "string", maxLength: 64 } }, { act: "add-resident" });
+  const sent = (typed) => argsFrom(plan, inviterSent({ invited_by: typed }, OPTIONS, { known: KNOWN, live: false }), {}).args;
+  assert.deepEqual(sent("Seven Verity (seven-verity)"), {}, "the label of a row is never an invited_by");
+  assert.deepEqual(sent("Seven Verity"), {});
+  assert.deepEqual(sent("seven-verity"), { invited_by: "seven-verity" });
+  assert.deepEqual(argsFrom(plan, { invited_by: "Seven Verity (seven-verity)" }, {}).args, { invited_by: "Seven Verity (seven-verity)" }, "control: unresolved, argsFrom sends the label, which is the bug");
+});
+
+// THE WIRE LIMIT IS ON THE HANDLE (Facet's read of #571, item 2). The office caps `invited_by` at 64 (arrival-invite.mjs INVITE_MAX). A picked row is
+// "Shown name (handle)", so a 48-character name beside `lantern-keeper` is 65 as a label and 14 as a handle: allowed, and it must pass every check.
+const LONG_NAME = "Thessaly Ormerod Vanterpool Wickersham Delacroix";
+test("a 48-character name plus `lantern-keeper`: 65 as a label, 14 as a handle, and it passes the step, the count and the final check", () => {
+  assert.equal([...LONG_NAME].length, 48, "the fixture is the 48-character name");
+  const opts = inviterOptions([res("lantern-keeper", LONG_NAME), ...RESIDENTS]);
+  const label = opts.find((o) => o.handle === "lantern-keeper").text;
+  assert.equal([...label].length, 65, "as a label it is over the office's 64");
+  const plan = planFor({ invited_by: { type: "string", maxLength: 64 } }, { act: "add-resident" });
+  assert.equal(plan.pieces.invited_by.max, 64);
+  const typed = { invited_by: label };
+  const judged = inviterJudged(typed, opts, { known: KNOWN });
+  assert.equal(judged.invited_by, "lantern-keeper", "the limits judge the handle");
+  // the three places the page asks, with the real validators (join-draft.mjs), over the box's label judged as the page judges it
+  assert.deepEqual(stepProblems(plan, "found", judged), [], "Continue on the step");
+  assert.deepEqual(allProblems(plan, judged), [], "Send's final check");
+  assert.equal(pieceProblem(plan, "invited_by", judged), null, "the problem beside the box as it is typed");
+  assert.deepEqual([countOf(plan.pieces.invited_by, judged.invited_by).count, countOf(plan.pieces.invited_by, judged.invited_by).over], [14, false]);
+  // controls: the raw label is the very value the old path validated, and it is refused; a name typed in words resolves too
+  assert.equal(stepProblems(plan, "found", typed)[0]?.kind, "over", "control: the label as typed is 65 and over, which is what blocked a valid pick");
+  assert.equal(inviterJudged({ invited_by: LONG_NAME }, opts, { known: KNOWN }).invited_by, "lantern-keeper", "the name typed in words resolves to the same handle");
+  assert.deepEqual(argsFrom(plan, inviterSent(typed, opts, { known: KNOWN }), {}).args, { invited_by: "lantern-keeper" }, "and the handle is what is sent");
+});
+
+test("text that is no resident stays as typed for the limits, so an over-long box still says it is too long", () => {
+  const plan = planFor({ invited_by: { type: "string", maxLength: 64 } }, { act: "add-resident" });
+  const long = "x".repeat(65);
+  const judged = inviterJudged({ invited_by: long }, OPTIONS, { known: KNOWN });
+  assert.equal(judged.invited_by, long);
+  assert.equal(stepProblems(plan, "found", judged)[0]?.kind, "over");
+  assert.equal(inviterJudged({ invited_by: "" }, OPTIONS).invited_by, "", "blank stays blank");
+  assert.equal(inviterJudged({ invited_by: "Seven Verity" }, OPTIONS).invited_by, "seven-verity");
+  assert.deepEqual(inviterJudged({ other: "x" }, OPTIONS), { other: "x", invited_by: undefined }, "the other pieces ride along untouched");
+});
+
+// THE SHARED NAME FORM (Facet's read, item 3; CORE-178: "every implementation of like residents being mentioned across the site looks the same").
+test("Look it over names the resolved resident with the site's one mention: their public face on the paper, no link; one the roll does not know is plain", () => {
+  const faces = { "seven-verity": { name: "Seven Verity", accent: "#2d6a4f", avatar: "/media/seven.png", monogram: "S" } };
+  const { model, opts } = inviterMention({ kind: "resident", handle: "seven-verity" }, faces);
+  assert.equal(model.kind, "resident");
+  const html = mentionHtml(model, opts);
+  assert.match(html, /class="rm on-paper"/, "the paper surface");
+  assert.match(html, /data-rm="seven-verity"/);
+  assert.match(html, /<span class="rm-face" aria-hidden="true"><img src="\/media\/seven\.png"/, "their picture");
+  assert.match(html, /<span class="rm-name">Seven Verity<\/span>/);
+  assert.match(html, /--rm-c: #2d6a4f/, "their favourite colour");
+  assert.doesNotMatch(html, /href=|<a /, "no link: the page must not leave the form");
+  assert.equal(html, mentionHtml(mentionModel({ handle: "seven-verity", face: faces["seven-verity"] }), { surface: "paper", link: false }), "it is the shared model and form, not a copy");
+  // a handle with no face in the roll is only a word, never an invented colour or picture
+  assert.equal(inviterMention({ kind: "resident", handle: "wick" }, faces).model.kind, "text");
+  assert.equal(inviterMention({ kind: "resident", handle: "wick" }, null).model.kind, "text");
 });
 
 test("what goes to the office: argsFrom gets the resolved handle as invited_by, and no invited_by at all for a name it could not resolve", () => {
@@ -134,11 +219,23 @@ test("what goes to the office: argsFrom gets the resolved handle as invited_by, 
 
 // A TEXT PIN, the weakest instrument (WIRING-AND-PINS): it sees only that the page's two sends go through the resolver and the box carries the
 // datalist. The behaviour is the tests above; the picture of the page is in the PR.
-test("the page wires it: both sends and the review read the resolver, the box carries the datalist", () => {
+test("the page wires it: both sends and the review read the resolver, every limit reads the judged draft, the datalist is offered only with a live roll", () => {
   const page = readFileSync(new URL("../town/pages/join/move-in.astro", import.meta.url), "utf8");
   assert.equal((page.match(/argsFrom\(plan, sendValues\(v\), media\(\)\)/g) ?? []).length, 2, "the review's words and the send both use the resolved draft");
   assert.doesNotMatch(page, /argsFrom\(plan, v, media\(\)\)/, "no send reads the raw words");
-  assert.match(page, /data-piece="invited_by" list="jd-inviters"/);
-  assert.match(page, /<datalist id="jd-inviters">/);
-  assert.match(page, /inviterReview\(inviterOf\(v\)\)/, "Look it over shows the resolved resident");
+  // no live roll, no suggestions: the box's `list` and the datalist both wait on INVITERS_ON, which needs the live flag AND residents
+  assert.match(page, /data-piece="invited_by" list=\{INVITERS_ON \? "jd-inviters" : undefined\}/);
+  assert.match(page, /\{INVITERS_ON && <datalist id="jd-inviters">/);
+  assert.match(page, /const INVITERS_ON = householdsRead\?\.live === true && inviterOptions\(residents\)\.length > 0;/);
+  assert.match(page, /data-inviters-live=\{INVITERS_ON \? "1" : ""\}/);
+  // Look it over: the resolved resident is the shared mention, the rest of the answers stay words
+  assert.match(page, /r\.kind === "resident" \? inviterWho\(r\) : inviterReview\(r\)/);
+  assert.match(page, /mentionNode\(document, m\.model, m\.opts\)/);
+  // every place the validators run reads the judged draft (the handle), never the box's words: count, problem beside it, Continue, Refuse, Send
+  assert.doesNotMatch(page, /stepProblems\(plan, at, values\(\)\)/, "Continue and the refusal never read the box's words");
+  assert.doesNotMatch(page, /allProblems\(plan, v\)/, "Send's check never reads the box's words");
+  assert.equal((page.match(/stepProblems\(plan, at, judged\(values\(\)\)\)/g) ?? []).length, 2, "Continue and the refusal judge the handle");
+  assert.equal((page.match(/allProblems\(plan, judged\(v\)\)/g) ?? []).length, 1, "Send judges the handle");
+  assert.match(page, /pieceProblem\(plan, id, jv,/);
+  assert.match(page, /countOf\(field, jv\[id\] \?\? ""\)/);
 });
