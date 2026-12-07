@@ -45,8 +45,9 @@ const listOf = (items) => (items.length < 2 ? items.join("") : `${items.slice(0,
  *   unchecked  no live roll; handle is the typed text.
  *   house      `hh:<slug>`, passed unchanged; the office takes it.
  *   known      a name in `known`, passed as typed.
- *   resident   an option's exact text, an exact handle, or a shown name only one resident has; handle is theirs, `name` and `text` say who.
- *   ambiguous  a shown name several residents have; no handle, `handles` lists them, `words` asks for a pick.
+ *   resident   resolved in this order: an option's exact text, then an exact handle, then a shown name only one resident has; handle is theirs,
+ *              `name` and `text` say who.
+ *   ambiguous  a shown name several residents have and that is no resident's handle; no handle, `handles` lists them, `words` asks for a pick.
  *   unknown    no resident goes by it; no handle, `words` says so.
  */
 export function resolveInviter(typed, options, { known = new Set(), live = true } = {}) {
@@ -59,9 +60,14 @@ export function resolveInviter(typed, options, { known = new Set(), live = true 
   // a picked row ("Shown name (handle)") names its resident outright
   const picked = options.find((o) => o.text.includes(" (") && fold(o.text) === q);
   if (picked) return who(picked);
-  // otherwise the words are a handle or a shown name; one resident they all point at is theirs, several is a pick the reader must make (a handle
-  // typed that is also a shared name, `caelum`, counts: the page cannot tell which of the three was meant)
-  const named = options.filter((o) => fold(o.name) === q || fold(o.handle) === q);
+  // then an exact handle: a handle is unique and is what the office takes, so it wins over a shown name even when the handle is also a shared
+  // name (`caelum`, `orion`, `wren`). The invitation link pre-fills the box with exactly such a handle (move-in.astro, POS-576); Truey's review
+  // of PR #571 found that calling it ambiguous dropped the inviter's credit. The match is on the folded text, so "Caelum" typed by hand lands on
+  // the handle `caelum` too: its folded spelling is that handle.
+  const byHandle = options.find((o) => fold(o.handle) === q);
+  if (byHandle) return who(byHandle);
+  // last, a shown name: one resident has it and it is theirs, several is a pick the reader must make
+  const named = options.filter((o) => fold(o.name) === q);
   if (named.length === 1) return who(named[0]);
   if (named.length > 1) {
     const handles = named.map((o) => o.handle);
