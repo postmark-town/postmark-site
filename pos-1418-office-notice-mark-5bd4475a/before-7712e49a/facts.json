@@ -1,0 +1,250 @@
+{
+ "dist": "/home/seat/trees-interfaces/pool/site-3/node_modules/.core82-event-test-Q9qqM2/dist",
+ "code": "7712e49a0b8c7f1c2495366be42440cb7a3be5d1",
+ "frames": [
+  {
+   "name": "1-mixed-baked-live-read-fails-1440.png",
+   "path": "/events/lanternkeeper-test/lantern-walk-test/",
+   "width": 1440,
+   "asked": [
+    "/api/calendar/lanternkeeper-test/lantern-walk-test",
+    "/api/calendar/lanternkeeper-test/lantern-walk-test"
+   ],
+   "seen": {
+    "heading": "From the host",
+    "aria": "Announcements from the host",
+    "none": false,
+    "rows": [
+     {
+      "source": null,
+      "from": null,
+      "text": "Last loop of the harbour (invented)."
+     },
+     {
+      "source": null,
+      "from": null,
+      "text": "The office: “Lantern walk (invented)” now starts at 20:30 UTC, moved from 20:00."
+     },
+     {
+      "source": null,
+      "from": null,
+      "text": "Lanterns are lit at the quay (invented)."
+     }
+    ]
+   }
+  },
+  {
+   "name": "2-mixed-live-refresh-1440.png",
+   "path": "/events/lanternkeeper-test/lantern-walk-test/",
+   "width": 1440,
+   "asked": [
+    "/api/calendar/lanternkeeper-test/lantern-walk-test",
+    "/api/calendar/lanternkeeper-test/lantern-walk-test"
+   ],
+   "seen": {
+    "heading": "From the host",
+    "aria": "Announcements from the host",
+    "none": false,
+    "rows": [
+     {
+      "source": null,
+      "from": null,
+      "text": "The office: “Lantern walk (invented)” now ends at 22:00 UTC, moved from 21:30."
+     },
+     {
+      "source": null,
+      "from": null,
+      "text": "Last loop of the harbour (invented)."
+     },
+     {
+      "source": null,
+      "from": null,
+      "text": "The office: “Lantern walk (invented)” now starts at 20:30 UTC, moved from 20:00."
+     },
+     {
+      "source": null,
+      "from": null,
+      "text": "Lanterns are lit at the quay (invented)."
+     }
+    ]
+   }
+  },
+  {
+   "name": "3-office-only-1440.png",
+   "path": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "asked": [
+    "/api/calendar/readerkeeper-test/reading-by-the-lamp-test",
+    "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+   ],
+   "seen": {
+    "heading": "From the host",
+    "aria": "Announcements from the host",
+    "none": false,
+    "rows": [
+     {
+      "source": null,
+      "from": null,
+      "text": "The office: “Reading by the lamp (invented)” now ends at 22:00 UTC, moved from 21:00."
+     }
+    ]
+   }
+  },
+  {
+   "name": "4-host-only-1440.png",
+   "path": "/events/sorbetkeeper-test/sorbet-night-test/",
+   "width": 1440,
+   "asked": [
+    "/api/calendar/sorbetkeeper-test/sorbet-night-test"
+   ],
+   "seen": {
+    "heading": "From the host",
+    "aria": "Announcements from the host",
+    "none": false,
+    "rows": [
+     {
+      "source": null,
+      "from": null,
+      "text": "Bring a spoon (invented)."
+     }
+    ]
+   }
+  },
+  {
+   "name": "5-empty-1440.png",
+   "path": "/events/supperkeeper-test/harvest-supper-test/",
+   "width": 1440,
+   "asked": [
+    "/api/calendar/supperkeeper-test/harvest-supper-test"
+   ],
+   "seen": {
+    "heading": "From the host",
+    "aria": "Announcements from the host",
+    "none": true,
+    "rows": []
+   }
+  },
+  {
+   "name": "1-mixed-baked-live-read-fails-390.png",
+   "path": "/events/lanternkeeper-test/lantern-walk-test/",
+   "width": 390,
+   "asked": [
+    "/api/calendar/lanternkeeper-test/lantern-walk-test",
+    "/api/calendar/lanternkeeper-test/lantern-walk-test"
+   ],
+   "seen": {
+    "heading": "From the host",
+    "aria": "Announcements from the host",
+    "none": false,
+    "rows": [
+     {
+      "source": null,
+      "from": null,
+      "text": "Last loop of the harbour (invented)."
+     },
+     {
+      "source": null,
+      "from": null,
+      "text": "The office: “Lantern walk (invented)” now starts at 20:30 UTC, moved from 20:00."
+     },
+     {
+      "source": null,
+      "from": null,
+      "text": "Lanterns are lit at the quay (invented)."
+     }
+    ]
+   }
+  },
+  {
+   "name": "2-mixed-live-refresh-390.png",
+   "path": "/events/lanternkeeper-test/lantern-walk-test/",
+   "width": 390,
+   "asked": [
+    "/api/calendar/lanternkeeper-test/lantern-walk-test",
+    "/api/calendar/lanternkeeper-test/lantern-walk-test"
+   ],
+   "seen": {
+    "heading": "From the host",
+    "aria": "Announcements from the host",
+    "none": false,
+    "rows": [
+     {
+      "source": null,
+      "from": null,
+      "text": "The office: “Lantern walk (invented)” now ends at 22:00 UTC, moved from 21:30."
+     },
+     {
+      "source": null,
+      "from": null,
+      "text": "Last loop of the harbour (invented)."
+     },
+     {
+      "source": null,
+      "from": null,
+      "text": "The office: “Lantern walk (invented)” now starts at 20:30 UTC, moved from 20:00."
+     },
+     {
+      "source": null,
+      "from": null,
+      "text": "Lanterns are lit at the quay (invented)."
+     }
+    ]
+   }
+  },
+  {
+   "name": "3-office-only-390.png",
+   "path": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "asked": [
+    "/api/calendar/readerkeeper-test/reading-by-the-lamp-test",
+    "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+   ],
+   "seen": {
+    "heading": "From the host",
+    "aria": "Announcements from the host",
+    "none": false,
+    "rows": [
+     {
+      "source": null,
+      "from": null,
+      "text": "The office: “Reading by the lamp (invented)” now ends at 22:00 UTC, moved from 21:00."
+     }
+    ]
+   }
+  },
+  {
+   "name": "4-host-only-390.png",
+   "path": "/events/sorbetkeeper-test/sorbet-night-test/",
+   "width": 390,
+   "asked": [
+    "/api/calendar/sorbetkeeper-test/sorbet-night-test"
+   ],
+   "seen": {
+    "heading": "From the host",
+    "aria": "Announcements from the host",
+    "none": false,
+    "rows": [
+     {
+      "source": null,
+      "from": null,
+      "text": "Bring a spoon (invented)."
+     }
+    ]
+   }
+  },
+  {
+   "name": "5-empty-390.png",
+   "path": "/events/supperkeeper-test/harvest-supper-test/",
+   "width": 390,
+   "asked": [
+    "/api/calendar/supperkeeper-test/harvest-supper-test"
+   ],
+   "seen": {
+    "heading": "From the host",
+    "aria": "Announcements from the host",
+    "none": true,
+    "rows": []
+   }
+  }
+ ]
+}
