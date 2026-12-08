@@ -22,7 +22,7 @@ import { mentionModel } from "./resident-mention.mjs";
 // is not sent, and both ways the words say the name could not be checked.
 function uncheckedInviter(raw) {
   if (INVITE_NAME.test(raw)) {
-    return { kind: "unchecked", handle: raw, words: "We can't check names right now, so this goes as typed. If it isn't a resident's handle, nobody will be thanked." };
+    return { kind: "unchecked", handle: raw, words: "We can't check names right now, so this goes as typed. If that isn't their handle, nobody will be thanked." };
   }
   return { kind: "unchecked", handle: "", words: "We can't check names right now, so what you typed isn't sent and nobody will be thanked. If you know their handle, type that, like moss." };
 }

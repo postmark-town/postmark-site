@@ -946,7 +946,7 @@ const FOUND_SAYS = `(() => {
     sideways: document.documentElement.scrollWidth > innerWidth + 1 };
 })()`;
 const THANKS = "We'll thank them on your house's public page.", TEAM = "Only the town team sees this.";
-const NOT_CHECKED = "We can't check names right now, so this goes as typed. If it isn't a resident's handle, nobody will be thanked.";
+const NOT_CHECKED = "We can't check names right now, so this goes as typed. If that isn't their handle, nobody will be thanked.";
 const fewWords = (s, where) => {
   for (const old of ["OFFICE-LONG", "Public:", "Private", "operators", "weekly counts", "If an invite link", "resident's handle"]) assert.ok(!s.words.includes(old), `${where}: "${old}" is back on the step`);
   assert.equal(s.tags, 0, `${where}: a public/private badge is back`);
