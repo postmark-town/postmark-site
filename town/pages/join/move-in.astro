@@ -402,6 +402,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
         <li data-in-letters></li>
       </ul>
       <p class="jd-in-from" data-in-from hidden>In the office's own words.</p>
+      <p class="jd-in-invite" data-in-invite role="status" hidden></p>
       <section class="jd-review-sec" data-in-after hidden>
         <h3>Saved after the office let them in</h3>
         <p class="jd-review-note">Each part was saved on its own, after the join. One that didn't save leaves the join as it is.</p>
@@ -444,7 +445,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       stepOfHash, hashOfStep, kickerOf, dotsOf, inLines, INVITE_HEARD, admitsNow, cosignRoad,
     } from "@/lib/join-draft.mjs";
     import { afterAdmission, cropOf } from "@/lib/join-after.mjs";
-    import { boardRequest, berthOf, boardRefusal, beginBody, berthToken, cosignOf, admittedBy, residentOf, residentWords, berthSlugFor, actAnswer } from "@/lib/join-berth.mjs";
+    import { boardRequest, berthOf, boardRefusal, beginBody, berthToken, cosignOf, admittedBy, inviteLineOf, residentOf, residentWords, berthSlugFor, actAnswer } from "@/lib/join-berth.mjs";
     import { sendAct } from "@/lib/office-write.mjs";
     import { fileProblem } from "@/lib/sheet-upload.mjs";
 
@@ -1223,7 +1224,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       put("[data-cosign-status]", "The office has your co-sign. Setting what the join didn't carry…");
       // the finishing writes, and "You're in", go to the ADMITTED resident, never the berth's temporary slug
       sentWrites = await finishAfter(cosign.resident, berthToken(berth), cosign.writes);
-      paintIn({}, { ...cosign.v, handle: cosign.resident });
+      paintIn({}, { ...cosign.v, handle: cosign.resident }, inviteLineOf(me));
       only(gateIn);
       window.scrollTo({ top: 0 });
     }
@@ -1258,7 +1259,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       only(gateReply);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    function paintIn(said, v) {
+    function paintIn(said, v, invite = "") {
       // the house is in whatever the finishing writes did; she says so, and says plainly when one of them didn't save
       const missed = (sentWrites || []).some((r) => !r.ok);
       regAt("in", missed ? "inPartly" : "in");
@@ -1270,6 +1271,9 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       if (lines.pageHref) { link.href = lines.pageHref; link.hidden = false; }
       put("[data-in-letters]", lines.letters);
       $("[data-in-from]").hidden = !lines.fromOffice;
+      // the office's own sentence on the inviter (POS-1433), plain text, only when it sent one
+      put("[data-in-invite]", invite);
+      $("[data-in-invite]").hidden = !invite;
       // what this page set after the admission, part by part, in what actually happened; then what was never sent
       const NAMES = { profile: "Profile", picture: "Picture", sheet: "Reference sheet", appearance: "Appearance", detail: "Appearance detail", after: "The rest" };
       const done = (sentWrites || []).map((r) => ({ label: NAMES[r.id] || r.id, value: r.ok ? "saved" : "not saved", where: r.words }));
@@ -1467,6 +1471,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     .jd-in-lines { margin: 0.6em 0 0; padding-left: 1.1em; display: grid; gap: 0.6em; }
     .jd-in-lines li { color: var(--pm-ink); line-height: 1.55; }
     .jd-in-from { font-size: 0.82rem; color: var(--pm-ink-soft) !important; }
+    .jd-in-invite { margin: 0.8em 0 0; color: var(--pm-ink); line-height: 1.55; }
     .jd-in .jd-review-sec { margin-top: 1.4em; }
 
     /* the one error slot, in her bubble, on her paper: the paper's own inks */

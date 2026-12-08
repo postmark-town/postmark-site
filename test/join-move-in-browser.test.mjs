@@ -179,7 +179,8 @@ function officeFor({ tier = "visitor", act = "declare", fields = TODAY, me = { h
     const slug = Object.keys(o.berths).find((s) => auth === `Bearer ${o.berths[s]}`);
     if (!slug) return o.me;
     const resident = o.chosen[slug] ?? slug;   // the co-sign declares the chosen handle on the receiver, the slug before it
-    return o.cosigned ? { handles: [resident], household: "fixture-house", households: { [resident]: { slug: "fixture-house" } } } : { berth: slug, handles: [] };
+    // POS-1433: once co-signed, the berth key's /me may carry `invite`, the office's own sentence on the inviter (a string, or null); `o.invite` unset is an older office, whose /me has no such key
+    return o.cosigned ? { handles: [resident], household: "fixture-house", households: { [resident]: { slug: "fixture-house" } }, ...("invite" in o ? { invite: o.invite } : {}) } : { berth: slug, handles: [] };
   };
   o.answer = (msg) => {
     if (msg.method === "initialize") return { jsonrpc: "2.0", id: msg.id, result: { protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "fixture-office", version: "0" } } };
@@ -678,6 +679,46 @@ test("THE ACCEPTED CARD (POS-1237, f22c069a): its limits count in their own unit
     assert.equal(await p.js(text("[data-in-who]")), `${forty} is in: the office has admitted them.`);
   } finally { await p.close(); }
 });
+
+// POS-1371 / POS-1433: the final page says the office's own one-sentence inviter outcome, from the berth key's /me, as plain text, never rewritten;
+// when the office sends none (null: no inviter or an older row; no key: an older office) the page is exactly as it was, with no claim and no placeholder
+const INVITE_CASES = [
+  { name: "Not recorded", set: true, invite: "Not recorded: the name you gave isn't a resident the town knows. Your join is unaffected." },
+  { name: "Recorded publicly", set: true, invite: "Recorded publicly: invited by alden-glynn-kitts." },
+  { name: "null", set: true, invite: null },
+  { name: "key absent (an older office)", set: false },
+];
+for (const c of INVITE_CASES) {
+  test(`THE FINAL PAGE'S INVITER LINE (POS-1371): /me's invite is ${c.name}`, { skip: SKIP }, async () => {
+    await setup();
+    const office = officeFor({ fields: NEXT });
+    if (c.set) office.invite = c.invite;
+    const p = await openPage(browser, base, "/join/move-in/", { width: 1440, office });
+    try {
+      await p.until(STEP("household"), "step 1");
+      await p.type("#jd-household", "Fixture Three");
+      await p.click("[data-jf-next]");
+      await p.until(STEP("who"), "step 2");
+      await p.type("#jd-handle", "fixture-three");
+      await p.click("[data-jf-next]");
+      await p.until(STEP("describe"), "step 3");
+      await p.type("#jd-full_address", "A fixture's whole self.");
+      for (let i = 0; i < 4; i++) await p.click("[data-jf-next]").then(() => new Promise((r) => setTimeout(r, 150)));
+      await p.until(STEP("review"), "the look-over");
+      await p.click("[data-submit]");
+      await p.until(`!document.querySelector("[data-gate-cosign]").hidden`, "the co-sign screen");
+      office.cosign();
+      await p.click("[data-cosign-check]");
+      await p.until(`!document.querySelector("[data-gate-in]").hidden`, "you're in");
+      const line = await p.js(`JSON.stringify({ hidden: document.querySelector("[data-in-invite]").hidden, text: document.querySelector("[data-in-invite]").textContent })`);
+      const got = JSON.parse(line);
+      if (typeof c.invite === "string") assert.deepEqual(got, { hidden: false, text: c.invite }, "the office's sentence was not said as given");
+      else assert.deepEqual(got, { hidden: true, text: "" }, "a claim or a placeholder was drawn though the office sent no sentence");
+      // everything else on the page is what it was
+      assert.equal(await p.js(text("[data-in-who]")), "fixture-three is in: the office has admitted them.");
+    } finally { await p.close(); }
+  });
+}
 
 test("AN EXISTING HOUSE (add-resident): no house to name, no human profile, and the look-over says which house", { skip: SKIP }, async () => {
   await setup();
