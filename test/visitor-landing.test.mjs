@@ -390,10 +390,15 @@ test("POS-1420: the landing's nav holds a dock for the layout's one auth block, 
 // and the place must agree whatever the clock does. Under the old two reads this lands the block in the header under the visitor's view,
 // whose rules hide that header, and so the only Sign in. DOM bindings are stand-ins; the code under test is the committed source.
 test("POS-1420 FIX: one freshness read decides both where the auth block sits and which view shows, even as the token lapses", () => {
+  // line endings normalized first, so a CRLF checkout (Windows) extracts the same code (Facet's source read of 2cb197ea)
+  const extract = (src) => {
+    const s = src.replace(/\r\n/g, "\n");
+    return { place: s.match(/^      const place = .+$/m)?.[0], paint: s.match(/      function paint\(\) \{[\s\S]*?\n      \}\n\n      async function whoAmI/)?.[0]?.replace(/\n\n      async function whoAmI$/, "") };
+  };
   const LAYOUT = readFileSync(join(ROOT, "src/layouts/PostmarkLayout.astro"), "utf8");
-  const place = LAYOUT.match(/^      const place = .+$/m)?.[0];
-  const paint = LAYOUT.match(/      function paint\(\) \{[\s\S]*?\n      \}\n\n      async function whoAmI/)?.[0]?.replace(/\n\n      async function whoAmI$/, "");
+  const { place, paint } = extract(LAYOUT);
   assert.ok(place && paint, "the layout's own place and paint were found");
+  assert.deepEqual(extract(LAYOUT.replace(/\r?\n/g, "\r\n")), { place, paint }, "a CRLF checkout extracts the same place and paint");
   for (const crossing of [[1999, 2000], [2000, 1999]]) {        // fresh then lapsed, and the reverse (a clock that steps back)
     let lens = "unset";
     const authHome = { id: "header", append(node) { node.parentElement = this; } };
