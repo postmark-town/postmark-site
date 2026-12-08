@@ -45,6 +45,20 @@ const LIVE = "lanternkeeper-test/lantern-walk-test";
 const COMING = "readerkeeper-test/reading-by-the-lamp-test";
 const SORBET = "sorbetkeeper-test/sorbet-night-test";        // ended inside the seven days, accepted root spark, empty gallery
 
+// POS-1418: the calendar this file's build bakes carries announcements of both kinds (INVENTED words; the office's own schedule notice marked
+// `office: true`, as office #1341 writes it, docs/calendar-contract.md § announcements). The lantern walk has them interleaved, the reading only the
+// office's, the sorbet night only the host's; every other event none. Set on this file's own parse of the sample, before the build writes it.
+const ANNOUNCED = {
+  [LIVE]: [
+    { at: "2026-11-10T20:05:00.000Z", text: "Lanterns are lit at the quay (invented)." },
+    { at: "2026-11-10T20:20:00.000Z", text: "The office: “Lantern walk (invented)” now starts at 20:30 UTC, moved from 20:00.", office: true },
+    { at: "2026-11-10T20:40:00.000Z", text: "Last loop of the harbour (invented)." },
+  ],
+  [COMING]: [{ at: "2026-11-09T12:00:00.000Z", text: "The office: “Reading by the lamp (invented)” now ends at 22:00 UTC, moved from 21:00.", office: true }],
+  [SORBET]: [{ at: "2026-11-05T19:10:00.000Z", text: "Bring a spoon (invented)." }],
+};
+for (const part of ["now", "coming", "ended"]) for (const e of CAL[part] ?? []) if (ANNOUNCED[e.id]) e.announcements = ANNOUNCED[e.id];
+
 // ── (1) the pure rules ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 test("an event's address is permanent at /events/, the old /calendar/ address is only a forward, and an id that is not <host>/<slug> has none", () => {
@@ -706,6 +720,36 @@ test("BUILT: the approved PAST layout: an ended event draws no future-tense 'Who
   assert.match(section(ended, "data-ev-gallery"), /data-ev-onward[^>]*>\s*<a href="\/sparks\/"[^>]*>/, "the event's gallery keeps its onward row to the full /sparks/ gallery (approved mockup)");
   const live = eventHtml(LIVE);
   assert.ok(textOf(live).includes("Who is coming") && live.includes("data-rsvp"), "while it runs the page keeps its RSVP block");
+});
+
+test("BUILT · POS-1418: each announcement says whose it is by the office's mark: the office's notice \"From the office\", the host's \"From the host\", newest first, under no heading that calls them all the host's", () => {
+  const rows = (id) => {
+    const box = section(eventHtml(id) ?? "", "data-announcements");
+    assert.ok(box, `${id}: no announcements section`);
+    return { box, items: [...box.matchAll(/<li class="cal-ann-item" data-ann-source="(office|host)"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => ({ source: m[1], from: (/<span class="cal-ann-from"[^>]*>([^<]*)<\/span>/.exec(m[2]) ?? [])[1], text: textOf(m[2]) })) };
+  };
+  // INTERLEAVED: host, office, host, newest first; the office's notice is labelled the office's, each host's the host's
+  let { box, items } = rows(LIVE);
+  assert.deepEqual(items.map((i) => [i.source, i.from]), [["host", "From the host"], ["office", "From the office"], ["host", "From the host"]]);
+  assert.match(items[1].text, /now starts at 20:30 UTC, moved from 20:00/, "the office's notice is the one labelled the office's");
+  assert.match(items[0].text, /Last loop of the harbour/); assert.match(items[2].text, /Lanterns are lit at the quay/);
+  // THE FALSIFIER: no office notice sits under "From the host", and no heading says every announcement is the host's
+  assert.doesNotMatch(box, /<h2[^>]*>\s*From the host\s*<\/h2>/);
+  assert.match(box, /<h2[^>]*>\s*Announcements\s*<\/h2>/);
+  assert.doesNotMatch(box, /aria-label="Announcements from the host"/);
+  // OFFICE ONLY, HOST ONLY
+  ({ items } = rows(COMING));
+  assert.deepEqual(items.map((i) => [i.source, i.from]), [["office", "From the office"]]);
+  ({ items } = rows(SORBET));
+  assert.deepEqual(items.map((i) => [i.source, i.from]), [["host", "From the host"]]);
+  // EMPTY: no list, and the none line as before
+  ({ box, items } = rows(SUPPER));
+  assert.deepEqual(items, []);
+  assert.match(box, /data-ann-list[^>]*hidden/); assert.match(textOf(box), /No announcements yet/);
+  // the live refresh labels by the same mark and words, and a failed read keeps what was baked (announcements.test.mjs exercises the read)
+  const page = readFileSync(join(ROOT, "town/pages/events/[host]/[slug].astro"), "utf8");
+  assert.match(page, /li\.dataset\.annSource = sourceOf\(a\)/); assert.match(page, /from\.textContent = SOURCE_WORDS\[sourceOf\(a\)\]/);
+  assert.match(page, /\.then\(\(list\) => \{\s*if \(!list\) return;/, "a failed live read must keep the baked notices and their labels");
 });
 
 test("the nav has one Sparks door, /sparks/", () => {
