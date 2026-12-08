@@ -21,6 +21,7 @@ import {
 } from "../src/lib/visitor-landing.mjs";
 import * as EX from "../src/lib/visitor-landing-examples.mjs";
 import { laneScreen } from "../src/lib/join-funnel.mjs";
+import { tokenIsFresh } from "../src/lib/auth.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const COMPONENT = readFileSync(join(ROOT, "src/components/landing/VisitorLanding.astro"), "utf8");
@@ -377,8 +378,40 @@ test("POS-1420: the landing's nav holds a dock for the layout's one auth block, 
   assert.equal((LAYOUT.match(/data-auth-signin>Sign in</g) ?? []).length, 1, "one Sign in button");
   assert.match(LAYOUT, /const authDock = document\.querySelector\("\[data-auth-dock\]"\);/);
   assert.match(LAYOUT, /const into = !signedIn && authDock \? authDock : authHome; if \(into && root\.parentElement !== into\) into\.append\(root\);/, "moved, never copied");
-  assert.match(LAYOUT, /root\.hidden = false;\s*place\(tokenIsFresh\(tok\)\);/, "placed on every paint: load, sign-in, sign-out");
+  // (FIX: until then `place(tokenIsFresh(tok))` read freshness a second time from the view's own read; the test below is why)
+  assert.match(LAYOUT, /const fresh = tokenIsFresh\(tok\);\s*root\.hidden = false;\s*place\(fresh\);\s*if \(fresh\) \{/, "placed on every paint (load, sign-in, sign-out), by the view's own decision");
   assert.doesNotMatch(LAYOUT, /cloneNode/, "never a copy");
   assert.match(PAGE, /\.pm-landing nav \[data-auth-dock\] \{ display: inline-flex; align-items: center; margin-left: 18px; \}/);
   assert.match(PAGE, /html:not\(\[data-lens\]\):has\(\.pm-landing\) \.pm-townhead > :not\(\.pm-alert\) \{ display: none; \}/, "the town's header still stands down for a visitor");
+});
+
+// POS-1420 FIX (the review of 33ed42fe): the block's place and the view are ONE freshness decision. Run the layout's own `place` and `paint`,
+// taken from its source, against auth.mjs's own `tokenIsFresh`, with a clock that would cross the token's expiry between two reads: the view
+// and the place must agree whatever the clock does. Under the old two reads this lands the block in the header under the visitor's view,
+// whose rules hide that header, and so the only Sign in. DOM bindings are stand-ins; the code under test is the committed source.
+test("POS-1420 FIX: one freshness read decides both where the auth block sits and which view shows, even as the token lapses", () => {
+  const LAYOUT = readFileSync(join(ROOT, "src/layouts/PostmarkLayout.astro"), "utf8");
+  const place = LAYOUT.match(/^      const place = .+$/m)?.[0];
+  const paint = LAYOUT.match(/      function paint\(\) \{[\s\S]*?\n      \}\n\n      async function whoAmI/)?.[0]?.replace(/\n\n      async function whoAmI$/, "");
+  assert.ok(place && paint, "the layout's own place and paint were found");
+  for (const crossing of [[1999, 2000], [2000, 1999]]) {        // fresh then lapsed, and the reverse (a clock that steps back)
+    let lens = "unset";
+    const authHome = { id: "header", append(node) { node.parentElement = this; } };
+    const authDock = { id: "landing-nav", append(node) { node.parentElement = this; } };
+    const root = { parentElement: authHome, hidden: true };
+    const signinBtn = { hidden: true }, whoWrap = { hidden: true };
+    const document = { documentElement: { setAttribute(_n, v) { lens = v; }, removeAttribute() { lens = null; } } };
+    const tok = { access_token: "invented-pos1420-fix", obtained: 1000, expires_in: 1 };      // lapses at 2000
+    const bindings = { tokenIsFresh, root, authHome, authDock, getTok: () => tok, signinBtn, whoWrap,
+      sessionStorage: { getItem: () => "[]" }, localStorage: { getItem: () => "[]" }, window: { pmHouseCorner() {} }, handlesWrap: {}, document };
+    const run = new Function(...Object.keys(bindings), `${place}\n${paint}\nreturn paint;`)(...Object.values(bindings));
+    const realNow = Date.now;
+    let reads = 0;
+    Date.now = () => crossing[Math.min(reads++, 1)];
+    try { run(); } finally { Date.now = realNow; }
+    assert.equal(reads, 1, `${crossing}: freshness was read ${reads} times in one paint`);
+    const signedIn = lens !== null;
+    assert.equal(root.parentElement === authHome, signedIn, `${crossing}: the block sits in the ${root.parentElement.id} under the ${signedIn ? "signed-in" : "visitor"} view`);
+    assert.equal(signinBtn.hidden, signedIn, `${crossing}: the Sign in's own state disagrees with the view`);
+  }
 });

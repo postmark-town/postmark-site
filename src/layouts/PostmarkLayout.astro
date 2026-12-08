@@ -596,9 +596,12 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
 
       function paint() {
         const tok = getTok();
+        // ONE freshness decision for the block's place and the view (POS-1420 FIX): read twice, a token lapsing between the reads left the
+        // block in the header while the view turned to the visitor's, whose rules hide that header, and so the only Sign in
+        const fresh = tokenIsFresh(tok);
         root.hidden = false;
-        place(tokenIsFresh(tok));
-        if (tokenIsFresh(tok)) {
+        place(fresh);
+        if (fresh) {
           signinBtn.hidden = true; whoWrap.hidden = false;
           const handles = JSON.parse(sessionStorage.getItem("pm.oauth.handles") || localStorage.getItem("pm.oauth.handles.cache") || "[]");
           window.pmHouseCorner?.(handlesWrap);
