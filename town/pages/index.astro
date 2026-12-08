@@ -661,6 +661,10 @@ const landing = {
       max-width: none; margin: 0; padding: 0; background: none; border: 0; box-shadow: none;
     }
     html:not([data-lens]):has(.pm-landing) .pm-townhead > :not(.pm-alert) { display: none; }
+    /* THE TOWN'S ONE SIGN IN, IN THE VISITOR'S NAV ROW (POS-1420): the layout lends its auth block to the landing's dock while the reader is
+       signed out; the links keep their place before it, and on a phone, where they fold away, it stands alone at the row's end */
+    .pm-landing nav .navlinks { margin-left: auto; }
+    .pm-landing nav [data-auth-dock] { display: inline-flex; align-items: center; margin-left: 18px; }
     /* "See how it works" glides to the letters, for a visitor who has not asked for less motion */
     @media (prefers-reduced-motion: no-preference) { html:not([data-lens]):has(.pm-landing) { scroll-behavior: smooth; } }
 

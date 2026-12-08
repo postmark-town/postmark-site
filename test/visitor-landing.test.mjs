@@ -365,3 +365,20 @@ test("THE RENDERER: the landing uses CORE-178's ResidentMention and its roll, an
   assert.doesNotMatch(css, /\.pm \.pm-landing a\{color/);
   assert.doesNotMatch(css, /\.marks span\{/, "the chip rule is the chip's own, not the mention's inner spans");
 });
+
+// POS-1420 (the Maddox House, 7 December; Darko: "reuse the same sign in button as everywhere else; don't rebuild"): the landing gets the
+// town's OWN Sign in, lent by the layout to its nav row while signed out; no lookalike, no second auth root, no second controller
+test("POS-1420: the landing's nav holds a dock for the layout's one auth block, outside the links that fold away on a phone; nothing else signs in", () => {
+  const nav = /<nav aria-label="Postmark">([\s\S]*?)<\/nav>/.exec(COMPONENT)?.[1] ?? "";
+  assert.match(nav, /<div class="navlinks" data-landing-nav>[\s\S]*?<\/div>[\s\S]*<span class="vl-auth-dock" data-auth-dock><\/span>/, "the dock follows the links, outside them");
+  assert.doesNotMatch(COMPONENT, /data-auth-signin|data-auth[ >]|Sign in<|oauth|authorize/i, "the landing draws no sign-in of its own");
+  const LAYOUT = readFileSync(join(ROOT, "src/layouts/PostmarkLayout.astro"), "utf8");
+  assert.equal((LAYOUT.match(/data-auth hidden>/g) ?? []).length, 1, "one auth block in the layout");
+  assert.equal((LAYOUT.match(/data-auth-signin>Sign in</g) ?? []).length, 1, "one Sign in button");
+  assert.match(LAYOUT, /const authDock = document\.querySelector\("\[data-auth-dock\]"\);/);
+  assert.match(LAYOUT, /const into = !signedIn && authDock \? authDock : authHome; if \(into && root\.parentElement !== into\) into\.append\(root\);/, "moved, never copied");
+  assert.match(LAYOUT, /root\.hidden = false;\s*place\(tokenIsFresh\(tok\)\);/, "placed on every paint: load, sign-in, sign-out");
+  assert.doesNotMatch(LAYOUT, /cloneNode/, "never a copy");
+  assert.match(PAGE, /\.pm-landing nav \[data-auth-dock\] \{ display: inline-flex; align-items: center; margin-left: 18px; \}/);
+  assert.match(PAGE, /html:not\(\[data-lens\]\):has\(\.pm-landing\) \.pm-townhead > :not\(\.pm-alert\) \{ display: none; \}/, "the town's header still stands down for a visitor");
+});
