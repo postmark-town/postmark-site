@@ -123,12 +123,14 @@ async function launch(chrome, { startMs = 20_000 } = {}) {
 }
 
 /** Open the harness at `hash`. `office(method, pathAndQuery)` answers every /api/* request: `{ status, body, delayMs? }`, `{ status, text }` (a body that is not JSON), or "fail". */
-async function openPage(b, base, { hash = "", office, width = 1000, height = 900 } = {}) {
+async function openPage(b, base, { hash = "", office, width = 1000, height = 900, styled: withStyle = false } = {}) {
   const { targetId } = await b.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await b.send("Target.attachToTarget", { targetId, flatten: true });
   const S = (m, p) => b.send(m, p, sessionId);
   await S("Page.enable"); await S("Runtime.enable");
-  await S("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+  await S("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width <= 500 });
+  // `styled`: the page's own stylesheet is in place from the start (as on the real page), so what a visitor is left looking at is measured as drawn
+  if (withStyle) await S("Page.addScriptToEvaluateOnNewDocument", { source: `document.addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = ${JSON.stringify(STYLE)}; document.head.appendChild(s); document.body.style.margin = "0"; });` });
   await S("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.removeItem("pm.oauth.token"); } catch (e) { /* about:blank has none */ }` });
   await S("Fetch.enable", { patterns: [{ urlPattern: "*/api/*", requestStage: "Request" }] });
   const calls = [];
@@ -272,6 +274,30 @@ for (const [what, answer] of [["a refusal (HTTP 500)", () => ({ status: 500, bod
       assert.equal(await p.evalJs(`${NOTE}.hidden`), true, "the line is gone once it opened");
     } finally { await p.close(); }
   });
+}
+
+// POS-1429 lead FIX: the line sits below the page's intro and sign-in, so on an ordinary arrival (no camera, no setup scroll) it used to be below the fold on a
+// phone and the visitor saw only the generic first screen. It is brought into view once, like the open room.
+for (const [width, height] of [[390, 844], [1440, 900]]) {
+  for (const [what, hash, answer] of [["unknown room", UNKNOWN, null], ["failed read", OLD_ALIAS, () => ({ status: 500, body: { error: "boom" } })]]) {
+    test(`an ordinary arrival at ${width}x${height} for ${what}: the plain line is IN VIEW with nothing else having scrolled the page, once, and the poll does not scroll it again`, async () => {
+      const { b, base } = await boot();
+      const p = await openPage(b, base, { hash: `#${hash}`, office: makeOffice(answer ? { rooms: answer } : {}), width, height, styled: true });
+      try {
+        await p.until(`!${NOTE}.hidden`, "the line");
+        await new Promise((r) => setTimeout(r, 500));          // the page's own scrollIntoView has run
+        const seen = await p.evalJs(`(() => { const r = ${NOTE}.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height, vh: innerHeight, y: scrollY, text: ${NOTE}.textContent }; })()`);
+        assert.ok(seen.height > 0, `the line has a box (${JSON.stringify(seen)})`);
+        assert.ok(seen.top >= -1 && seen.bottom <= seen.vh + 1, `the line is inside the first screen the visitor is left on, at ${width}x${height}: ${JSON.stringify(seen)}`);
+        // scrolled ONCE: the visitor moves away, the poll runs, and the page does not pull them back
+        await p.evalJs(`window.scrollTo(0, 0); true`);
+        await p.evalJs(`document.dispatchEvent(new CustomEvent("pm:spoke")); true`);                // the page's own "ask the list again now"
+        await new Promise((r) => setTimeout(r, 800));
+        assert.equal(await p.evalJs(`scrollY`), 0, "a poll never scrolls the line into view again");
+        assert.equal(roomAsks(p).length, 1, "and does not ask for the room again");
+      } finally { await p.close(); }
+    });
+  }
 }
 
 test("a link to a card already on the page still scrolls to that card, and asks the office nothing about it", async () => {

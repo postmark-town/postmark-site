@@ -1533,6 +1533,9 @@ for (const h of declaredHouses()) {
         if (!n) return;
         n.textContent = words || "";
         n.hidden = !words;
+        // the line sits below the page's intro and sign-in, where an arriving visitor (a phone especially) would not see it: it is brought into view the way
+        // the open room is (openRoomLink, enterSelected), ONCE per outcome. Only openRoomLink's answers set words, so a poll never scrolls it again.
+        if (words) { try { n.scrollIntoView({ block: "start" }); } catch (e) { /* the line is on the page either way */ } }
       }
       // ONE ask of the office for a room link, and what the answer says. The open room is shown through the page's one reader (enterSelected, with the answer
       // already in hand); an answer that arrives after the address has moved on, or after a newer link was asked, is dropped and shows nothing.

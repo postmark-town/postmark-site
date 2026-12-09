@@ -39,7 +39,8 @@ export default async function setup({ context }) {
   });
 }
 
-/** After goto, before the shots: wait for whichever state the page reaches (the open room, the not-found line, or, on the page as it was, the lists), and record it. */
+/** After goto, before the shots: wait for whichever state the page reaches (the open room, the not-found line, or, on the page as it was, the lists), and record it.
+ *  It does NOT scroll: the page is photographed where the page itself left the visitor. */
 export async function after({ page }) {
   const state = await Promise.race([
     page.waitForSelector("[data-selected-place]", { timeout: 20000 }).then(() => "room-open"),
@@ -57,9 +58,11 @@ export async function after({ page }) {
       readerState: document.querySelector("[data-selected-card] [data-circle-reader]")?.dataset.state ?? null,
       note: document.querySelector("[data-room-link-note]")?.hidden === false ? t("[data-room-link-note]") : null,
       firstPageCard: !!document.querySelector("[data-thread]"),
+      // WHAT THE VISITOR IS LEFT LOOKING AT: measured as the page left it, before any scroll of the camera's (this module scrolls nothing, ever)
+      scrollY: Math.round(window.scrollY), innerHeight: window.innerHeight, innerWidth: window.innerWidth,
+      noteBounds: (() => { const n = document.querySelector("[data-room-link-note]"); if (!n || n.hidden) return null; const r = n.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), inView: r.top >= -1 && r.bottom <= window.innerHeight + 1 }; })(),
     };
   });
   console.log("POS1429-FACTS " + JSON.stringify({ firstState: state, ...facts }));
-  await page.evaluate(() => { (document.querySelector("[data-selected-card]") || document.querySelector("[data-room-link-note]:not([hidden])") || document.querySelector(".c-head"))?.scrollIntoView({ block: "start" }); });
-  await page.waitForTimeout(400);
+  // no camera scroll: the picture is the frame the page itself left (a page that does not bring its own outcome into view must show that)
 }
