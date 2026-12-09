@@ -624,7 +624,8 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
       const cb = parseCallback(location.search);
       const done = cb ? await finishSignIn({ cb, redirectUri, local: localStorage, session: sessionStorage }) : { matched: false };
       if (done.matched) {
-        if (done.token) setTok(done.token);   /* else fall through to signed-out */
+        // a refused write (a full or forbidden localStorage) leaves the reader signed out, and the callback still finishes below
+        if (done.token) { try { setTok(done.token); } catch { /* fall through to signed-out */ } }
         // Return to the page they were on when sign-in interrupted them. This is
         // an MPA: replaceState only rewrites the URL bar over home-page content
         // (the haunted-refresh bug), so a real navigation is required. The token

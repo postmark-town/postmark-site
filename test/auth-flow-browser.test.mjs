@@ -18,6 +18,8 @@
 //     on the page, the door says "sign-in unavailable", nothing is registered on an error, nothing is retried, and the cache is untouched;
 //   · CROSS-TAB AND A CHANGED BASE: while this tab is away at authorize, ANOTHER TAB rewrites the shared client id and points the browser
 //     at another office; the root exchange still goes to the office the flow began at, with its own client and callback, and never registers.
+//   · A REFUSED TOKEN WRITE (a full or forbidden localStorage) on the root callback, after an accepted exchange, still finishes the callback:
+//     the URL and the attempt's keys are cleaned up and the reader is returned to their page, signed out, with no token pretended.
 // Desktop width only: no rendered state changed (the doors' words and places are as they were).
 // WITHOUT dist-town the test SKIPS and says so; WITH built pages and no browser it FAILS (built-pages cannot turn a skip into a pass).
 
@@ -154,16 +156,18 @@ async function answer(o, base, request) {
   if (!c || c.clientId !== f.client_id || c.redirectUri !== f.redirect_uri || c.at !== at || !pkce || f.grant_type !== "authorization_code")
     return json(400, { error: "invalid_grant" });
   o.codes.delete(f.code);
-  return json(200, { access_token: "invented-session-token", token_type: "Bearer", expires_in: 3600 });
+  call.accepted = true;
+  return json(200,{ access_token: "invented-session-token", token_type: "Bearer", expires_in: 3600 });
 }
 
 /** One tab; the office answers its office calls, the local server its pages, and everything else is refused. */
-async function openPage(b, base, o, { width = 1440, height = 900 } = {}) {
+async function openPage(b, base, o, { width = 1440, height = 900, init = null } = {}) {
   const { targetId } = await b.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await b.send("Target.attachToTarget", { targetId, flatten: true });
   const S = (m, p) => b.send(m, p, sessionId);
   await S("Page.enable"); await S("Runtime.enable");
   await S("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+  if (init) await S("Page.addScriptToEvaluateOnNewDocument", { source: init });
   await S("Fetch.enable", { patterns: [{ urlPattern: "*", requestStage: "Request" }] });
   b.listeners.push(async (m) => {
     if (m.sessionId !== sessionId || m.method !== "Fetch.requestPaused") return;
@@ -237,8 +241,8 @@ async function setup() {
 after(() => { browser?.close(); server?.close(); });
 
 /** A door's page, with this browser's shared storage reset to `local` (signed out) before the page that is tested loads. */
-async function atDoor(o, door, local = {}) {
-  const p = await openPage(browser, base, o);
+async function atDoor(o, door, local = {}, { init = null } = {}) {
+  const p = await openPage(browser, base, o, { init });
   await p.go(door.path);
   await p.evalJs(`localStorage.clear(); sessionStorage.clear(); ${Object.entries(local).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join(" ")}`);
   await p.go(door.path);
@@ -386,4 +390,37 @@ test("CROSS-TAB AND A CHANGED BASE, World → root: another tab's cache write an
     assert.equal(after.token?.access_token, "invented-session-token", "the reader is signed in");
     assert.equal(after.client, "tab-b-client", "the other tab's write stands; it just didn't steer this flow");
   } finally { await p.close(); await other?.close(); }
+});
+
+// THE BROWSER REFUSES THE TOKEN WRITE (Facet's lead review of 79837ecd): a quota or security error from localStorage on the root callback.
+// Only that one write throws, and only on the callback document, so everything before it (the exchange) and after it is the page's own.
+const REFUSE_TOKEN_WRITE = `(() => {
+  if (location.pathname !== "/" || !new URLSearchParams(location.search).has("code")) return;
+  const set = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) {
+    if (this === window.localStorage && k === "pm.oauth.token") { set.call(window.sessionStorage, "invented.token-write-refused", "1"); throw new DOMException("invented: the quota is full", "QuotaExceededError"); }
+    return set.call(this, k, v);
+  };
+})();`;
+
+test("A REFUSED TOKEN WRITE at the root callback: after an accepted exchange the callback still finishes, cleans up and returns the reader, signed out", { skip: SKIP }, async () => {
+  await setup();
+  const door = DOORS.header;
+  const o = office({ known: { "kept-client": [base + "/"] } });
+  const p = await atDoor(o, door, { "pm.oauth.client_id": "kept-client" }, { init: REFUSE_TOKEN_WRITE });
+  try {
+    await p.click(door.button);
+    const end = Date.now() + 20_000;
+    while (!o.count("token") && Date.now() < end) await new Promise((r) => setTimeout(r, 60));
+    assert.equal(o.of("token")[0]?.accepted, true, "the office accepted the exchange, so only the write can fail");
+    await p.until(`location.pathname === ${JSON.stringify(door.path)} && !location.search && (() => { const b = document.querySelector(${JSON.stringify(door.button)}); return !!b && !b.hidden; })()`,
+      `the reader back on ${door.path}, signed out (the callback stranded on its ?code URL)`);
+    const s = await p.evalJs(`({ refused: sessionStorage.getItem("invented.token-write-refused"), token: localStorage.getItem("pm.oauth.token"), lens: document.documentElement.hasAttribute("data-lens"),
+      keys: ["pm.oauth.flow", "pm.oauth.state", "pm.oauth.verifier", "pm.oauth.return_to"].map((k) => sessionStorage.getItem(k)) })`);
+    assert.equal(s.refused, "1", "the token write was refused (the fault was injected)");
+    assert.equal(s.token, null, "no token was saved, and none is pretended");
+    assert.equal(s.lens, false, "the page doesn't claim the reader is signed in");
+    assert.deepEqual(s.keys, [null, null, null, null], "the attempt's keys and the return-to outlived the callback");
+    assert.equal(o.count("register"), 0, "the callback registered");
+  } finally { await p.close(); }
 });
