@@ -45,6 +45,20 @@ const LIVE = "lanternkeeper-test/lantern-walk-test";
 const COMING = "readerkeeper-test/reading-by-the-lamp-test";
 const SORBET = "sorbetkeeper-test/sorbet-night-test";        // ended inside the seven days, accepted root spark, empty gallery
 
+// POS-1418: the calendar this file's build bakes carries announcements of both kinds (INVENTED words; the office's own schedule notice marked
+// `office: true`, as office #1341 writes it, docs/calendar-contract.md § announcements). The lantern walk has them interleaved, the reading only the
+// office's, the sorbet night only the host's; every other event none. Set on this file's own parse of the sample, before the build writes it.
+const ANNOUNCED = {
+  [LIVE]: [
+    { at: "2026-11-10T20:05:00.000Z", text: "Lanterns are lit at the quay (invented)." },
+    { at: "2026-11-10T20:20:00.000Z", text: "The office: “Lantern walk (invented)” now starts at 20:30 UTC, moved from 20:00.", office: true },
+    { at: "2026-11-10T20:40:00.000Z", text: "Last loop of the harbour (invented)." },
+  ],
+  [COMING]: [{ at: "2026-11-09T12:00:00.000Z", text: "The office: “Reading by the lamp (invented)” now ends at 22:00 UTC, moved from 21:00.", office: true }],
+  [SORBET]: [{ at: "2026-11-05T19:10:00.000Z", text: "Bring a spoon (invented)." }],
+};
+for (const part of ["now", "coming", "ended"]) for (const e of CAL[part] ?? []) if (ANNOUNCED[e.id]) e.announcements = ANNOUNCED[e.id];
+
 // ── (1) the pure rules ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 test("an event's address is permanent at /events/, the old /calendar/ address is only a forward, and an id that is not <host>/<slug> has none", () => {
@@ -602,8 +616,16 @@ test("BUILT: /sparks/ (register read OK) lists ONLY the register's Sparks, once 
       assert.match(c, /is-image-card/); assert.match(c, /data-spark-caption/);
       for (const gone of ["data-spark-recounting", "data-spark-when", "data-spark-rooms", "data-spark-flares", "data-spark-credit", "hh:", " by "]) assert.equal(c.includes(gone), false, `a pictured card carries no ${gone}`);
       assert.ok(c.indexOf("data-spark-picture") < c.indexOf("data-spark-caption"), "the caption is below the picture");
-    } else assert.match(c, /data-spark-flares/, "an unpictured card is as before, empty Flares place and all");
+    } else {
+      // UI-43 (Darko 2026-11-26): an unpictured card here is the COMPACT summary: its title (the whole-card link), a short excerpt and its credit; the dates,
+      // the room and the Flares place are on its own page
+      assert.match(c, /is-compact/); assert.match(c, /data-spark-compact/); assert.match(c, /data-spark-credit/);
+      for (const gone of ["data-spark-when", "data-spark-rooms", "data-spark-flares", "data-spark-picture"]) assert.equal(c.includes(gone), false, `a compact card carries no ${gone}`);
+    }
   }
+  const lamp = cards.find((c) => c.includes('data-spark="eventless-test/lamp"'));
+  assert.match(lamp, /data-spark-recounting[^>]*>Left burning for the ferry that never came\.</, "the excerpt is the served recounting (clamped by style, not cut)");
+  assert.ok(lamp.includes("by ") && lamp.includes("eventless-test"), "the credit stays on the compact card");
   const cells = html.split("data-spark-cell ").slice(1);
   assert.ok(cells.some((c) => c.includes('data-has-picture="1"')), "the fixture has a pictured card");
   assert.equal(html.includes("spk-tag"), false, "the old sibling tag row is gone");
@@ -621,6 +643,12 @@ test("BUILT: /sparks/ (register read OK) lists ONLY the register's Sparks, once 
   assert.doesNotMatch(gallery.match(/\.spk-grid \{[^}]*\}/)[0], /align-items:\s*start/, "the grid no longer pins cards to the top of a taller row");
   assert.match(gallery, /\.spk-cell \{[^}]*display: flex;/);
   assert.match(gallery, /\.spk-cell > :global\(\.spark-card\) \{[^}]*flex: 1 1 auto;[^}]*margin: 0;/, "a card fills its cell and has no margin of its own");
+  // #513's gallery clamp (6 lines) is superseded by the compact card (UI-43): the gallery asks for it, and the card clamps its excerpt to three lines
+  assert.match(gallery, /<SparkCard spark=\{entry\.spark\} roll=\{roll\} compact\b/, "the gallery asks for the compact card");
+  assert.doesNotMatch(gallery, /line-clamp: 6/, "the old gallery-only clamp is not left beside it");
+  const cardSrc = readFileSync(join(ROOT, "src/components/SparkCard.astro"), "utf8");
+  assert.match(cardSrc, /const brief = compact && !pic && !!href;/, "compact applies only to an unpictured card that opens its page");
+  assert.match(cardSrc, /\.spark-card\.is-compact \.spark-recounting \{[^}]*line-clamp: 3;[^}]*overflow: hidden;/, "the excerpt is clamped by style on the compact card only, so it cannot stretch its row past its pictured neighbours");
   assert.doesNotMatch(html, /harvest-supper-pending-test|withdrawn-one-test|before-the-record-test/, "a pending/withdrawn reference is not a Spark here");
   assert.match(html, /data-spark-filters/); for (const f of SPARK_FILTERS) assert.ok(html.includes(`data-filter="${f.key}"`), f.key);
   assert.equal((html.match(/data-has-event="0"/g) ?? []).length, 2, "the register's eventless Sparks are drawn, the lamp among them");
@@ -633,7 +661,28 @@ test("BUILT: /sparks/ (register read OK) lists ONLY the register's Sparks, once 
   const src = readFileSync(join(ROOT, "town/pages/sparks/index.astro"), "utf8");
   assert.match(src, /registerOk \? CATALOGUE_WORDS\.register : CATALOGUE_WORDS\.unavailable/);
   assert.match(src, /: registerOk && <p[^>]*data-spark-none>/, "'none' is said only when the register was read");
-  assert.ok(textOf(html).includes(CATALOGUE_WORDS.flares) && textOf(html).includes(CATALOGUE_WORDS.flaresNone));
+  assert.equal(textOf(html).includes(CATALOGUE_WORDS.flaresNone), false, "the Flares place is on each Spark's own page, not in the gallery (UI-43)");
+});
+
+test("UI-43: the compact card is the /sparks/ gallery's only: the event page's cards and each Spark's own page keep every word, dates, room and Flares", () => {
+  // the flag is the gallery's alone: no other caller passes it (a gallery-only flag on every linked unpictured card would falsify the scope)
+  for (const rel of ["town/pages/events/[host]/[slug].astro", "town/pages/sparks/[...id].astro"]) {
+    assert.doesNotMatch(readFileSync(join(ROOT, rel), "utf8"), /<SparkCard[^>]*\bcompact\b/, `${rel} does not ask for the compact card`);
+  }
+  // each Spark's own page: the whole card, its dates and the Flares place, never the excerpt
+  const lampPage = built("sparks", "eventless-test", "lamp");
+  assert.ok(lampPage, "the lamp has its page");
+  const big = cardsOf(lampPage)[0];
+  assert.equal(big.includes("is-compact") || big.includes("data-spark-compact"), false, "the detail's own card is never compact");
+  for (const kept of ["data-spark-recounting", "data-spark-credit", "data-spark-when"]) assert.ok(big.includes(kept), `the Spark's page keeps ${kept}`);
+  assert.ok(textOf(lampPage).includes(CATALOGUE_WORDS.flaresNone), "and its Flares place");
+  // the event page's unpictured cards (its root and its gallery) are as before, Flares place and all
+  const evCards = cardsOf(eventHtml("supperkeeper-test/harvest-supper-test") ?? "").filter((c) => !/data-spark-picture/.test(c));
+  assert.ok(evCards.length > 0, "control: the event page has an unpictured Spark card");
+  for (const c of evCards) {
+    assert.equal(c.includes("is-compact") || c.includes("data-spark-compact"), false, "an event page's card is never compact");
+    assert.match(c, /data-spark-flares/, "an event page's unpictured card keeps its Flares place");
+  }
 });
 
 test("BUILT: every Spark has its page at its canonical address: its card in full (no card-wide link on itself), where it came from, the maker, and the empty Flares place", () => {
@@ -671,6 +720,36 @@ test("BUILT: the approved PAST layout: an ended event draws no future-tense 'Who
   assert.match(section(ended, "data-ev-gallery"), /data-ev-onward[^>]*>\s*<a href="\/sparks\/"[^>]*>/, "the event's gallery keeps its onward row to the full /sparks/ gallery (approved mockup)");
   const live = eventHtml(LIVE);
   assert.ok(textOf(live).includes("Who is coming") && live.includes("data-rsvp"), "while it runs the page keeps its RSVP block");
+});
+
+test("BUILT · POS-1418: each announcement says whose it is by the office's mark: the office's notice \"From the office\", the host's \"From the host\", newest first, under no heading that calls them all the host's", () => {
+  const rows = (id) => {
+    const box = section(eventHtml(id) ?? "", "data-announcements");
+    assert.ok(box, `${id}: no announcements section`);
+    return { box, items: [...box.matchAll(/<li class="cal-ann-item" data-ann-source="(office|host)"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => ({ source: m[1], from: (/<span class="cal-ann-from"[^>]*>([^<]*)<\/span>/.exec(m[2]) ?? [])[1], text: textOf(m[2]) })) };
+  };
+  // INTERLEAVED: host, office, host, newest first; the office's notice is labelled the office's, each host's the host's
+  let { box, items } = rows(LIVE);
+  assert.deepEqual(items.map((i) => [i.source, i.from]), [["host", "From the host"], ["office", "From the office"], ["host", "From the host"]]);
+  assert.match(items[1].text, /now starts at 20:30 UTC, moved from 20:00/, "the office's notice is the one labelled the office's");
+  assert.match(items[0].text, /Last loop of the harbour/); assert.match(items[2].text, /Lanterns are lit at the quay/);
+  // THE FALSIFIER: no office notice sits under "From the host", and no heading says every announcement is the host's
+  assert.doesNotMatch(box, /<h2[^>]*>\s*From the host\s*<\/h2>/);
+  assert.match(box, /<h2[^>]*>\s*Announcements\s*<\/h2>/);
+  assert.doesNotMatch(box, /aria-label="Announcements from the host"/);
+  // OFFICE ONLY, HOST ONLY
+  ({ items } = rows(COMING));
+  assert.deepEqual(items.map((i) => [i.source, i.from]), [["office", "From the office"]]);
+  ({ items } = rows(SORBET));
+  assert.deepEqual(items.map((i) => [i.source, i.from]), [["host", "From the host"]]);
+  // EMPTY: no list, and the none line as before
+  ({ box, items } = rows(SUPPER));
+  assert.deepEqual(items, []);
+  assert.match(box, /data-ann-list[^>]*hidden/); assert.match(textOf(box), /No announcements yet/);
+  // the live refresh labels by the same mark and words, and a failed read keeps what was baked (announcements.test.mjs exercises the read)
+  const page = readFileSync(join(ROOT, "town/pages/events/[host]/[slug].astro"), "utf8");
+  assert.match(page, /li\.dataset\.annSource = sourceOf\(a\)/); assert.match(page, /from\.textContent = SOURCE_WORDS\[sourceOf\(a\)\]/);
+  assert.match(page, /\.then\(\(list\) => \{\s*if \(!list\) return;/, "a failed live read must keep the baked notices and their labels");
 });
 
 test("the nav has one Sparks door, /sparks/", () => {

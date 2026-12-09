@@ -22,7 +22,7 @@ import { agePhrase } from "../src/lib/page-freshness.mjs";
 // CORE156_PAGE (a file path) points a run at a COPY of the page: a flip is made on a copy, never in the tree (the page's other suites read the same variable)
 const PAGE = process.env.CORE156_PAGE || new URL("../town/pages/conversations/index.astro", import.meta.url);
 const page = readFileSync(PAGE, "utf8").replace(/\r\n/g, "\n");
-const between = (a, b) => { const i = page.indexOf(a), j = page.indexOf(b); assert.ok(i > -1 && j > i, `the page still carries ${a} … ${b}`); return page.slice(i + a.length, j); };
+const between = (a, b) => { const i = page.indexOf(a), j = page.indexOf(b, i + 1); assert.ok(i > -1 && j > i, `the page still carries ${a} … ${b}`); return page.slice(i + a.length, j); };
 const agoSrc = between("// AGO:BEGIN", "// AGO:END");
 const { agoOf, refreshAgo, AGO_WEEK } = new Function(`${agoSrc}\nreturn { agoOf: agoOf, refreshAgo: refreshAgo, AGO_WEEK: AGO_WEEK };`)();
 

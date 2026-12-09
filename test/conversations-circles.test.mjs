@@ -50,6 +50,7 @@ const MODULE = between(PAGE_SRC, "\n  <script>\n", "</script>", PAGE_SRC.indexOf
 const STYLE = between(PAGE_SRC, "<style is:global>", "</style>");     // CORE-156: the page's own stylesheet, for the tests that measure the drawing (openPage's `styled`)
 const HARNESS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>harness</title></head><body class="pm convo">
 <main class="pm-wrap convo">${MAIN}</main>
+<script>window.__pmHumanNames = ${JSON.stringify({ "human-of-hartfield": { name: "Laurie <alias>", house: "Hartfield" } })};</script>
 <script>${INLINE}</script>
 <script type="module">${MODULE.replaceAll('from "@/lib/', 'from "/src/lib/')}</script>
 </body></html>`;
@@ -59,6 +60,9 @@ const HARNESS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><tit
 const READER_FILE = [process.env.CORE82_WORLD_READER, join(ROOT, "node_modules/postmark-world/spectator/circle-reader.mjs")].filter(Boolean).find((p) => existsSync(p)) ?? null;
 const HAS_READER = READER_FILE !== null;
 const readerNote = HAS_READER ? `the real reader (${READER_FILE.includes("node_modules") ? "the pinned World" : "CORE82_WORLD_READER"})` : "NO reader (the pinned World predates it)";
+// WLD-248 (World S192 45ec53ea on, CORE-177): the reader draws a host's `identityForSpeaker` node as the WHOLE byline (the site's one mention, face then
+// name) in place of its own face + `.cr-who`; a World before it ignores the hook and keeps the old byline
+const HAS_IDENTITY = HAS_READER && /\bidentityForSpeaker\b/.test(readFileSync(READER_FILE, "utf8"));
 
 // CORE-128: the public residents list the page reads for its faces (/world-engine/residents-meta.json): null = not served (names only), set per test, optionally late
 let RESIDENTS_META = null, RESIDENTS_META_DELAY_MS = 0;
@@ -354,6 +358,53 @@ test("UI-42 · AGO: each message says how long ago it was said (its exact UTC ti
     await p.until(`window.__time.textContent === "8 minutes ago"`, "the age to be reworded");
     assert.equal(await p.evalJs(`${CARD}.querySelector('.c-voice[data-say="50114"]') === window.__row && window.__row.querySelector("time.c-ago") === window.__time && window.__time.isConnected`), true,
       "the same row and the same <time>: nothing was redrawn");
+  } finally { await p.close(); }
+});
+
+// #5058 in a real browser. This test is carried from postmark-site#528, by commander-and-chief with Lyra (wayward-archivist)
+// implementing, as Facet recommended on #526; adapted here to the page's baked __pmHumanNames, plus a say record's own caption.
+test("#5058: public human names render as text in the statement and speaker list", async () => {
+  const { b, base } = await boot(false);
+  const handle = "human-of-hartfield", other = "human-of-fox-hearth";
+  const voices = voicesOf().map((v) => v.id === 50101 ? { ...v, handle } : v.id === 50102 ? { ...v, handle: other, speaker: "Wren <b>x</b>, of Fox Hearth" } : v);
+  const participants = [...new Set(voices.map((v) => v.handle))];
+  const p = await openPage(b, base, { office: makeOffice({ live: [thread({ voices, participants })] }) });
+  try {
+    await p.until(ROOM_SHOWN, "the room");
+    const label = "Laurie <alias>, of Hartfield";
+    assert.equal(await p.evalJs(`${CARD}.querySelector('[data-say="50101"] .c-who').textContent`), label, "the statement says the baked public name, literally");
+    assert.equal(await p.evalJs(`${CARD}.querySelector('[data-handle="${handle}"] .c-who').textContent`), label, "and so does the speakers list");
+    assert.equal(await p.evalJs(`${CARD}.querySelector('[data-say="50101"] .c-who').tagName`), "SPAN", "a human's name is never a link");
+    if (await p.evalJs(`!!${CARD}.querySelector('[data-say="50102"]')`)) {
+      assert.equal(await p.evalJs(`${CARD}.querySelector('[data-say="50102"] .c-who').textContent`), "Wren <b>x</b>, of Fox Hearth", "a say record's own caption, as text");
+      assert.equal(await p.evalJs(`${CARD}.querySelectorAll('[data-say="50102"] .c-who b').length`), 0, "no element was made from a caption");
+    }
+  } finally { await p.close(); }
+});
+
+// Facet on #526 at 944cc01: a caption that arrives on a later poll re-letters the human's roster chip in place, matching its lines.
+test("#5058: a late caption re-letters the human's roster chip to match its lines, without rebuilding the list", async () => {
+  const { b, base } = await boot(false);
+  const other = "human-of-fox-hearth";
+  const sayId = voicesOf().find((v) => v.id !== 50101).id;        // any voice but the baked-name test's
+  const before = voicesOf().map((v) => v.id === sayId ? { ...v, handle: other } : v);
+  const participants = [...new Set(before.map((v) => v.handle))];
+  const state = { live: [thread({ voices: before, participants })] };
+  const p = await openPage(b, base, { office: makeOffice(state) });
+  try {
+    await p.until(ROOM_SHOWN, "the room");
+    const chip = `${CARD}.querySelector('.c-person[data-handle="${other}"] .c-face.is-human')`;
+    const first = await p.evalJs(`${chip}.textContent`);
+    await p.evalJs(`(window.__keptChip = ${chip}, true)`);
+    state.live = [thread({ voices: before.map((v) => v.handle === other ? { ...v, speaker: "Wren, of Fox Hearth" } : v), participants })];
+    await p.poll();
+    await p.until(`${CARD}.querySelector('.c-person[data-handle="${other}"] .c-who').textContent === "Wren, of Fox Hearth"`, "the late caption in the roster");
+    const after = await p.evalJs(`${chip}.textContent`);
+    assert.notEqual(after, first, "the chip's letter follows the new name");
+    if (await p.evalJs(`!!${CARD}.querySelector('[data-say="${sayId}"] .c-face.is-human')`)) {
+      assert.equal(after, await p.evalJs(`${CARD}.querySelector('[data-say="${sayId}"] .c-face.is-human').textContent`), "roster and line say the same letter");
+    }
+    assert.equal(await p.evalJs(`${chip} === window.__keptChip`), true, "the same chip, re-lettered in place");
   } finally { await p.close(); }
 });
 
@@ -1306,10 +1357,16 @@ test(`CORE-128 (${readerNote}): the host owns the room's header (none repeated i
     }
     // the lists' card keeps its ONE room header (the host's group), unchanged by opening a circle elsewhere; the one view's own header is the place and the live chip
     assert.equal(await p.evalJs(`${CARD}.querySelectorAll(".c-thread-head").length`), 1, "the host's one room header, unchanged by opening a circle");
-    assert.equal(await p.evalJs(`${picked}.length > 1 && ${picked}.every((l) => l.firstElementChild?.classList.contains("c-face"))`), true, "every statement of the opened circle, replies included, has its face first in the byline");
+    // a byline is the host's face then the reader's `.cr-who` (the old path), or, under WLD-248, the site's one mention (`.rm.rm-speaker`: `.rm-face` then `.rm-name`)
+    const oldLine = `((l) => l.firstElementChild?.classList.contains("c-face") && (l.querySelector(".cr-who")?.textContent ?? "").trim().length > 0)`;
+    const idLine = `((l) => { const m = l.firstElementChild; return !!m && m.matches(".rm.rm-speaker") && m.firstElementChild?.classList.contains("rm-face") && (m.querySelector(".rm-name")?.textContent ?? "").trim().length > 0; })`;
+    assert.equal(await p.evalJs(`${picked}.length > 1 && ${picked}.every((l) => ${oldLine}(l) || ${idLine}(l))`), true, "every statement of the opened circle, replies included, has its face first in the byline, and its name after (the names stay)");
     assert.equal(await p.evalJs(`new Set(${picked}.map((l) => l.firstElementChild)).size === ${picked}.length`), true, "a fresh node per line: no repeated speaker took an earlier line's face");
-    // the names stay: each byline keeps its speaker's name after the face (in the one view the names are the reader's own `.cr-who`; the host's `.c-who` links belong to the lists' speakers line)
-    assert.equal(await p.evalJs(`${picked}.every((l) => (l.querySelector(".cr-who")?.textContent ?? "").trim().length > 0)`), true, "the names stay");
+    // a World with WLD-248 draws the site's identity for every speaker the page knows (Pica and Noe here, avatar or monogram), never the reader's own byline for them
+    if (HAS_IDENTITY) {
+      assert.equal(await p.evalJs(`${picked}.some(${idLine})`), true, "the opened circle wears the site's one mention (WLD-248 identityForSpeaker)");
+      assert.equal(await p.evalJs(`${picked}.filter((l) => ["pica", "noe"].includes((l.querySelector(".cr-who")?.textContent ?? "").trim())).length`), 0, "no known speaker falls back to the reader's own name");
+    }
   } finally { RESIDENTS_META = null; await p.close(); }
 });
 
