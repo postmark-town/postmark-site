@@ -52,6 +52,9 @@ export async function after({ page, size }) {
   await page.waitForTimeout(1200);
   await page.evaluate(() => document.dispatchEvent(new CustomEvent("pm:spoke")));
   await page.waitForTimeout(1500);
+  // CAMERA ONLY: the page marks a message "new" only for a reply landing in a circle the reader has open (test/conversations-circles.test.mjs holds that
+  // path). To picture the worst case, the long-named speaker's row is given the page's own `is-new` class here, so the row reads `new · 59 minutes ago`.
+  await page.evaluate(() => document.querySelector('.c-voice[data-say="71006"]')?.classList.add("is-new"));
   if (size === "390" && process.env.UI42_375_OUT) {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.waitForTimeout(600);
