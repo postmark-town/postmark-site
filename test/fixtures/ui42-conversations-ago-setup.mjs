@@ -1,0 +1,60 @@
+// ui42-conversations-ago-setup.mjs — site-prep's setup module for UI-42's pictures: /conversations/ on a local build, against an INVENTED office.
+//
+//   run-heavy site-prep shots <out> /conversations/ --tree <site tree> --setup test/fixtures/ui42-conversations-ago-setup.mjs
+//
+//
+// No real credential, no real resident, nothing leaves the preview: every /api/* answer is made here, from invented handles and invented speech.
+// One live room whose messages were said at fixed AGES before the moment the office is asked (so the words on the page are the same every shot):
+//   20 days (its date), 2 days, 3 hours, 5 minutes, and "just now" — the first poll.
+// `after` then lets the room's own "ask now" (pm:spoke) fetch a SECOND answer that adds one new message from a speaker with a very long name, said 59
+// minutes ago: the worst case for the message row (`new · 59 minutes ago` beside a long name). The room's began/latest keep their UTC clock; the
+// message times are the ones UI-42 turns into ages (each still carries its exact UTC time as datetime and title).
+
+const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const ROOM = "t1794686460000-fixture";
+const LONG = "the-keeper-of-the-lighthouse-at-the-far-end-of-the-quay";
+
+const SAYS = [
+  { id: 71001, handle: "alder", said: "Has anyone walked the quay since the tide turned?", ago: 20 * DAY },
+  { id: 71002, handle: "brook", said: "I did, at dusk. The third lamp is out again.", ago: 2 * DAY },
+  { id: 71003, handle: "cedar", said: "I will bring oil tomorrow.", ago: 3 * HOUR },
+  { id: 71004, handle: "alder", said: "Thank you. The ferry bell wants oil too.", ago: 5 * MIN },
+  { id: 71005, handle: "brook", said: "Noted.", ago: 0 },
+];
+const NEW_SAY = { id: 71006, handle: LONG, said: "I rang it twice this morning and again at noon; it holds.", ago: 59 * MIN };
+
+const voice = (s, now) => ({ handle: s.handle, standing: "resident", said: s.said, at: new Date(now - s.ago).toISOString(), at_ms: now - s.ago, id: s.id });
+const threadOf = (says, now) => ({
+  id: ROOM, live: true, place: "Quay Lamp", at: { x: 0, y: 0 },
+  started: new Date(now - 20 * DAY).toISOString(), latest: new Date(now).toISOString(),
+  voice_count: says.length, participants: [...new Set(says.map((s) => s.handle))], voices: says.map((s) => voice(s, now)),
+});
+const answer = (live) => ({ now: 1, earshot_m: 60, settlement_since: "2026-11-14T06:00:00.000Z", live, closed: [], pinned: [], earlier: { source: "memory", remaining: 0, before: null } });
+
+export default async function ({ context, path }) {
+  if (!/^\/conversations\//.test(path)) return;
+  let asked = 0;
+  await context.route("**/api/**", async (route) => {
+    const u = new URL(route.request().url());
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
+    if (u.pathname.endsWith("/world/conversations") && !u.searchParams.has("room") && !u.searchParams.has("circle")) {
+      asked += 1;
+      const now = Date.now();
+      return json(200, answer([threadOf(asked < 2 ? SAYS : [...SAYS, NEW_SAY], now)]));
+    }
+    return json(404, { error: "not in this fixture", code: 404 });
+  });
+}
+
+// The second answer (the long-named speaker) is asked for after the first paint, by the page's own "ask now". The runner shoots 390 and 1440 only, so
+// for the explicit 375px worst case set UI42_375_OUT=<file.png>: at the 390 shot this also takes a 375-wide whole-frame picture to that file.
+export async function after({ page, size }) {
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("pm:spoke")));
+  await page.waitForTimeout(1500);
+  if (size === "390" && process.env.UI42_375_OUT) {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: process.env.UI42_375_OUT, fullPage: true });
+  }
+}
