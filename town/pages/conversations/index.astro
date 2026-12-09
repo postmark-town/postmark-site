@@ -1527,30 +1527,24 @@ for (const h of declaredHouses()) {
       function linkHash() {
         try { return decodeURIComponent((location.hash || "").slice(1)); } catch (e) { return ""; }
       }
-      function roomNote(words, retry) {
+      // one plain line, in the one place; no control of its own (a visitor who wants another try follows the link again)
+      function roomNote(words) {
         var n = document.querySelector("[data-room-link-note]");
         if (!n) return;
         n.textContent = words || "";
         n.hidden = !words;
-        if (words && retry) {
-          var b = el("button", "c-more", "Try again");
-          b.type = "button";
-          b.addEventListener("click", retry);
-          n.appendChild(document.createTextNode(" "));
-          n.appendChild(b);
-        }
       }
       // ONE ask of the office for a room link, and what the answer says. The open room is shown through the page's one reader (enterSelected, with the answer
       // already in hand); an answer that arrives after the address has moved on, or after a newer link was asked, is dropped and shows nothing.
       // `find.room` is the room (an object with its canonical id) when the office holds it, and the id echoed back as a plain string when it does not. An ask
-      // that did not come back as an office answer at all is NOT "not found": it says it could not be asked, with a retry.
+      // that did not come back as an office answer at all is NOT "not found": it says plainly that it could not be asked (no control: the existing room view plus one line).
       function openRoomLink(id) {
         var mine = ++roomLinkSeq;
         if (selected && selected.link === id) return;       // already on screen
-        roomNote("", null);
+        roomNote("");
         var stale = function () { return mine !== roomLinkSeq || linkHash() !== id; };
         var couldNot = function () {
-          roomNote("The office couldn't open this conversation just now. That is not the same as it not existing.", function () { anchored = false; tick(); });
+          roomNote("The office couldn't open this conversation just now. That is not the same as it not existing.");
         };
         fetch(API + "?room=" + encodeURIComponent(id), { headers: { accept: "application/json" } })
           .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -1566,7 +1560,7 @@ for (const h of declaredHouses()) {
           })
           .catch(function () { if (!stale()) couldNot(); });
       }
-      window.addEventListener("hashchange", function () { roomLinkSeq++; roomNote("", null); syncSelected(); anchored = false; tick(); });
+      window.addEventListener("hashchange", function () { roomLinkSeq++; roomNote(""); syncSelected(); anchored = false; tick(); });
 
       // POLL-SCHEDULER:BEGIN
       // ONE ASK AT A TIME, AND A WAIT THAT GROWS WHILE THE OFFICE DOES NOT ANSWER (CORE-158; Wright 2026-11-22: "one ask at a time per tab; back off after a

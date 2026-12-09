@@ -11,7 +11,7 @@
 // spelling) and opens that room through the page's one reader (the one-conversation view). The office answers 200 either way, so the ANSWER says which:
 //   found     find.room is an object carrying the canonical id                      -> the room opens (the answer is handed to the reader: one ask, not two)
 //   unknown   find.room is the id echoed back as a plain string (+ a note)          -> the page stays on Conversations and says plainly it wasn't found
-//   not asked a non-200, a non-JSON body, a failed request                          -> "couldn't open … not the same as it not existing", with a retry
+//   not asked a non-200, a non-JSON body, a failed request                          -> "couldn't open … not the same as it not existing" (one plain line, no control)
 //
 // HOW. The harness is the one test/conversations-circles.test.mjs uses (the page's markup and its two scripts READ OUT OF the .astro source and served
 // in a minimal page; headless Chrome over CDP; every /api/* request answered by this file with INVENTED answers, the live office is never read), trimmed
@@ -252,7 +252,7 @@ test("an unknown room stays on Conversations, with a plain line that it wasn't f
 
 for (const [what, answer] of [["a refusal (HTTP 500)", () => ({ status: 500, body: { error: "boom" } })], ["a body that is not JSON", () => ({ status: 200, text: "<html>proxy</html>" })],
   ["a failed request", () => "fail"], ["a 200 whose find is missing", () => ({ status: 200, body: { now: 1 } })]]) {
-  test(`${what} is NOT labelled an unknown room: it says it could not be asked, offers Try again, and Try again opens the room once the office answers`, async () => {
+  test(`${what} is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers`, async () => {
     const { b, base } = await boot();
     let healthy = false;
     const office = makeOffice({ rooms: (asked) => (healthy ? { status: 200, body: roomAnswer(asked) } : answer()) });
@@ -264,9 +264,11 @@ for (const [what, answer] of [["a refusal (HTTP 500)", () => ({ status: 500, bod
       assert.match(words, /not the same as it not existing/);
       assert.doesNotMatch(words, /wasn't found/, "a failed ask is never an unknown room");
       assert.equal(await p.evalJs(`${SELECTED}`), null);
+      assert.equal(await p.evalJs(`${NOTE}.querySelectorAll("button, a, input").length`), 0, "one plain line: no new control (no retry button)");
+      assert.equal(await p.evalJs(`document.documentElement.classList.contains("c-selecting")`), false, "the lists stay");
       healthy = true;
-      await p.evalJs(`${NOTE}.querySelector("button").click(); true`);
-      await p.until(OPEN_ROOM("the Town Centre"), "the room, after Try again");
+      await p.go(OLD_CANONICAL);                               // the visitor follows the link again, now that the office answers
+      await p.until(OPEN_ROOM("the Town Centre"), "the room, after the link is followed again");
       assert.equal(await p.evalJs(`${NOTE}.hidden`), true, "the line is gone once it opened");
     } finally { await p.close(); }
   });
