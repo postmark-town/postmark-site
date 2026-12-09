@@ -39,7 +39,7 @@ const MAIN = between(PAGE_SRC, '<main class="pm-wrap convo">', "</main>");
 const INLINE = between(PAGE_SRC, "<script is:inline>", "</script>");
 const MODULE = between(PAGE_SRC, "\n  <script>\n", "</script>", PAGE_SRC.indexOf("</script>", PAGE_SRC.indexOf("<script is:inline>")));
 const STYLE = between(PAGE_SRC, "<style is:global>", "</style>");
-const HARNESS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>harness</title></head><body class="pm convo">
+const HARNESS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>harness</title></head><body class="pm convo">
 <main class="pm-wrap convo">${MAIN}</main>
 <script>window.__pmHumanNames = {};</script>
 <script>${INLINE}</script>
@@ -278,15 +278,20 @@ for (const [what, answer] of [["a refusal (HTTP 500)", () => ({ status: 500, bod
 
 // POS-1429 lead FIX: the line sits below the page's intro and sign-in, so on an ordinary arrival (no camera, no setup scroll) it used to be below the fold on a
 // phone and the visitor saw only the generic first screen. It is brought into view once, like the open room.
+// WHAT THESE CASES CAN AND CANNOT PROVE (measured, not assumed): this harness has no site header or nav above `main`, so on the page BEFORE the fix the line already
+// sits inside the first screen here (390x844: top 677 of 844, scrollY 0), and these cases PASS on it. They are POSITIVE controls (the line is in view, the page was
+// scrolled where it could scroll, a poll does not scroll again). The real fold is the built page's: its unassisted bounds are recorded by the capture setup
+// (test/fixtures/room-link-capture-setup.mjs: noteBounds.inView, scrollY), which is where the before-the-fix failure is shown.
 for (const [width, height] of [[390, 844], [1440, 900]]) {
   for (const [what, hash, answer] of [["unknown room", UNKNOWN, null], ["failed read", OLD_ALIAS, () => ({ status: 500, body: { error: "boom" } })]]) {
-    test(`an ordinary arrival at ${width}x${height} for ${what}: the plain line is IN VIEW with nothing else having scrolled the page, once, and the poll does not scroll it again`, async () => {
+    test(`an ordinary arrival at ${width}x${height} for ${what}: the plain line is IN VIEW with nothing else having scrolled the page, once, and the poll does not scroll it again`, async (t) => {
       const { b, base } = await boot();
       const p = await openPage(b, base, { hash: `#${hash}`, office: makeOffice(answer ? { rooms: answer } : {}), width, height, styled: true });
       try {
         await p.until(`!${NOTE}.hidden`, "the line");
         await new Promise((r) => setTimeout(r, 500));          // the page's own scrollIntoView has run
         const seen = await p.evalJs(`(() => { const r = ${NOTE}.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height, vh: innerHeight, y: scrollY, text: ${NOTE}.textContent }; })()`);
+        t.diagnostic(`unassisted arrival facts ${width}x${height} ${what}: ${JSON.stringify(seen)}`);
         assert.ok(seen.height > 0, `the line has a box (${JSON.stringify(seen)})`);
         assert.ok(seen.top >= -1 && seen.bottom <= seen.vh + 1, `the line is inside the first screen the visitor is left on, at ${width}x${height}: ${JSON.stringify(seen)}`);
         // scrolled ONCE: the visitor moves away, the poll runs, and the page does not pull them back
