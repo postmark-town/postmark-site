@@ -10,6 +10,9 @@
 // minutes ago: the worst case for the message row (`new · 59 minutes ago` beside a long name). The room's began/latest keep their UTC clock; the
 // message times are the ones UI-42 turns into ages (each still carries its exact UTC time as datetime and title).
 
+import { readFileSync } from "node:fs";
+const CIRCLE = JSON.parse(readFileSync(new URL("./circles.sample.json", import.meta.url), "utf8")).views.default_claran;
+
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const ROOM = "t1794686460000-fixture";
 const LONG = "the-keeper-of-the-lighthouse-at-the-far-end-of-the-quay";
@@ -42,13 +45,23 @@ export default async function ({ context, path }) {
       const now = Date.now();
       return json(200, answer([threadOf(asked < 2 ? SAYS : [...SAYS, NEW_SAY], now)]));
     }
+    // THE OPENED CIRCLE (path /conversations/#circle-50101): the World's circle reader draws it from the circle answer below. Its ten invented says
+    // (test/fixtures/circles.sample.json, views.default_claran) are given AGES now: the last is just now, going back to three days.
+    if (u.pathname.endsWith("/world/conversations") && u.searchParams.get("circle") && !u.searchParams.get("after")) {
+      const now = Date.now();
+      const AGES = [3 * DAY, 2 * DAY, 7 * HOUR, 3 * HOUR, 59 * MIN, 20 * MIN, 5 * MIN, 3 * MIN, 1 * MIN, 0];
+      const lines = CIRCLE.lines.map((l, i) => ({ ...l, at: new Date(now - AGES[i]).toISOString(), at_ms: now - AGES[i] }));
+      const room = { id: ROOM, live: true, place: "Cave Interior", at: { x: 0, y: 0 }, aboard: false, extent: { x0: 0, y0: 0, x1: 0, y1: 0 }, started: "2026-11-14T20:01:00.000Z", latest: "2026-11-14T20:14:00.000Z", participants: ["pica", "seth", "claran"], voice_count: 14 };
+      return json(200, { now: 1, earshot_m: 60, find: { circle: Number(u.searchParams.get("circle")), history: "complete", source: "record", room,
+        circle_read: { circle: Number(u.searchParams.get("circle")), path: [Number(u.searchParams.get("circle"))], says: lines.length, people: 5, lines, next: null, complete: true, budget: { bytes: 8192, used: 3000 } }, sparks: null } });
+    }
     return json(404, { error: "not in this fixture", code: 404 });
   });
 }
 
 // The second answer (the long-named speaker) is asked for after the first paint, by the page's own "ask now". The runner shoots 390 and 1440 only, so
 // for the explicit 375px worst case set UI42_375_OUT=<file.png>: at the 390 shot this also takes a 375-wide whole-frame picture to that file.
-export async function after({ page, size }) {
+export async function after({ page, size, path }) {
   await page.waitForTimeout(1200);
   await page.evaluate(() => document.dispatchEvent(new CustomEvent("pm:spoke")));
   await page.waitForTimeout(1500);
@@ -62,7 +75,7 @@ export async function after({ page, size }) {
       return { li: r(li), cols: getComputedStyle(li).gridTemplateColumns, who: r(li.querySelector(".c-voice-who")), name: r(li.querySelector(".c-who")), face: r(li.querySelector(".c-face")), ago: r(li.querySelector(".c-ago")), agoText: li.querySelector(".c-ago")?.textContent, pane: r(li.parentElement), paneOverflow: getComputedStyle(li.parentElement).overflowX + "/" + getComputedStyle(li.parentElement).overflowY + " maxh " + getComputedStyle(li.parentElement).maxHeight };
     })));
   }
-  if (size === "390" && process.env.UI42_375_OUT) {
+  if (size === "390" && process.env.UI42_375_OUT && !/#circle-/.test(path)) {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.waitForTimeout(600);
     // the 375x812 VIEWPORT frame (fullPage false), scrolled so the room's last message is in view; the whole-page copy is only a supplement (-full)
@@ -76,7 +89,12 @@ export async function after({ page, size }) {
     await page.waitForTimeout(400);
   }
   // the runner's 390 and 1440 viewport frames are taken right after this hook: stage them AT the message, not at the intro
-  await page.evaluate(() => { const li = document.querySelector('.c-voice[data-say="71006"]'); const pane = li?.parentElement; if (pane) pane.scrollTop = pane.scrollHeight; li?.scrollIntoView({ block: "center" }); });
+  await page.evaluate(() => {
+    const li = document.querySelector('.c-voice[data-say="71006"]'); const pane = li?.parentElement; if (pane) pane.scrollTop = pane.scrollHeight;
+    (li || document.querySelector("[data-circle-reader]"))?.scrollIntoView({ block: "center" });
+  });
   await page.waitForTimeout(300);
   console.log("ui42-frame", size, JSON.stringify(await page.evaluate(() => [innerWidth, innerHeight, Math.round(scrollY)])));
+  // what the opened circle's reader drew (only in the #circle- scene): each statement time's words and its exact datetime
+  console.log("ui42-reader-times", size, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll("[data-circle-reader] time")].map((t) => [t.textContent, t.getAttribute("datetime")]))));
 }
