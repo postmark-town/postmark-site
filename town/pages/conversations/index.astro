@@ -2306,9 +2306,11 @@ for (const h of declaredHouses()) {
     .convo .c-room-earlier > p { margin: 0; }
     .convo .c-room-earlier > .c-more { display: inline-block; width: auto; margin: 0.5rem 0 0.3rem; }
     @media (max-width: 34rem) {
-      .convo .c-voice { grid-template-columns: minmax(0, 1fr) auto; }
-      /* UI-42: a long speaker name wraps inside its own column, so the message's age ("new · 59 minutes ago") always stays on the first line beside it */
+      .convo .c-voice { grid-template-columns: minmax(7rem, 1fr) auto; }
+      /* UI-42: a long speaker name wraps inside its own column, and the age ("new · 59 minutes ago") may wrap in its own, so neither pushes the other off the
+         row or squeezes it to a letter a line; both stay on the message's first lines */
       .convo .c-voice-who > .c-who:where(:not(.rm)) { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+      .convo .c-voice > .c-ago { white-space: normal; text-align: right; }
       .convo .c-said, .convo .c-acts, .convo .c-loose { grid-column: 1 / -1; }
       /* the time sits beside the name, on the message's first line (until CORE-156 it fell under the words) */
       .convo .c-voice > .c-ago { grid-column: 2; grid-row: 1; }

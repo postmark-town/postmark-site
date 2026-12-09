@@ -55,6 +55,13 @@ export async function after({ page, size }) {
   // CAMERA ONLY: the page marks a message "new" only for a reply landing in a circle the reader has open (test/conversations-circles.test.mjs holds that
   // path). To picture the worst case, the long-named speaker's row is given the page's own `is-new` class here, so the row reads `new · 59 minutes ago`.
   await page.evaluate(() => document.querySelector('.c-voice[data-say="71006"]')?.classList.add("is-new"));
+  if (process.env.UI42_DEBUG && size === "390") {
+    console.log("ui42-debug", JSON.stringify(await page.evaluate(() => {
+      const li = document.querySelector('.c-voice[data-say="71006"]'); if (!li) return "no row";
+      const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.width)]; };
+      return { li: r(li), cols: getComputedStyle(li).gridTemplateColumns, who: r(li.querySelector(".c-voice-who")), name: r(li.querySelector(".c-who")), face: r(li.querySelector(".c-face")), ago: r(li.querySelector(".c-ago")), agoText: li.querySelector(".c-ago")?.textContent, pane: r(li.parentElement), paneOverflow: getComputedStyle(li.parentElement).overflowX + "/" + getComputedStyle(li.parentElement).overflowY + " maxh " + getComputedStyle(li.parentElement).maxHeight };
+    })));
+  }
   if (size === "390" && process.env.UI42_375_OUT) {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.waitForTimeout(600);
