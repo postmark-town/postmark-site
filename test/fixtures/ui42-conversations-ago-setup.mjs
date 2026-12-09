@@ -65,6 +65,11 @@ export async function after({ page, size }) {
   if (size === "390" && process.env.UI42_375_OUT) {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.waitForTimeout(600);
-    await page.screenshot({ path: process.env.UI42_375_OUT, fullPage: true });
+    // the 375x812 VIEWPORT frame (fullPage false), scrolled so the room's last message is in view; the whole-page copy is only a supplement (-full)
+    await page.evaluate(() => { const li = document.querySelector('.c-voice[data-say="71006"]'); const pane = li?.parentElement; if (pane) pane.scrollTop = pane.scrollHeight; li?.scrollIntoView({ block: "center" }); });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: process.env.UI42_375_OUT, fullPage: false });
+    await page.screenshot({ path: process.env.UI42_375_OUT.replace(/\.png$/, "-full.png"), fullPage: true });
+    console.log("ui42-375 scroll-width", await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, innerHeight]));
   }
 }
