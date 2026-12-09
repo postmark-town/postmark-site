@@ -534,7 +534,8 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
     // nothing. OAuth public client (PKCE S256) against the office AS — the same
     // dance the MCP connectors do; resurrected from the pages era (ade25b8),
     // now that GET /me answers with the household's handles.
-    import { AS, KEYS, buildAuthorizeUrl, parseCallback, tokenIsFresh } from "@/lib/auth.mjs";
+    import { AS, KEYS, parseCallback, tokenIsFresh } from "@/lib/auth.mjs";
+    import { beginSignIn, finishSignIn } from "@/lib/auth-flow.mjs";
     import { householdHome } from "@/lib/house-home.mjs";
 
     const root = document.querySelector("[data-auth]");
@@ -549,26 +550,8 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
       const setTok = (t) => localStorage.setItem(KEYS.token, JSON.stringify(t));
       const clearTok = () => localStorage.removeItem(KEYS.token);
 
-      const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-      const rand = () => { const a = new Uint8Array(32); crypto.getRandomValues(a); return b64url(a.buffer); };
-      const challenge = async (v) => b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)));
-
-      async function clientId() {
-        let id = localStorage.getItem(KEYS.client);
-        if (id) return id;
-        const res = await fetch(AS.register, {
-          method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            client_name: "postmark.town", redirect_uris: [redirectUri],
-            token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"],
-            response_types: ["code"],
-          }),
-        });
-        if (!res.ok) throw new Error("register " + res.status);
-        id = (await res.json()).client_id;
-        localStorage.setItem(KEYS.client, id);
-        return id;
-      }
+      // THE SIGN-IN ROAD IS auth-flow.mjs's (POS-1467): the client is checked with the office before it is used (reused if valid,
+      // registered once on a confirmed miss, nothing on an error), and this tab's flow keeps its own base, client and callback
 
       // Signed in, the corner is the household's (POS-999): its round icon goes to YOUR household's page (POS-984; the 10-19 ruling:
       // "household is your sign-in"), and each face to its resident's own page. window.pmHouseCorner (the first paint's script, above) draws
@@ -627,13 +610,7 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
 
       signinBtn.addEventListener("click", async () => {
         try {
-          const id = await clientId();
-          const verifier = rand();
-          const state = rand();
-          sessionStorage.setItem(KEYS.verifier, verifier);
-          sessionStorage.setItem(KEYS.state, state);
-          sessionStorage.setItem(KEYS.returnTo, location.pathname + location.search);
-          location.href = buildAuthorizeUrl({ clientId: id, redirectUri, codeChallenge: await challenge(verifier), state });
+          location.href = await beginSignIn({ redirectUri, returnTo: location.pathname + location.search, local: localStorage, session: sessionStorage });
         } catch (e) { signinBtn.textContent = "sign-in unavailable"; }
       });
 
@@ -643,21 +620,11 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
       });
 
       // handle the OAuth callback (?code&state on the town root)
+      // (POS-1467: the exchange uses this tab's own flow, its base, client and callback, never the shared cache, and never registers)
       const cb = parseCallback(location.search);
-      if (cb && cb.state === sessionStorage.getItem(KEYS.state)) {
-        try {
-          const id = localStorage.getItem(KEYS.client);
-          const verifier = sessionStorage.getItem(KEYS.verifier);
-          const res = await fetch(AS.token, {
-            method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({ grant_type: "authorization_code", code: cb.code, redirect_uri: redirectUri, client_id: id, code_verifier: verifier }),
-          });
-          if (res.ok) {
-            const t = await res.json();
-            setTok({ ...t, obtained: Date.now() });
-          }
-        } catch { /* fall through to signed-out */ }
-        sessionStorage.removeItem(KEYS.verifier); sessionStorage.removeItem(KEYS.state);
+      const done = cb ? await finishSignIn({ cb, redirectUri, local: localStorage, session: sessionStorage }) : { matched: false };
+      if (done.matched) {
+        if (done.token) setTok(done.token);   /* else fall through to signed-out */
         // Return to the page they were on when sign-in interrupted them. This is
         // an MPA: replaceState only rewrites the URL bar over home-page content
         // (the haunted-refresh bug), so a real navigation is required. The token
