@@ -1,0 +1,104 @@
+TAP version 13
+# Subtest: an event's MILLISECOND alias for a room older than the first page opens that actual room, without paging
+ok 1 - an event's MILLISECOND alias for a room older than the first page opens that actual room, without paging
+  ---
+  duration_ms: 637.668614
+  type: 'test'
+  ...
+# Subtest: the record's CANONICAL id for a room older than the first page opens that actual room, without paging
+ok 2 - the record's CANONICAL id for a room older than the first page opens that actual room, without paging
+  ---
+  duration_ms: 169.832711
+  type: 'test'
+  ...
+# Subtest: an unknown room stays on Conversations, with a plain line that it wasn't found
+ok 3 - an unknown room stays on Conversations, with a plain line that it wasn't found
+  ---
+  duration_ms: 172.78711
+  type: 'test'
+  ...
+# Subtest: a refusal (HTTP 500) is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+ok 4 - a refusal (HTTP 500) is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+  ---
+  duration_ms: 282.665488
+  type: 'test'
+  ...
+# Subtest: a body that is not JSON is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+ok 5 - a body that is not JSON is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+  ---
+  duration_ms: 304.77174
+  type: 'test'
+  ...
+# Subtest: a failed request is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+ok 6 - a failed request is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+  ---
+  duration_ms: 277.269869
+  type: 'test'
+  ...
+# Subtest: a 200 whose find is missing is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+ok 7 - a 200 whose find is missing is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+  ---
+  duration_ms: 289.59954
+  type: 'test'
+  ...
+# Subtest: an ordinary arrival at 390x844 for unknown room: the plain line is IN VIEW with nothing else having scrolled the page, once, and the poll does not scroll it again
+ok 8 - an ordinary arrival at 390x844 for unknown room: the plain line is IN VIEW with nothing else having scrolled the page, once, and the poll does not scroll it again
+  ---
+  duration_ms: 1477.671531
+  type: 'test'
+  ...
+# unassisted arrival facts 390x844 unknown room: {"top":555.515625,"bottom":585.515625,"height":30,"vh":844,"y":122,"text":"That conversation wasn't found. The link may be old, or the room may not be in the town's record."}
+# Subtest: an ordinary arrival at 390x844 for failed read: the plain line is IN VIEW with nothing else having scrolled the page, once, and the poll does not scroll it again
+ok 9 - an ordinary arrival at 390x844 for failed read: the plain line is IN VIEW with nothing else having scrolled the page, once, and the poll does not scroll it again
+  ---
+  duration_ms: 1466.148552
+  type: 'test'
+  ...
+# unassisted arrival facts 390x844 failed read: {"top":555.515625,"bottom":585.515625,"height":30,"vh":844,"y":122,"text":"The office couldn't open this conversation just now. That is not the same as it not existing."}
+# Subtest: an ordinary arrival at 1440x900 for unknown room: the plain line is IN VIEW with nothing else having scrolled the page, once, and the poll does not scroll it again
+ok 10 - an ordinary arrival at 1440x900 for unknown room: the plain line is IN VIEW with nothing else having scrolled the page, once, and the poll does not scroll it again
+  ---
+  duration_ms: 1473.760707
+  type: 'test'
+  ...
+# unassisted arrival facts 1440x900 unknown room: {"top":531.1875,"bottom":546.1875,"height":15,"vh":900,"y":0,"text":"That conversation wasn't found. The link may be old, or the room may not be in the town's record."}
+# Subtest: an ordinary arrival at 1440x900 for failed read: the plain line is IN VIEW with nothing else having scrolled the page, once, and the poll does not scroll it again
+ok 11 - an ordinary arrival at 1440x900 for failed read: the plain line is IN VIEW with nothing else having scrolled the page, once, and the poll does not scroll it again
+  ---
+  duration_ms: 1472.597003
+  type: 'test'
+  ...
+# unassisted arrival facts 1440x900 failed read: {"top":531.1875,"bottom":546.1875,"height":15,"vh":900,"y":0,"text":"The office couldn't open this conversation just now. That is not the same as it not existing."}
+# Subtest: a link to a card already on the page still scrolls to that card, and asks the office nothing about it
+ok 12 - a link to a card already on the page still scrolls to that card, and asks the office nothing about it
+  ---
+  duration_ms: 152.109519
+  type: 'test'
+  ...
+# Subtest: a plain page (no hash), a non-room hash and a \#circle- link cost this feature nothing: no ?room= ask, no note
+ok 13 - a plain page (no hash), a non-room hash and a \#circle- link cost this feature nothing: no ?room= ask, no note
+  ---
+  duration_ms: 2223.370885
+  type: 'test'
+  ...
+# Subtest: a late lookup never replaces a newer selection
+ok 14 - a late lookup never replaces a newer selection
+  ---
+  duration_ms: 2183.857922
+  type: 'test'
+  ...
+# Subtest: the open room is the selected reader's: the poll does not replace it or re-ask for it, and leaving it goes home
+ok 15 - the open room is the selected reader's: the poll does not replace it or re-ask for it, and leaving it goes home
+  ---
+  duration_ms: 960.203363
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43626.764165
