@@ -418,7 +418,7 @@ test("TEXT PIN: the Conversations door builds the identity from the poller's fac
   assert.match(door, /import \{ identityProvider, residentAliasesOf \} from "@\/lib\/resident-identity\.mjs";/, "control: the door slice holds the door");
   assert.doesNotMatch(door, /import "@\/styles\//, "the door's module imports no stylesheet (the browser harness serves it raw)");
   for (const m of door.matchAll(/^\s*import [^;]*?from "(@\/[^"]+)"/gm)) assert.match(m[1], /^@\/lib\//, `the door imports only @/lib modules: ${m[1]}`);
-  assert.match(src, /hostOwnsHeader = false, primed = null, onCircleRead = null, speakerFaces = null \} = \{\}\) \{/, "the door takes the faces getter (after CORE-156's primed and onCircleRead)");
+  assert.match(src, /hostOwnsHeader = false, primed = null, primedRoom = null, onCircleRead = null, speakerFaces = null \} = \{\}\) \{/, "the door takes the faces getter (after CORE-156's primed and onCircleRead; POS-1429's primedRoom sits after primed)");
   // CORE-178 x week 50: the resident half of the reader's ONE hook (week 50's human hook, postmark#5058 / WLD-248, is the other; the test below runs it)
   assert.match(src, /typeof speakerFaces === "function" \? identityProvider\(document, speakerFaces, \{ aliases: residentAliasesOf\(document\) \}\) : null\),/);
   assert.match(src, /<div hidden data-resident-aliases=\{JSON\.stringify\(mentionAliases\)\}><\/div>/, "the build's renames on the page (no new read)");
