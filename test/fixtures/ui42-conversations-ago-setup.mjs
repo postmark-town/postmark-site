@@ -71,5 +71,12 @@ export async function after({ page, size }) {
     await page.screenshot({ path: process.env.UI42_375_OUT, fullPage: false });
     await page.screenshot({ path: process.env.UI42_375_OUT.replace(/\.png$/, "-full.png"), fullPage: true });
     console.log("ui42-375 scroll-width", await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, innerHeight]));
+    // the runner's own size is put back here, not left to the runner: the 390 frame is a 390x844 viewport
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(400);
   }
+  // the runner's 390 and 1440 viewport frames are taken right after this hook: stage them AT the message, not at the intro
+  await page.evaluate(() => { const li = document.querySelector('.c-voice[data-say="71006"]'); const pane = li?.parentElement; if (pane) pane.scrollTop = pane.scrollHeight; li?.scrollIntoView({ block: "center" }); });
+  await page.waitForTimeout(300);
+  console.log("ui42-frame", size, JSON.stringify(await page.evaluate(() => [innerWidth, innerHeight, Math.round(scrollY)])));
 }
