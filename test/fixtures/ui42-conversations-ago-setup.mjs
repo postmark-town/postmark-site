@@ -68,6 +68,11 @@ export async function after({ page, size, path }) {
   // CAMERA ONLY: the page marks a message "new" only for a reply landing in a circle the reader has open (test/conversations-circles.test.mjs holds that
   // path). To picture the worst case, the long-named speaker's row is given the page's own `is-new` class here, so the row reads `new · 59 minutes ago`.
   await page.evaluate(() => document.querySelector('.c-voice[data-say="71006"]')?.classList.add("is-new"));
+  // the opened circle's reader folds its replies behind "View N replies": open them (the reader's own button), so the replies' statement times are drawn
+  if (/#circle-/.test(path)) {
+    await page.getByRole("button", { name: /View \d+ repl/i }).first().click({ timeout: 5000 }).catch((e) => console.log("ui42-reader: no replies button:", String(e.message).split("\n")[0]));
+    await page.waitForTimeout(1200);
+  }
   if (process.env.UI42_DEBUG && size === "390") {
     console.log("ui42-debug", JSON.stringify(await page.evaluate(() => {
       const li = document.querySelector('.c-voice[data-say="71006"]'); if (!li) return "no row";
