@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: B · WHOLE: an opening message is drawn WHOLE (every word to its last, its line breaks kept, nothing clipped at phone width), as face and name, the words, the time; a hostile line is text
+ok 1 - B · WHOLE: an opening message is drawn WHOLE (every word to its last, its line breaks kept, nothing clipped at phone width), as face and name, the words, the time; a hostile line is text
+  ---
+  duration_ms: 512.68312
+  type: 'test'
+  ...
+# Subtest: \#5058: public human names render as text in the statement and speaker list
+ok 2 - \#5058: public human names render as text in the statement and speaker list
+  ---
+  duration_ms: 183.4931
+  type: 'test'
+  ...
+# Subtest: \#5058: a late caption re-letters the human's roster chip to match its lines, without rebuilding the list
+ok 3 - \#5058: a late caption re-letters the human's roster chip to match its lines, without rebuilding the list
+  ---
+  duration_ms: 269.922714
+  type: 'test'
+  ...
+# Subtest: B · COUNT: the one button under a message says how many replies its WHOLE circle holds (every level), and a message with no replies has no button
+ok 4 - B · COUNT: the one button under a message says how many replies its WHOLE circle holds (every level), and a message with no replies has no button
+  ---
+  duration_ms: 345.605096
+  type: 'test'
+  ...
+# Subtest: B · OPEN AND FOLD: ONE press opens the whole circle in place, every level at once, each reply whole and under the message it answers; a second press folds it; the office is asked nothing
+ok 5 - B · OPEN AND FOLD: ONE press opens the whole circle in place, every level at once, each reply whole and under the message it answers; a second press folds it; the office is asked nothing
+  ---
+  duration_ms: 551.449428
+  type: 'test'
+  ...
+# Subtest: B · N NEW: a reply that lands in a folded circle is counted and offered as '1 new' on that circle; pressing it opens the circle with the new reply ON SCREEN, marked; an open circle takes a new reply at once
+ok 6 - B · N NEW: a reply that lands in a folded circle is counted and offered as '1 new' on that circle; pressing it opens the circle with the new reply ON SCREEN, marked; an open circle takes a new reply at once
+  ---
+  duration_ms: 457.129461
+  type: 'test'
+  ...
+# Subtest: B · READS: a page of rooms asks the office for the LIST and nothing else: no read per room on load, and none for opening or folding any circle (until CORE-156 every card read its own ?room=); Open is another view, and is the one ask the control at the end sees
+ok 7 - B · READS: a page of rooms asks the office for the LIST and nothing else: no read per room on load, and none for opening or folding any circle (until CORE-156 every card read its own ?room=); Open is another view, and is the one ask the control at the end sees
+  ---
+  duration_ms: 1910.545763
+  type: 'test'
+  ...
+# Subtest: B · REPLY AND OPEN stay: a signed-in reader has Reply on every message (it names the say the office served); a visitor has none; Open is a link to the circle on its own, on opening messages
+ok 8 - B · REPLY AND OPEN stay: a signed-in reader has Reply on every message (it names the say the office served); a visitor has none; Open is a link to the circle on its own, on opening messages
+  ---
+  duration_ms: 460.696272
+  type: 'test'
+  ...
+# Subtest: B · THE POLL DOES NOT DISTURB A READER: a poll that moved nothing redraws nothing; a reply that lands ABOVE the line they are on does not move it; their own reply lands in view
+ok 9 - B · THE POLL DOES NOT DISTURB A READER: a poll that moved nothing redraws nothing; a reply that lands ABOVE the line they are on does not move it; their own reply lands in view
+  ---
+  duration_ms: 846.43198
+  type: 'test'
+  ...
+# Subtest: B · A ROOM LONGER THAN ITS READ (the real reader (the pinned World)): the card says how many statements the room holds and how many are here; listing its conversations costs ONE read, on the press, and none on any poll after it, however the room moves (never twice, never while the office is not answering); a room of older talk says there is nothing to open
+ok 10 - B · A ROOM LONGER THAN ITS READ (the real reader (the pinned World)): the card says how many statements the room holds and how many are here; listing its conversations costs ONE read, on the press, and none on any poll after it, however the room moves (never twice, never while the office is not answering); a room of older talk says there is nothing to open
+  ---
+  duration_ms: 4262.800037
+  type: 'test'
+  ...
+# Subtest: B · A CROWDED ROOM'S SPEAKERS ARE CAPPED: a first run of names and 'and N more', which opens the rest in place and folds them again; no ask; a poll keeps what the reader opened
+ok 11 - B · A CROWDED ROOM'S SPEAKERS ARE CAPPED: a first run of names and 'and N more', which opens the rest in place and folds them again; no ask; a poll keeps what the reader opened
+  ---
+  duration_ms: 736.550821
+  type: 'test'
+  ...
+# Subtest: ONE CONVERSATION · ASKS (the real reader (the pinned World)): arriving asks the office for the circle ONCE; no poll asks for it again, moved or unmoved; new lines are offered from the list the page already holds; one press is one ask, and none while the office is not answering
+ok 12 - ONE CONVERSATION · ASKS (the real reader (the pinned World)): arriving asks the office for the circle ONCE; no poll asks for it again, moved or unmoved; new lines are offered from the list the page already holds; one press is one ask, and none while the office is not answering
+  ---
+  duration_ms: 6005.814868
+  type: 'test'
+  ...
+# Subtest: RECONCILE: a poll KEEPS a card for the same thread (same node), adds the new one, removes the one that left, and a no-change poll moves nothing
+ok 13 - RECONCILE: a poll KEEPS a card for the same thread (same node), adds the new one, removes the one that left, and a no-change poll moves nothing
+  ---
+  duration_ms: 981.973521
+  type: 'test'
+  ...
+# Subtest: OFFICE DOWN: an unanswered poll keeps the cards and says the office is silent; it is not 'nobody is talking'
+ok 14 - OFFICE DOWN: an unanswered poll keeps the cards and says the office is silent; it is not 'nobody is talking'
+  ---
+  duration_ms: 395.474128
+  type: 'test'
+  ...
+# Subtest: READER (the real reader (the pinned World)): a room that fits its read never mounts the World's reader in its card, on load or on any poll; the order is the order the messages were said, with no invented 'your circle'
+ok 15 - READER (the real reader (the pinned World)): a room that fits its read never mounts the World's reader in its card, on load or on any poll; the order is the order the messages were said, with no invented 'your circle'
+  ---
+  duration_ms: 1050.270501
+  type: 'test'
+  ...
+# Subtest: FALSIFIER (the real reader (the pinned World)): a forked room with paged history is a comment thread (each say inside the say it replied to), not one flattened transcript, and no statement is lost at the page fold
+ok 16 - FALSIFIER (the real reader (the pinned World)): a forked room with paged history is a comment thread (each say inside the say it replied to), not one flattened transcript, and no statement is lost at the page fold
+  ---
+  duration_ms: 400.322115
+  type: 'test'
+  ...
+# Subtest: REPLY: a chosen target shows 'replying to …' with Clear; reply_to rides the say only while chosen; the receipt's note is shown as served; the target clears on success
+ok 17 - REPLY: a chosen target shows 'replying to …' with Clear; reply_to rides the say only while chosen; the receipt's note is shown as served; the target clears on success
+  ---
+  duration_ms: 641.185141
+  type: 'test'
+  ...
+# Subtest: REPLY: the office's refusal (422) is shown verbatim and the target is kept; a long said is cut for the row and shown as text
+ok 18 - REPLY: the office's refusal (422) is shown verbatim and the target is kept; a long said is cut for the row and shown as text
+  ---
+  duration_ms: 314.958399
+  type: 'test'
+  ...
+# Subtest: REPLY (the real reader (the pinned World)): a Reply button on a circle's own line sets the target; a visitor who is not signed in has no Reply buttons at all
+ok 19 - REPLY (the real reader (the pinned World)): a Reply button on a circle's own line sets the target; a visitor who is not signed in has no Reply buttons at all
+  ---
+  duration_ms: 450.439051
+  type: 'test'
+  ...
+# Subtest: \#circle-<id> (the real reader (the pinned World)): the office says which room the circle is in; the page scrolls to that card and opens THAT circle; an unheld room or an unavailable reader is said plainly
+ok 20 - \#circle-<id> (the real reader (the pinned World)): the office says which room the circle is in; the page scrolls to that card and opens THAT circle; an unheld room or an unavailable reader is said plainly
+  ---
+  duration_ms: 773.803419
+  type: 'test'
+  ...
+# Subtest: ONE CONVERSATION (the real reader (the pinned World)): another room's new talk and the poll never replace the view, and folds, focus and the draft stay; Back returns the lists and the speaking area home
+ok 21 - ONE CONVERSATION (the real reader (the pinned World)): another room's new talk and the poll never replace the view, and folds, focus and the draft stay; Back returns the lists and the speaking area home
+  ---
+  duration_ms: 1782.465383
+  type: 'test'
+  ...
+# Subtest: ONE CONVERSATION (the real reader (the pinned World)): a card's Open goes to that conversation's own view; choosing another conversation clears a stale reply target
+ok 22 - ONE CONVERSATION (the real reader (the pinned World)): a card's Open goes to that conversation's own view; choosing another conversation clears a stale reply target
+  ---
+  duration_ms: 336.640967
+  type: 'test'
+  ...
+# Subtest: ONE CONVERSATION (the real reader (the pinned World)): the reader's own Back to the room and Open FOLLOW in the one view: the address and the selected conversation move with what is on screen, a stale reply target is dropped, the draft, actor and form stay, the room step shows ONE metadata group, and a say carries only the target chosen THERE
+ok 23 - ONE CONVERSATION (the real reader (the pinned World)): the reader's own Back to the room and Open FOLLOW in the one view: the address and the selected conversation move with what is on screen, a stale reply target is dropped, the draft, actor and form stay, the room step shows ONE metadata group, and a say carries only the target chosen THERE
+  ---
+  duration_ms: 660.73881
+  type: 'test'
+  ...
+# Subtest: ONE CONVERSATION (the real reader (the pinned World)): the visible "← All conversations" leaves IN PLACE on an ordinary press (no reload; the form, draft and actor stay) and keeps ordinary link semantics for a modified press and the browser's Back
+ok 24 - ONE CONVERSATION (the real reader (the pinned World)): the visible "← All conversations" leaves IN PLACE on an ordinary press (no reload; the form, draft and actor stay) and keeps ordinary link semantics for a modified press and the browser's Back
+  ---
+  duration_ms: 352.770855
+  type: 'test'
+  ...
+# Subtest: CORE-117: an event page's circle links to the Conversations page's one-conversation view (a source pin on the event page's mount)
+ok 25 - CORE-117: an event page's circle links to the Conversations page's one-conversation view (a source pin on the event page's mount)
+  ---
+  duration_ms: 0.468338
+  type: 'test'
+  ...
+# Subtest: CORE-128: a card's metadata is ONE group above the talk (counts, began, latest; no relative 'last … ago' narration), and each speaker is a face and a name, the faces arriving in place
+ok 26 - CORE-128: a card's metadata is ONE group above the talk (counts, began, latest; no relative 'last … ago' narration), and each speaker is a face and a name, the faces arriving in place
+  ---
+  duration_ms: 1807.538616
+  type: 'test'
+  ...
+# Subtest: CORE-128 (the real reader (the pinned World)): the host owns the room's header (none repeated inside the reader, no 'now' row) and every byline the reader draws, a room's circle list and an opened circle alike, carries its face inline
+ok 27 - CORE-128 (the real reader (the pinned World)): the host owns the room's header (none repeated inside the reader, no 'now' row) and every byline the reader draws, a room's circle list and an opened circle alike, carries its face inline
+  ---
+  duration_ms: 416.620095
+  type: 'test'
+  ...
+# Subtest: the header no longer says a conversation closes after five quiet minutes, and the page's own wording keeps 'letter threads' and 'circles' apart
+ok 28 - the header no longer says a conversation closes after five quiet minutes, and the page's own wording keeps 'letter threads' and 'circles' apart
+  ---
+  duration_ms: 1.244466
+  type: 'test'
+  ...
+# Subtest: CORE-144: a Chrome that never reports a DevTools URL fails the launch with its real error and leaves no child or pipe behind
+ok 29 - CORE-144: a Chrome that never reports a DevTools URL fails the launch with its real error and leaves no child or pipe behind
+  ---
+  duration_ms: 1555.961958
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56990.369646

@@ -1,0 +1,3 @@
+POS1429-FACTS {"firstState":"none","hash":"#t1794898350088-neth","h1":"One conversation","selecting":true,"place":"the Town Centre","readerState":"room","note":null,"firstPageCard":true}
+POS1429-FACTS {"firstState":"note","hash":"#t1000000000000-nope","h1":"Conversations","selecting":false,"place":"","readerState":null,"note":"That conversation wasn't found. The link may be old, or the room may not be in the town's record.","firstPageCard":true}
+exit 0

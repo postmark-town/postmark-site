@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: an event's MILLISECOND alias for a room older than the first page opens that actual room, without paging
+not ok 1 - an event's MILLISECOND alias for a room older than the first page opens that actual room, without paging
+  ---
+  duration_ms: 15005.132876
+  type: 'test'
+  location: '/home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:219:3'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for the older room, open in the one-conversation view'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.until (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:156:11)
+    async TestContext.<anonymous> (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:223:7)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: the record's CANONICAL id for a room older than the first page opens that actual room, without paging
+not ok 2 - the record's CANONICAL id for a room older than the first page opens that actual room, without paging
+  ---
+  duration_ms: 15106.853914
+  type: 'test'
+  location: '/home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:219:3'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for the older room, open in the one-conversation view'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.until (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:156:11)
+    async TestContext.<anonymous> (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:223:7)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: an unknown room stays on Conversations, with a plain line that it wasn't found
+not ok 3 - an unknown room stays on Conversations, with a plain line that it wasn't found
+  ---
+  duration_ms: 15186.097914
+  type: 'test'
+  location: '/home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:237:1'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for the not-found line'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.until (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:156:11)
+    async TestContext.<anonymous> (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:241:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a refusal (HTTP 500) is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+not ok 4 - a refusal (HTTP 500) is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+  ---
+  duration_ms: 14341.182436
+  type: 'test'
+  location: '/home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:255:3'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for the could-not-ask line'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.until (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:156:11)
+    async TestContext.<anonymous> (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:261:7)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a body that is not JSON is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+not ok 5 - a body that is not JSON is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+  ---
+  duration_ms: 15086.012114
+  type: 'test'
+  location: '/home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:255:3'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for the could-not-ask line'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.until (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:156:11)
+    async TestContext.<anonymous> (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:261:7)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a failed request is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+not ok 6 - a failed request is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+  ---
+  duration_ms: 14386.591625
+  type: 'test'
+  location: '/home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:255:3'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for the could-not-ask line'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.until (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:156:11)
+    async TestContext.<anonymous> (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:261:7)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a 200 whose find is missing is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+not ok 7 - a 200 whose find is missing is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+  ---
+  duration_ms: 15122.426675
+  type: 'test'
+  location: '/home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:255:3'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for the could-not-ask line'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.until (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:156:11)
+    async TestContext.<anonymous> (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:261:7)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a link to a card already on the page still scrolls to that card, and asks the office nothing about it
+not ok 8 - a link to a card already on the page still scrolls to that card, and asks the office nothing about it
+  ---
+  duration_ms: 158.784185
+  type: 'test'
+  location: '/home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:277:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page threw: TypeError: Cannot read properties of null (reading 'hidden')
+        at <anonymous>:1:48
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    <anonymous>:1:48
+    Object.evalJs (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:151:35)
+    async TestContext.<anonymous> (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:284:18)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a plain page (no hash), a non-room hash and a \#circle- link cost this feature nothing: no ?room= ask, no note
+not ok 9 - a plain page (no hash), a non-room hash and a \#circle- link cost this feature nothing: no ?room= ask, no note
+  ---
+  duration_ms: 554.404873
+  type: 'test'
+  location: '/home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:288:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page threw: TypeError: Cannot read properties of null (reading 'hidden')
+        at <anonymous>:1:48
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    <anonymous>:1:48
+    Object.evalJs (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:151:35)
+    async TestContext.<anonymous> (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:296:20)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a late lookup never replaces a newer selection
+not ok 10 - a late lookup never replaces a newer selection
+  ---
+  duration_ms: 15087.393881
+  type: 'test'
+  location: '/home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:301:1'
+  failureType: 'testCodeFailure'
+  error: 'the first lookup was never asked'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:307:109)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: the open room is the selected reader's: the poll does not replace it or re-ask for it, and leaving it goes home
+not ok 11 - the open room is the selected reader's: the poll does not replace it or re-ask for it, and leaving it goes home
+  ---
+  duration_ms: 14517.740425
+  type: 'test'
+  location: '/home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:317:1'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for the older room'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.until (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:156:11)
+    async TestContext.<anonymous> (file:///home/seat/trees-interfaces/pool/site-2/test/conversations-room-link.test.mjs:321:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 0
+# fail 11
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 164663.473678

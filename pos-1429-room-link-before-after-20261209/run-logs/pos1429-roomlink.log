@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: an event's MILLISECOND alias for a room older than the first page opens that actual room, without paging
+ok 1 - an event's MILLISECOND alias for a room older than the first page opens that actual room, without paging
+  ---
+  duration_ms: 745.141365
+  type: 'test'
+  ...
+# Subtest: the record's CANONICAL id for a room older than the first page opens that actual room, without paging
+ok 2 - the record's CANONICAL id for a room older than the first page opens that actual room, without paging
+  ---
+  duration_ms: 241.662241
+  type: 'test'
+  ...
+# Subtest: an unknown room stays on Conversations, with a plain line that it wasn't found
+ok 3 - an unknown room stays on Conversations, with a plain line that it wasn't found
+  ---
+  duration_ms: 213.409636
+  type: 'test'
+  ...
+# Subtest: a refusal (HTTP 500) is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+ok 4 - a refusal (HTTP 500) is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+  ---
+  duration_ms: 291.072183
+  type: 'test'
+  ...
+# Subtest: a body that is not JSON is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+ok 5 - a body that is not JSON is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+  ---
+  duration_ms: 291.689533
+  type: 'test'
+  ...
+# Subtest: a failed request is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+ok 6 - a failed request is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+  ---
+  duration_ms: 269.163754
+  type: 'test'
+  ...
+# Subtest: a 200 whose find is missing is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+ok 7 - a 200 whose find is missing is NOT labelled an unknown room: it says plainly it could not be asked, with no control of its own, and following the link again opens the room once the office answers
+  ---
+  duration_ms: 285.079537
+  type: 'test'
+  ...
+# Subtest: a link to a card already on the page still scrolls to that card, and asks the office nothing about it
+ok 8 - a link to a card already on the page still scrolls to that card, and asks the office nothing about it
+  ---
+  duration_ms: 196.788196
+  type: 'test'
+  ...
+# Subtest: a plain page (no hash), a non-room hash and a \#circle- link cost this feature nothing: no ?room= ask, no note
+ok 9 - a plain page (no hash), a non-room hash and a \#circle- link cost this feature nothing: no ?room= ask, no note
+  ---
+  duration_ms: 2345.477656
+  type: 'test'
+  ...
+# Subtest: a late lookup never replaces a newer selection
+ok 10 - a late lookup never replaces a newer selection
+  ---
+  duration_ms: 2212.444398
+  type: 'test'
+  ...
+# Subtest: the open room is the selected reader's: the poll does not replace it or re-ask for it, and leaving it goes home
+ok 11 - the open room is the selected reader's: the poll does not replace it or re-ask for it, and leaving it goes home
+  ---
+  duration_ms: 967.078461
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38154.661178

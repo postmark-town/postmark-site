@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: POS-1047: in the page's markup the pins come first, then ONE speaking box, then the live conversations
+ok 1 - POS-1047: in the page's markup the pins come first, then ONE speaking box, then the live conversations
+  ---
+  duration_ms: 0.928564
+  type: 'test'
+  ...
+# Subtest: POS-1047: the form's own states, labels and keyboard path are the existing ones
+ok 2 - POS-1047: the form's own states, labels and keyboard path are the existing ones
+  ---
+  duration_ms: 0.238282
+  type: 'test'
+  ...
+# Subtest: POS-1047: the pins repaint writes only the pins container, never the speaking box
+ok 3 - POS-1047: the pins repaint writes only the pins container, never the speaking box
+  ---
+  duration_ms: 0.289007
+  type: 'test'
+  ...
+# Subtest: POS-1047 (desktop 1280): with several long pins, the speaking box is after the pins and before the live conversations, and visible
+ok 4 - POS-1047 (desktop 1280): with several long pins, the speaking box is after the pins and before the live conversations, and visible
+  ---
+  duration_ms: 701.928724
+  type: 'test'
+  ...
+# Subtest: POS-1047 (phone 390): with several long pins, the speaking box is after the pins and before the live conversations, and visible
+ok 5 - POS-1047 (phone 390): with several long pins, the speaking box is after the pins and before the live conversations, and visible
+  ---
+  duration_ms: 173.326347
+  type: 'test'
+  ...
+# Subtest: POS-1047: with NO pins the container is hidden and leaves no dead space; the box sits where it always sat, just under the header
+ok 6 - POS-1047: with NO pins the container is hidden and leaves no dead space; the box sits where it always sat, just under the header
+  ---
+  duration_ms: 675.536042
+  type: 'test'
+  ...
+# Subtest: POS-1047: a poll that repaints the pins does NOT replace the form, nor lose its draft, focus or selection
+ok 7 - POS-1047: a poll that repaints the pins does NOT replace the form, nor lose its draft, focus or selection
+  ---
+  duration_ms: 7280.349571
+  type: 'test'
+  ...
+# Subtest: POS-1047: the keyboard path through the box is unchanged: the voice select, then the text, then Speak; and the form is reachable on a phone
+ok 8 - POS-1047: the keyboard path through the box is unchanged: the voice select, then the text, then Speak; and the form is reachable on a phone
+  ---
+  duration_ms: 1269.103016
+  type: 'test'
+  ...
+# Subtest: POS-1047: the signed-out and visitor states are untouched by the move (the gate still shows where the box would be)
+ok 9 - POS-1047: the signed-out and visitor states are untouched by the move (the gate still shows where the box would be)
+  ---
+  duration_ms: 212.768794
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40392.354045
