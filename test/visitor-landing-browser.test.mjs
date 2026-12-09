@@ -99,8 +99,11 @@ async function launch(chrome) {
 const SIGNED_IN = `localStorage.setItem("pm.oauth.token", JSON.stringify({ access_token: "invented-ui5-test", obtained: Date.now(), expires_in: 3600 }));
   sessionStorage.setItem("pm.oauth.handles", JSON.stringify(["wright"]));`;
 
-/** One page; every request off the local server, and every /api/ call, refused. Motion is reduced so a scroll lands at once. */
-async function openPage(b, base, path, { width, height = 900, touch = false, signedIn = false } = {}) {
+/** One page; every request off the local server, and every /api/ call, refused. Motion is reduced so a scroll lands at once. `oauth`
+ *  (POS-1420) answers the layout's own sign-in road with INVENTED stand-ins, no credential and no login: the office's client registration
+ *  (POST /api/oauth/register) gets an invented client id, and the authorize page (GET /api/oauth/authorize) a one-line stand-in page; `asked`
+ *  keeps every request the page made, so a test reads what the unchanged sign-in handler asked for. */
+async function openPage(b, base, path, { width, height = 900, touch = false, signedIn = false, oauth = false } = {}) {
   const { targetId } = await b.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await b.send("Target.attachToTarget", { targetId, flatten: true });
   const S = (m, p) => b.send(m, p, sessionId);
@@ -110,9 +113,15 @@ async function openPage(b, base, path, { width, height = 900, touch = false, sig
   if (touch) await S("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
   if (signedIn) await S("Page.addScriptToEvaluateOnNewDocument", { source: SIGNED_IN });
   await S("Fetch.enable", { patterns: [{ urlPattern: "*", requestStage: "Request" }] });
+  const asked = [];
   b.listeners.push((m) => {
     if (m.sessionId !== sessionId || m.method !== "Fetch.requestPaused") return;
     const u = m.params.request.url;
+    asked.push(`${m.params.request.method} ${u}`);
+    const fulfil = (type, body) => S("Fetch.fulfillRequest", { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: type }],
+      body: Buffer.from(body).toString("base64") }).catch(() => {});
+    if (oauth && u.startsWith(base + "/api/oauth/register")) return fulfil("application/json", JSON.stringify({ client_id: "invented-pos1420-client" }));
+    if (oauth && u.startsWith(base + "/api/oauth/authorize")) return fulfil("text/html", "<!doctype html><title>stand-in</title><p>invented authorize stand-in (POS-1420 test)</p>");
     const local = u.startsWith(base + "/") && !new URL(u).pathname.startsWith("/api/");
     (local ? S("Fetch.continueRequest", { requestId: m.params.requestId }) : S("Fetch.failRequest", { requestId: m.params.requestId, errorReason: "BlockedByClient" })).catch(() => {});
   });
@@ -143,7 +152,7 @@ async function openPage(b, base, path, { width, height = 900, touch = false, sig
     await S("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: c.x, y: c.y }] });
     await S("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   };
-  return { evalJs, until, press, tap, close: () => S("Target.closeTarget", { targetId }).catch(() => {}) };
+  return { evalJs, until, press, tap, asked, close: () => S("Target.closeTarget", { targetId }).catch(() => {}) };
 }
 
 const SHOWN = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && getComputedStyle(e).display !== "none" && e.getClientRects().length > 0; })()`;
@@ -191,6 +200,46 @@ test("THE SEPARATION: a visitor sees the landing and not the signed-in page, at 
     assert.deepEqual(s.footers[0].legal, ["/privacy/", "/terms/"], "Privacy and Terms stay within reach");
     assert.equal(await p.evalJs(`getComputedStyle(document.querySelector(".pm-landing .navlinks")).display`), width < 820 ? "none" : "flex");
     await p.close();
+  }
+});
+
+// POS-1420 (the Maddox House, 7 December: "no visible Sign in option" on the landing; Darko: "reuse the same sign in button as everywhere
+// else; don't rebuild"): the town's ONE auth block, lent by the layout to the landing's nav row while signed out, its own handler unchanged
+const AUTH = `({ roots: document.querySelectorAll("[data-auth]").length, buttons: document.querySelectorAll("[data-auth-signin]").length,
+  inDock: !!document.querySelector(".pm-landing nav [data-auth-dock] > [data-auth]"), inHeader: !!document.querySelector("[data-townhead-end] > [data-auth]"),
+  shown: ${SHOWN(".pm-landing nav [data-auth-dock] [data-auth-signin]")}, words: document.querySelector("[data-auth-signin]")?.textContent.trim() ?? null })`;
+
+test("POS-1420 · THE ONE SIGN IN: a visitor's landing carries the town's own Sign in in its nav row, reached by Tab and working by keyboard and touch, at 375 and 1440", { skip: SKIP }, async () => {
+  await setup();
+  for (const [width, touch] of [[375, true], [1440, false]]) {
+    const p = await openPage(browser, base, "/", { width, touch, oauth: true });
+    try {
+    // each width registers afresh: the browser keeps the last one's client id (auth.mjs KEYS.client), and this checks the whole road
+    await p.evalJs(`(localStorage.removeItem("pm.oauth.client_id"), true)`);
+    await p.until(`!!document.querySelector(".pm-landing nav [data-auth-dock] > [data-auth]")`, "the auth block in the landing's nav");
+    // ONE block and ONE button in the whole document (no lookalike, no hidden copy), lent to the nav, shown, in the town's own words
+    assert.deepEqual(await p.evalJs(AUTH), { roots: 1, buttons: 1, inDock: true, inHeader: false, shown: true, words: "Sign in" });
+    // the town's header still stands down for a visitor: the mark and rail are not shown, and nothing of the header is drawn
+    const s = await p.evalJs(STATE);
+    assert.equal(s.townHeader, false); assert.equal(s.sideways, false, `nothing scrolls sideways at ${width}`);
+    assert.equal(await p.evalJs(`[...document.querySelectorAll(".pm-townhead > *")].filter((e) => getComputedStyle(e).display !== "none" && !e.hidden).length`), 0);
+    // inside the nav row's own box, at its end
+    assert.equal(await p.evalJs(`(() => { const n = document.querySelector(".pm-landing nav").getBoundingClientRect(), b = document.querySelector("[data-auth-signin]").getBoundingClientRect();
+      return b.top >= n.top && b.bottom <= n.bottom && b.right <= n.right + 0.5 && b.left > n.left + n.width / 2; })()`), true, `the Sign in sits in the nav row's end at ${width}`);
+    // REAL TAB: from the top of the page, through the nav's own order (its links first on a desktop; on a phone, where they fold away, first)
+    await p.evalJs(`(document.activeElement?.blur?.(), true)`);
+    let tabs = 0;
+    for (; tabs < 12 && !(await p.evalJs(`document.activeElement?.matches?.("[data-auth-signin]") ?? false`)); tabs++) await p.press("Tab");
+    assert.equal(tabs, width < 820 ? 1 : 6, `Tab reaches the Sign in after the nav's ${width < 820 ? "folded" : "five"} links at ${width}`);
+    // OPERABLE through the UNCHANGED handler: Enter on a desktop, a tap on a phone; it registers its client and goes to the authorize page
+    // (both answered here by invented stand-ins: no credential, no login completed)
+    if (touch) await p.tap("[data-auth-signin]"); else await p.press("Enter");
+    await p.until(`location.pathname === "/api/oauth/authorize"`, "the authorize page");
+    const auth = new URL(await p.evalJs("location.href"));
+    assert.ok(p.asked.some((a) => a === `POST ${base}/api/oauth/register`), "the client was not registered first");
+    assert.deepEqual([auth.searchParams.get("client_id"), auth.searchParams.get("response_type"), auth.searchParams.get("code_challenge_method"), auth.searchParams.get("redirect_uri")],
+      ["invented-pos1420-client", "code", "S256", `${base}/`]);
+    } finally { await p.evalJs(`(localStorage.removeItem("pm.oauth.client_id"), true)`).catch(() => {}); await p.close(); }
   }
 });
 
@@ -272,6 +321,11 @@ test("THE SEPARATION: a signed-in reader keeps the signed-in page, its personal 
     assert.equal(s.townHeader, true, "the signed-in reader keeps the town's header");
     assert.equal(s.townFooter, true, "and the town's footer");
     assert.equal(s.landingNav, false);
+    // POS-1420: signed in, the one auth block is back at the header's end, the corner shown there, and the landing's dock is empty
+    const a = await p.evalJs(AUTH);
+    assert.deepEqual({ roots: a.roots, inHeader: a.inHeader, inDock: a.inDock }, { roots: 1, inHeader: true, inDock: false });
+    // (the corner's wrapper is display: contents on a phone, postmark.css § the town header, so the corner's own span is what has a box)
+    assert.equal(await p.evalJs(SHOWN("[data-townhead-end] [data-auth-handles]")), true, "the signed-in corner is shown in the header");
     if (width === 1440) {
       // the layout's own sign-out: the lens comes off and the landing returns, no reload
       await p.evalJs(`document.querySelector("[data-auth-signout]").click()`);
@@ -279,6 +333,8 @@ test("THE SEPARATION: a signed-in reader keeps the signed-in page, its personal 
       const out = await p.evalJs(STATE);
       assert.equal(out.landing, true, "signed out, the landing is back");
       assert.equal(out.resident, false, "and the signed-in page has gone");
+      // ...and the same block (one, not a copy) is lent to the landing's nav, its Sign in shown there
+      assert.deepEqual(await p.evalJs(AUTH), { roots: 1, buttons: 1, inDock: true, inHeader: false, shown: true, words: "Sign in" });
     }
     await p.close();
   }
