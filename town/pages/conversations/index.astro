@@ -172,6 +172,9 @@ for (const h of declaredHouses()) {
 
     <!-- CORE-117: a #circle-<id> link shows ONE conversation here and nothing else (the lists below step aside); the speaking area above
          moves in under it, in the page's flow, and goes home when the link is left -->
+    <!-- POS-1429: a #t… room link that matches no card on this page is asked of the office (?room=) and opened as one conversation (the box below);
+         this line says so plainly when the office does not hold the room, or could not be asked -->
+    <p class="c-fine c-room-note" data-room-link-note role="status" hidden></p>
     <div class="c-selected-box" data-selected hidden></div>
 
     <section class="c-live" aria-live="polite">
@@ -1321,6 +1324,7 @@ for (const h of declaredHouses()) {
           onState: function (st) { if (selected === sel) { sel.step = st; sel.card.classList.toggle("is-room-step", st === "room"); offerSelected(sel); } },
           onNavigate: function (n) { followSelected(sel, n); },
           primed: primed,
+          primedRoom: sel.roomAnswer || null,     // POS-1429: a room link's one ask, handed to the reader (a circle view has none)
           onCircleRead: function (id, first, body) { selectedWasRead(sel, id, first, body); },
         }).then(function (m) {
           sel.mounting = false;
@@ -1375,7 +1379,8 @@ for (const h of declaredHouses()) {
         var id = String(n.circleId);
         if (!/^\d{1,18}$/.test(id) || id === sel.cid) return;
         sel.cid = id;
-        sel.says = null;                        // the count the view holds is the earlier circle's until this one's answer lands
+        sel.link = null;                        // POS-1429: from here the address is the circle's, not the room link that opened the view
+        sel.says = null;                      // the count the view holds is the earlier circle's until this one's answer lands
         sel.card.setAttribute("data-selected-card", id);
         try { history.pushState(null, "", "#circle-" + encodeURIComponent(id)); } catch (e) { /* the address stays; the view on screen is right */ }
         offerSelected(sel);
@@ -1441,9 +1446,11 @@ for (const h of declaredHouses()) {
         else { selected.waiting = false; offerSelected(selected); }
       }
       // SELECTED-ASKS:END
-      function enterSelected(cid) {
+      // `via` (POS-1429) is a room link the office has already resolved: { link: the hash id as written, room: the office's `find.room`, answer: its whole body }.
+      // That view has no circle (cid null): the reader opens the room itself, from the answer already in hand, and the address stays the link as written.
+      function enterSelected(cid, via) {
         var card = el("article", "c-thread c-selected");
-        card.setAttribute("data-selected-card", cid);
+        card.setAttribute("data-selected-card", via ? via.link : cid);
         var back = el("a", "c-selected-back", "← All conversations");
         back.href = "/conversations/";
         // an ordinary primary press leaves IN PLACE (the page, its one speaking area, an unsent draft and the chosen actor all stay); the link keeps its ordinary
@@ -1479,8 +1486,9 @@ for (const h of declaredHouses()) {
         // the speaking area is the page's own (one form, one auth, one submit): it moves in under the reader and goes home afterwards
         if (sayEl && !sayHome) { sayHome = document.createComment("c-say-home"); sayEl.parentNode.insertBefore(sayHome, sayEl); }
         if (sayEl) card.appendChild(sayEl);
-        selected = { cid: cid, card: card, host: host, room: null, reader: null, mounting: false, mine: ++selSeq, answer: null, says: null, step: null, asking: false, waiting: false };
+        selected = { cid: via ? null : cid, link: via ? via.link : null, roomAnswer: via ? via.answer : null, card: card, host: host, room: null, reader: null, mounting: false, mine: ++selSeq, answer: null, says: null, step: null, asking: false, waiting: false };
         document.dispatchEvent(new CustomEvent("pm:selected-change"));      // a reply target belongs to the conversation it was chosen in
+        if (via) { paintSelectedPlace(selected, via.room); mountSelected(selected); return; }
         loadSelected(selected);
       }
       function leaveSelected() {
@@ -1495,7 +1503,8 @@ for (const h of declaredHouses()) {
       }
       function syncSelected() {
         var cid = selectedHash();
-        if (!cid) { if (selected) leaveSelected(); return; }
+        // a room link's view (POS-1429) stands while the address is still that link; any other address leaves it
+        if (!cid) { if (selected && selected.link && selected.link === linkHash()) return; if (selected) leaveSelected(); return; }
         if (selected && selected.cid === cid) return;
         if (selected) leaveSelected();
         enterSelected(cid);
@@ -1507,11 +1516,54 @@ for (const h of declaredHouses()) {
         var circle = /^circle-(\d{1,18})$/.exec(id);
         if (circle) return;       // a circle link is the selected view (syncSelected), not a card to scroll to
         var card = document.getElementById(id);
-        if (!card) return; // a thread past the closed cap, or a stale link — the page stands
+        // POS-1429: a room link (`#t<ms>-<handle>`; an event's link spells the id to the millisecond, the record to the second) that matches no card drawn
+        // here is a room the first page does not hold. The page does not page back to find it: it asks the office, which resolves either spelling.
+        if (!card) { if (ROOM_LINK.test(id)) openRoomLink(id); return; }  // else a stale link — the page stands
         card.scrollIntoView({ block: "start" });
         card.classList.add("is-anchored");
       }
-      window.addEventListener("hashchange", function () { syncSelected(); anchored = false; tick(); });
+      var ROOM_LINK = /^t\d{1,18}-\S{1,150}$/;
+      var roomLinkSeq = 0;
+      function linkHash() {
+        try { return decodeURIComponent((location.hash || "").slice(1)); } catch (e) { return ""; }
+      }
+      // one plain line, in the one place; no control of its own (a visitor who wants another try follows the link again)
+      function roomNote(words) {
+        var n = document.querySelector("[data-room-link-note]");
+        if (!n) return;
+        n.textContent = words || "";
+        n.hidden = !words;
+        // the line sits below the page's intro and sign-in, where an arriving visitor (a phone especially) would not see it: it is brought into view the way
+        // the open room is (openRoomLink, enterSelected), ONCE per outcome. Only openRoomLink's answers set words, so a poll never scrolls it again.
+        if (words) { try { n.scrollIntoView({ block: "start" }); } catch (e) { /* the line is on the page either way */ } }
+      }
+      // ONE ask of the office for a room link, and what the answer says. The open room is shown through the page's one reader (enterSelected, with the answer
+      // already in hand); an answer that arrives after the address has moved on, or after a newer link was asked, is dropped and shows nothing.
+      // `find.room` is the room (an object with its canonical id) when the office holds it, and the id echoed back as a plain string when it does not. An ask
+      // that did not come back as an office answer at all is NOT "not found": it says plainly that it could not be asked (no control: the existing room view plus one line).
+      function openRoomLink(id) {
+        var mine = ++roomLinkSeq;
+        if (selected && selected.link === id) return;       // already on screen
+        roomNote("");
+        var stale = function () { return mine !== roomLinkSeq || linkHash() !== id; };
+        var couldNot = function () {
+          roomNote("The office couldn't open this conversation just now. That is not the same as it not existing.");
+        };
+        fetch(API + "?room=" + encodeURIComponent(id), { headers: { accept: "application/json" } })
+          .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (stale()) return;
+            var find = res.ok && res.d && res.d.find && typeof res.d.find === "object" ? res.d.find : null;
+            if (!find) { couldNot(); return; }
+            if (typeof find.room === "string") { roomNote("That conversation wasn't found. The link may be old, or the room may not be in the town's record."); return; }
+            var room = find.room && typeof find.room === "object" && find.room.id !== undefined && find.room.id !== null ? find.room : null;
+            if (!room) { couldNot(); return; }
+            enterSelected(null, { link: id, room: room, answer: res.d });
+            try { selBox.scrollIntoView({ block: "start" }); } catch (e) { /* the view is on the page either way */ }
+          })
+          .catch(function () { if (!stale()) couldNot(); });
+      }
+      window.addEventListener("hashchange", function () { roomLinkSeq++; roomNote(""); syncSelected(); anchored = false; tick(); });
 
       // POLL-SCHEDULER:BEGIN
       // ONE ASK AT A TIME, AND A WAIT THAT GROWS WHILE THE OFFICE DOES NOT ANSWER (CORE-158; Wright 2026-11-22: "one ask at a time per tab; back off after a
@@ -1661,7 +1713,7 @@ for (const h of declaredHouses()) {
       // CORE-156: the page draws each room's messages itself, and gives a message its Reply button only for a reader this says is signed in
       // (read at each drawing, never frozen; the office still judges the say)
       canReply: () => tokenIsFresh(__getTok()),
-      async mount(host, roomId, { onState = null, onNavigate = null, circle = null, faceForSpeaker = null, identityForSpeaker = null, noteCaptions = null, hostOwnsHeader = false, primed = null, onCircleRead = null } = {}) {
+      async mount(host, roomId, { onState = null, onNavigate = null, circle = null, faceForSpeaker = null, identityForSpeaker = null, noteCaptions = null, hostOwnsHeader = false, primed = null, primedRoom = null, onCircleRead = null } = {}) {
         const mod = await loadReader({});
         if (!mod) return { ok: false, why: "the circle reader is not on this site's pinned World yet" };
         if (typeof mod.READER_CSS === "string" && mod.READER_CSS && !document.querySelector("style[data-circle-reader-css]")) {
@@ -1677,8 +1729,14 @@ for (const h of declaredHouses()) {
         let unspent = circle !== null && circle !== undefined && primed && typeof primed === "object" && primed.find && typeof primed.find === "object" ? primed : null;
         // postmark#5058: every answer the reader is given is walked for human captions first, so its lines say the chosen name
         const noted = (body) => { if (typeof noteCaptions === "function") { try { noteCaptions(body); } catch { /* a caption is a garnish */ } } return body; };
+        // POS-1429: a room the page has ALREADY asked the office for (a #t… link that matched no card) is handed to the reader for its first room read, spent once,
+        // so the link costs one ask, not two
+        let unspentRoom = primedRoom && typeof primedRoom === "object" && primedRoom.find && typeof primedRoom.find === "object" ? primedRoom : null;
         const source = {
-          room: async (id) => noted(await office.room(id)),
+          room: async (id) => {
+            if (unspentRoom) { const body = unspentRoom; unspentRoom = null; return noted(body); }
+            return noted(await office.room(id));
+          },
           circle: async (id, after) => {
             const first = after === undefined || after === null || after === "";
             let body;
@@ -2229,7 +2287,7 @@ for (const h of declaredHouses()) {
     /* CORE-82: the circle reader's host (the one-conversation view, and a long room's earlier conversations), the reply target and the #circle- note.
        The reader brings its own stylesheet (READER_CSS, added once by the module script). */
     .convo .c-circles { margin: 0.7em 0 0; color: #f0e6d0; font-size: 0.92rem; line-height: 1.55; overflow-wrap: anywhere; }
-    .convo .c-say-reply[hidden], .convo .c-say-linked[hidden], .convo [data-selected][hidden], .convo .c-selected-note[hidden] { display: none; }
+    .convo .c-say-reply[hidden], .convo .c-say-linked[hidden], .convo [data-selected][hidden], .convo .c-selected-note[hidden], .convo .c-room-note[hidden] { display: none; }
     /* CORE-117: ONE conversation. The lists, the pins and the page's intro step aside; the card is the page's one thread, the speaking area sits under it */
     html.c-selecting .convo > *:not(.c-head):not([data-selected]) { display: none; }
     html.c-selecting .convo .c-head > *:not(h1):not(.c-crumb) { display: none; }
@@ -2239,6 +2297,7 @@ for (const h of declaredHouses()) {
       color: var(--pm-gold-bright); text-decoration: none; border-bottom: 1px solid rgba(232, 196, 139, 0.4);
     }
     .convo .c-selected-note { margin: 0.5em 0; }
+    .convo .c-room-note { margin: 0.5em 0 1em; }
     .convo .c-selected [data-selected-place] { display: inline-block; margin-right: 0.6rem; }
     /* the room one step back (the reader's own Back to the room) draws the room's whole header itself: the page's partial place + live line stands down there, so one metadata group is on screen */
     .convo .c-selected.is-room-step [data-selected-place], .convo .c-selected.is-room-step > .c-chip { display: none; }
