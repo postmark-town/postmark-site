@@ -70,8 +70,13 @@ export async function after({ page, size, path }) {
   await page.evaluate(() => document.querySelector('.c-voice[data-say="71006"]')?.classList.add("is-new"));
   // the opened circle's reader folds its replies behind "View N replies": open them (the reader's own button), so the replies' statement times are drawn
   if (/#circle-/.test(path)) {
-    await page.getByRole("button", { name: /View \d+ repl/i }).first().click({ timeout: 5000 }).catch((e) => console.log("ui42-reader: no replies button:", String(e.message).split("\n")[0]));
-    await page.waitForTimeout(1200);
+    // (the reader's `[data-thread-view]` buttons; deeper levels fold again, so open what is folded a few times over)
+    for (let i = 0; i < 4; i++) {
+      const n = await page.evaluate(() => { const bs = [...document.querySelectorAll("[data-thread-view]")].filter((b) => /^\s*View /.test(b.textContent)); bs.forEach((b) => b.click()); return bs.length; });
+      if (!n) break;
+      await page.waitForTimeout(500);
+    }
+    await page.waitForTimeout(700);
   }
   if (process.env.UI42_DEBUG && size === "390") {
     console.log("ui42-debug", JSON.stringify(await page.evaluate(() => {
