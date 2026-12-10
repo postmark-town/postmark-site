@@ -441,7 +441,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     } from "@/lib/join-move-in.mjs";
     import { recallInvite } from "@/lib/join-invite.mjs";
     import { resolveInviter, inviterReview, inviterSent, inviterJudged, inviterMention } from "@/lib/join-inviter.mjs";
-    import { mentionNode } from "@/lib/resident-mention.mjs";
+    import { mentionNode, inkOn } from "@/lib/resident-mention.mjs";
     import {
       STEPS, planFor, countOf, countWords, hexOf, stepProblems, problemWords, argsFrom, allProblems, pieceProblem,
       stepOfHash, hashOfStep, kickerOf, dotsOf, inLines, continuityLine, INVITE_HEARD, admitsNow, cosignRoad,
@@ -788,6 +788,8 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       else if (id === "color") {
         const hex = hexOf(text);
         bubble.style.setProperty("--profile-color", hex ?? "#e8c48b");
+        // POS-1375 item 5: the "type here" marks and the handle take the colour at readable darkness on the night (resident-page.css --profile-ink)
+        bubble.style.setProperty("--profile-ink", inkOn(hex ?? "#e8c48b", "night") ?? "#e8c48b");
       }
     }
     document.addEventListener("input", (e) => {
