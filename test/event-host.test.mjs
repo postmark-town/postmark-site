@@ -152,6 +152,27 @@ test("FIX-1 · a 502 or 504 the page can't read is unsure, with the act's own ch
   assert.match(island, /if \(r\.kind === "recorded"\) \{\s*open\.hidden = true;/, "the RSVP box gives way only on recorded");
 });
 
+// FIX-1 reaches the move (site #561, carried onto week 52): the move reads its answer through the same receiptOf, so a gateway's 502 or 504 is
+// unsure there too, in the move's own words, never "refused", and never "moved": a host told "refused" would move it again. The office's own
+// readable refusal stays its words. (The office never stakes a move: events-store.mjs § amendEvent is a plain write, so a move has no
+// "landed, not recorded" answer; only hosting and cancelling go through stakeWindow.)
+test("FIX-1 · the move too: a 502 or 504 the page can't read is unsure, with the move's own check-before-retry words; the office's 409 and a readable success stay as they were", async () => {
+  const W = need("HOST_WORDS"), moveEvent = need("moveEvent");
+  const times = { starts: "2026-12-12T20:30:00.000Z", ends: "2026-12-12T22:30:00.000Z", doors_open: "2026-12-12T20:15:00.000Z" };
+  const move = (f) => moveEvent({ base: "https://o.test", token: "t", event: "x/y", handle: "june", times, fetchImpl: f });
+  for (const status of [502, 504]) {
+    const r = await move(answer({ ok: false, status, unreadable: true }));   // an HTML gateway page: res.json() throws
+    assert.equal(r.kind, "unsure", `an unreadable ${status} to a move is not a refusal`);
+    assert.equal(r.body, W.unsure.move, `${status}: the move's own guidance`);
+    assert.match(r.title, new RegExp(`could not be read.*${status}`), `${status}: says the answer couldn't be read, and its status`);
+    assert.doesNotMatch(r.title, /refused|moved/);
+  }
+  const no = await move(answer({ ok: false, status: 409, body: { error: "bounce", defect: "\"x/y\" was cancelled", hint: "a cancelled event is not amended — host a new one" } }));
+  assert.deepEqual([no.kind, no.title], ["bounce", "\"x/y\" was cancelled"], "the office's 409");
+  const ok = await move(answer({ ok: true, body: { did: "host", result: { receipt: "amended: x/y (starts, ends, doors_open) — invented" } } }));
+  assert.deepEqual([ok.kind, ok.title], ["recorded", "moved"], "a readable success");
+});
+
 // POS-1505: the cancellation's stake return LANDED in the ledger while the office's record of the event rolled back. The office's own shape
 // (events-store.mjs § stakeWindow, pinned at b8a3e5bb): { stake: { …, commit }, commit, recorded: false, landed: true, unrecorded { code, commit,
 // defect, hint }, note }, an HTTP 200 with no event view. INVENTED values in that shape.
