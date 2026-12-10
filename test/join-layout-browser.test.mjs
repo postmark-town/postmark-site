@@ -251,6 +251,9 @@ const REG_STATE = `(() => { const r = ${REG}; const w = r.querySelector("[data-r
 // after a blur, the page's own answer to the reader leaving a piece (its focusout hands her step line back on a zero timer, and she unfolds to
 // say it) has run: a timer queued now runs after it. Waited on as an order of events, so a wheel that follows is never undone by that answer.
 const LEFT = "new Promise((r) => setTimeout(() => r(true), 0))";
+// the page has stopped scrolling: its scroll glides (smooth scrolling, the page's own and a wheel's), so a reading taken mid-glide measures the
+// glide. Waited on as frames with no movement, never a clock.
+const STILL = "new Promise((r) => { let last = -1, same = 0; const tick = () => { if (scrollY === last) { if (++same >= 6) return r(true); } else { same = 0; last = scrollY; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); })";
 // where the page stands, for a fold that didn't happen: the scroll, how far it can go, her place's bottom on screen, her error slot, the focus
 const WHERE = `JSON.stringify({ y: Math.round(scrollY), max: document.documentElement.scrollHeight - innerHeight, home: Math.round(document.querySelector(".jd-top").getBoundingClientRect().bottom),
   error: !document.querySelector("[data-form-error]").hidden, focus: document.activeElement?.id || document.activeElement?.tagName })`;
@@ -271,14 +274,18 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
       await fillWho(p);
       await p.js(`document.activeElement.blur(), window.scrollTo(0, 0), true`);
       await p.js(LEFT);
+      await p.js(STILL);
       await p.until(`document.activeElement === document.body && ${REG}.querySelector("[data-reg-words]").textContent.trim().length > 0`, "her step line, nothing focused");
-      // CONTROL: the page's own scroll (a box brought into view, a step's scroll to the top) folds nothing
+      // CONTROL: the page's own scroll (a box brought into view, a step's scroll to the top) folds nothing, once it has carried her over the page
       await p.js(`window.scrollTo(0, ${DOC_TOP(".jd-top")} + 300), true`);
-      await p.js("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))");
+      await p.js(STILL);
+      assert.ok(await p.js(`document.querySelector(".jd-top").getBoundingClientRect().bottom < 0`), `the page's own scroll didn't carry her over the page, so the control proves nothing: ${await p.js(WHERE)}`);
       assert.equal((await p.js(REG_STATE)).folded, false, "the page's own scroll folded her");
       await p.js(`window.scrollTo(0, 0), true`);
+      await p.js(STILL);
       // at her place at the top, the reader's wheel folds nothing either: she isn't over the page there
       await p.wheel(1, 1);
+      await p.js(STILL);
       assert.equal((await p.js(REG_STATE)).folded, false, "she folded at her own place at the top");
       const open = await p.js(REG_STATE);
       assert.ok(open.words, "her words aren't shown before any scroll");
@@ -308,6 +315,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
       await p.js(`(() => { const e = document.getElementById("jd-handle"); e.value = ""; e.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
       await p.js(`document.activeElement.blur(), true`);
       await p.js(LEFT);
+      await p.js(STILL);
       await p.wheel(120, 3);
       await foldedSoon(p, "the reader's scroll, again");
       await p.click("[data-jf-next]");
@@ -329,6 +337,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
       // BACK AT THE TOP, her place: she unfolds there whatever unfolded her last
       await p.js(`document.activeElement.blur(), true`);
       await p.js(LEFT);
+      await p.js(STILL);
       await p.wheel(120, 3);
       await foldedSoon(p, "the reader's scroll, once more");
       await p.js(`window.scrollTo(0, 0), true`);
