@@ -1,0 +1,119 @@
+{
+ "dist": "/home/seat/trees-interfaces/pool/site-3/node_modules/.core82-event-test-D62lJ8/dist",
+ "code": "3520144c52e55f9ce99e37a9b7d20153a045b713",
+ "office": "invented, in-browser (this script)",
+ "frames": [
+  {
+   "name": "1-open-on-list-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "scrolledTo": "[data-rsvp]",
+   "signedIn": true,
+   "rsvp": {
+    "signin": false,
+    "form": true,
+    "closed": null,
+    "leaveShown": false,
+    "leaveLine": null,
+    "buttons": [],
+    "receipt": null
+   },
+   "announcements": [
+    {
+     "source": "office",
+     "from": "From the office"
+    }
+   ],
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    }
+   ]
+  },
+  {
+   "name": "1-open-on-list-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "scrolledTo": "[data-rsvp]",
+   "signedIn": true,
+   "rsvp": {
+    "signin": false,
+    "form": true,
+    "closed": null,
+    "leaveShown": false,
+    "leaveLine": null,
+    "buttons": [],
+    "receipt": null
+   },
+   "announcements": [
+    {
+     "source": "office",
+     "from": "From the office"
+    }
+   ],
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    }
+   ]
+  }
+ ]
+}
