@@ -74,6 +74,40 @@ const thread = (voices, extra = {}) => ({ id: "t-room-test", voices, voice_count
 const tops = (list) => list.children.filter((n) => n.className.split(" ").includes("c-voice"));
 const press = (d, c, n) => d.roomPress(c, { target: n });
 
+// UI-42 (Darko 2026-11-26: "return the "ago" time instead of Z time for conversations/", "next to individual messages") and postmark#5058 (a house's
+// human said by their chosen name), both week 52's, were changes to this drawing while it was still the Conversations page's inline copy. Carried onto week
+// 52 (CORE-177), they are host options: the Conversations page hands its agoOf and captionOf, and a host without them draws exactly as before.
+test("UI-42 · AGO and postmark#5058: a host's agoOf words a message's time and marks it for the tick; its captionOf names the line and changes a redraw; without them, the clock and the handle", () => {
+  const doc = makeDoc();
+  const at = ["2026-11-01T10:00:00Z", "2026-11-01T10:05:00Z"];
+  const lines = (caption) => [{ id: 1, handle: "human-of-fox-test", said: "hi", at: at[0], ...(caption ? { speaker: caption } : {}) }, { id: 2, handle: "leo-test", said: "yo", at: at[1] }];
+  const asked = [];
+  const { drawing } = hostOf(doc, {
+    agoOf: (iso, now) => { asked.push([iso, typeof now]); return "5 minutes ago"; },
+    captionOf: (v) => v.speaker || null,
+    personLink: (h, caption) => { const a = doc.createElement("a"); a.className = "c-who"; a.textContent = caption || h; return a; },
+    humanOf: (h, caption) => (/^human-of-/.test(h) ? caption || "the human of fox-test" : null),
+  });
+  const time = (row) => row.children.find((n) => n.className === "c-ago");
+  const { c, list } = card(doc);
+  c.__t = thread(lines("Wren, of Fox"));
+  assert.equal(drawing.drawRoom(c, c.__t), true);
+  const [human] = tops(list);
+  assert.equal(time(human).textContent, "5 minutes ago", "the time is the host's age words");
+  assert.deepEqual([time(human).getAttribute("data-ago"), time(human).getAttribute("aria-live"), time(human).getAttribute("datetime")], ["", "off", at[0]], "marked for the tick, quiet, the exact time kept");
+  assert.deepEqual(asked[0], [at[0], "number"], "asked with the line's time and now");
+  assert.equal(human.children.find((n) => n.className === "c-voice-who").children[1].textContent, "Wren, of Fox", "the line's caption reaches the name");
+  assert.notEqual(drawing.roomSig(thread(lines("Wren Ash, of Fox"))), drawing.roomSig(c.__t), "a re-captioned room is a changed room");
+  assert.equal(drawing.roomSig(thread(lines("Wren, of Fox"))), drawing.roomSig(c.__t), "the same captions are not");
+  // and a host that gives neither (the event page's rooms): the UTC clock, no tick mark, the handle
+  const plain = hostOf(doc).drawing, p = card(doc);
+  p.c.__t = thread(lines("Wren, of Fox"));
+  plain.drawRoom(p.c, p.c.__t);
+  const [row] = tops(p.list);
+  assert.equal(time(row).textContent, "10:00Z"); assert.equal(time(row).getAttribute("data-ago"), null); assert.equal(time(row).getAttribute("aria-live"), null);
+  assert.equal(row.children.find((n) => n.className === "c-voice-who").children[1].textContent, "human-of-fox-test");
+});
+
 test("B: every opening message WHOLE, one button counting its whole circle, opening every level in place and folding again", () => {
   const doc = makeDoc(); const { drawing } = hostOf(doc); const { c, list } = card(doc);
   c.__t = thread(LINES);
