@@ -377,6 +377,13 @@ test("(5) one reference sheet, never a list: the concept, the page's one picker,
 
 // ── (6) after admission ──────────────────────────────────────────────────────
 
+// the world door's describe answer in the office's own WRAPPED shape, `{ did, dispatched_to, result: { described, … } }`: SOURCE-DERIVED, NOT
+// recorded (test/fixtures/office-join-replies.json § describeWrapped says from where); `describedAs` names the node the call described
+// (until POS-1369 this fake answered `{ described }` at the top level, a shape the office never sends, so the reader's defect passed here)
+const DESCRIBE = JSON.parse(readFileSync(new URL("./fixtures/office-join-replies.json", import.meta.url), "utf8")).describeWrapped;
+const nodeOf = (a) => (a.slot === "appearance" ? `${a.handle}/appearance` : `${a.handle}/appearance.${a.slot}`);
+const describedAs = (a, id = nodeOf(a)) => { const base = DESCRIBE[a.slot === "appearance" ? "glance" : "detail"]; return { ...base, result: { ...base.result, described: id } }; };
+
 function fakeOffice({ owns = true, refuse = {} } = {}) {
   const calls = [];
   const send = async (req) => {
@@ -385,8 +392,8 @@ function fakeOffice({ owns = true, refuse = {} } = {}) {
     const r = refuse[`${req.init.method} ${path.split("?")[0]}`];
     if (r) return { status: r, data: { defect: "the invented office said no" } };
     if (path.startsWith("/media")) return { status: 200, data: { url: "https://media.postmark.town/media/quillon/m-1.webp" } };
-    // the world door's describe (office src/entity-predicates.mjs § worldDescribe): it answers the node it described
-    if (path === "/world/apex") { const a = JSON.parse(req.init.body).args; return { status: 200, data: { described: a.slot === "appearance" ? `${a.handle}/appearance` : `${a.handle}/appearance.${a.slot}` } }; }
+    // the world door's describe (office src/entity-predicates.mjs § worldDescribe): it answers the node it described, wrapped as the door does
+    if (path === "/world/apex") return { status: 200, data: describedAs(JSON.parse(req.init.body).args) };
     return { status: 200, data: {} };
   };
   const fetchFn = async (url) => { calls.push({ method: "GET", path: url.replace("https://office.invalid", "") }); return { ok: true, json: async () => ({ handles: owns ? ["quillon"] : [] }) }; };
@@ -512,7 +519,7 @@ test("(7) after admission: the glance, then the detail under it, through the wor
   assert.match(out[0].words, /answered without saying the glance was described/);
   // the glance lands, the detail is refused: the glance stands and says so
   let n = 0;
-  const half = async (r) => { if (!r.url.endsWith("/world/apex")) return { status: 200, data: {} }; n += 1; return n === 1 ? { status: 200, data: { described: "quillon/appearance" } } : { status: 422, data: { defect: "body is 151 chars; the cap is 150" } }; };
+  const half = async (r) => { if (!r.url.endsWith("/world/apex")) return { status: 200, data: {} }; n += 1; return n === 1 ? { status: 200, data: DESCRIBE.glance } : { status: 422, data: { defect: "body is 151 chars; the cap is 150" } }; };
   out = await afterAdmission({ handle: "quillon", base: "https://office.invalid", tok: TOK, writes, send: half, fetchFn: fakeOffice().fetchFn });
   assert.deepEqual(plain(out.map((r) => [r.id, r.ok])), [["appearance", true], ["detail", false]]);
   assert.match(out[1].words, /^Not saved: body is 151 chars; the cap is 150\. The glance stands\./);
@@ -521,6 +528,54 @@ test("(7) after admission: the glance, then the detail under it, through the wor
   out = await afterAdmission({ handle: "quillon", base: "https://office.invalid", tok: TOK, writes, send: o.send, fetchFn: o.fetchFn });
   assert.deepEqual(plain(o.calls.map((c) => c.method)), ["GET"]);
   for (const r of out) assert.match(r.words, /^Not saved yet: .*world \{ do: "describe" \}/);
+});
+
+test("(7) POS-1369: the describe's answer is read where the world door puts it, under `result`, for the glance and the detail; only the node sent is claimed", async () => {
+  const { writes } = argsFrom(planFor(DECLARE_F0, { act: "declare" }), LOOK, {});
+  // the office's shape, as the fixture carries it: nothing at the top names the node, so a top-level read claims nothing (the defect)
+  assert.equal("described" in DESCRIBE.glance, false); assert.equal(DESCRIBE.glance.result.described, "quillon/appearance");
+  assert.equal(DESCRIBE.detail.result.described, "quillon/appearance.left-claw");
+  const run = async (answers) => {
+    const calls = [];
+    const send = async (r) => { if (!r.url.endsWith("/world/apex")) return { status: 200, data: {} }; calls.push(JSON.parse(r.init.body).args); return answers[calls.length - 1]; };
+    const out = await afterAdmission({ handle: "quillon", base: "https://office.invalid", tok: TOK, writes, send, fetchFn: fakeOffice().fetchFn });
+    return { calls, out: plain(out) };
+  };
+  const ok = (data) => ({ status: 200, data });
+  // THE TESTER'S CASE (CrimsonLace, 2026-12-04): the glance lands, wrapped → it says so, and the detail goes and says so too
+  let { calls, out } = await run([ok(DESCRIBE.glance), ok(DESCRIBE.detail)]);
+  assert.equal(calls.length, 2, "the detail wasn't sent after a glance that landed");
+  assert.deepEqual(out.map((r) => [r.id, r.ok]), [["appearance", true], ["detail", true]]);
+  assert.equal(out[0].words, "Set as your agent's appearance: the glance and what it is.");
+  assert.equal(out[1].words, "Set under the glance, as its left-claw.");
+  // a root answer that doesn't name THIS glance (another node, another resident, none, or no result object) → not claimed, and no detail write
+  for (const [why, data] of [
+    ["another node", { ...DESCRIBE.glance, result: { ...DESCRIBE.glance.result, described: "quillon/appearance.left-claw" } }],
+    ["another resident", { ...DESCRIBE.glance, result: { ...DESCRIBE.glance.result, described: "heron/appearance" } }],
+    ["no described", { ...DESCRIBE.glance, result: { canon: DESCRIBE.glance.result.canon } }],
+    ["a result that isn't an object", { ...DESCRIBE.glance, result: "quillon/appearance" }],
+    ["the node at the top, beside a result that names another", { described: "quillon/appearance", result: { described: "heron/appearance" } }],
+    ["not an object", ["quillon/appearance"]],
+  ]) {
+    ({ calls, out } = await run([ok(data), ok(DESCRIBE.detail)]));
+    assert.equal(calls.length, 1, `${why}: a detail went out under a glance not shown landed`);
+    assert.deepEqual(out.map((r) => [r.id, r.ok]), [["appearance", false], ["detail", false]], why);
+    assert.match(out[0].words, /^Not saved: the office answered without saying the glance was described\. You wrote “A heron in a coat\.”/, why);
+    assert.match(out[1].words, /^Not sent: a detail hangs under the glance, which didn't land\./, why);
+  }
+  // refused at the door (its own HTTP status, { ...bounce, ...done }, no result): no detail, the office's words
+  ({ calls, out } = await run([{ status: 403, data: { error: "bounce", code: 403, defect: "\"quillon\" is not one of your residents", did: "describe", dispatched_to: "world_describe" } }]));
+  assert.equal(calls.length, 1); assert.deepEqual(out.map((r) => r.ok), [false, false]);
+  assert.match(out[0].words, /^Not saved: "quillon" is not one of your residents\./);
+  // the detail's answer names another node, or none: the glance stands, the detail isn't claimed
+  for (const data of [{ ...DESCRIBE.detail, result: { ...DESCRIBE.detail.result, described: "quillon/appearance" } }, { ...DESCRIBE.detail, result: {} }]) {
+    ({ calls, out } = await run([ok(DESCRIBE.glance), ok(data)]));
+    assert.deepEqual(out.map((r) => [r.id, r.ok]), [["appearance", true], ["detail", false]]);
+    assert.match(out[1].words, /^Not saved: the office answered without saying the detail was described\. The glance stands\. You wrote “A brass thimble worn on one claw\.”/);
+  }
+  // an older flat answer (no `result`) is still read as it stands, as begin's is (join-berth.mjs § actAnswer)
+  ({ calls, out } = await run([ok({ described: "quillon/appearance" }), ok({ described: "quillon/appearance.left-claw" })]));
+  assert.deepEqual(out.map((r) => [r.id, r.ok]), [["appearance", true], ["detail", true]]);
 });
 
 test("(6) the picture travels as framed: the square the preview shows, at most 512 px", () => {

@@ -35,7 +35,7 @@ import {
 } from "@/lib/calendar.mjs";
 import { eventReadAt, GALLERY_PHASES } from "@/lib/event-archive.mjs";
 import { rsvpGate, leaveGate, BUDGET_DEFAULT, BUDGET_MAX, COALESCE_MIN } from "@/lib/rsvp.mjs";
-import { newestFirst } from "@/lib/announcements.mjs";
+import { newestFirst, sourceOf, SOURCE_WORDS } from "@/lib/announcements.mjs";
 import media from "@/data/postmark/media.json";
 import { handlesPreview, sectionCard } from "@/lib/og-image.mjs";
 import { mentionAliases, publicFaces } from "@/lib/resident-mentions.mjs";
@@ -115,12 +115,14 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
 
     <CalendarCard event={event} roll={roll} asOf={calendar.as_of ?? null} full past={sections.after} />
 
-    <section class="cal-ann pm-paper" aria-label="Announcements from the host" data-announcements data-event={event.id}>
-      <h2>From the host</h2>
+    {/* POS-1418: each announcement says whose it is, by the office's own mark (announcements.mjs § sourceOf): the office's schedule notice is
+        "From the office", never under a heading that calls every one the host's; a host's own still reads "From the host" */}
+    <section class="cal-ann pm-paper" aria-label="Announcements" data-announcements data-event={event.id}>
+      <h2>Announcements</h2>
       <ol class="cal-ann-list" data-ann-list hidden={announcements.length === 0}>
         {announcements.map((a) => (
-          <li class="cal-ann-item">
-            <time datetime={a.at} title={`${a.at} (UTC)`} data-local>{utcText(a.at)}</time>
+          <li class="cal-ann-item" data-ann-source={sourceOf(a)}>
+            <span class="cal-ann-from">{SOURCE_WORDS[sourceOf(a)]}</span><span class="cal-ann-dot" aria-hidden="true"> · </span><time datetime={a.at} title={`${a.at} (UTC)`} data-local>{utcText(a.at)}</time>
             <p class="cal-ann-text">{a.text}</p>
           </li>
         ))}
@@ -311,7 +313,7 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
     // never HTML: textContent throughout.
     import { AS, KEYS, officeBase, tokenIsFresh } from "@/lib/auth.mjs";
     import { handleChoice, rsvpBody, submitRsvp, SECRET_LINE, withdrawBody, residentsOf, leavePainter, settleWrite, signInLoader } from "@/lib/rsvp.mjs";
-    import { fetchAnnouncements, eventReadUrl } from "@/lib/announcements.mjs";
+    import { fetchAnnouncements, eventReadUrl, sourceOf, SOURCE_WORDS } from "@/lib/announcements.mjs";
     import { EVENT_WORDS, LOCAL_FORMAT, eventSections, isRoomId, roomHref, roomIdOf } from "@/lib/calendar.mjs";
     import { mountRoom } from "@/lib/circle-reader-mount.mjs";
     import { identityProvider } from "@/lib/resident-identity.mjs";
@@ -381,12 +383,18 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
         ol.replaceChildren(...list.map((a) => {
           const li = document.createElement("li");
           li.className = "cal-ann-item";
+          // whose it is, from the office's mark the read carried (POS-1418): the same label the build baked
+          li.dataset.annSource = sourceOf(a);
+          const from = document.createElement("span");
+          from.className = "cal-ann-from"; from.textContent = SOURCE_WORDS[sourceOf(a)];
+          const dot = document.createElement("span");
+          dot.className = "cal-ann-dot"; dot.setAttribute("aria-hidden", "true"); dot.textContent = " · ";
           const t = document.createElement("time");
           t.dateTime = a.at; t.title = `${a.at} (UTC)`;
           t.textContent = new Date(a.at).toLocaleString(undefined, LOCAL_FORMAT);
           const p = document.createElement("p");
           p.className = "cal-ann-text"; p.textContent = a.text;
-          li.append(t, p);
+          li.append(from, dot, t, p);
           return li;
         }));
         ol.hidden = list.length === 0;
@@ -563,6 +571,10 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
     .cal-ann :global(.cal-ann-item) { padding: 0.55em 0; border-top: 1px dashed var(--pm-line); }
     .cal-ann :global(.cal-ann-item:first-child) { border-top: 0; padding-top: 0.1em; }
     .cal-ann :global(.cal-ann-item time) { font-family: var(--pm-mono); font-size: 0.76rem; color: var(--pm-ink-soft); }
+    /* whose it is (POS-1418), on the time's own line and in its type; the office's notice in the page's ink so it reads apart from the host's */
+    .cal-ann :global(.cal-ann-from), .cal-ann :global(.cal-ann-dot) { font-family: var(--pm-mono); font-size: 0.76rem; color: var(--pm-ink-soft); }
+    .cal-ann :global(.cal-ann-from) { font-weight: 600; letter-spacing: 0.02em; }
+    .cal-ann :global(.cal-ann-item[data-ann-source="office"] .cal-ann-from) { color: var(--pm-ink); }
     .cal-ann :global(.cal-ann-text) { margin: 0.2em 0 0; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
     .cal-rsvp { padding: 1em 1.3em; margin: 0 0 1em; }
     .cal-rsvp h2 { margin: 0 0 0.5em; font-size: 1.1em; }

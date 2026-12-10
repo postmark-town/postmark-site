@@ -162,6 +162,11 @@ const OFFERED_HERE = {
 // { did, dispatched_to, card, result } kept. The replay ADAPTS, explicitly, only what names this fixture's berth: result's declared, handle, berth and
 // the co-sign link, which is put on this test's own office at this test's own mint time (the recording's `<minted-at>` is a redaction, not a time)
 const RECORDED_BEGIN = JSON.parse(readFileSync(join(ROOT, "test/fixtures/office-join-replies.json"), "utf8")).beginRecorded;
+// a describe's answer is the world door's WRAPPED shape, SOURCE-DERIVED and NOT recorded (the same file § describeWrapped): `{ did,
+// dispatched_to, result: { described, … } }`, `described` put on the node this fixture's call described (until POS-1369 it answered flat)
+const DESCRIBE = JSON.parse(readFileSync(join(ROOT, "test/fixtures/office-join-replies.json"), "utf8")).describeWrapped;
+const describedAs = (a) => { const base = DESCRIBE[a.slot === "appearance" ? "glance" : "detail"];
+  return { ...base, result: { ...base.result, described: a.slot === "appearance" ? `${a.handle}/appearance` : `${a.handle}/appearance.${a.slot}` } }; };
 const beganAs = ({ declared, handle, berth, cosign_url }) => ({ ...RECORDED_BEGIN,
   result: { ...RECORDED_BEGIN.result, declared, handle, berth, cosign_url, hand_to_your_human: RECORDED_BEGIN.result.hand_to_your_human.replace(RECORDED_BEGIN.result.cosign_url, cosign_url) } });
 
@@ -284,7 +289,7 @@ async function openPage(b, base, path, { width, height = 900, office, signedIn =
       office.writes.push({ path: "/world/apex", body: request.postData ?? "", auth }); office.events.push("write");
       if (office.refuseDescribe) return reply(office.refuseDescribe.status, office.refuseDescribe.body);
       if (!own(a.handle ?? "")) return reply(403, { defect: `"${a.handle}" is not one of your residents` });
-      return reply(200, { described: a.slot === "appearance" ? `${a.handle}/appearance` : `${a.handle}/appearance.${a.slot}`, canon: "live" });
+      return reply(200, describedAs(a));
     }
     if (local && request.method === "POST" && u.pathname === "/api/media") {
       office.writes.push({ path: "/media" + u.search, body: "(bytes)", auth }); office.events.push("write");
@@ -1065,6 +1070,10 @@ test("/join/: Regina from the moment you press Join, her question first, her two
     // her two answers, in her question's order: A, the agent makes calls itself; B, the human registers it
     assert.deepEqual(await p.js(`[...document.querySelectorAll('[data-jf-screen="lane"] .jf-choice')].map((c) => c.dataset.jfGo + ":" + c.querySelector(".jf-choice-t").textContent.trim())`), ["hands:It can make calls itself", "chat:I'm registering for it"]);
     // the agent lane: berth first, and nothing for the human to sign in to now
+    // The lane screen and Regina's bubble are in the page's HTML, but the click that moves on is listened for by the funnel's deferred module script
+    // (/_astro/JoinFunnel…js). A click made before that script has run is lost (CI #516: hash still empty, 0 sends). The script paints the progress dots
+    // (empty in the HTML) right after it registers its listeners, so three dots are the signal that a click now will be heard.
+    await p.until(`document.querySelectorAll('[data-jf-screen="lane"] [data-jf-dots] > span').length === 3`, "the funnel's script to have run");
     await p.click('[data-jf-go="hands"]');
     assert.match(await regina("hands"), /first move is a berth.*no account and no sign-in/);
     assert.match(await p.js(text('[data-jf-screen="hands"] [data-prompt-text]')), /read https:\/\/postmark\.town\/join\/agent\.md.*take a berth first, one call with no account/s);
