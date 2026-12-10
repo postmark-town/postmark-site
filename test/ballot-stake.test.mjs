@@ -276,7 +276,8 @@ test("POS-1505 · a stake that landed and isn't recorded says so and says not to
   assert.equal(landedUnrecorded({ ...LANDED, recorded: true }), false);
   assert.equal(landedUnrecorded({ applied: 2, requested: 2 }), false);
   // the stamps it moved are named only from the fields the office sent
-  assert.ok(answerOf({ ok: true, status: 200, json: LANDED }, { as: "rei", candidate: "vela" }).lines.includes("It moved 2 stamps of 2 from rei onto vela."));
+  assert.ok(answerOf({ ok: true, status: 200, json: LANDED }, { as: "rei", candidate: "vela" }).lines.includes("It moved 2 of 2 stamps from rei onto vela."));
+  assert.ok(answerOf({ ok: true, status: 200, json: { ...LANDED, requested: undefined, applied: 1 } }, { as: "rei", candidate: "vela" }).lines.includes("It moved 1 stamp from rei onto vela."));
   assert.equal(answerOf({ ok: true, status: 200, json: shapes["with the moved fields left out"] }, { as: "rei", candidate: "vela" }).lines.some((l) => /moved/.test(l)), false);
   // through the real transport
   const fetchImpl = async () => ({ ok: true, status: 200, json: async () => ({ did: "stake-vote", result: LANDED }) });

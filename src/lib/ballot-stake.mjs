@@ -120,7 +120,7 @@ export function answerOf({ ok, status, json }, { as, candidate, preview = false,
   // only from the fields it sent. The hint's words are the office's own operator guidance (POS-1507) and are not shown here.
   if (landedUnrecorded(a)) {
     const moved = Number.isFinite(Number(a.applied)) && a.applied != null
-      ? [`It moved ${s(Number(a.applied), "stamp")}${a.requested != null ? ` of ${Number(a.requested)}` : ""} from ${who} onto ${on}.`] : [];
+      ? [`It moved ${a.requested != null ? `${Number(a.applied)} of ${s(Number(a.requested), "stamp")}` : s(Number(a.applied), "stamp")} from ${who} onto ${on}.`] : [];
     const commit = a.commit ?? a.unrecorded?.commit;
     return { kind: "landed-unrecorded", title: `${who}'s stake landed, and the office has not recorded it yet`,
       lines: [...(a.note ? [String(a.note)] : []), ...moved, "Do not stake it again: the town's ledger already holds it.",
