@@ -180,3 +180,20 @@ test("FACET · 'Keep it' hands keyboard focus back to 'Cancel this event'; a can
   assert.match(island, /\[data-host-no\]"\)\?\.addEventListener\("click", \(\) => \{ confirmBox\.hidden = true; cancelBtn\.hidden = false; cancelBtn\.focus\(\); \}\)/);
   assert.match(island, /querySelectorAll\("\[data-rsvp-form\], \[data-rsvp-out\], \[data-rsvp-none\]"\)/);
 });
+
+// WEEK 52 (the house carry of #559 onto train/2026-w52): where the section's own words name the host, the host wears the site's one resident
+// mention (CORE-178), as the take-back buttons' residents do. #559 drew them as plain text, which was main's allowance. The office's receipts and
+// the host's announcements stay text.
+test("WEEK 52 · the host named in the open line, 'sending' and 'pending' wears the site's one mention, from the page's public faces (a text pin)", () => {
+  const island = PAGE.slice(PAGE.indexOf("THE HOST'S ISLAND"));
+  assert.match(island, /identityProvider\(document, \(\) => hostFaces, \{ toFace: \(f\) => f, aliases: hostAliases \}\)/, "the page's own identity, from its public faces");
+  assert.match(island, /document\.querySelector\("\[data-rsvp\]\[data-faces\]"\) \|\| document\.querySelector\("\[data-ev-circles\]"\)/, "the faces the page already carries");
+  assert.match(island, /hostOf\(handle, \{ link: false \}\)/, "a span, as the take-back buttons draw it");
+  assert.match(island, /if \(g\.open\) named\(line, HOST_WORDS\.line, g\.handle\)/, "the open line");
+  assert.match(island, /HOST_WORDS\.sending\(gate\.handle\) \}, HOST_WORDS\.sending\)/, "sending");
+  assert.match(island, /HOST_WORDS\.pending\(gate\.handle\) \}, HOST_WORDS\.pending\)/, "pending");
+  assert.equal(/line\.textContent = g\.open \? HOST_WORDS\.line/.test(island), false, "the open line is no longer plain text");
+  // each slot names the host exactly once, which is where the mention goes (the page splits the words there)
+  const WORDS = need("HOST_WORDS");
+  for (const k of ["line", "sending", "pending"]) assert.equal(WORDS[k]("\u0000").split("\u0000").length, 2, `${k} names the host once`);
+});

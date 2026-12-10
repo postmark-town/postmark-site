@@ -591,6 +591,7 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
     import { KEYS, AS, officeBase, tokenIsFresh } from "@/lib/auth.mjs";
     import { hostLoader, settleHostWrite, cancelEvent, announceEvent, announceCheck, HOST_WORDS } from "@/lib/event-host.mjs";
     import { eventReadUrl } from "@/lib/announcements.mjs";
+    import { identityProvider } from "@/lib/resident-identity.mjs";
 
     const hostBox = document.querySelector("[data-host-hands]");
     if (hostBox) {
@@ -606,11 +607,30 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
       let gate = { show: false };
       let sending = false;
 
-      function paint(r) {
+      // THE HOST, wherever this section's own words name them (the open line, "sending" and "pending"), is the site's one resident mention
+      // (CORE-178) as a span, from the build's public faces this page already carries (the RSVP box's, else the conversation section's, as the
+      // take-back buttons read them) and the host the office answers now (the gate's handle). A host the faces don't name stays the plain handle.
+      // The office's receipts and the host's own announcements are never re-drawn: they stay text.
+      const facesFrom = document.querySelector("[data-rsvp][data-faces]") || document.querySelector("[data-ev-circles]");
+      const readJson = (attr) => { try { return JSON.parse(facesFrom?.getAttribute(attr) || "null"); } catch { return null; } };
+      const hostFaces = readJson("data-faces"), hostAliases = readJson("data-aliases");
+      const hostOf = identityProvider(document, () => hostFaces, { toFace: (f) => f, aliases: hostAliases });
+      const MARK = "\u0000";
+      /** Fill `el` with `words(handle)`, the handle drawn as the host's mention. */
+      const named = (el, words, handle) => {
+        const [before, after = ""] = words(MARK).split(MARK);
+        let who = null;
+        try { who = hostOf(handle, { link: false }); } catch { who = null; }
+        el.replaceChildren(before, who || String(handle), after);
+      };
+
+      function paint(r, words = null) {
         receipt.hidden = false;
         receipt.className = "cal-rsvp-out " + (r.kind === "recorded" ? "is-recorded" : r.kind === "pending" ? "is-pending" : "is-bounce");
         receipt.dataset.kind = r.kind;
-        receipt.replaceChildren(para("cal-rsvp-out-title", r.title));
+        const title = para("cal-rsvp-out-title", r.title);
+        if (words) named(title, words, gate.handle);
+        receipt.replaceChildren(title);
         if (r.body) receipt.append(para("cal-rsvp-out-body", r.body));
         if (r.rebuild) receipt.append(para("cal-rsvp-out-coda", r.rebuild));
       }
@@ -640,7 +660,7 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
           gate = g;
           hostBox.hidden = !g.show;
           if (!g.show) return;
-          line.textContent = g.open ? HOST_WORDS.line(g.handle) : g.line;
+          if (g.open) named(line, HOST_WORDS.line, g.handle); else line.textContent = g.line;
           open.hidden = !g.open;
         },
       });
@@ -658,7 +678,7 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
         if (no) return paint({ kind: "bounce", title: no });
         const tok = getTok();
         if (!tokenIsFresh(tok)) { hostBox.hidden = true; return; }
-        paint({ kind: "pending", title: HOST_WORDS.sending(gate.handle) });
+        paint({ kind: "pending", title: HOST_WORDS.sending(gate.handle) }, HOST_WORDS.sending);
         // only a readable "announced" clears the draft: an unsure answer keeps the host's words for a second try
         await write(() => announceEvent({ base: officeBase(), token: tok.access_token, event: id, handle: gate.handle, text }),
           (r) => { if (r.kind === "recorded") tell.querySelector("[data-host-text]").value = ""; });
@@ -671,7 +691,7 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
         if (sending || !gate.open) return;
         const tok = getTok();
         if (!tokenIsFresh(tok)) { hostBox.hidden = true; return; }
-        paint({ kind: "pending", title: HOST_WORDS.pending(gate.handle) });
+        paint({ kind: "pending", title: HOST_WORDS.pending(gate.handle) }, HOST_WORDS.pending);
         await write(() => cancelEvent({ base: officeBase(), token: tok.access_token, event: id, handle: gate.handle }), (r) => {
         if (r.kind === "recorded") {
           open.hidden = true; line.textContent = HOST_WORDS.closed.cancelled;
