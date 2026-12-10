@@ -1,0 +1,153 @@
+{
+ "dist": "/home/seat/trees-interfaces/pool/site-3/dist-town",
+ "code": "990296d4",
+ "office": "invented, in-browser (this script)",
+ "frames": [
+  {
+   "name": "votes-confirm-landed-1440.png",
+   "page": "/votes/",
+   "width": 1440,
+   "input": "mouse: triple-click the stamps box, Input.insertText '2'; mouse: Preview; mouse: Confirm",
+   "state": {
+    "out": {
+     "cls": "bs-out landed-unrecorded",
+     "title": "rei's stake landed, and the office has not recorded it yet",
+     "lines": [
+      "the stake landed in the town's ledger at c0ffee1505abcdef0123456789abcdef01234567; the office has not recorded its vote yet. Do not stake it again.",
+      "It moved 2 of 2 stamps from rei onto Emberlight.",
+      "Do not stake it again: the town's ledger already holds it.",
+      "The ledger line is in the town's record (commit c0ffee15)."
+     ]
+    },
+    "confirmShown": false,
+    "checkShown": false
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/votes"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "stake-vote",
+      "args": {
+       "from": "rei",
+       "topic": "hearth-names",
+       "candidate": "Emberlight",
+       "stamps": 2,
+       "preview": true
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "stake-vote",
+      "args": {
+       "from": "rei",
+       "topic": "hearth-names",
+       "candidate": "Emberlight",
+       "stamps": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "votes-confirm-landed-390.png",
+   "page": "/votes/",
+   "width": 390,
+   "input": "mouse: triple-click the stamps box, Input.insertText '2'; mouse: Preview; mouse: Confirm",
+   "state": {
+    "out": {
+     "cls": "bs-out landed-unrecorded",
+     "title": "rei's stake landed, and the office has not recorded it yet",
+     "lines": [
+      "the stake landed in the town's ledger at c0ffee1505abcdef0123456789abcdef01234567; the office has not recorded its vote yet. Do not stake it again.",
+      "It moved 2 of 2 stamps from rei onto Emberlight.",
+      "Do not stake it again: the town's ledger already holds it.",
+      "The ledger line is in the town's record (commit c0ffee15)."
+     ]
+    },
+    "confirmShown": false,
+    "checkShown": false
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/votes"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "stake-vote",
+      "args": {
+       "from": "rei",
+       "topic": "hearth-names",
+       "candidate": "Emberlight",
+       "stamps": 2,
+       "preview": true
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "stake-vote",
+      "args": {
+       "from": "rei",
+       "topic": "hearth-names",
+       "candidate": "Emberlight",
+       "stamps": 2
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

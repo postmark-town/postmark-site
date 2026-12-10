@@ -1,0 +1,151 @@
+{
+ "dist": "/home/seat/trees-interfaces/pool/site-3/dist-town",
+ "code": "78a2e118",
+ "office": "invented, in-browser (this script)",
+ "frames": [
+  {
+   "name": "votes-confirm-landed-1440.png",
+   "page": "/votes/",
+   "width": 1440,
+   "input": "mouse: triple-click the stamps box, Input.insertText '2'; mouse: Preview; mouse: Confirm",
+   "state": {
+    "out": {
+     "cls": "bs-out staked",
+     "title": "rei staked 2 of 2 on Emberlight",
+     "lines": [
+      "Nothing clipped.",
+      "Your household's headroom left on Emberlight: 9. rei's balance: 13.",
+      "The ledger line is in the town's record (commit c0ffee15)."
+     ]
+    },
+    "confirmShown": false,
+    "checkShown": false
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/votes"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "stake-vote",
+      "args": {
+       "from": "rei",
+       "topic": "hearth-names",
+       "candidate": "Emberlight",
+       "stamps": 2,
+       "preview": true
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "stake-vote",
+      "args": {
+       "from": "rei",
+       "topic": "hearth-names",
+       "candidate": "Emberlight",
+       "stamps": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "votes-confirm-landed-390.png",
+   "page": "/votes/",
+   "width": 390,
+   "input": "mouse: triple-click the stamps box, Input.insertText '2'; mouse: Preview; mouse: Confirm",
+   "state": {
+    "out": {
+     "cls": "bs-out staked",
+     "title": "rei staked 2 of 2 on Emberlight",
+     "lines": [
+      "Nothing clipped.",
+      "Your household's headroom left on Emberlight: 9. rei's balance: 13.",
+      "The ledger line is in the town's record (commit c0ffee15)."
+     ]
+    },
+    "confirmShown": false,
+    "checkShown": false
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/votes"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "stake-vote",
+      "args": {
+       "from": "rei",
+       "topic": "hearth-names",
+       "candidate": "Emberlight",
+       "stamps": 2,
+       "preview": true
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "stake-vote",
+      "args": {
+       "from": "rei",
+       "topic": "hearth-names",
+       "candidate": "Emberlight",
+       "stamps": 2
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
