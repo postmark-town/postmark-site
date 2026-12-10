@@ -2420,10 +2420,13 @@ for (const h of declaredHouses()) {
     .convo .c-hold[aria-pressed="true"] { border-color: var(--pm-gold); color: var(--pm-gold-bright); }
     .convo .c-hold:focus-visible { outline: 2px solid var(--pm-gold-bright); outline-offset: 2px; }
     .convo .c-held[hidden], .convo .c-held-note[hidden], .convo .c-updates[hidden] { display: none; }
-    .convo .c-updates { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; flex-wrap: wrap; margin: 0 0 1rem; color: #b9ad93; font-size: 0.9rem; }
-    /* paused, the line stays at the top of the screen wherever the reader has scrolled: they always know the page is paused, and Resume is one press away */
+    /* the line keeps the page's reading column, as the rooms do: auto sides, so global.css's `main > *` centres it in the shell's width (POS-1503) */
+    .convo .c-updates { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; flex-wrap: wrap; margin: 0 auto 1rem; color: #b9ad93; font-size: 0.9rem; }
+    /* paused, the line stays at the top of the screen wherever the reader has scrolled: they always know the page is paused, and Resume is one press away.
+       Its band reaches 0.6rem past the column on each side: past the centred column on a wide screen, past the page's gutter on a narrow one (POS-1503) */
     .convo .c-updates.is-paused {
-      position: sticky; top: 0; z-index: 5; margin: 0 -0.6rem 1rem; padding: 0.45em 0.6rem; color: #f0e6d0;
+      max-width: calc(var(--shell-max, 860px) + 1.2rem); margin: 0 max(-0.6rem, calc((100% - var(--shell-max, 860px)) / 2 - 0.6rem)) 1rem;
+      position: sticky; top: 0; z-index: 5; padding: 0.45em 0.6rem; color: #f0e6d0;
       background: #0d1426; border-bottom: 1px solid rgba(232, 196, 139, 0.35); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
     }
     .convo .c-pause {
