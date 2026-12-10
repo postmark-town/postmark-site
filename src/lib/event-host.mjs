@@ -48,6 +48,13 @@ export const HOST_WORDS = Object.freeze({
     cancel: "the office may or may not have cancelled it. Reload the page to see whether the event shows as cancelled before trying again.",
     announce: "your words may or may not have reached the guests. Reload the page and look under Announcements for your words (labelled From the host) before sending them again; they're kept here.",
   },
+  // LANDED, NOT RECORDED (POS-1505; office events-store.mjs § stakeWindow): the cancellation's stake return landed in the town's ledger, and
+  // the office's record of the event rolled back, so the event is NOT recorded as cancelled. Not done, not refused, not unknown: never
+  // cancel it again. The page claims no cancellation it doesn't have (the line, the RSVP box and the next build stay as they are).
+  landed: {
+    title: "the cancellation landed in the town's ledger, and the office has not recorded it yet",
+    again: "Do not cancel it again. Until the office records it, this page and the calendar still show the event as it was.",
+  },
 });
 
 /**
@@ -84,6 +91,10 @@ export function receiptOf(r, act = "cancel") {
   const k = j ?? {};
   if (!r?.ok || k.error) return { kind: "bounce", title: k.defect || `refused (${r?.status ?? "no status"})`, body: k.hint || "" };
   const a = k.result && typeof k.result === "object" ? k.result : k;
+  // a readable 200 that landed but isn't recorded (recorded: false, landed: true, unrecorded, note; no event view): the office's note as its
+  // words, and never "recorded" (POS-1505)
+  if (a.recorded === false && (a.landed === true || a.unrecorded?.code === "landed-unrecorded"))
+    return { kind: "landed-unrecorded", title: HOST_WORDS.landed.title, body: typeof a.note === "string" ? a.note : "", rebuild: HOST_WORDS.landed.again };
   return { kind: "recorded", title: HOST_WORDS.done, body: typeof a.receipt === "string" ? a.receipt : "", rebuild: HOST_WORDS.rebuild };
 }
 

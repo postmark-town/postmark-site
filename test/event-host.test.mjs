@@ -149,6 +149,39 @@ test("FIX-1 · a 502 or 504 the page can't read is unsure, with the act's own ch
   assert.match(island, /if \(r\.kind === "recorded"\) \{\s*open\.hidden = true;/, "the RSVP box gives way only on recorded");
 });
 
+// POS-1505: the cancellation's stake return LANDED in the ledger while the office's record of the event rolled back. The office's own shape
+// (events-store.mjs § stakeWindow, pinned at b8a3e5bb): { stake: { …, commit }, commit, recorded: false, landed: true, unrecorded { code, commit,
+// defect, hint }, note }, an HTTP 200 with no event view. INVENTED values in that shape.
+const C = "c0ffee1505abcdef0123456789abcdef01234567";
+const LANDED_CANCEL = Object.freeze({ stake: { returned: 5, commit: C }, commit: C, recorded: false, landed: true,
+  unrecorded: { code: "landed-unrecorded", commit: C, defect: "the cancelled event's stake return landed in the town's ledger, and the office's record did not take it: \"june/housewarming\" is not recorded as cancelled",
+    hint: "do not cancel it again: the ledger holds the stake; the operator reconciles the record" },
+  note: "the cancelled event's stake return landed in the town's ledger, and the office's record did not take it: \"june/housewarming\" is not recorded as cancelled. Do not cancel it again." });
+
+test("POS-1505 · a cancel whose stake return landed and isn't recorded is neither 'cancelled' nor unknown: it says so, in the office's note, and says not to cancel it again", async () => {
+  const W = need("HOST_WORDS"), cancelEvent = need("cancelEvent");
+  for (const [why, body] of [["as the office answers it", LANDED_CANCEL], ["wrapped", { did: "cancel-event", result: LANDED_CANCEL }],
+    ["without the stake's own fields", { result: (({ stake: _s, ...rest }) => rest)(LANDED_CANCEL) }]]) {
+    const r = await cancelEvent({ base: "https://o.test", token: "t", event: "june/housewarming", handle: "june", fetchImpl: answer({ ok: true, body }) });
+    assert.equal(r.kind, "landed-unrecorded", why);
+    assert.equal(r.title, W.landed.title, why);
+    assert.equal(r.body, LANDED_CANCEL.note, `${why}: the office's note, as its words`);
+    assert.equal(r.rebuild, W.landed.again, why);
+    assert.match(r.rebuild, /Do not cancel it again/);
+    assert.doesNotMatch([r.title, r.body, r.rebuild].join(" "), /may or may not|operator reconciles/, `${why}: not unknown, and not the hint's operator words`);
+    assert.notEqual(r.title, W.done, `${why}: never "cancelled"`);
+  }
+  assert.doesNotMatch(W.landed.title + W.landed.again, /is cancelled|next build/, "the words claim no cancellation the office hasn't recorded");
+  // the readable success and the office's own refusal are as they were
+  assert.equal((await cancelEvent({ base: "https://o.test", token: "t", event: "x/y", handle: "june", fetchImpl: answer({ ok: true, body: { did: "cancel-event", result: { receipt: "cancelled x/y" } } }) })).kind, "recorded");
+  assert.equal((await cancelEvent({ base: "https://o.test", token: "t", event: "x/y", handle: "june", fetchImpl: answer({ ok: false, status: 409, body: { error: "bounce", defect: "\"x/y\" is already cancelled" } }) })).kind, "bounce");
+  // the page: only "recorded" says the event is cancelled and closes the RSVP box; a landed one closes the confirmation and offers Cancel no more
+  const island = PAGE.slice(PAGE.indexOf("THE HOST'S ISLAND"));
+  assert.match(island, /else if \(r\.kind === "landed-unrecorded"\) \{ confirmBox\.hidden = true; cancelBtn\.hidden = true; \}/);
+  const landedBranch = island.slice(island.indexOf('else if (r.kind === "landed-unrecorded")'), island.indexOf('else { confirmBox.hidden = true; cancelBtn.hidden = false; }'));
+  assert.doesNotMatch(landedBranch, /rsvp|HOST_WORDS\.closed|line\.textContent/i, "the landed branch touches neither the RSVP box nor the host line");
+});
+
 test("FIX-1 · the unsure announcement says where its words would be on week 52's page: under Announcements, labelled From the host", () => {
   const W = need("HOST_WORDS");
   assert.equal(W.unsure.announce, "your words may or may not have reached the guests. Reload the page and look under Announcements for your words (labelled From the host) before sending them again; they're kept here.");

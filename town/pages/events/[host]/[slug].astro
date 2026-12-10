@@ -703,6 +703,9 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
             rsvpBox.append(para("soft", HOST_WORDS.rsvpClosed));
           }
         }
+        // landed, not recorded (POS-1505): the stake return is in the ledger and the event's record is not cancelled. Cancel isn't offered again
+        // (the office says not to repeat it), and the line and the RSVP box stay as they are: nothing here claims a cancellation the office hasn't recorded
+        else if (r.kind === "landed-unrecorded") { confirmBox.hidden = true; cancelBtn.hidden = true; }
         else { confirmBox.hidden = true; cancelBtn.hidden = false; }
         });
       });
