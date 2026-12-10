@@ -99,6 +99,8 @@ export const SOURCES = Object.freeze([
   // CORE-164: the main rail's page lists (PostmarkLayout.astro imports rail-pages.mjs, which reads the Town's board pieces, and its script mounts rail-pages-ui.mjs)
   "src/lib/rail-pages.mjs", "src/lib/rail-pages-ui.mjs", "src/lib/town-views.mjs",
   "src/layouts/BaseLayout.astro", "src/layouts/PostmarkLayout.astro",
+  // POS-1467: the sign-in road PostmarkLayout.astro's script imports (it imports only auth.mjs, listed below)
+  "src/lib/auth-flow.mjs",
   "src/lib/appearance.mjs", "src/lib/auth.mjs", "src/lib/civic-art.mjs", "src/lib/correspondents.mjs", "src/lib/docs.mjs", "src/lib/door-line.mjs",
   "src/lib/freshness.mjs", "src/lib/halloween-frame.mjs", "src/lib/halloween-motifs.mjs", "src/lib/halloween-navy.mjs",
   "src/lib/halloween-skin.mjs", "src/lib/halloween-sprinkle.mjs", "src/lib/home-face.mjs", "src/lib/home-pick.mjs",

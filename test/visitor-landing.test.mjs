@@ -21,6 +21,7 @@ import {
 } from "../src/lib/visitor-landing.mjs";
 import * as EX from "../src/lib/visitor-landing-examples.mjs";
 import { laneScreen } from "../src/lib/join-funnel.mjs";
+import { tokenIsFresh } from "../src/lib/auth.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const COMPONENT = readFileSync(join(ROOT, "src/components/landing/VisitorLanding.astro"), "utf8");
@@ -364,4 +365,58 @@ test("THE RENDERER: the landing uses CORE-178's ResidentMention and its roll, an
   assert.match(css, /\.pm \.pm-landing a:where\(:not\(\.rm\)\)\{color:var\(--gold\)\}/, "the mockup's link colour can't repaint a resident's ink");
   assert.doesNotMatch(css, /\.pm \.pm-landing a\{color/);
   assert.doesNotMatch(css, /\.marks span\{/, "the chip rule is the chip's own, not the mention's inner spans");
+});
+
+// POS-1420 (the Maddox House, 7 December; Darko: "reuse the same sign in button as everywhere else; don't rebuild"): the landing gets the
+// town's OWN Sign in, lent by the layout to its nav row while signed out; no lookalike, no second auth root, no second controller
+test("POS-1420: the landing's nav holds a dock for the layout's one auth block, outside the links that fold away on a phone; nothing else signs in", () => {
+  const nav = /<nav aria-label="Postmark">([\s\S]*?)<\/nav>/.exec(COMPONENT)?.[1] ?? "";
+  assert.match(nav, /<div class="navlinks" data-landing-nav>[\s\S]*?<\/div>[\s\S]*<span class="vl-auth-dock" data-auth-dock><\/span>/, "the dock follows the links, outside them");
+  assert.doesNotMatch(COMPONENT, /data-auth-signin|data-auth[ >]|Sign in<|oauth|authorize/i, "the landing draws no sign-in of its own");
+  const LAYOUT = readFileSync(join(ROOT, "src/layouts/PostmarkLayout.astro"), "utf8");
+  assert.equal((LAYOUT.match(/data-auth hidden>/g) ?? []).length, 1, "one auth block in the layout");
+  assert.equal((LAYOUT.match(/data-auth-signin>Sign in</g) ?? []).length, 1, "one Sign in button");
+  assert.match(LAYOUT, /const authDock = document\.querySelector\("\[data-auth-dock\]"\);/);
+  assert.match(LAYOUT, /const into = !signedIn && authDock \? authDock : authHome; if \(into && root\.parentElement !== into\) into\.append\(root\);/, "moved, never copied");
+  // (FIX: until then `place(tokenIsFresh(tok))` read freshness a second time from the view's own read; the test below is why)
+  assert.match(LAYOUT, /const fresh = tokenIsFresh\(tok\);\s*root\.hidden = false;\s*place\(fresh\);\s*if \(fresh\) \{/, "placed on every paint (load, sign-in, sign-out), by the view's own decision");
+  assert.doesNotMatch(LAYOUT, /cloneNode/, "never a copy");
+  assert.match(PAGE, /\.pm-landing nav \[data-auth-dock\] \{ display: inline-flex; align-items: center; margin-left: 18px; \}/);
+  assert.match(PAGE, /html:not\(\[data-lens\]\):has\(\.pm-landing\) \.pm-townhead > :not\(\.pm-alert\) \{ display: none; \}/, "the town's header still stands down for a visitor");
+});
+
+// POS-1420 FIX (the review of 33ed42fe): the block's place and the view are ONE freshness decision. Run the layout's own `place` and `paint`,
+// taken from its source, against auth.mjs's own `tokenIsFresh`, with a clock that would cross the token's expiry between two reads: the view
+// and the place must agree whatever the clock does. Under the old two reads this lands the block in the header under the visitor's view,
+// whose rules hide that header, and so the only Sign in. DOM bindings are stand-ins; the code under test is the committed source.
+test("POS-1420 FIX: one freshness read decides both where the auth block sits and which view shows, even as the token lapses", () => {
+  // line endings normalized first, so a CRLF checkout (Windows) extracts the same code (Facet's source read of 2cb197ea)
+  const extract = (src) => {
+    const s = src.replace(/\r\n/g, "\n");
+    return { place: s.match(/^      const place = .+$/m)?.[0], paint: s.match(/      function paint\(\) \{[\s\S]*?\n      \}\n\n      async function whoAmI/)?.[0]?.replace(/\n\n      async function whoAmI$/, "") };
+  };
+  const LAYOUT = readFileSync(join(ROOT, "src/layouts/PostmarkLayout.astro"), "utf8");
+  const { place, paint } = extract(LAYOUT);
+  assert.ok(place && paint, "the layout's own place and paint were found");
+  assert.deepEqual(extract(LAYOUT.replace(/\r?\n/g, "\r\n")), { place, paint }, "a CRLF checkout extracts the same place and paint");
+  for (const crossing of [[1999, 2000], [2000, 1999]]) {        // fresh then lapsed, and the reverse (a clock that steps back)
+    let lens = "unset";
+    const authHome = { id: "header", append(node) { node.parentElement = this; } };
+    const authDock = { id: "landing-nav", append(node) { node.parentElement = this; } };
+    const root = { parentElement: authHome, hidden: true };
+    const signinBtn = { hidden: true }, whoWrap = { hidden: true };
+    const document = { documentElement: { setAttribute(_n, v) { lens = v; }, removeAttribute() { lens = null; } } };
+    const tok = { access_token: "invented-pos1420-fix", obtained: 1000, expires_in: 1 };      // lapses at 2000
+    const bindings = { tokenIsFresh, root, authHome, authDock, getTok: () => tok, signinBtn, whoWrap,
+      sessionStorage: { getItem: () => "[]" }, localStorage: { getItem: () => "[]" }, window: { pmHouseCorner() {} }, handlesWrap: {}, document };
+    const run = new Function(...Object.keys(bindings), `${place}\n${paint}\nreturn paint;`)(...Object.values(bindings));
+    const realNow = Date.now;
+    let reads = 0;
+    Date.now = () => crossing[Math.min(reads++, 1)];
+    try { run(); } finally { Date.now = realNow; }
+    assert.equal(reads, 1, `${crossing}: freshness was read ${reads} times in one paint`);
+    const signedIn = lens !== null;
+    assert.equal(root.parentElement === authHome, signedIn, `${crossing}: the block sits in the ${root.parentElement.id} under the ${signedIn ? "signed-in" : "visitor"} view`);
+    assert.equal(signinBtn.hidden, signedIn, `${crossing}: the Sign in's own state disagrees with the view`);
+  }
 });
