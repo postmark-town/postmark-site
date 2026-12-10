@@ -470,7 +470,9 @@ test("UI-9 point 2, Facet's fix round: a TOUCH tap on a resident's name shows he
     assert.equal(await p.evalJs(`${NAME}.getAttribute("href")`), "/residents/moss-tern/", "the profile link is kept");
     // the review's F4: a tap elsewhere closes it, and so does a redraw; then a tap on the name shows the pronouns again rather than leaving
     const tapAt = async (pt) => { await p.S("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pt] }); await p.S("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await new Promise((r) => setTimeout(r, 300)); };
-    await tapAt(await p.evalJs(`(() => { const r = ${ROW(61004)}.querySelector(".c-said").getBoundingClientRect(); return { x: Math.round(r.left + 6), y: Math.round(r.top + 6) }; })()`));
+    // a tap on plain text elsewhere (the page's heading, scrolled into view first: a touch outside the viewport lands on whatever is there)
+    await tapAt(await p.evalJs(`(() => { const h = document.querySelector(".c-head h1"); h.scrollIntoView({ block: "center", behavior: "instant" }); const r = h.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`));
+    assert.equal(await p.evalJs(`location.pathname + location.hash`), "/conversations/", "control: that tap stayed on the page and opened nothing");
     assert.equal(await p.evalJs(`${NAME}.hasAttribute("data-pronouns-open")`), false, "a tap elsewhere closes it");
     await tap();
     assert.equal(await p.evalJs(`location.pathname`), "/conversations/", "so the next tap on the name shows the pronouns again, and does not leave");
