@@ -1,0 +1,617 @@
+{
+ "dist": "/home/seat/trees-interfaces/pool/site-3/node_modules/.core82-event-test-Qfq9st/dist",
+ "code": "b5beca28a36fa013b475151ba06537940adc2bd6",
+ "office": "invented, in-browser (this script)",
+ "frames": [
+  {
+   "name": "1-open-on-list-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "scrolledTo": "[data-rsvp]",
+   "signedIn": true,
+   "rsvp": {
+    "signin": false,
+    "form": true,
+    "closed": null,
+    "leaveShown": true,
+    "leaveLine": "Plans changed? You can take your RSVP back. The host stops counting you, and you can RSVP again any time before it ends.",
+    "buttons": [
+     "Take back my RSVP (walker-test)"
+    ],
+    "receipt": null
+   },
+   "announcements": [
+    {
+     "source": "office",
+     "from": "From the office"
+    }
+   ],
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "1-open-on-list-announcements-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "scrolledTo": "[data-announcements]",
+   "signedIn": true,
+   "rsvp": {
+    "signin": false,
+    "form": true,
+    "closed": null,
+    "leaveShown": true,
+    "leaveLine": "Plans changed? You can take your RSVP back. The host stops counting you, and you can RSVP again any time before it ends.",
+    "buttons": [
+     "Take back my RSVP (walker-test)"
+    ],
+    "receipt": null
+   },
+   "announcements": [
+    {
+     "source": "office",
+     "from": "From the office"
+    }
+   ],
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "1-open-on-list-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "scrolledTo": "[data-rsvp]",
+   "signedIn": true,
+   "rsvp": {
+    "signin": false,
+    "form": true,
+    "closed": null,
+    "leaveShown": true,
+    "leaveLine": "Plans changed? You can take your RSVP back. The host stops counting you, and you can RSVP again any time before it ends.",
+    "buttons": [
+     "Take back my RSVP (walker-test)"
+    ],
+    "receipt": null
+   },
+   "announcements": [
+    {
+     "source": "office",
+     "from": "From the office"
+    }
+   ],
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "1-open-on-list-announcements-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "scrolledTo": "[data-announcements]",
+   "signedIn": true,
+   "rsvp": {
+    "signin": false,
+    "form": true,
+    "closed": null,
+    "leaveShown": true,
+    "leaveLine": "Plans changed? You can take your RSVP back. The host stops counting you, and you can RSVP again any time before it ends.",
+    "buttons": [
+     "Take back my RSVP (walker-test)"
+    ],
+    "receipt": null
+   },
+   "announcements": [
+    {
+     "source": "office",
+     "from": "From the office"
+    }
+   ],
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "2-taken-back-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "scrolledTo": "[data-rsvp]",
+   "signedIn": true,
+   "rsvp": {
+    "signin": false,
+    "form": true,
+    "closed": null,
+    "leaveShown": false,
+    "leaveLine": "Plans changed? You can take your RSVP back. The host stops counting you, and you can RSVP again any time before it ends.",
+    "buttons": [],
+    "receipt": "you're off the guest list withdrawn: walker-test is off the guest list of readerkeeper-test/reading-by-the-lamp-test. This page's list of who is coming drops your name on the site's next build; the office's list already has."
+   },
+   "announcements": [
+    {
+     "source": "office",
+     "from": "From the office"
+    }
+   ],
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "rsvp",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "walker-test",
+       "withdraw": true
+      }
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "2-taken-back-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "scrolledTo": "[data-rsvp]",
+   "signedIn": true,
+   "rsvp": {
+    "signin": false,
+    "form": true,
+    "closed": null,
+    "leaveShown": false,
+    "leaveLine": "Plans changed? You can take your RSVP back. The host stops counting you, and you can RSVP again any time before it ends.",
+    "buttons": [],
+    "receipt": "you're off the guest list withdrawn: walker-test is off the guest list of readerkeeper-test/reading-by-the-lamp-test. This page's list of who is coming drops your name on the site's next build; the office's list already has."
+   },
+   "announcements": [
+    {
+     "source": "office",
+     "from": "From the office"
+    }
+   ],
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "rsvp",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "walker-test",
+       "withdraw": true
+      }
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "3-cancelled-on-list-1440.png",
+   "page": "/events/readerkeeper-test/rained-off-reading-test/",
+   "width": 1440,
+   "scrolledTo": "[data-rsvp]",
+   "signedIn": true,
+   "rsvp": {
+    "signin": false,
+    "form": false,
+    "closed": "Cancelled: there is nothing to RSVP to.",
+    "leaveShown": true,
+    "leaveLine": "This event was cancelled. You can still take your RSVP back until it would have ended; it can't take a new one.",
+    "buttons": [
+     "Take back my RSVP (walker-test)"
+    ],
+    "receipt": null
+   },
+   "announcements": [],
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/rained-off-reading-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/rained-off-reading-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/rained-off-reading-test"
+    }
+   ]
+  },
+  {
+   "name": "3-cancelled-on-list-390.png",
+   "page": "/events/readerkeeper-test/rained-off-reading-test/",
+   "width": 390,
+   "scrolledTo": "[data-rsvp]",
+   "signedIn": true,
+   "rsvp": {
+    "signin": false,
+    "form": false,
+    "closed": "Cancelled: there is nothing to RSVP to.",
+    "leaveShown": true,
+    "leaveLine": "This event was cancelled. You can still take your RSVP back until it would have ended; it can't take a new one.",
+    "buttons": [
+     "Take back my RSVP (walker-test)"
+    ],
+    "receipt": null
+   },
+   "announcements": [],
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/rained-off-reading-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/rained-off-reading-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/rained-off-reading-test"
+    }
+   ]
+  },
+  {
+   "name": "4-signed-out-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "scrolledTo": "[data-rsvp]",
+   "signedIn": false,
+   "rsvp": {
+    "signin": true,
+    "form": false,
+    "closed": null,
+    "leaveShown": false,
+    "leaveLine": "Plans changed? You can take your RSVP back. The host stops counting you, and you can RSVP again any time before it ends.",
+    "buttons": [],
+    "receipt": null
+   },
+   "announcements": [
+    {
+     "source": "office",
+     "from": "From the office"
+    }
+   ],
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "4-signed-out-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "scrolledTo": "[data-rsvp]",
+   "signedIn": false,
+   "rsvp": {
+    "signin": true,
+    "form": false,
+    "closed": null,
+    "leaveShown": false,
+    "leaveLine": "Plans changed? You can take your RSVP back. The host stops counting you, and you can RSVP again any time before it ends.",
+    "buttons": [],
+    "receipt": null
+   },
+   "announcements": [
+    {
+     "source": "office",
+     "from": "From the office"
+    }
+   ],
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  }
+ ]
+}
