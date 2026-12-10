@@ -1,0 +1,282 @@
+{
+ "dist": "/home/seat/trees-interfaces/pool/site-3/dist-town",
+ "code": "ee8149419",
+ "mode": "after",
+ "office": "invented, in-browser (this script)",
+ "input": "CDP Input.dispatchMouseEvent at the control's checked centre",
+ "frames": [
+  {
+   "name": "1-lists-1440.png",
+   "page": "/conversations/",
+   "width": 1440,
+   "state": {
+    "updates": {
+     "words": "Updating as the town talks.",
+     "button": "Pause updates",
+     "pressed": "false",
+     "sticky": "static"
+    },
+    "pinButtons": 3,
+    "held": [],
+    "live": [
+     "t-quay",
+     "t-mill",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-quay": 8,
+     "t-mill": 8,
+     "t-inn": 8
+    }
+   },
+   "bounds": {
+    "scrollY": 784,
+    "line": [
+     290,
+     94,
+     1150,
+     127
+    ],
+    "column": [
+     290,
+     160,
+     1150,
+     2314
+    ],
+    "pinnedCard": null,
+    "pinnedPane": null,
+    "pinnedLastLine": null,
+    "paneScroll": null
+   },
+   "settledAfterReads": 2,
+   "polls": 2,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  },
+  {
+   "name": "2-pinned-1440.png",
+   "page": "/conversations/",
+   "width": 1440,
+   "state": {
+    "updates": {
+     "words": "Updating as the town talks.",
+     "button": "Pause updates",
+     "pressed": "false",
+     "sticky": "static"
+    },
+    "pinButtons": 3,
+    "held": [
+     "t-mill"
+    ],
+    "live": [
+     "t-quay",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-mill": 8,
+     "t-quay": 8,
+     "t-inn": 8
+    }
+   },
+   "bounds": {
+    "scrollY": 844,
+    "line": [
+     290,
+     34,
+     1150,
+     67
+    ],
+    "column": [
+     290,
+     859,
+     1150,
+     2299
+    ],
+    "pinnedCard": [
+     290,
+     128,
+     1150,
+     826
+    ],
+    "pinnedPane": [
+     310,
+     248,
+     1130,
+     808
+    ],
+    "pinnedLastLine": [
+     310,
+     737,
+     1121,
+     808
+    ],
+    "paneScroll": [
+     57,
+     617,
+     560
+    ]
+   },
+   "settledAfterReads": 2,
+   "polls": 2,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  },
+  {
+   "name": "3-paused-1440.png",
+   "page": "/conversations/",
+   "width": 1440,
+   "state": {
+    "updates": {
+     "words": "Paused. New talk in 2 conversations.",
+     "button": "Resume",
+     "pressed": "true",
+     "sticky": "sticky"
+    },
+    "pinButtons": 3,
+    "held": [
+     "t-mill"
+    ],
+    "live": [
+     "t-quay",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-mill": 8,
+     "t-quay": 8,
+     "t-inn": 8
+    }
+   },
+   "bounds": {
+    "scrollY": 2435,
+    "line": [
+     280,
+     0,
+     1160,
+     47
+    ],
+    "column": [
+     290,
+     -718,
+     1150,
+     722
+    ],
+    "pinnedCard": [
+     290,
+     -1449,
+     1150,
+     -751
+    ],
+    "pinnedPane": [
+     310,
+     -1329,
+     1130,
+     -769
+    ],
+    "pinnedLastLine": [
+     310,
+     -840,
+     1121,
+     -769
+    ],
+    "paneScroll": [
+     57,
+     617,
+     560
+    ]
+   },
+   "settledAfterReads": 2,
+   "polls": 3,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  },
+  {
+   "name": "2-pinned-390.png",
+   "page": "/conversations/",
+   "width": 390,
+   "state": {
+    "updates": {
+     "words": "Updating as the town talks.",
+     "button": "Pause updates",
+     "pressed": "false",
+     "sticky": "static"
+    },
+    "pinButtons": 3,
+    "held": [
+     "t-mill"
+    ],
+    "live": [
+     "t-quay",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-mill": 8,
+     "t-quay": 8,
+     "t-inn": 8
+    }
+   },
+   "bounds": {
+    "scrollY": 1325,
+    "line": [
+     45,
+     -32,
+     345,
+     37
+    ],
+    "column": [
+     45,
+     831,
+     345,
+     2276
+    ],
+    "pinnedCard": [
+     45,
+     98,
+     345,
+     798
+    ],
+    "pinnedPane": [
+     65,
+     258,
+     325,
+     781
+    ],
+    "pinnedLastLine": [
+     65,
+     668,
+     316,
+     780
+    ],
+    "paneScroll": [
+     429,
+     952,
+     523
+    ]
+   },
+   "settledAfterReads": 2,
+   "polls": 2,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  }
+ ]
+}
