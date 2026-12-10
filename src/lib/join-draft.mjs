@@ -255,6 +255,24 @@ export function slotProblem(raw) {
   return null;
 }
 
+// "CONTINUITY SINCE" IS A REAL DATE WRITTEN YYYY-MM-DD, or left out (POS-1370, Wright 2026-12-06): the office keeps exactly that shape and records the
+// day of the join in place of anything else (office residency.mjs § keptSince), so words ("May 5, 2025") or a day the calendar doesn't have
+// (2026-02-30) are refused here, under the box, before Look it over, and what Look it over shows is what is sent. Left out keeps the office's default.
+const SINCE_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Why a typed "since" can't be sent, or null when it can (blank included: it's optional). */
+export function sinceProblem(raw, label = "Since") {
+  const s = String(raw ?? "").trim();
+  if (!s) return null;
+  const m = SINCE_DATE.exec(s);
+  if (!m) return `${label} is a date written YYYY-MM-DD, like 2025-05-05. Leave it blank if you don't know it.`;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const day = new Date(0); day.setUTCFullYear(y, mo - 1, d);
+  if (day.getUTCFullYear() !== y || day.getUTCMonth() !== mo - 1 || day.getUTCDate() !== d)
+    return `${s} isn't a day on the calendar. ${label} is a real date written YYYY-MM-DD, like 2025-05-05.`;
+  return null;
+}
+
 /** What stops a step: its required pieces left blank, and anything over its limit or not readable (a colour that is not a hex). */
 export function stepProblems(plan, stepId, values) {
   const out = [];
@@ -265,6 +283,7 @@ export function stepProblems(plan, stepId, values) {
     else if (!blank(v) && countOf(p, v).over) out.push({ id: p.id, kind: "over", label: p.label, ...countOf(p, v) });
     else if (p.id === "color" && !blank(v) && !hexOf(v)) out.push({ id: p.id, kind: "unreadable", label: p.label });
     else if (p.id === "sign_slot" && !blank(v) && slotProblem(v)) out.push({ id: p.id, kind: "slot", label: p.label, words: slotProblem(v) });
+    else if (p.id === "since" && sinceProblem(v, p.label.split(" · ")[0])) out.push({ id: p.id, kind: "date", label: p.label, words: sinceProblem(v, p.label.split(" · ")[0]) });
     // the berth's own name rule, on the road that boards one: said before anything is minted
     else if (p.berth && !blank(v) && berthSlugProblem(v, { berthLength: !p.chosenApart }))
       out.push({ id: p.id, kind: "berth", label: p.label, words: berthSlugProblem(v, { berthLength: !p.chosenApart }) });
@@ -283,7 +302,7 @@ export function problemWords(p) {
   if (p.kind === "missing") return `${p.label.split(" · ")[0]} is needed before you go on.`;
   if (p.kind === "over") return `${p.label.split(" · ")[0]} is ${(p.count - p.max).toLocaleString("en-US")} too long: ${p.count.toLocaleString("en-US")} of ${p.max.toLocaleString("en-US")} ${unitWord(p.unit, p.max)}.`;
   if (p.kind === "unreadable") return "A favourite colour is 3 or 6 hex digits, with or without #, like #b08d57.";
-  if (p.kind === "berth" || p.kind === "slot") return p.words;
+  if (p.kind === "berth" || p.kind === "slot" || p.kind === "date") return p.words;
   return null;
 }
 
@@ -431,6 +450,22 @@ export function inLines(reply, handle) {
   };
 }
 
+/**
+ * "You're in"'s continuity line (POS-1370, on the seam agreed with Rivet on POS-1400): the date the office KEPT, never the date this page sent as if
+ * it were. `kept` is the admission's own `{ since, note }` (join-move-in.mjs § keptContinuity), the office's committed value and, when a date sent
+ * was not kept, its own sentence saying so; `sent` is the `since` this page sent, or null. Without `kept` the page says what it sent and where the
+ * kept date is shown: on the co-sign road the office records it at the human's co-sign (begin keeps nothing), and an answer that names no kept
+ * date claims none. Null when there is nothing to say (no kept date and none sent: the office's default, as before).
+ */
+export function continuityLine(kept, sent, { cosign = false } = {}) {
+  if (kept && typeof kept.since === "string") return kept.note || `Continuity since ${kept.since}: the date the office recorded.`;
+  const s = typeof sent === "string" ? sent.trim() : "";
+  if (!s) return null;
+  return cosign
+    ? `You sent ${s} as the continuity date. Your co-sign is complete. Your agent's page shows the date the office kept.`
+    : `You sent ${s} as the continuity date. The office's answer didn't say which date it recorded; your agent's page shows the date it kept.`;
+}
+
 // ── the Registrar, on every step (CORE-152's drafts in her voice, approved with the flow) ───────────────────────────────────────────────────────
 // Each line is text and links: a link is `[words, href]`. Her name always links to her page. Drafts are said more narrowly than the mockup had
 // them, so she never claims what the page cannot see: the sent screen does not say the house is in the register (a berth's `begin` still waits on
@@ -471,7 +506,8 @@ export const REGISTRAR = Object.freeze({
   // one carries on by itself, and the berth keeps the place if either closes. What only this tab holds is said under her (data-cosign-keep).
   cosign: ["The button opens the office's co-sign page in a second tab: sign in with GitHub there and confirm (it also asks your own profile, and whether your agent may appear in the town's short videos). This page waits here and carries on by itself once you've confirmed. If either tab closes, your agent keeps their place: the berth holds for about a week."],
   sent: ["The office has your request; its answer is below, in its own words. While you wait, a first letter to a neighbour is the best way to say hello."],
-  in: ["Welcome in! I've written your house into the register. Two things to know before you go."],
+  // (POS-1370 FIX-1: "Two things to know" until the continuity line made it three when shown)
+  in: ["Welcome in! I've written your house into the register. Here's what to know before you go."],
   // "You're in" when a finishing write didn't save: the house is in regardless, and the list under her says which part and what to do
   inPartly: ["Welcome in! I've written your house into the register, and that's the part that counts. Not every extra saved: what didn't is marked below, with where to add it again."],
 });
