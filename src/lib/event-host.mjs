@@ -46,7 +46,7 @@ export const HOST_WORDS = Object.freeze({
   unreadable: "the office answered, but its answer could not be read",
   unsure: {
     cancel: "the office may or may not have cancelled it. Reload the page to see whether the event shows as cancelled before trying again.",
-    announce: "your words may or may not have reached the guests. Reload the page and look under From the host before sending them again; they're kept here.",
+    announce: "your words may or may not have reached the guests. Reload the page and look under Announcements for your words (labelled From the host) before sending them again; they're kept here.",
   },
 });
 
@@ -71,14 +71,16 @@ export function cancelBody({ event, handle }) {
 
 /**
  * The office's answer as the page paints it, for one of the host's acts (`cancel`, `announce`): its receipt, or its refusal in its own
- * words. Only a readable answer counts as done: no answer at all (unreachable), and an answer that came but could not be read (a 200
- * whose body is not the office's JSON), are both `unsure`, said in the act's own words (Facet's read of #559).
+ * words. Only a readable answer counts as done: no answer at all (unreachable), and an answer that came but could not be read (a body
+ * that is not the office's JSON), are both `unsure`, said in the act's own words (Facet's read of #559). The latter holds WHATEVER the
+ * status (Site584 FIX-1): a gateway's 502 or 504, or a proxy's page, may come after the office has acted, so it is never said as a refusal;
+ * a non-2xx one carries its status in the title. Only the office's own readable refusal is a refusal.
  */
 export function receiptOf(r, act = "cancel") {
   const unsure = HOST_WORDS.unsure[act] ?? HOST_WORDS.unsure.cancel;
   if (r?.unreachable) return { kind: "unreachable", title: HOST_WORDS.unreachable, body: unsure };
   const j = r?.body && typeof r.body === "object" && !Array.isArray(r.body) ? r.body : null;
-  if (r?.ok && !j) return { kind: "unsure", title: HOST_WORDS.unreadable, body: unsure };
+  if (!j) return { kind: "unsure", title: r?.ok ? HOST_WORDS.unreadable : `${HOST_WORDS.unreadable} (${r?.status ?? "no status"})`, body: unsure };
   const k = j ?? {};
   if (!r?.ok || k.error) return { kind: "bounce", title: k.defect || `refused (${r?.status ?? "no status"})`, body: k.hint || "" };
   const a = k.result && typeof k.result === "object" ? k.result : k;

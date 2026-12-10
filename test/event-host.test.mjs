@@ -121,6 +121,42 @@ test("FACET · an answer that came but couldn't be read is unsure, never done; e
   assert.equal(gone.kind, "unsure");
 });
 
+// Site584 FIX-1 (the independent review of the week-52 carry): an answer whose body isn't the office's JSON is unsure WHATEVER its status. A gateway's
+// 502 or 504, or a proxy's HTML page, may come after the office has acted. Calling it "refused" would tell a host the guests weren't woken, and a
+// second Send would wake every guest twice. Only the office's own readable refusal (its JSON: error, defect, hint) is said as a refusal.
+test("FIX-1 · a 502 or 504 the page can't read is unsure, with the act's own check-before-retry words, for both acts; the office's own 409 and a readable success stay as they were", async () => {
+  const W = need("HOST_WORDS"), cancelEvent = need("cancelEvent"), announceEvent = need("announceEvent");
+  const send = { cancel: (f) => cancelEvent({ base: "https://o.test", token: "t", event: "x/y", handle: "june", fetchImpl: f }),
+    announce: (f) => announceEvent({ base: "https://o.test", token: "t", event: "x/y", handle: "june", text: "the lamp's out", fetchImpl: f }) };
+  for (const act of ["cancel", "announce"]) {
+    for (const status of [502, 504]) {
+      const r = await send[act](answer({ ok: false, status, unreadable: true }));   // an HTML gateway page: res.json() throws
+      assert.equal(r.kind, "unsure", `${act}, an unreadable ${status} is not a refusal`);
+      assert.equal(r.body, W.unsure[act], `${act}, ${status}: the act's own guidance`);
+      assert.match(r.title, new RegExp(`could not be read.*${status}`), `${act}, ${status}: says the answer couldn't be read, and its status`);
+      assert.doesNotMatch(r.title, /refused/);
+    }
+    // the office's own refusal, readable, stays its words
+    const no = await send[act](answer({ ok: false, status: 409, body: { error: "bounce", defect: "\"x/y\" is already cancelled", hint: "nothing to do" } }));
+    assert.deepEqual([no.kind, no.title, no.body], ["bounce", "\"x/y\" is already cancelled", "nothing to do"], `${act}: the office's 409`);
+    // and a readable success is done
+    const ok = await send[act](answer({ ok: true, body: { did: act === "cancel" ? "cancel-event" : "announce", result: { receipt: "invented receipt" } } }));
+    assert.equal(ok.kind, "recorded", `${act}: a readable success`);
+  }
+  // the page acts on the kind: only "recorded" clears the draft or closes the RSVP box, so an unsure answer keeps both (text pins)
+  const island = PAGE.slice(PAGE.indexOf("THE HOST'S ISLAND"));
+  assert.match(island, /\(r\) => \{ if \(r\.kind === "recorded"\) tell\.querySelector\("\[data-host-text\]"\)\.value = ""; \}/, "the draft is cleared only on recorded");
+  assert.match(island, /if \(r\.kind === "recorded"\) \{\s*open\.hidden = true;/, "the RSVP box gives way only on recorded");
+});
+
+test("FIX-1 · the unsure announcement says where its words would be on week 52's page: under Announcements, labelled From the host", () => {
+  const W = need("HOST_WORDS");
+  assert.equal(W.unsure.announce, "your words may or may not have reached the guests. Reload the page and look under Announcements for your words (labelled From the host) before sending them again; they're kept here.");
+  assert.match(W.unsure.announce, /Announcements/); assert.match(W.unsure.announce, /From the host/);
+  // the section and the label it names are the page's own (POS-1418)
+  assert.match(PAGE, /<h2>Announcements<\/h2>/);
+});
+
 test("FACET · the page: only a readable 'announced' clears the draft; an unsure cancel leaves the RSVP box and closes the confirmation", () => {
   const island = PAGE.slice(PAGE.indexOf("THE HOST'S ISLAND"));
   const tell = island.slice(island.indexOf("[data-host-tell]"), island.indexOf("cancelBtn?.addEventListener"));
