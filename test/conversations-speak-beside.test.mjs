@@ -202,6 +202,7 @@ function makeOffice(state) {
       // a POST with no words is a LISTEN, and the office marks a listener present where they stand: the box must never send one
       if (!String(b.text ?? "").trim()) { state.listens.push(b); return { status: 200, body: { spoke: false, where: { place: "the Swallets", x: 812, y: -240 }, listeners: [], voices: [] } }; }
       state.said.push(b);
+      if (state.refuseOther && b.reply_to != null) return { status: 422, body: { spoke: false, error: "bounce", code: 422, defect: "you just spoke", hint: "a voice every 15 seconds — try again in 9s" } };
       if (state.refuseRoom && b.reply_to != null) return { status: 422, body: { spoke: false, error: "bounce", code: 422, defect: `say ${b.reply_to} is not in the room you are speaking into`, hint: "a reply must come from the same room as the say it answers (call 21)" } };
       const who = b.human ? b.with : b.handle;
       return { status: 200, body: { spoke: true, where: { place: PLACES[who]?.here ?? "the Swallets", ...(PLACES[who]?.at ?? { x: 812, y: -240 }) }, listeners: ["pica"], ...(b.human ? { standing_with: who } : {}), said: { id: 61100 + state.said.length, ...(b.reply_to ? { reply_to: b.reply_to } : {}) } } };
@@ -405,6 +406,29 @@ test("UI-9 point 8, Jetto's call: the office's refusal of a reply outside the ro
   } finally { await p.close(); }
 });
 
+test("the review's F2 and F3: an empty Speak sends nothing at all (no say, no listen); a reply refused for another reason keeps the office's own words, never 'isn't in this room'", async () => {
+  const { b, base } = await boot();
+  const state = { live: [thread()], refuseOther: true };
+  const p = await openPage(b, base, { office: makeOffice(state), actAs: "moss-tern" });
+  try {
+    await p.until(SAY, "the speak box");
+    await asHuman(p);
+    await p.until(`${BESIDE}.send`, "the shoulder");
+    const posts = () => p.calls.filter((c) => c.method === "POST").length;
+    await sendSay(p, "   ");
+    await p.until(`!document.querySelector("[data-say-bounce]").hidden`, "the empty refusal");
+    assert.equal(await p.evalJs(`document.querySelector("[data-say-bounce] b").textContent`), "nothing to say yet");
+    assert.equal(posts(), 0, "an empty Speak makes no request at all: a wordless say would be a listen, which marks the human present");
+    NO_PRESENCE(state, "an empty Speak");
+    await OPEN(p);
+    await p.until(`!!${ROW(61004)}?.querySelector("[data-reply]")`, "Reply on the lines");
+    await p.evalJs(`${ROW(61004)}.querySelector("[data-reply]").click(); true`);
+    await sendSay(p, "a reply the office refuses for another reason");
+    await p.until(`document.querySelector("[data-say-bounce] b").textContent === "you just spoke"`, "the office's own words");
+    assert.equal(await p.evalJs(`document.querySelector("[data-say-bounce]").textContent.includes("isn't in this room")`), false, "only the not-in-room refusal is worded that way");
+  } finally { await p.close(); }
+});
+
 test("UI-9 point 3, Facet's fix round: the 'where' is never silently blank — a place read still out says it is finding where, one that fails or answers nothing says it couldn't be read", async () => {
   const { b, base } = await boot();
   for (const [how, words] of [["hang", " — finding where…"], ["fail", " — where couldn't be read just now"], ["empty", " — where couldn't be read just now"]]) {
@@ -442,8 +466,21 @@ test("UI-9 point 2, Facet's fix round: a TOUCH tap on a resident's name shows he
     await tap();
     assert.equal(await p.evalJs(`location.pathname`), "/conversations/", "the first tap does not leave the conversation");
     assert.equal(await p.evalJs(`${NAME}.hasAttribute("data-pronouns-open")`), true, "the name is open");
-    assert.equal(await p.evalJs(`getComputedStyle(${NAME}, "::after").content`), '"she/her"', "and her pronouns show in place");
+    assert.equal(await p.evalJs(`getComputedStyle(${NAME}, "::after").content`), '"she/her · tap again: profile"', "her pronouns show in place, saying a second tap opens her profile");
     assert.equal(await p.evalJs(`${NAME}.getAttribute("href")`), "/residents/moss-tern/", "the profile link is kept");
+    // the review's F4: a tap elsewhere closes it, and so does a redraw; then a tap on the name shows the pronouns again rather than leaving
+    const tapAt = async (pt) => { await p.S("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pt] }); await p.S("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await new Promise((r) => setTimeout(r, 300)); };
+    await tapAt(await p.evalJs(`(() => { const r = ${ROW(61004)}.querySelector(".c-said").getBoundingClientRect(); return { x: Math.round(r.left + 6), y: Math.round(r.top + 6) }; })()`));
+    assert.equal(await p.evalJs(`${NAME}.hasAttribute("data-pronouns-open")`), false, "a tap elsewhere closes it");
+    await tap();
+    assert.equal(await p.evalJs(`location.pathname`), "/conversations/", "so the next tap on the name shows the pronouns again, and does not leave");
+    assert.equal(await p.evalJs(`${NAME}.hasAttribute("data-pronouns-open")`), true);
+    state.live = [thread([...LINES(), line(61007, "pica", "A redraw comes.", 7, { reply_to: 61001 })])];
+    await p.poll();
+    await p.until(`!!${ROW(61007)}`, "the redraw");
+    assert.equal(await p.evalJs(`document.querySelectorAll("[data-pronouns-open]").length`), 0, "a redraw closes it");
+    await tap();
+    assert.equal(await p.evalJs(`location.pathname`), "/conversations/", "after a redraw the first tap shows again");
     await tap();
     await p.until(`location.pathname === "/residents/moss-tern/"`, "the second tap follows the link to her profile");
   } finally { await p.close(); }
