@@ -146,6 +146,30 @@ export function standsAtOf(handle, walkers) {
   return null;
 }
 
+/**
+ * The label of that row (POS-1441): "stands at" a place, and "on the way" while they walk, the Hearth's own words for a walker
+ * (hearth/paint.mjs § the places tile). Until POS-1441 the label stayed "stands at" over "walking toward …" (the Mirror Shard House, week 50, E3).
+ */
+export const STANDS_LABELS = Object.freeze({ still: "stands at", moving: "on the way" });
+export const standsLabelOf = (stands) => (stands?.moving ? STANDS_LABELS.moving : STANDS_LABELS.still);
+
+/** Within the minute the card prints, the act the page can name is the one it shows (whenOf prints minutes). */
+export const SAME_MINUTE_MS = 60_000;
+
+/**
+ * When they last acted, for the card's LAST ACTIVE (POS-1441): the newer of the act the page can name (`act`, lastActOf: a line said or a letter
+ * sent) and the office's own `last_active` on their part of the house read (the resident's newest act of their own, POS-481: "a say, a walk, a
+ * mark …"), so a walk counts. Until POS-1441 the card counted only said and letter acts, and a walk left it reading the time before the walk (the
+ * Mirror Shard House and the Maddox House, week 50, E3).
+ * `{ at, act }`: `act` is the nameable act when it is the newest (within the minute), else null (the office says when, not what). null when neither
+ * answered: an office that did not answer, or said null, is never read as an act.
+ */
+export function lastActiveOn(act, doorstep) {
+  const office = parseAt(doorstep?.last_active);
+  if (office != null && (!act || office > act.at + SAME_MINUTE_MS)) return { at: office, act: null };
+  return act ? { at: act.at, act } : null;
+}
+
 /** The pane: the live doorstep's answer when it gave one, else the build's. */
 export function hungOf(doorstep, built) {
   const live = doorstep?.window?.pane?.hung;
