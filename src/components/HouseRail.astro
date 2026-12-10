@@ -94,7 +94,7 @@ const entry = humanEntry(house);
       </span>
     )}
     {entry && (
-      <a class="pm-subrail-human" data-house-human-edit href={entry.href} hidden
+      <a class="pm-subrail-human" data-house-human-edit href={entry.href} hidden data-office-human={house.slug}
         title="set your town name, pronouns and a short line on the office's own page (a browser sign-in)"
         aria-label={entry.set ? "edit the household human's profile" : "set up the household human's profile"}>{entry.set ? "edit" : "set your town name"}</a>
     )}
@@ -178,3 +178,10 @@ const entry = humanEntry(house);
   }
   .pm-subrail-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
+
+<script>
+  // POS-1437: the build drew the office's own pages (the human's form here, the likeness question in the household page's corner) at the live
+  // town's office, having no host; aim them at this host's office (on the Testing site, the Testing office's pages).
+  import { aimOfficeLinks } from "@/lib/office-links.mjs";
+  for (const rail of document.querySelectorAll("[data-house-rail]")) aimOfficeLinks(rail);
+</script>
