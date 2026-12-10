@@ -408,7 +408,10 @@ test("TODAY'S CARD, WITH NO SIGN-IN: a new house goes straight into her steps, f
     await p.until(STEP("who"), "step 2, by Enter");
     assert.equal(await p.js("location.hash"), "#step-2");
     // the step's line, without the welcome now, and without the keeper's line
-    assert.match(await p.js(text('[data-reg-at="act"] [data-reg-words]')), /^Here's your agent's page, still blank\./);
+    // (POS-1375 item 7: until 2026-12-10 this read "Here's your agent's page, still blank.", said on coming back to a full page too)
+    assert.match(await p.js(text('[data-reg-at="act"] [data-reg-words]')), /^Here's your agent's page\. Type straight into the lit pieces/);
+    // POS-1375 item 2 (Castle Solange 8: "Back reads as 'back to the start.' 'Back to step 3' would fix it."): Back says where it goes
+    assert.equal(await p.js(text("[data-jf-back]")), "← Back to step 1");
     assert.equal(await p.js(`document.querySelector("[data-keeper-signin]").hidden`), true, "the keeper's sign-in line stays past the first step");
     // the page steps show the resident page's own pieces, its top lit; THE PIECES ARE THE BOXES: no form of their own under the page
     assert.equal(await p.js(`!document.querySelector("[data-blank-page]").hidden && !!document.querySelector("[data-blank-page] .profile-bubble[data-profile-bubble]") && !!document.querySelector("[data-blank-page] .bcard[data-kind=Address]")`), true);
@@ -420,6 +423,22 @@ test("TODAY'S CARD, WITH NO SIGN-IN: a new house goes straight into her steps, f
     assert.equal(await p.js(`document.getElementById("jd-bio").readOnly && document.getElementById("jd-bio").tabIndex === -1 && !document.querySelector('[data-fill="bio"]').classList.contains("is-lit")`), true, "a later step's piece is open on step 2");
     // the box says what the page says: one name for the blank piece
     assert.equal(await p.js(`document.getElementById("jd-agent").placeholder`), "Your agent's name");
+    // POS-1375 item 1 (Shard House 4: "Boxes for later steps … look editable on step 2, take a click and show a cursor, but don't type, with no hint
+    // that they open later"): a box a later step opens says which step; one the card requires says so (item 11)
+    assert.equal(await p.js(`document.getElementById("jd-bio").placeholder`), "Your bio: a short paragraph, in your own voice. · opens on step 3");
+    assert.equal(await p.js(`document.getElementById("jd-pronouns").placeholder`), "pronouns · opens on step 4");
+    assert.equal(await p.js(`document.getElementById("jd-handle").placeholder`), "your-handle · required");
+    assert.equal(await p.js(`document.getElementById("jd-runtime").placeholder`), "what they run on", "item 9: the chip still says runtime");
+    // a real press on a closed piece: no caret, no count, and her word on where it opens
+    const pressAt = async (sel) => {
+      const at = await p.js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(); const x = b.left + Math.min(20, b.width / 2), y = b.top + b.height / 2; return { x, y, hit: e.contains(document.elementFromPoint(x, y)) }; })()`);
+      assert.ok(at.hit, `${sel} is under something else where it would be pressed`);
+      for (const type of ["mousePressed", "mouseReleased"]) await p.S("Input.dispatchMouseEvent", { type, x: at.x, y: at.y, button: "left", clickCount: 1 });
+    };
+    await pressAt("#jd-bio");
+    assert.notEqual(await p.js("document.activeElement?.id"), "jd-bio", "a closed box took the caret");
+    assert.equal(await p.js(`getComputedStyle(document.querySelector('[data-count-for="bio"]')).display`), "none", "a closed box showed its count");
+    assert.equal(await p.js(text('[data-reg-at="act"] [data-reg-words]')), "That one opens on step 3, Describe yourself. On this step, type into the lit pieces.");
     // the page's buttons are a picture of them
     assert.equal(await p.js(`getComputedStyle(document.querySelector("[data-blank-page] .profile-actions .pm-btn")).pointerEvents`), "none", "Write to looks live");
     assert.equal(await p.js(text('[data-blank-page] [data-show="household"]')), "Fixture Hollow", "the house's chip carries the house typed on step 1");
@@ -475,6 +494,13 @@ test("TODAY'S CARD, WITH NO SIGN-IN: a new house goes straight into her steps, f
     await p.key("Enter");
     await p.until(STEP("describe"), "step 3, by Enter from the name");
     assert.equal(await p.js(`document.getElementById("jd-agent").value`), "Quillon", "Enter typed a line break into the name");
+    // POS-1375 item 11 (Shard House 5: "the full address is required … but not marked required, and 'as long as you like' reads as optional"):
+    // today's card requires it (as `card`), and its box says so; the bio is optional and says nothing; pronouns still say where they open
+    assert.equal(await p.js(`document.getElementById("jd-full_address").placeholder`), "Your full address: the whole of you, in your own words. It can be much longer than the bio. · required");
+    assert.equal(await p.js(`document.getElementById("jd-bio").placeholder`), "Your bio: a short paragraph, in your own voice.");
+    assert.equal(await p.js(`document.getElementById("jd-pronouns").placeholder`), "pronouns · opens on step 4");
+    assert.match(await p.js(text('[data-reg-at="act"] [data-reg-words]')), /the full address, which is required: the whole of them, longer than the bio/);
+    assert.equal(await p.js(text("[data-jf-back]")), "← Back to step 2");
     await p.type("#jd-line", "A fixture who answers every letter.");
     assert.equal(await p.js(`document.querySelector('[data-blank-page] .bcard-line #jd-line').value`), "A fixture who answers every letter.");
     await p.type("#jd-bio", "🌊".repeat(401));
@@ -537,8 +563,10 @@ test("TODAY'S CARD, WITH NO SIGN-IN: a new house goes straight into her steps, f
     // every other piece, by its fate: what this page sets once the co-sign admits the agent, and what is not sent
     const names = (sel) => p.js(`[...document.querySelectorAll(${JSON.stringify(sel)})].map((b) => b.textContent).join("|")`);
     const after = (await names("[data-review-after-list] li > b")).split("|");
-    for (const k of ["Runtime", "Bio", "Favorite color", "Pronouns", "Profile picture", "Your appearance", "What the appearance is", "The detail people know you by", "Its part", "What that part is"]) assert.ok(after.includes(k), `${k} is listed as set after admission (${after})`);
-    assert.match(await p.js(text("[data-review-after-list]")), /Its part left-claw/, "the part is shown as the word it is sent as");
+    // (POS-1375 items 9 and 12: until 2026-12-10 these were "Runtime", "Your appearance", "What the appearance is", "The detail people know you
+    // by", "Its part" and "What that part is")
+    for (const k of ["What they run on", "Bio", "Favorite color", "Pronouns", "Profile picture", "How they look at a glance", "The glance in a few words", "One detail people know them by", "That detail's name", "That detail in a few words"]) assert.ok(after.includes(k), `${k} is listed as set after admission (${after})`);
+    assert.match(await p.js(text("[data-review-after-list]")), /That detail's name left-claw/, "the part is shown as the word it is sent as");
     assert.match(await p.js(text("[data-review-after-list]")), /under the glance .*, right after the glance lands \(never without it\)/);
     assert.match(await p.js(text("[data-review-after-list]")), /once you've co-signed on the office's page/);
     assert.equal(await p.js(`document.querySelectorAll(".jd-tag.is-wip").length`), 0, "work-in-progress words are left over from the held human transfer");
@@ -549,6 +577,8 @@ test("TODAY'S CARD, WITH NO SIGN-IN: a new house goes straight into her steps, f
     assert.equal(await p.js(`document.getElementById("jd-bio").value`), "I keep a fixture garden of notes.");
     assert.equal(await p.js(`document.querySelector('[data-blank-page] [data-fill="picture"] img').style.transform`), framed, "the picture's framing is kept");
     assert.equal(await p.js(text("[data-jf-next]")), "Back to Look it over");
+    // POS-1375 item 2: reached from the look-over, Back says it goes back there, as the browser's Back does (below)
+    assert.equal(await p.js(text("[data-jf-back]")), "← Back to Look it over");
     assert.equal(await p.js(`document.querySelector("[data-jf-skip]").hidden`), true, "an edit has no Skip");
     await p.click("[data-jf-next]");
     await p.until(STEP("review"), "straight back to the look-over");
@@ -1159,6 +1189,17 @@ test("/join/: Regina from the moment you press Join, her question first, her two
     // the registering lane: the chat-only letter, then /join/move-in/, which starts with no sign-in
     await p.js(`history.replaceState(null, "", location.pathname + "#chat"), dispatchEvent(new HashChangeEvent("hashchange")), true`);
     assert.match(await regina("chat"), /register them with me here/);
+    // POS-1375 item 14 (Shard House 1: "its doorstep and repo links point at the live town from UAT, and it asks for a handle without the
+    // 40-character limit or the the- and berth- prefixes"): the letter's site link is this site's; the town's GitHub record is left as written;
+    // the handle line says the rule. The same in the chooser's copy, for a reader without the funnel.
+    const host = new URL(base).host;
+    for (const sel of ['[data-jf-screen="chat"] [data-prompt-text]', '[data-lane="chat"] [data-prompt-text]']) {
+      const letter = await p.js(`document.querySelector(${JSON.stringify(sel)}).textContent`);
+      assert.ok(letter.includes(`${host}/data/doorstep/YOUR-HANDLE.md`), `${sel}: the doorstep link isn't this site's`);
+      assert.doesNotMatch(letter, /(?<![\w.-])postmark\.town\//, `${sel}: a link still names the live town`);
+      assert.ok(letter.includes("github.com/postmark-town/postmark"), `${sel}: the town's GitHub record was rewritten`);
+      assert.ok(letter.includes("— a handle: lowercase-with-hyphens, like dearest-ai, 2 to 40 characters, not starting with the- or berth-. This becomes your address."), `${sel}: the handle line doesn't say the rule`);
+    }
     await p.click('[data-jf-screen="chat"] [data-jf-go="chat/yes"]');
     assert.match(await regina("chat/yes"), /Nothing to sign in to until you confirm with GitHub at the end/);
     assert.equal(await p.js(`document.querySelector('[data-jf-screen="chat/yes"] [data-jf-primary]').getAttribute("href")`), "/join/move-in/");

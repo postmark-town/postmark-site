@@ -239,7 +239,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
               <p class="profile-edit-avatar-status" data-ref-status role="status" aria-live="polite"></p>
             </div>
           </div>
-          <p class="jd-kept-note" data-more-kept>Nothing here leaves your browser before the office admits your agent. Then this page puts up the picture, the reference sheet and the appearance itself, signed in as you, and says on "You're in" what kept. The glance goes with what it is; the detail with its part and what that part is.</p>
+          <p class="jd-kept-note" data-more-kept>Nothing here leaves your browser before the office admits your agent. Then this page puts up the picture, the reference sheet and the appearance itself, signed in as you, and says on "You're in" what kept. The glance goes with its few words; a detail goes with its name and its few words.</p>
         </div>
         </section>
 
@@ -445,6 +445,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     import {
       STEPS, planFor, countOf, countWords, hexOf, stepProblems, problemWords, argsFrom, allProblems, pieceProblem,
       stepOfHash, hashOfStep, kickerOf, dotsOf, inLines, continuityLine, INVITE_HEARD, admitsNow, cosignRoad,
+      boxWords, closedPieceWords, backWords,
     } from "@/lib/join-draft.mjs";
     import { afterAdmission, cropOf } from "@/lib/join-after.mjs";
     import { boardRequest, berthOf, boardRefusal, beginBody, berthToken, cosignOf, admittedBy, inviteLineOf, residentOf, residentWords, berthSlugFor, actAnswer } from "@/lib/join-berth.mjs";
@@ -849,6 +850,18 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     actBubble?.addEventListener("pointerdown", () => { holdWords = true; });
     window.addEventListener("pointerup", () => { if (!holdWords) return; setTimeout(() => { holdWords = false; }, 0); });
 
+    // A PIECE THAT ISN'T OPEN ON THIS STEP TAKES NO CARET (POS-1375 item 1: it took a click and a cursor, sometimes a count, and didn't type): the
+    // press is held where it was, and Regina says where that piece opens, or where it was typed (join-draft.mjs § closedPieceWords). `mousedown`,
+    // whose default is the focus (a pointerdown's preventDefault doesn't stop it); a tap fires it too.
+    page.addEventListener("mousedown", (e) => {
+      const spot = e.target instanceof Element ? e.target.closest("[data-fill]") : null;
+      if (!spot || !plan || spot.classList.contains("is-lit")) return;
+      const words = closedPieceWords(plan, spot.dataset.fill, at);
+      if (!words) return;
+      e.preventDefault();
+      sayAt("act", [words]);
+    });
+
     // the picture's square on the page, lit on its step, opens the drawer's picker (the picture is framed in the drawer, as on Edit profile)
     $('[data-fill="picture"]', page)?.addEventListener("click", (e) => {
       if (!e.currentTarget.classList.contains("is-lit")) return;
@@ -963,6 +976,8 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       for (const box of $$(".draft-in", page)) {
         const on = lit.has(box.dataset.piece);
         box.readOnly = !on; box.tabIndex = on ? 0 : -1;
+        // POS-1375 items 1 and 11: a box a later step opens says which step; one the card requires says so (join-draft.mjs § boxWords)
+        box.placeholder = boxWords(plan, box.dataset.piece, id);
         fit(box);
       }
       // the drawer under the page holds this step's pieces the page has no spot for, and hides when there are none
@@ -984,6 +999,8 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       while (d.firstChild) d.removeChild(d.firstChild);
       for (const s of dotsOf(plan, id)) { const sp = document.createElement("span"); if (s) sp.className = "is-" + s; d.appendChild(sp); }
       backBtn.hidden = i <= 0;
+      // POS-1375 item 2: Back says where it goes, the step this one was reached from (kept in the history entry by go()), or the look-over
+      backBtn.textContent = backWords(plan, id, history.state?.from ?? null);
       const last = id === "review";
       nextBtn.hidden = last; submitBtn.hidden = !last;
       nextBtn.textContent = returnTo ? "Back to Look it over" : "Continue";
@@ -1000,7 +1017,8 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       if (first && id !== "review" && typeof first.focus === "function") { quietFocus = true; first.focus({ preventScroll: true }); quietFocus = false; }
       window.scrollTo({ top: 0 });
     }
-    function go(id) { if (!id) return; history.pushState(null, "", hashOfStep(id, plan)); show(id); }
+    // each step's history entry remembers the step it was reached from, so the page's Back button can say where the browser's Back goes
+    function go(id) { if (!id) return; history.pushState({ from: at }, "", hashOfStep(id, plan)); show(id); }
     window.addEventListener("popstate", () => { if (!plan) return; const id = stepOfHash(location.hash, plan); if (id) show(id); });
     backBtn.addEventListener("click", () => history.back());
 
