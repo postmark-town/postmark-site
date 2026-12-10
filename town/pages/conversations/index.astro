@@ -83,6 +83,18 @@ for (const h of declaredHouses()) {
   const town = h.humanProfile?.town_name;
   if (h.slug && town) humanNames["human-of-" + h.slug] = { name: town, house: h.name || h.slug };
 }
+
+// RESIDENTS' PRONOUNS ON HOVER OR TAP (UI-9, CORE-122 point 2: "Pronouns (the human's and residents') show on the name's hover or tap and on the
+// pill, not on every line"). A human's line carries its own `pronouns` from the office (POS-1132); a resident's come from the build's resident roll,
+// the public profile's `pronouns` as pronouns.mjs prints them ("Show if written": nothing written, nothing shown). Only the handle and that one
+// short line are baked.
+import residentRoll from "@/data/postmark/residents.json";
+import { pronounsOf } from "@/lib/pronouns.mjs";
+const residentPronouns: Record<string, string> = {};
+for (const r of residentRoll as any[]) {
+  const p = r && typeof r.handle === "string" ? pronounsOf(r.profile) : null;
+  if (p) residentPronouns[r.handle] = p;
+}
 ---
 <PostmarkLayout
   halloweenFrame={false}
@@ -93,6 +105,8 @@ for (const h of declaredHouses()) {
 >
   <main class="pm-wrap convo">
     <div hidden data-resident-aliases={JSON.stringify(mentionAliases)}></div>
+    <!-- UI-9 point 2: { handle: pronouns } for residents who wrote some, shown on the name's hover or tap -->
+    <div hidden data-resident-pronouns={JSON.stringify(residentPronouns)}></div>
     <header class="c-head">
       <p class="c-crumb">POSTMARK · CONVERSATIONS</p>
       <h1>Conversations</h1>
@@ -154,6 +168,15 @@ for (const h of declaredHouses()) {
           <label class="c-say-as-label" for="c-say-as">speaking as</label>
           <select class="c-say-select" id="c-say-as" data-say-as></select>
           <span class="c-say-house" data-say-house></span>
+        </div>
+        <!-- WHOSE SHOULDER (UI-9, CORE-122 points 3 and 7; postmark#4780): speaking as yourself, the box says which of your residents you speak
+             beside and where the office stands you, with that resident's face, and lets you switch among them. It starts at the World page's Act As
+             choice, otherwise at the resident the office says it would pick, and every say sends that resident as `with`. -->
+        <div class="c-say-beside" data-say-beside hidden>
+          <label class="c-say-as-label" for="c-say-with">speaking beside</label>
+          <span class="c-say-beside-face" data-say-beside-face aria-hidden="true"></span>
+          <select class="c-say-select" id="c-say-with" data-say-with></select>
+          <span class="c-say-beside-place" data-say-beside-place role="status"></span>
         </div>
         <!-- THE REPLY TARGET (CORE-82, CORE-70 call 3): a Reply pressed in a circle names the say; the words are THEIRS (text, never
              markup), and the id is the one the office served on that line. Absent unless chosen. -->
@@ -282,11 +305,19 @@ for (const h of declaredHouses()) {
       function captionOf(v) {
         return v && typeof v.speaker === "string" ? cleanName(v.speaker, 120) : "";
       }
+      // UI-9, CORE-122 point 2: a human's line also carries their chosen pronouns (POS-1132: "pronouns … for a hover or a tap, never appended to
+      // `speaker`"). They are noted beside the caption, so the speakers list and the reader can show them too, and are never written on a line.
+      var PRONOUNS = {};
+      function pronounsOfLine(v) {
+        return v && typeof v.pronouns === "string" ? cleanName(v.pronouns, 56) : "";
+      }
       function noteCaptions(voices) {
         (voices || []).forEach(function (v) {
           var h = v && typeof v.handle === "string" ? v.handle : "";
           var c = captionOf(v);
           if (c && /^human-of-./.test(h)) CAPTIONS[h] = c;
+          var p = pronounsOfLine(v);
+          if (p && /^human-of-./.test(h)) PRONOUNS[h] = p;
         });
       }
       // A READER'S ANSWER CARRIES CAPTIONS TOO (Facet on #526): an opened circle or "Show earlier" is read by the World's reader, not the
@@ -298,6 +329,7 @@ for (const h of declaredHouses()) {
           if (!o || typeof o !== "object" || depth > 6 || ++seen > 5000) return;
           if (Array.isArray(o)) { for (var i = 0; i < o.length; i++) walk(o[i], depth + 1); return; }
           if (typeof o.handle === "string" && /^human-of-./.test(o.handle) && captionOf(o)) CAPTIONS[o.handle] = captionOf(o);
+          if (typeof o.handle === "string" && /^human-of-./.test(o.handle) && pronounsOfLine(o)) PRONOUNS[o.handle] = pronounsOfLine(o);
           for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k) && o[k] && typeof o[k] === "object") walk(o[k], depth + 1);
         })(body, 0);
       }
@@ -322,19 +354,40 @@ for (const h of declaredHouses()) {
       // from the faces this page already reads, with no second picture: the speaker's face beside it is the picture (Darko, 12:25 EST, b). Until the
       // faces land, or without the bridge, the plain link; fillPeople restyles it in place when they land, so a focused link keeps its focus.
       // A house's human is named by their chosen caption (postmark#5058), never as a resident.
-      function personLink(handle, caption) {
+      function personLink(handle, caption, linePronouns) {
         var human = humanOf(handle, caption);
-        if (human) return el("span", "c-who is-human", human);
+        if (human) return withPronouns(el("span", "c-who is-human", human), handle, linePronouns);
         // a speaker recorded under an old handle is the resident they are now: their page, their face, their name (the build's renames, below)
         var key = currentHandle(handle);
         var href = "/residents/" + encodeURIComponent(key) + "/";
         var mention = window.__pmMention && faces && faces[key] ? window.__pmMention.fromMeta(handle, faces[key], href, { cls: "c-who", face: false }) : null;
-        if (mention) return mention;
+        if (mention) return withPronouns(mention, handle);
         var a = el("a", "c-who");
         a.href = href;
         a.textContent = handle;
         markPending(a, handle);
-        return a;
+        return withPronouns(a, handle);
+      }
+      // PRONOUNS ON THE NAME'S HOVER OR TAP (UI-9 and CORE-122 point 2, ruled 2026-11-19: "Pronouns: not on every line. They show on the name's hover
+      // or tap, and on the pill. Residents' pronouns show the same way."). Never in the line's words: the name carries them as its title (hover, and what a screen
+      // reader says of it) and as `data-pronouns`, which the stylesheet shows beside a FOCUSED name, so a tap on a phone (or a key) shows them too.
+      // A human's come from their line (or the newest line read for them); a resident's from the build's roll. Nothing written, nothing shown.
+      function pronounsFor(handle, linePronouns) {
+        var h = String(handle == null ? "" : handle);
+        if (/^human-of-./.test(h)) return cleanName(linePronouns, 56) || (Object.prototype.hasOwnProperty.call(PRONOUNS, h) ? PRONOUNS[h] : "");
+        var key = currentHandle(h);
+        var p = Object.prototype.hasOwnProperty.call(residentPronouns, key) && typeof residentPronouns[key] === "string" ? residentPronouns[key] : "";
+        return cleanName(p, 56);
+      }
+      function withPronouns(node, handle, linePronouns) {
+        var p = pronounsFor(handle, linePronouns);
+        if (!p || !node || typeof node.setAttribute !== "function") return node;
+        node.setAttribute("data-pronouns", p);
+        var t = node.getAttribute("title") || "";
+        if (t !== p && t.slice(-(p.length + 2)) !== "(" + p + ")") node.setAttribute("title", t ? t + " (" + p + ")" : p);
+        // a plain name (a house's human) is reached by a tap or a key too; a resident's name is already a link
+        if (node.tagName !== "A" && !node.hasAttribute("tabindex")) node.setAttribute("tabindex", "0");
+        return node;
       }
       // the faces are here but the bridge is not yet: mark the plain link with the row this page already holds, so the bridge makes it the mention in
       // place when it arrives (resident-mention-bridge.mjs § upgradePending: the same link, so its focus stays; no second read)
@@ -356,6 +409,12 @@ for (const h of declaredHouses()) {
         var h = String(handle == null ? "" : handle);
         return Object.prototype.hasOwnProperty.call(residentAliases, h) && typeof residentAliases[h] === "string" && residentAliases[h] ? residentAliases[h] : h;
       }
+      // UI-9 point 2: the build's { handle: pronouns } (the frontmatter bakes it from the resident roll; carried on the page, no new read). Absent or
+      // unreadable, it is empty: no resident's pronouns, never a guess.
+      var residentPronouns = (function () {
+        try { var n = document.querySelector("[data-resident-pronouns]"); var m = JSON.parse((n && n.getAttribute("data-resident-pronouns")) || "null"); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; }
+        catch (e) { return {}; }
+      })();
 
       // ── faces ────────────────────────────────────────────────────────────
       // Names get the face that goes with them. The pictures and colours come
@@ -607,7 +666,7 @@ for (const h of declaredHouses()) {
             if (old && next) old.replaceWith(next); else if (next) item.insertBefore(next, item.firstChild);
             // CORE-178: and the name takes its mention styling IN PLACE (the same link element, so its focus stays)
             var h = item.getAttribute("data-handle"), link = item.querySelector(":scope > a.c-who");
-            if (link && faces && faces[currentHandle(h)] && window.__pmMention) window.__pmMention.restyleFromMeta(link, h, faces[currentHandle(h)], link.getAttribute("href"), { cls: "c-who", face: false });
+            if (link && faces && faces[currentHandle(h)] && window.__pmMention) { window.__pmMention.restyleFromMeta(link, h, faces[currentHandle(h)], link.getAttribute("href"), { cls: "c-who", face: false }); withPronouns(link, h); }
             else if (link) markPending(link, h);    // the faces landed before the bridge: it draws this link when it arrives
           });
           return;
@@ -734,8 +793,25 @@ for (const h of declaredHouses()) {
       function roomSig(t) {
         var v = t.voices || [], last = v.length ? v[v.length - 1] : null;
         // a chosen name can re-caption the same lines without changing any count (Facet on #526): the captions are part of what was drawn
-        var said = v.map(function (x) { return x && /^human-of-./.test(String(x.handle)) ? humanOf(x.handle, captionOf(x)) : ""; }).join("\u0001");
+        // UI-9: and so are a human line's shoulder and pronouns (each drawn on the line or its name)
+        var said = v.map(function (x) { return x && /^human-of-./.test(String(x.handle)) ? humanOf(x.handle, captionOf(x)) + "\u0002" + (typeof x.beside === "string" ? x.beside : "") + "\u0002" + pronounsOfLine(x) : ""; }).join("\u0001");
         return [v.length, last ? (last.id != null ? last.id : last.at_ms) : "", t.voice_count, t.latest, faces ? 1 : 0, canReply() ? 1 : 0, said].join("|");
+      }
+
+      // THE SHOULDER ON A HUMAN'S LINE (UI-9 points 4 and 6): only a house's human's line, only the office's own recorded `beside`, only a resident
+      // (a human never stands beside a human). Anything else is no shoulder at all.
+      function besideOf(v, handle) {
+        if (!/^human-of-./.test(String(handle == null ? "" : handle))) return null;
+        var b = v && typeof v.beside === "string" ? v.beside.trim() : "";
+        return b && !/^human-of-/.test(b) && b.length <= 120 ? b : null;
+      }
+      function besideNode(resident) {
+        var s = el("span", "c-beside");
+        s.setAttribute("data-beside", resident);
+        s.appendChild(document.createTextNode("· beside "));
+        s.appendChild(faceNode(resident));
+        s.appendChild(personLink(resident));
+        return s;
       }
 
       // ONE MESSAGE, drawn the way this page always drew a line: face and name, the WHOLE of what they said, the time. Under it, what a reader can do with it.
@@ -749,7 +825,11 @@ for (const h of declaredHouses()) {
         var who = el("span", "c-voice-who");
         who.appendChild(faceNode(handle));
         var caption = captionOf(v);
-        who.appendChild(personLink(handle, caption));
+        who.appendChild(personLink(handle, caption, pronounsOfLine(v)));
+        // UI-9, CORE-122 points 4 and 6: a human's line says whose shoulder it was spoken from, "· beside Kogane" with Kogane's small face, from the
+        // office's per-say `beside` (the resident recorded when THEY SPOKE, POS-1132). A line the record holds no shoulder for says none: never guessed.
+        var shoulder = besideOf(v, handle);
+        if (shoulder) who.appendChild(besideNode(shoulder));
         li.appendChild(who);
         li.appendChild(el("span", "c-said", v.said));       // textContent, always; and never cut
         var iso = isoOf(v);
@@ -897,11 +977,15 @@ for (const h of declaredHouses()) {
         var anchor = !press && !first ? anchorOf(list) : null;
         var focus = document.activeElement && list.contains(document.activeElement) ? document.activeElement.getAttribute("data-key") : null;
         var reply = canReply();
+        // UI-9 point 5: the reader typing in the speaking box a Reply moved into this room, and their caret (the redraw below drops the box for a moment)
+        var sayTyping = dock && sayEl && list.contains(sayEl) && sayEl.contains(document.activeElement) ? { el: document.activeElement, start: document.activeElement.selectionStart, end: document.activeElement.selectionEnd } : null;
         list.textContent = "";
         shape.tops.forEach(function (n) {
           list.appendChild(voiceRow(n, st, reply));
           if (n.kids.length) list.appendChild(foldRow(n, st, reply));
         });
+        // UI-9 point 5: the speaking box a Reply moved into this room goes back under its say, with the reader's typing (DOCK below)
+        if (dock && sayEl && !sayEl.isConnected) redock(sayTyping);
         if (focus) focusKeyed(list, focus);
         // for the paint that called: where the reader's line was, and their own reply if one just landed (restoreScroll places the pane)
         st.land = { anchor: anchor, own: pinNext ? landed : null };
@@ -928,7 +1012,9 @@ for (const h of declaredHouses()) {
         if (hit.hasAttribute("data-reply")) {
           var say = st.shape.byId[hit.getAttribute("data-reply")];
           // the id is the one the OFFICE served on that line; the words are theirs (text, never markup)
-          if (say) document.dispatchEvent(new CustomEvent("pm:reply-target", { detail: { id: say.v.id, handle: String(say.v.handle), said: String(say.v.said == null ? "" : say.v.said) } }));
+          // UI-9: and the line pressed, so the one speaking box moves in under it (point 5)
+          if (say) document.dispatchEvent(new CustomEvent("pm:reply-target", { detail: { id: say.v.id, handle: String(say.v.handle), said: String(say.v.said == null ? "" : say.v.said),
+            line: hit.closest(".c-voice") } }));
           return;
         }
         var showNew = hit.hasAttribute("data-new");
@@ -1795,6 +1881,113 @@ for (const h of declaredHouses()) {
         enterSelected(cid);
       }
 
+      // ── REPLY MOVES THE ONE SPEAKING BOX (UI-9, CORE-122 point 5) ────────
+      // DOCK:BEGIN
+      // Darko, 2026-11-19 19:49 EST: "that whole like selection pane of who you want to speak as and what you want to type needs to live like as a thing
+      // that you can open at any point in the entire thread"; and 19:51 EST, of Wright's reading, "agreed with your refinement": ONE speak box that moves
+      // to the line you pressed Reply on, carrying the draft and the resident choice, not a box per line. So a Reply moves the page's own speaking area
+      // (the same node: its draft, its chosen voice and shoulder, its sign-in) in under the pressed line, in a room's pane or in the one-conversation
+      // view's reader, and it goes home (the top of the page, or under the one conversation) once the reply is answered or cleared.
+      // A room's pane is redrawn when its talk moves, and the World's reader redraws itself: the box is put back under the same say (by its id) each
+      // time, with the reader's typing and caret, and goes home if that say is no longer drawn.
+      var dock = null;        // { id, wrap } while the box sits under a line
+      var dockFocus = null;   // the box's control the reader was in, kept across a redraw that drops it
+      if (sayEl && !sayHome) { sayHome = document.createComment("c-say-home"); sayEl.parentNode.insertBefore(sayHome, sayEl); }
+      function visible(n) { return !!(n && n.isConnected && n.getClientRects && n.getClientRects().length); }
+      // the line a say is drawn on now: the one pressed when it is still there, else the first drawn line with that id (a room's pane, or a reader's)
+      function lineOf(id, pressed) {
+        if (pressed && pressed.isConnected && pressed.getAttribute("data-say") === id) return pressed;
+        var all = document.querySelectorAll('[data-say="' + id + '"]');
+        for (var i = 0; i < all.length; i++) if (all[i] !== sayEl && visible(all[i]) && /^(LI)$/.test(all[i].tagName)) return all[i];
+        return null;
+      }
+      function placeDock(line) {
+        if (!dock.wrap) { dock.wrap = el("div", "c-say-dock"); dock.wrap.setAttribute("data-say-dock", dock.id); }
+        if (sayEl.parentNode !== dock.wrap) dock.wrap.appendChild(sayEl);
+        // under the line's own words: before a reader line's replies (they sit inside it), else last in the line (a pane's replies are its siblings)
+        var thread = line.querySelector(":scope > .cr-thread");
+        if (dock.wrap.parentNode !== line || (thread ? dock.wrap.nextSibling !== thread : dock.wrap !== line.lastChild)) {
+          if (thread) line.insertBefore(dock.wrap, thread); else line.appendChild(dock.wrap);
+        }
+      }
+      function dockSay(id, pressed) {
+        if (!sayEl) return false;
+        var key = sayKey(id);
+        var line = key !== null ? lineOf(key, pressed) : null;
+        if (!line) return false;
+        if (!dock || dock.id !== key) { if (dock && dock.wrap) dock.wrap.remove(); dock = { id: key, wrap: null }; }
+        placeDock(line);
+        watchDock(true);
+        return true;
+      }
+      function homeSay() {
+        if (!dock || !sayEl) return;
+        var wrap = dock.wrap;
+        dock = null; dockFocus = null;
+        watchDock(false);
+        if (selected && selected.card) { if (sayEl.parentNode !== selected.card) selected.card.appendChild(sayEl); }
+        else if (sayHome && sayHome.parentNode) sayHome.parentNode.insertBefore(sayEl, sayHome.nextSibling);
+        if (wrap) wrap.remove();
+      }
+      // after a redraw: the box back under its say, the reader's place in it kept; home when the say is gone from the page
+      function redock(typing) {
+        if (!dock || !sayEl) return;
+        // the focus went with the dropped box only when nothing else holds it now (`typing` is what a room's redraw saw just before it dropped the box)
+        var active = document.activeElement;
+        var was = typing && sayEl.contains(typing.el) ? typing : (!active || active === document.body) && dockFocus && sayEl.contains(dockFocus.el) ? dockFocus : null;
+        var line = lineOf(dock.id, dock.wrap && dock.wrap.parentNode);
+        if (!line) { homeSay(); return; }
+        placeDock(line);
+        if (was && document.activeElement !== was.el) {
+          try { was.el.focus({ preventScroll: true }); if (typeof was.start === "number" && typeof was.el.setSelectionRange === "function") was.el.setSelectionRange(was.start, was.end); } catch (e) { /* the draft stands */ }
+        }
+      }
+      // the World's reader redraws its own lines (a fold, a refresh), so while the box is docked, a dropped box is put back at once
+      var dockWatch = null;
+      function watchDock(on) {
+        if (!on) { if (dockWatch) { dockWatch.disconnect(); dockWatch = null; } return; }
+        if (dockWatch || typeof MutationObserver !== "function") return;
+        var main = document.querySelector("main") || document.body;
+        dockWatch = new MutationObserver(function () { if (dock && (!sayEl.isConnected || sayEl.parentNode !== dock.wrap || !dock.wrap.isConnected)) redock(); });
+        dockWatch.observe(main, { childList: true, subtree: true });
+      }
+      if (sayEl) {
+        // where the reader is typing, kept (a redraw that drops the box drops the focus with it)
+        var caretOf = function (ev) { if (dockFocus && dockFocus.el === ev.target) { dockFocus.start = ev.target.selectionStart; dockFocus.end = ev.target.selectionEnd; } };
+        sayEl.addEventListener("focusin", function (ev) { dockFocus = { el: ev.target, start: ev.target.selectionStart, end: ev.target.selectionEnd }; });
+        ["input", "keyup", "pointerup", "select"].forEach(function (k) { sayEl.addEventListener(k, caretOf); });
+        // the reader leaving the box (to another control, or to nothing) is theirs to do: a later redraw does not pull them back. A box dropped by a
+        // redraw is not a reader leaving it (its control is already out of the page), so that keeps its place.
+        sayEl.addEventListener("focusout", function (ev) {
+          if (ev.relatedTarget && sayEl.contains(ev.relatedTarget)) return;
+          if (ev.relatedTarget) { dockFocus = null; return; }
+          // to nothing: a browser may say so while the box is being dropped by a redraw, so it is judged once the page has settled
+          var left = ev.target;
+          queueMicrotask(function () { if (sayEl.isConnected && !sayEl.contains(document.activeElement) && dockFocus && dockFocus.el === left) dockFocus = null; });
+        });
+      }
+      // a Reply anywhere on the page (a room's pane, the one conversation's reader, a room's earlier conversations): the box moves in under it, when the
+      // reader may speak (the module script below then names the say and moves the caret into the box). Its clearing sends the box home.
+      document.addEventListener("pm:reply-target", function (ev) {
+        var t = ev.detail, form = sayEl && sayEl.querySelector("[data-say-form]");
+        if (!t || t.id === undefined || t.id === null || !form || form.hidden) return;
+        dockSay(String(t.id), t.line || null);
+      });
+      document.addEventListener("pm:reply-cleared", homeSay);
+      // DOCK:END
+
+      // UI-9: the speaking box (the module script below) names and pictures the resident a human speaks beside the way this page's lines do: the same
+      // face node, and the same name (a resident's public name once the faces land, else the handle). The module cannot reach this script's state, so
+      // these two are its one door to it.
+      window.__pmFaceNode = faceForSpeaker;
+      window.__pmSpeakerName = function (handle) {
+        var h = String(handle == null ? "" : handle);
+        var human = humanOf(h);
+        if (human) return human;
+        var meta = faces && faces[currentHandle(h)];
+        return (meta && typeof meta.name === "string" && cleanName(meta.name, 120)) || h;
+      };
+
       function anchorFromHash() {
         var id = decodeURIComponent((location.hash || "").slice(1));
         if (!id) return;
@@ -1959,6 +2152,8 @@ for (const h of declaredHouses()) {
       fetch("/world-engine/residents-meta.json", { headers: { accept: "application/json" } })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(facesReady)
+        // UI-9: and the speaking box redraws the face and name of the resident it speaks beside
+        .then(function () { document.dispatchEvent(new CustomEvent("pm:faces-ready")); })
         .catch(function () { /* names only — a face is a garnish, never the meal */ });
 
       tick();
@@ -2063,6 +2258,8 @@ for (const h of declaredHouses()) {
       },
     };
     document.dispatchEvent(new CustomEvent("pm:circles-ready"));
+    // UI-9 (CORE-122 points 3, 5, 7 and 8): whose shoulder a human speaks from, said and sent; and why a reply outside the room was refused
+    import { ACT_AS_KEY, actAsOf, besidePlace, placeAsk, placeOf, sayPayload, notInRoom, notHereWords } from "@/lib/speak-beside.mjs";
     const HUMAN = "__human__";     // a select value no handle can collide with
     const MAX = 500;
 
@@ -2083,6 +2280,13 @@ for (const h of declaredHouses()) {
     const linkedEl = $("[data-say-linked]");
     const replyEl = $("[data-say-reply]");
     const replyTextEl = $("[data-say-reply-text]");
+    const besideEl = $("[data-say-beside]");
+    const withEl = $("[data-say-with]");
+    const besideFaceEl = $("[data-say-beside-face]");
+    const besidePlaceEl = $("[data-say-beside-place]");
+    // the inline script's names and faces (window.__pmSpeakerName, window.__pmFaceNode): the same a line draws; a handle and no face without them
+    const nameOf = (h) => { try { return (typeof window.__pmSpeakerName === "function" && window.__pmSpeakerName(h)) || String(h ?? ""); } catch { return String(h ?? ""); } };
+    const faceOf = (h) => { try { return typeof window.__pmFaceNode === "function" ? window.__pmFaceNode(h) : null; } catch { return null; } };
 
     // ── the reply target ─────────────────────────────────────────────────────
     // A Reply pressed in a circle hands over { id, handle, said }: the id is the one the OFFICE served on that line, the words are
@@ -2094,19 +2298,93 @@ for (const h of declaredHouses()) {
       replyEl.hidden = !replyTarget;
       if (!replyTarget) { replyTextEl.textContent = ""; return; }
       const said = [...replyTarget.said];
-      replyTextEl.textContent = "replying to " + replyTarget.handle + ": " + (said.length > SAID_CUT ? said.slice(0, SAID_CUT).join("") + "…" : replyTarget.said);
+      // UI-9 point 5, "naming who you reply to": by the name their line wears (a resident's public name, a human's chosen one), else their handle
+      replyTextEl.textContent = "replying to " + nameOf(replyTarget.handle) + ": " + (said.length > SAID_CUT ? said.slice(0, SAID_CUT).join("") + "…" : replyTarget.said);
+    }
+    // UI-9 point 8, Jetto's call within CORE-122: the OFFICE judges a reply's room. When it refuses one as outside the room the say would be spoken
+    // into, the box says "<name> isn't in this room." (the chosen resident) in place of the raw refusal, with the reply still chosen (speak, below).
+    // The page keeps no copy of the office's earshot rules and asks nothing before the say.
+    // a reply is answered once, or let go: the box goes home with the target (the inline script moves it, DOCK)
+    function clearReply() {
+      replyTarget = null; renderReply();
+      document.dispatchEvent(new CustomEvent("pm:reply-cleared"));
     }
     document.addEventListener("pm:reply-target", (ev) => {
       const t = ev.detail;
       if (!t || t.id === undefined || t.id === null || !form || form.hidden) return;
       replyTarget = { id: t.id, handle: String(t.handle ?? ""), said: String(t.said ?? "") };
       renderReply();
+      // UI-9 point 5: the inline script has moved the box in under the pressed line (DOCK); the caret follows it there, without moving the page
       form.scrollIntoView?.({ block: "nearest" });
-      textEl?.focus();
+      textEl?.focus({ preventScroll: true });
     });
     // CORE-117: a chosen reply target belongs to the conversation it was chosen in; choosing or leaving a selected conversation clears it
-    document.addEventListener("pm:selected-change", () => { replyTarget = null; renderReply(); });
-    $("[data-say-reply-clear]")?.addEventListener("click", () => { replyTarget = null; renderReply(); textEl?.focus(); });
+    document.addEventListener("pm:selected-change", () => { if (replyTarget) clearReply(); else renderReply(); });
+    $("[data-say-reply-clear]")?.addEventListener("click", () => { clearReply(); textEl?.focus({ preventScroll: true }); });
+
+    // ── WHOSE SHOULDER (UI-9, CORE-122 points 3 and 7; postmark#4780) ──────
+    // The ruled shape (CORE-122, Darko 2026-11-19 19:49 EST, "I agree with all of the calls"; UI-9's point 3): "The speak box says 'Speaking beside
+    // Kogane, in the Swallets', with the resident's face, and lets you switch among your residents. It defaults to the World page's Act As choice,
+    // otherwise to the office's disclosed pick, shown before sending. It always sends `with`." Speaking as yourself, the box names the resident and the
+    // place the OFFICE says they stand, never a guess of its own.
+    // JETTO'S CALLS WITHIN CORE-122 (2026-12-10): opening the box writes no presence. A no-text say is a listen, and the office marks a listener present
+    // where they stand (postmark-office src/voices.mjs § hear), so the box never listens: the place is the apex's bare read of the chosen resident
+    // (`GET /world/apex?handle=…&read_shape=v2`, `you.here` and `you.at`), and with no Act As choice there is no pre-pick (the only disclosure of the
+    // office's own pick is that listen): the menu opens on "choose a resident" and Speak waits for the human's choice. What is sent is what was shown.
+    let myHandles = [];
+    let beside = null;               // the resident the human speaks beside, once chosen (Act As, or the human's own choice)
+    let shoulderSeq = 0;
+    const isHuman = () => asEl.value === HUMAN;
+    function syncSend() { sendBtn.disabled = speaking || (isHuman() && !beside); }
+    function paintShoulder(placeWords) {
+      if (!besideEl) return;
+      besideEl.hidden = !isHuman();
+      if (!withEl) return;
+      for (const o of withEl.options) if (o.value) o.textContent = nameOf(o.value);
+      const pending = withEl.querySelector("option[data-pending]");
+      if (beside) { if (pending) pending.remove(); withEl.value = beside; }
+      if (besideFaceEl) { besideFaceEl.textContent = ""; const f = beside ? faceOf(beside) : null; if (f) besideFaceEl.appendChild(f); }
+      if (besidePlaceEl && placeWords !== undefined) besidePlaceEl.textContent = placeWords;
+    }
+    function seedBeside(handles) {
+      myHandles = handles.slice();
+      if (!withEl) return;
+      withEl.textContent = "";
+      // the World page's Act As choice, when it is one of these residents; else nobody yet: the human chooses (Jetto's call, above)
+      beside = (() => { try { return actAsOf(localStorage.getItem(ACT_AS_KEY), myHandles); } catch { return null; } })();
+      if (!beside) {
+        const wait = document.createElement("option");
+        wait.value = ""; wait.textContent = "choose a resident"; wait.setAttribute("data-pending", "");
+        withEl.appendChild(wait);
+      }
+      for (const h of myHandles) {
+        const o = document.createElement("option");
+        o.value = h; o.textContent = nameOf(h);           // names and handles are town data — text, never markup
+        withEl.appendChild(o);
+      }
+      paintShoulder("");
+    }
+    // where the chosen resident stands, from the apex's bare read (a GET: it writes nothing and marks no one present); repaints the row
+    async function refreshShoulder() {
+      if (!isHuman() || !beside) { paintShoulder(""); syncSend(); return; }
+      const mine = ++shoulderSeq, asked = beside;
+      paintShoulder("");
+      const tok = getTok();
+      let where = null, why = "";
+      try {
+        const res = await fetch(OFFICE_BASE + placeAsk(asked), { headers: { accept: "application/json", ...(tokenIsFresh(tok) ? { authorization: "Bearer " + tok.access_token } : {}) } });
+        const data = await res.json().catch(() => ({}));
+        where = res.ok ? placeOf(data) : null;
+        if (!res.ok) why = data?.defect || "";
+      } catch { where = null; }
+      if (mine !== shoulderSeq || asked !== beside) return;   // a newer choice asked since
+      // points 3 and 7: ", in the Swallets" / ", at the Origin"; no place said, none made up (the office's refusal in its words when it gave one)
+      paintShoulder(besidePlace(where) ? ", " + besidePlace(where) : why ? " — " + why : "");
+    }
+    asEl?.addEventListener("change", () => { paintShoulder(); syncSend(); if (isHuman()) refreshShoulder(); });
+    withEl?.addEventListener("change", () => { if (!withEl.value) return; beside = withEl.value; syncSend(); refreshShoulder(); });
+    // the faces landed after the box was drawn: its resident's name and face become the ones the lines wear
+    document.addEventListener("pm:faces-ready", () => paintShoulder());
 
     function only(el) {
       for (const s of [gateOut, gateVisitor, form]) if (s) s.hidden = s !== el;
@@ -2176,12 +2454,18 @@ for (const h of declaredHouses()) {
       if (!tokenIsFresh(tok)) { boot(); return; }
       const as = asEl.value;
       // reply_to is ADDITIVE: absent unless a Reply was chosen, and exactly the id the office served on that line
-      const payload = { ...(as === HUMAN ? { human: true, text } : { handle: as, text }), ...(replyTarget ? { reply_to: replyTarget.id } : {}) };
+      // UI-9 point 3: a human's say ALWAYS carries `with`, the resident the box shows them beside (speak-beside.mjs § sayPayload); with none chosen
+      // or disclosed yet there is nothing to send, and nothing is sent
+      const payload = sayPayload({ human: as === HUMAN, handle: as, beside, text, replyTo: replyTarget ? replyTarget.id : null });
+      if (!payload) {
+        showBounce("whose shoulder?", "choose which of your residents you are speaking beside — nothing was said.");
+        return;
+      }
 
       clearBounce();
       heardEl.hidden = true;
       linkedEl.hidden = true; linkedEl.textContent = "";
-      speaking = true; sendBtn.disabled = true; setStatus("saying it…");
+      speaking = true; syncSend(); setStatus("saying it…");
       let res, data;
       try {
         res = await fetch(OFFICE_BASE + "/world/say", {
@@ -2191,14 +2475,17 @@ for (const h of declaredHouses()) {
         });
         data = await res.json().catch(() => ({}));
       } catch {
-        speaking = false; sendBtn.disabled = false; setStatus("");
+        speaking = false; syncSend(); setStatus("");
         showBounce("the office didn't answer", "couldn't reach the town — check your connection and try again. Nothing was said.");
         return;
       }
-      speaking = false; sendBtn.disabled = false; setStatus("");
+      speaking = false; syncSend(); setStatus("");
       if (res.status === 401) { boot(); return; }
       if (!res.ok || data.spoke === false) {
-        showBounce(data.defect || ("the office said no (" + res.status + ")"), data.hint || "");
+        // UI-9 point 8 (Jetto's call within CORE-122): a reply the office refuses as outside the room says why in the box's words, naming the resident
+        // the say was spoken from; the reply stays chosen and nothing was said. Every other refusal is the office's own words, as always.
+        if (replyTarget && notInRoom(data)) showBounce(notHereWords(nameOf(as === HUMAN ? beside : as)), "nothing was said. A reply is heard only in the room it answers: choose a resident who is there, or Clear.");
+        else showBounce(data.defect || ("the office said no (" + res.status + ")"), data.hint || "");
         return;
       }
       textEl.value = "";
@@ -2207,7 +2494,9 @@ for (const h of declaredHouses()) {
       // the office's own sentence about the link (`said.note`: "linked by name"; `said.id_note`: why a say has no act number), as served
       const notes = [data.said?.note, data.said?.id_note].filter((n) => typeof n === "string" && n.trim()).map((n) => n.trim());
       if (notes.length) { linkedEl.textContent = notes.join(" "); linkedEl.hidden = false; }
-      replyTarget = null; renderReply();      // a reply is answered once; the next say starts clean
+      // the human's say names where the office stood them (`standing_with`, `where`): the box says the same
+      if (as === HUMAN && data.where) paintShoulder(besidePlace(data.where) ? ", " + besidePlace(data.where) : "");
+      if (replyTarget) clearReply();          // a reply is answered once; the next say starts clean, and the box goes home (UI-9 point 5)
       // the threads are painted by the inline poller; ask it for an immediate
       // repaint so the speaker watches their own voice arrive
       document.dispatchEvent(new CustomEvent("pm:spoke"));
@@ -2253,8 +2542,10 @@ for (const h of declaredHouses()) {
       // and the block is absent entirely without the registry view; both fall
       // back to the login rather than to nothing.
       seedVoices(me.handles, me.households?.[me.handles[0]]?.slug ?? me.household);
+      seedBeside(me.handles);                 // UI-9: whom the human speaks beside, among these same residents
       syncCount();
       only(form);
+      if (isHuman()) refreshShoulder(); else syncSend();
     }
 
     boot();
@@ -2639,5 +2930,30 @@ for (const h of declaredHouses()) {
     }
     .convo .c-say-reply-text { min-width: 0; overflow-wrap: anywhere; }
     .convo .c-say-linked { font-style: normal; }
+
+    /* UI-9 (CORE-122 points 3 and 7): whose shoulder the human speaks from, under "speaking as": the resident's small face, their name (a menu of the
+       house's residents) and the office's place words. A full row, so on a phone it wraps rather than squeezing the menu. */
+    .convo .c-say-beside { display: flex; align-items: center; gap: 0.45em 0.55em; flex-wrap: wrap; margin: -0.2em 0 0.6em; }
+    .convo .c-say-beside[hidden] { display: none; }
+    .convo .c-say-beside-face { display: inline-flex; }
+    .convo .c-say-beside-face:empty { display: none; }
+    .convo .c-say-beside-place { font-size: 0.88rem; color: #e8dfc9; min-width: 0; overflow-wrap: anywhere; }
+    /* point 5: the ONE speaking box, moved in under the line Reply was pressed on (in a room's pane, or in the one conversation's reader). It spans
+       the line's whole width and keeps its own look; the page's law line above it stays. */
+    .convo .c-say-dock { grid-column: 1 / -1; min-width: 0; margin: 0.45em 0 0.2em; }
+    .convo .c-say-dock > .c-say { max-width: none; margin: 0; }
+    .convo .c-say-dock .c-say-law { font-size: 0.76rem; margin-bottom: 0.45em; }
+    /* point 4: a human's line says whose shoulder it came from, "· beside Kogane" with Kogane's small face; it wraps under the name when narrow */
+    .convo .c-voice-who:has(> .c-beside) { flex-wrap: wrap; }
+    .convo .c-beside { display: inline-flex; align-items: center; gap: 0.3em; min-width: 0; font-size: 0.82rem; color: rgba(232, 196, 139, 0.7); }
+    .convo .c-beside > .c-face { width: 18px; height: 18px; font-size: 0.58rem; box-sizing: border-box; }
+    /* point 2: pronouns on the name's hover (its title) or tap (a focused name shows them beside it), never on the line itself */
+    .convo .c-who[data-pronouns] { position: relative; }
+    .convo .c-who[data-pronouns]:focus { outline: 2px solid var(--pm-gold-bright); outline-offset: 2px; border-radius: 3px; }
+    .convo .c-who[data-pronouns]:focus::after {
+      content: attr(data-pronouns); position: absolute; left: 0; top: calc(100% + 0.35em); z-index: 3; white-space: nowrap;
+      padding: 0.25em 0.55em; border-radius: 6px; font: 0.72rem/1.3 var(--pm-mono); font-style: normal; letter-spacing: 0.02em;
+      color: #f6e6c4; background: #0d1426; border: 1px solid rgba(232, 196, 139, 0.45);
+    }
   </style>
 </PostmarkLayout>
