@@ -113,7 +113,10 @@ test("the speakers list and the circle reader take the newest caption read for a
 test("the page hands the circle reader a human-only identity, and the late-caption rename does not rebuild the list", () => {
   assert.match(page, /identityForSpeaker: identityForSpeaker,\s*noteCaptions: noteCaptionsIn,\s*hostOwnsHeader: true/);
   assert.match(page, /circle: sel\.cid, faceForSpeaker: faceForSpeaker, identityForSpeaker: identityForSpeaker, noteCaptions: noteCaptionsIn,/);
-  assert.match(page, /typeof identityForSpeaker === "function" \? \{ identityForSpeaker \} : \{\}/);
+  // CORE-178 x week 50: the reader takes ONE hook, so the door composes this human hook (asked first, only when given) with the resident mention
+  // (resident-identity.test.mjs runs the composition); the human hook itself is handed in by reference
+  assert.match(page, /\(typeof identityForSpeaker === "function" \? identityForSpeaker : null,/);
+  assert.match(page, /\{ identityForSpeaker: \(handle, opts\) => \(human && human\(handle, opts\)\) \|\| /);
   const fn = page.slice(page.indexOf("function identityForSpeaker"), page.indexOf("function threadNode"));
   assert.match(fn, /\/\^human-of-\.\//, "only a house's human gets the hook");
   assert.doesNotMatch(fn, /el\("a"/, "no link inside the reader's controls");
@@ -149,6 +152,7 @@ test("a circle or an earlier page the reader is given teaches the page its capti
   assert.equal(humanOf("leo-hart"), null);
   noteCaptionsIn(null); noteCaptionsIn("text"); noteCaptionsIn([[[[[[[[{ handle: "human-of-deep", speaker: "Too Deep" }]]]]]]]]);
   assert.equal(humanOf("human-of-deep"), "the human of deep", "the walk is bounded");
-  assert.match(page, /room: async \(id\) => noted\(await office\.room\(id\)\)/, "room reads are walked");
+  // POS-1429: a room link's one ask is handed to the reader (spent once) and walked on the way; every other room read is the office's, walked as before
+  assert.match(page, /room: async \(id\) => \{[\s\S]{0,240}return noted\(body\);[\s\S]{0,40}return noted\(await office\.room\(id\)\);/, "room reads are walked, the primed one too");
   assert.match(page, /return noted\(body\);/, "circle reads are walked");
 });
