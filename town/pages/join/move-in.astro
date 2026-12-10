@@ -1356,9 +1356,6 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     .jf-act :global(.draft-in), .jf-act :global(.jd-drawer input), .jf-act :global(.jd-drawer textarea), .jf-act .jd-sf input, .jf-act .jd-sf select {
       scroll-margin-top: calc(var(--reg-h, 0px) + 20px);
     }
-    /* POS-1370: "since" ends its line, at the card's right on a phone, so its problem hangs from the box's right edge, inward, and is never cut off
-       by the card (the tip's own rules: resident-page.css § .draft-tips, anchored left) */
-    .jf-act :global(.draft-slot[data-slot="since"] .draft-tips) { left: auto; right: 0; align-items: flex-end; }
     /* on the look-over the page reads as the town will show it: the draft's own "how they persist" line, which the resident page never draws,
        doesn't show its ghost there when it was left blank */
     .jd-page.is-review :global(.profile-persist:has(.draft-in:placeholder-shown)) { display: none; }

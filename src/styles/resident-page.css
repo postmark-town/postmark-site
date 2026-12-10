@@ -358,7 +358,9 @@
 .rpage .profile-avatar[data-fill].is-lit { cursor: pointer; }
 
 /* the box: the page's own words, with nothing of a form about it but the caret (and, while lit, the dotted outline around it) */
-.rpage .draft-slot { position: relative; display: inline-block; max-width: 100%; vertical-align: baseline; }
+/* a column: the box, then its count and problem UNDER it, in the page's flow (POS-1375 item 3); an inline flex column keeps the box's own first
+   line as the slot's baseline, so the piece sits on its line as the page's own text does */
+.rpage .draft-slot { position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; max-width: 100%; vertical-align: baseline; }
 .rpage .draft-in {
   box-sizing: content-box; max-width: 100%; min-width: 1ch; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent;
   font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-shadow: inherit; line-height: inherit;
@@ -375,13 +377,16 @@
 .rpage .profile-chip .draft-slot.is-one-row { min-width: 0; }
 .rpage .draft-in[aria-invalid="true"] { text-decoration: underline wavy rgba(245, 179, 160, 0.85); text-underline-offset: 3px; }
 /* the count (while the box has focus, or always once it's over) and the problem (as soon as there is one), just under the piece: one small
-   label each, on night so they read on any backdrop, the parchment's included */
+   label each, on night so they read on any backdrop, the parchment's included. IN THE FLOW, never laid over the page (POS-1375 item 3, Castle
+   Solange 2026-12-03: "The name's counter sits on 'how they persist' … Counters and errors also cover the bio and the Write button, and the one
+   under 'Your one line' is cut off by its card"): a shown label takes its own room under its box and moves what follows down, so it covers no
+   label, and no card or paper that clips its overflow can cut it off. */
 .rpage .draft-tips {
-  position: absolute; left: 0; top: calc(100% + 5px); z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  position: static; display: flex; flex-direction: column; align-items: flex-start;
   pointer-events: none; font: 400 0.66rem/1.4 var(--pm-mono); letter-spacing: 0.04em; text-transform: none; text-shadow: none; font-style: normal;
 }
 .rpage .draft-count, .rpage .draft-problem {
-  display: none; padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+  display: none; margin: 4px 0 0; padding: 2px 7px; border-radius: 6px; white-space: nowrap;
   background: rgba(7, 11, 21, 0.94); border: 1px solid rgba(232, 196, 139, 0.32); color: #e8d9b8;
 }
 .rpage .draft-slot:focus-within .draft-count:not(:empty), .rpage .draft-count[data-over="1"] { display: block; }
