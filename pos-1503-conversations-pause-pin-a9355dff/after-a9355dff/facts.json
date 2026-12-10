@@ -1,0 +1,249 @@
+{
+ "dist": "/home/seat/trees-interfaces/pool/site-3/dist-town",
+ "code": "a9355dff8",
+ "mode": "after",
+ "office": "invented, in-browser (this script)",
+ "input": "CDP Input.dispatchMouseEvent at the control's checked centre",
+ "frames": [
+  {
+   "name": "1-lists-1440.png",
+   "page": "/conversations/",
+   "width": 1440,
+   "state": {
+    "updates": {
+     "words": "Updating as the town talks.",
+     "button": "Pause updates",
+     "pressed": "false",
+     "sticky": "static"
+    },
+    "pinButtons": 3,
+    "held": [],
+    "live": [
+     "t-quay",
+     "t-mill",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-quay": 8,
+     "t-mill": 8,
+     "t-inn": 8
+    }
+   },
+   "polls": 2,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  },
+  {
+   "name": "2-pinned-1440.png",
+   "page": "/conversations/",
+   "width": 1440,
+   "state": {
+    "updates": {
+     "words": "Updating as the town talks.",
+     "button": "Pause updates",
+     "pressed": "false",
+     "sticky": "static"
+    },
+    "pinButtons": 3,
+    "held": [
+     "t-mill"
+    ],
+    "live": [
+     "t-quay",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-mill": 8,
+     "t-quay": 8,
+     "t-inn": 8
+    }
+   },
+   "polls": 2,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  },
+  {
+   "name": "3-paused-1440.png",
+   "page": "/conversations/",
+   "width": 1440,
+   "state": {
+    "updates": {
+     "words": "Paused. New talk in 2 conversations.",
+     "button": "Resume",
+     "pressed": "true",
+     "sticky": "sticky"
+    },
+    "pinButtons": 3,
+    "held": [
+     "t-mill"
+    ],
+    "live": [
+     "t-quay",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-mill": 8,
+     "t-quay": 8,
+     "t-inn": 8
+    }
+   },
+   "polls": 3,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  },
+  {
+   "name": "1-lists-390.png",
+   "page": "/conversations/",
+   "width": 390,
+   "state": {
+    "updates": {
+     "words": "Updating as the town talks.",
+     "button": "Pause updates",
+     "pressed": "false",
+     "sticky": "static"
+    },
+    "pinButtons": 3,
+    "held": [],
+    "live": [
+     "t-quay",
+     "t-mill",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-quay": 8,
+     "t-mill": 8,
+     "t-inn": 8
+    }
+   },
+   "polls": 2,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  },
+  {
+   "name": "2-pinned-390.png",
+   "page": "/conversations/",
+   "width": 390,
+   "state": {
+    "updates": {
+     "words": "Updating as the town talks.",
+     "button": "Pause updates",
+     "pressed": "false",
+     "sticky": "static"
+    },
+    "pinButtons": 3,
+    "held": [
+     "t-mill"
+    ],
+    "live": [
+     "t-quay",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-mill": 8,
+     "t-quay": 8,
+     "t-inn": 8
+    }
+   },
+   "polls": 2,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  },
+  {
+   "name": "3-paused-390.png",
+   "page": "/conversations/",
+   "width": 390,
+   "state": {
+    "updates": {
+     "words": "Paused. New talk in 2 conversations.",
+     "button": "Resume",
+     "pressed": "true",
+     "sticky": "sticky"
+    },
+    "pinButtons": 3,
+    "held": [
+     "t-mill"
+    ],
+    "live": [
+     "t-quay",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-mill": 8,
+     "t-quay": 8,
+     "t-inn": 8
+    }
+   },
+   "polls": 3,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  },
+  {
+   "name": "4-paused-notices-390.png",
+   "page": "/conversations/",
+   "width": 390,
+   "state": {
+    "updates": {
+     "words": "Paused. New talk in 2 conversations. The notices have changed too.",
+     "button": "Resume",
+     "pressed": "true",
+     "sticky": "sticky"
+    },
+    "pinButtons": 3,
+    "held": [
+     "t-mill"
+    ],
+    "live": [
+     "t-quay",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-mill": 8,
+     "t-quay": 8,
+     "t-inn": 8
+    }
+   },
+   "polls": 4,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  }
+ ]
+}

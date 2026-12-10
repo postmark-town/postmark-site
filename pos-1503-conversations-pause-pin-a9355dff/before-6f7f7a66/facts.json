@@ -1,0 +1,65 @@
+{
+ "dist": "/home/seat/trees-interfaces/pool/site-3/dist-town",
+ "code": "6f7f7a66f",
+ "mode": "before",
+ "office": "invented, in-browser (this script)",
+ "input": "CDP Input.dispatchMouseEvent at the control's checked centre",
+ "frames": [
+  {
+   "name": "1-lists-1440.png",
+   "page": "/conversations/",
+   "width": 1440,
+   "state": {
+    "updates": null,
+    "pinButtons": 0,
+    "held": [],
+    "live": [
+     "t-quay",
+     "t-mill",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-quay": 8,
+     "t-mill": 8,
+     "t-inn": 8
+    }
+   },
+   "polls": 2,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  },
+  {
+   "name": "1-lists-390.png",
+   "page": "/conversations/",
+   "width": 390,
+   "state": {
+    "updates": null,
+    "pinButtons": 0,
+    "held": [],
+    "live": [
+     "t-quay",
+     "t-mill",
+     "t-inn"
+    ],
+    "notices": [
+     "The ferry runs late tonight"
+    ],
+    "lines": {
+     "t-quay": 8,
+     "t-mill": 8,
+     "t-inn": 8
+    }
+   },
+   "polls": 2,
+   "asked": [
+    "GET /api/world/conversations?closed=40",
+    "GET /api/world/conversations?closed=40"
+   ]
+  }
+ ]
+}
