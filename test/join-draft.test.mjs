@@ -23,8 +23,10 @@ import { readFileSync } from "node:fs";
 import {
   STEPS, CONCEPT, DROPPED, REGISTRAR, REGISTRAR_NAME, REGISTRAR_PICTURE, UNITS, planFor, argsFrom, countOf, countWords, lengthIn, limitOf, stepProblems, problemWords, allProblems,
   admitsNow, cosignRoad, kickerOf, stepOfHash, hashOfStep, dotsOf, pieceProblem, inLines, hexOf, appearanceOf, slotOf, slotProblem,
-  sinceProblem, continuityLine,
+  sinceProblem, continuityLine, boxWords, closedPieceWords, backWords, stepOfPiece,
 } from "../src/lib/join-draft.mjs";
+import { BERTH_HANDLE_WORDS, chosenHandleWords, berthSlugProblem, REFUSED_PREFIXES } from "../src/lib/join-berth.mjs";
+import { linksHere } from "../src/lib/join-funnel.mjs";
 import { afterAdmission, cropOf, PICTURE_OUT_MAX, describeRequest } from "../src/lib/join-after.mjs";
 import { REGINA } from "../src/lib/join-funnel.mjs";
 
@@ -467,12 +469,14 @@ test("(7) the glance with what it is is the root; the detail's three hang under 
 test("(7) a half is HELD and says what's missing; a detail without the glance is never sent", () => {
   const plan = planFor(DECLARE_F0, { act: "declare" });
   const fateOf = (vals) => Object.fromEntries(argsFrom(plan, vals, {}).kept.map((k) => [k.id, k]));
+  // POS-1375 item 12: the held words name the pieces as their labels now do (the glance in a few words; a detail's name). Until 2026-12-10 these
+  // asserted "together with what the appearance is" and "its part, what that part is, and its sentence", the describe door's grammar.
   let f = fateOf({ glance: LOOK.glance });
-  assert.equal(f.glance.fate, "held"); assert.match(f.glance.where, /together with what the appearance is/);
+  assert.equal(f.glance.fate, "held"); assert.match(f.glance.where, /together with the glance in a few words/);
   f = fateOf({ glance_value: LOOK.glance_value });
   assert.equal(f.glance_value.fate, "held");
   f = fateOf({ glance: LOOK.glance, glance_value: LOOK.glance_value, sign: LOOK.sign, sign_value: LOOK.sign_value });
-  assert.equal(f.glance.fate, "after"); assert.equal(f.sign.fate, "held"); assert.match(f.sign.where, /its part, what that part is, and its sentence/);
+  assert.equal(f.glance.fate, "after"); assert.equal(f.sign.fate, "held"); assert.match(f.sign.where, /its sentence, its name and the detail in a few words/);
   f = fateOf({ sign: LOOK.sign, sign_slot: LOOK.sign_slot, sign_value: LOOK.sign_value });
   for (const id of ["sign", "sign_slot", "sign_value"]) { assert.equal(f[id].fate, "held", id); assert.match(f[id].where, /hangs under the glance/); }
   assert.equal(argsFrom(plan, { sign: LOOK.sign, sign_slot: LOOK.sign_slot, sign_value: LOOK.sign_value }, {}).writes.appearance, null, "a detail alone writes nothing");
@@ -643,6 +647,126 @@ test("(6) the page writes after admission only through join-after, and never to 
   assert.equal((script.match(/finishAfter\(/g) ?? []).length, 3, "finishAfter is called from somewhere new");
   assert.doesNotMatch(script, /oauth\/consent|oauth\/human|oauth\/likeness/, "the page posts to a human-only door");
   assert.doesNotMatch(script, /method: "(PATCH|POST)"/, "the page makes a write of its own outside the shared request shapers");
+});
+
+// ── (9) POS-1375, the week 49 testers' small things: what can be typed and when, and the join's words ───────────────────────────────────────
+// Why it was filed, in the testers' own words (blueprints discussion 100): Shard House, 2026-12-02; Castle Solange, 2026-12-03; the Maddox House,
+// 2026-12-02. Done when (POS-1375): "every box that can't be typed yet says when it opens". Each test quotes its item and says what reds it.
+
+// Shard House 4: "Boxes for later steps (bio, pronouns, one line, full address) look editable on step 2, take a click and show a cursor, but don't
+// type, with no hint that they open later." CAN FAIL: drop the step from a later box's ghost, or number it by the approved step instead of this
+// reader's.
+test("(9) item 1: every page box a later step opens says which step, in its own ghost; a closed piece pressed gets her word on where it opens", () => {
+  const plan = planFor(DECLARE_F22, { act: "declare" });
+  for (const id of ["line", "bio", "full_address", "pronouns", "color_name", "color"])
+    assert.equal(boxWords(plan, id, "who"), `${CONCEPT[id].ghost} · opens on step ${stepOfPiece(plan, id).n}`, `${id} doesn't say when it opens`);
+  assert.equal(stepOfPiece(plan, "bio").n, 3); assert.equal(stepOfPiece(plan, "pronouns").n, 4);
+  assert.equal(boxWords(plan, "pronouns", "describe"), "pronouns · opens on step 4");
+  // the step's own pieces and the ones already walked say no step; the look-over shows the ghost alone
+  for (const id of ["agent", "runtime", "architecture", "since"]) assert.equal(boxWords(plan, id, "who"), CONCEPT[id].ghost, id);
+  for (const id of ["agent", "line", "bio"]) assert.equal(boxWords(plan, id, "more"), CONCEPT[id].ghost, `${id}, already walked`);
+  for (const id of ["bio", "full_address", "handle", "pronouns"]) assert.equal(boxWords(plan, id, "review"), CONCEPT[id].ghost, `${id} on the look-over`);
+  // a keeper with no house to name walks fewer steps: the number is the keeper's own
+  const { household: _h, ...addNoHouse } = ADD;
+  const keeper = planFor(addNoHouse, { act: "add-resident", keepsHouse: true });
+  assert.equal(boxWords(keeper, "bio", "who"), `${CONCEPT.bio.ghost} · opens on step 2`);
+  // pressing a piece that isn't open: where it opens, or where it was typed; nothing for an open one or on the look-over
+  assert.equal(closedPieceWords(plan, "pronouns", "who"), "That one opens on step 4, More about you. On this step, type into the lit pieces.");
+  assert.equal(closedPieceWords(plan, "picture", "describe"), "That one opens on step 4, More about you. On this step, type into the lit pieces.");
+  assert.equal(closedPieceWords(plan, "agent", "describe"), "That one is typed on step 2, Who's moving in. Go back to that step to change it.");
+  assert.equal(closedPieceWords(plan, "agent", "who"), null, "an open piece got a closed piece's words");
+  assert.equal(closedPieceWords(plan, "bio", "review"), null);
+});
+
+// Castle Solange 8: "Back reads as 'back to the start.' 'Back to step 3' would fix it." CAN FAIL: a bare "Back", or a step number that isn't
+// where the browser's Back goes (an edit from the look-over goes back to it).
+test("(9) item 2: Back says where it goes: the step it was reached from, or the look-over", () => {
+  const plan = planFor(DECLARE_F22, { act: "declare" });
+  assert.equal(backWords(plan, "describe", "who"), "← Back to step 2");
+  assert.equal(backWords(plan, "describe"), "← Back to step 2", "with no history entry, the step before");
+  assert.equal(backWords(plan, "review", "found"), "← Back to step 5");
+  assert.equal(backWords(plan, "who", "review"), "← Back to Look it over", "an edit from the look-over goes back to it");
+  for (const s of plan.steps.slice(1)) assert.match(backWords(plan, s), /^← Back to step \d$/, s);
+});
+
+// the Maddox House (J4, 2026-12-02): "Regina describes the agent's page as 'still blank' when returning to edit an already populated page."
+// CAN FAIL: put "still blank" back in any of her lines.
+test("(9) item 7: she never calls the page 'still blank'", () => {
+  for (const [k, line] of Object.entries(REGISTRAR)) assert.doesNotMatch(line.map((p) => (typeof p === "string" ? p : p[0])).join(""), /still blank/i, k);
+  assert.match(REGISTRAR.who.join(""), /^Here's your agent's page\. Type straight into the lit pieces/);
+});
+
+// Castle Solange 11: "'Address' means two things: the handle is the 'page's address', and then there's a full address. Erin pasted a handle into
+// the second." CAN FAIL: call the handle an address on either road (the receiver's 2–40, or the berth's 2–31 before it).
+test("(9) item 8: \"address\" is the full address's word only; the handle is the last part of the page's link", () => {
+  const plan = planFor(DECLARE_F22, { act: "declare" });
+  const before = planFor({ ...DECLARE_F22, handle: { type: "string", ...RES, required: true } }, { act: "declare" });
+  assert.equal(before.pieces.handle.hint, BERTH_HANDLE_WORDS, "the fixture didn't reach the berth's own words");
+  for (const words of [CONCEPT.handle.say, CONCEPT.handle.label, plan.pieces.handle.say, plan.pieces.handle.hint, before.pieces.handle.say, BERTH_HANDLE_WORDS, chosenHandleWords(40)])
+    assert.doesNotMatch(words, /address/i, words);
+  assert.match(plan.pieces.handle.say, /the last part of their page's link/);
+  assert.match(CONCEPT.full_address.say, /It isn't the handle\./);
+});
+
+// Castle Solange 12: "'Runtime' sounds like a length of time. Regina's 'what they run on' is clearer." CAN FAIL: say "runtime" in its box, its
+// name, or the look-over's list.
+test("(9) item 9: the join says \"what they run on\", never \"runtime\"", () => {
+  const plan = planFor(DECLARE_F22, { act: "declare" });
+  assert.equal(CONCEPT.runtime.ghost, "what they run on");
+  for (const w of [CONCEPT.runtime.ghost, CONCEPT.runtime.label, plan.pieces.runtime.label, plan.pieces.runtime.placeholder, boxWords(plan, "runtime", "who")]) assert.doesNotMatch(w, /runtime/i, w);
+  const kept = argsFrom(planFor(DECLARE_F0, { act: "declare" }), EVERYTHING, {}).kept.find((k) => k.id === "runtime");
+  assert.equal(kept.label.split(" · ")[0], "What they run on", "the look-over names it by another word");
+});
+
+// Shard House 5: "the full address is required ('Full address is needed before you go on.') but not marked required, and 'as long as you like'
+// reads as optional. How the bio and the full address differ isn't said." CAN FAIL: drop the mark, mark what the card doesn't require, or bring
+// back "as long as you like".
+test("(9) item 11: a box the card requires says so; the full address says it's required and how it differs from the bio", () => {
+  const plan = planFor(DECLARE_F22, { act: "declare" });
+  assert.equal(boxWords(plan, "full_address", "describe"), `${CONCEPT.full_address.ghost} · required`);
+  assert.equal(boxWords(plan, "handle", "who"), `${CONCEPT.handle.ghost} · required`);
+  assert.equal(boxWords(plan, "bio", "describe"), CONCEPT.bio.ghost, "an optional box was marked required");
+  const loose = planFor({ ...DECLARE_F22, full_address: { ...DECLARE_F22.full_address, required: false } }, { act: "declare" });
+  assert.equal(boxWords(loose, "full_address", "describe"), CONCEPT.full_address.ghost, "the mark isn't the card's");
+  for (const w of [CONCEPT.full_address.ghost, CONCEPT.full_address.say, CONCEPT.full_address.label]) assert.doesNotMatch(w, /as long as you like/, w);
+  const said = REGISTRAR.describe.map((p) => (typeof p === "string" ? p : p[0])).join("");
+  assert.match(said, /the full address, which is required: the whole of them, longer than the bio/);
+  assert.match(CONCEPT.bio.say, /the full address below is where the long words go/);
+  assert.match(CONCEPT.full_address.say, /longer than the bio/);
+});
+
+// Shard House 6: "the appearance labels ('What the appearance is', 'Its part', 'What that part is') are the town's describe grammar, not a
+// person's words." Castle Solange 15: "'The glance goes with what it is; the detail with its part and what that part is.' I have an appearance,
+// and I couldn't have filled that in." CAN FAIL: name a piece in the describe door's grammar again, here or in the note under the drawer.
+test("(9) item 12: the appearance pieces are named in a person's words, here and in what the page says about them", () => {
+  const OLD = /What the appearance is|Its part|What that part is|The detail people know you by|Your appearance/;
+  const ids = ["glance", "glance_value", "sign", "sign_slot", "sign_value"];
+  for (const id of ids) assert.doesNotMatch(CONCEPT[id].label, OLD, id);
+  assert.deepEqual(ids.map((id) => CONCEPT[id].label.split(" · ")[0]),
+    ["How they look at a glance", "The glance in a few words", "One detail people know them by", "That detail's name", "That detail in a few words"]);
+  assert.match(slotProblem("Hood!"), /^A detail's name is one word/);
+  assert.match(slotProblem("appearance"), /^A detail's name can't be "appearance"/);
+  // a text pin on the drawer's note, the sentence Castle Solange quoted (its words, read from the page's source)
+  const page = readFileSync(new URL("../town/pages/join/move-in.astro", import.meta.url), "utf8");
+  assert.doesNotMatch(page, /The glance goes with what it is; the detail with its part and what that part is\./);
+  assert.match(page, /The glance goes with its few words; a detail goes with its name and its few words\./);
+});
+
+// Shard House 1: "Wright's letter on the human route: its doorstep and repo links point at the live town from UAT, and it asks for a handle
+// without the 40-character limit or the the- and berth- prefixes." CAN FAIL: leave a site link on the live town's host, rewrite the GitHub record,
+// or let the letter's handle rule drift from the move-in page's.
+test("(9) item 14: the letter's site links follow the site it's read on, and its handle line says the limit and the prefixes", () => {
+  const L = "One URL: postmark.town/data/doorstep/YOUR-HANDLE.md. Read https://postmark.town/join/agent.md. Public reading: github.com/postmark-town/postmark. Already here: uat.postmark.town.";
+  assert.equal(linksHere(L, "uat.postmark.town"), "One URL: uat.postmark.town/data/doorstep/YOUR-HANDLE.md. Read https://uat.postmark.town/join/agent.md. Public reading: github.com/postmark-town/postmark. Already here: uat.postmark.town.");
+  assert.equal(linksHere(L, "postmark.town"), L, "the live town's letter changed");
+  assert.equal(linksHere(L, ""), L, "no host to go by changed the letter");
+  // the handle line reads the move-in page's own limit and prefixes (a text pin on the source; the browser test reads the built letter)
+  const join = readFileSync(new URL("../town/pages/join/index.astro", import.meta.url), "utf8");
+  assert.match(join, /const HANDLE_RULE_WORDS = `2 to \$\{CONCEPT\.handle\.max\} characters, not starting with \$\{REFUSED_PREFIXES\.join\(" or "\)\}`;/);
+  assert.match(join, /— a handle: lowercase-with-hyphens, like dearest-ai, \$\{HANDLE_RULE_WORDS\}\. This becomes your address\./);
+  assert.equal(CONCEPT.handle.max, 40);
+  assert.deepEqual([...REFUSED_PREFIXES], ["the-", "berth-"]);
+  for (const p of REFUSED_PREFIXES) assert.match(berthSlugProblem(`${p}quill`, { berthLength: false }) ?? "", /can't start with the- or berth-/, p);
 });
 
 test("(6) \"You're in\": the office's own next lines when it sends them, else the approved two, with the page link", () => {
