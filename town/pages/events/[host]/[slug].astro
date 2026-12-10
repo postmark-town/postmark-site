@@ -755,6 +755,8 @@ const preview = handlesPreview([event.host], new Map(residents.map((r) => [r.han
     .cal-host-cancel, .cal-host-yes { background: var(--pm-wax); border-color: var(--pm-wax); }
     .cal-host-no { background: transparent; color: var(--pm-accent); }
     .cal-host-confirm { margin: 0.6em 0 0; }
+    /* the host's section is a paper card like its neighbours (.cal-ann, .cal-rsvp): the same inner padding and the same gap below it */
+    .cal-host { padding: 1em 1.3em; margin: 0 0 1em; }
     .cal-host[hidden], .cal-host [hidden] { display: none; }
     .cal-host-tell { display: grid; gap: 0.5em; margin: 0 0 1em; padding-bottom: 0.9em; border-bottom: 1px dashed var(--pm-line); }
     .cal-host-tell .cal-rsvp-btn { justify-self: start; }
