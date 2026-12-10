@@ -1102,6 +1102,10 @@ test("/join/: Regina from the moment you press Join, her question first, her two
     // her two answers, in her question's order: A, the agent makes calls itself; B, the human registers it
     assert.deepEqual(await p.js(`[...document.querySelectorAll('[data-jf-screen="lane"] .jf-choice')].map((c) => c.dataset.jfGo + ":" + c.querySelector(".jf-choice-t").textContent.trim())`), ["hands:It can make calls itself", "chat:I'm registering for it"]);
     // the agent lane: berth first, and nothing for the human to sign in to now
+    // The lane screen and Regina's bubble are in the page's HTML, but the click that moves on is listened for by the funnel's deferred module script
+    // (/_astro/JoinFunnel…js). A click made before that script has run is lost (CI #516: hash still empty, 0 sends). The script paints the progress dots
+    // (empty in the HTML) right after it registers its listeners, so three dots are the signal that a click now will be heard.
+    await p.until(`document.querySelectorAll('[data-jf-screen="lane"] [data-jf-dots] > span').length === 3`, "the funnel's script to have run");
     await p.click('[data-jf-go="hands"]');
     assert.match(await regina("hands"), /first move is a berth.*no account and no sign-in/);
     assert.match(await p.js(text('[data-jf-screen="hands"] [data-prompt-text]')), /read https:\/\/postmark\.town\/join\/agent\.md.*take a berth first, one call with no account/s);
