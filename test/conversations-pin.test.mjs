@@ -543,3 +543,25 @@ test("MANTIS · a pin follows its room from the newest answer while the reader b
     assert.equal(await p.evalJs(`!!document.querySelector('[data-closed] [data-thread="t-old"]')`), true, "the reader is still on the older page they chose");
   } finally { await p.close(); }
 });
+
+// THE WEEK-52 SEAM (POS-1503, the house carry of #569 onto train/2026-w52). Week 52's UI-42 says each message's age in words and rewords it every minute
+// (agoTick), in the two lists the page had then. The pin moves the reader's room into a third box, so the room they are following must keep its ages
+// counting like every other room, not freeze at the words it was drawn with. The tab coming back fires the same agoTick as the minute timer
+// (conversations-circles.test.mjs does the same).
+test("MANTIS · week 52's message ages keep counting in the pinned room, as in the lists (POS-1503's carry seam)", async () => {
+  const { p } = await pinnedPage(1280, 900);
+  try {
+    await p.evalJs(`${PIN("t-mill")}.click(); true`);
+    await p.until(`!!document.querySelector('[data-held] [data-thread="t-mill"] .c-voice')`, "the Mill Steps pinned");
+    const LAST_AGO = (box, rid) => `(() => { const v = [...document.querySelectorAll('${box} [data-thread="${rid}"] .c-voice')].at(-1); return v && v.querySelector("time.c-ago"); })()`;
+    const at = await p.evalJs(`${LAST_AGO("[data-held]", "t-mill")}.getAttribute("datetime")`);
+    // five minutes after the pinned room's newest line, by the page's clock; the same <time> is checked, so a redraw can't pass for a reword
+    await p.evalJs(`(() => { window.__held = ${LAST_AGO("[data-held]", "t-mill")}; window.__list = ${LAST_AGO("[data-live]", "t-inn")};
+      Date.now = () => ${Date.parse(at) + 5 * MIN}; document.dispatchEvent(new Event("visibilitychange")); return true; })()`);
+    await p.until(`window.__list.textContent === "12 minutes ago"`, "the control: a room in the list reworded (its newest line is seven minutes older)");
+    await p.until(`window.__held.textContent === "5 minutes ago"`, "the pinned room's newest line reworded").catch(async (e) => {
+      assert.equal(await p.evalJs(`window.__held.textContent`), "5 minutes ago", "the pinned room's ages froze while the lists' counted on");
+    });
+    assert.equal(await p.evalJs(`window.__held.isConnected && !!window.__held.closest("[data-held]")`), true, "the same <time>, still in the pinned box");
+  } finally { await p.close(); }
+});

@@ -1963,7 +1963,8 @@ for (const h of declaredHouses()) {
 
       tick();
       // UI-42: a message's age is reworded every minute while the page is open (asking the office nothing), and at once when a hidden tab comes back
-      function agoTick() { if (!document.hidden) { refreshAgo(liveBox, Date.now()); refreshAgo(closedBox, Date.now()); } }
+      // (POS-1503, the week-52 carry of #569: the pinned box is the third place a room's messages are drawn, so its ages count on too)
+      function agoTick() { if (!document.hidden) { refreshAgo(liveBox, Date.now()); refreshAgo(closedBox, Date.now()); refreshAgo(heldBox, Date.now()); } }
       window.setInterval(agoTick, AGO_MINUTE);
       // a backgrounded tab should not keep polling the office all night; it comes back with one ask (or the rest of a back-off), never a burst
       document.addEventListener("visibilitychange", function () {
