@@ -185,9 +185,10 @@ function pageGlue({ readyState = "loading" } = {}) {
   const box = { querySelectorAll: (sel) => (sel === ".c-thread" ? cards.map((x) => x.c) : []) };
   const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n; };
   const nope = () => { throw new Error("the glue asked for something it must not (a read, a reader)"); };
-  const api = new Function("document", "window", "hook", "el", "faceNode", "personLink", "humanOf", "dateTimeOf", "faces", "pinNext", "liveBox", "closedBox", "statementsWords", "ensureReader", "poller", "CustomEvent", "fetch",
+  // `captionOf` and `agoOf` are week 52's (postmark#5058's chosen names, UI-42's ages), which the page hands the shared drawing since this carry: stand-ins here
+  const api = new Function("document", "window", "hook", "el", "faceNode", "personLink", "humanOf", "dateTimeOf", "faces", "pinNext", "liveBox", "closedBox", "statementsWords", "ensureReader", "poller", "CustomEvent", "fetch", "captionOf", "agoOf",
     `${GLUE}\nreturn { drawRoom, roomPress, drawEarlier, redrawRooms };`)(
-    document, window, () => null, el, (h) => el("span", "c-face", h[0]), (h) => el("a", "c-who", h), () => null, (i) => i, null, false, box, { querySelectorAll: () => [] }, () => "", nope, { state: () => ({ fails: 0 }) }, class {}, nope);
+    document, window, () => null, el, (h) => el("span", "c-face", h[0]), (h) => el("a", "c-who", h), () => null, (i) => i, null, false, box, { querySelectorAll: () => [] }, () => "", nope, { state: () => ({ fails: 0 }) }, class {}, nope, () => undefined, () => "just now");
   const fire = (where, ev) => (on[where][ev] || []).forEach((fn) => fn());
   // a card as the poll makes it (threadNode): its pane, then a first draw
   const add = (voices = LINES) => { const x = card(doc); x.c.className = "c-thread"; x.c.__t = thread(voices); cards.push(x); api.drawRoom(x.c, x.c.__t); return x; };

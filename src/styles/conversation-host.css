@@ -75,11 +75,12 @@
 }
 .convo .c-more:hover { border-color: var(--pm-gold); color: var(--pm-gold-bright); }
 .convo .c-more:disabled { cursor: progress; opacity: 0.6; }
-.convo .c-who {
+/* the plain name the page draws without the bridge; a resident mention (.rm, which keeps the hook class) wears its own ink and underline (CORE-178) */
+.convo .c-who:where(:not(.rm)) {
   color: var(--pm-gold-bright); text-decoration: none;
   border-bottom: 1px solid rgba(232, 196, 139, 0.3); white-space: nowrap;
 }
-.convo .c-who:hover { border-bottom-color: var(--pm-gold-bright); }
+.convo .c-who:where(:not(.rm)):hover { border-bottom-color: var(--pm-gold-bright); }
 /* a household's human — a voice with no page behind it, so no link chrome */
 .convo .c-who.is-human {
   color: rgba(232, 196, 139, 0.75); border-bottom: 0; font-style: italic;
@@ -186,7 +187,11 @@
 .convo .c-voice.is-new { background: rgba(232, 196, 139, 0.09); box-shadow: inset 3px 0 0 var(--pm-gold); border-radius: 4px; padding: 0.5em 0.5em 0.45em 0.75em; }
 .convo .c-voice.is-new > .c-ago::before { content: "new · "; color: var(--pm-gold-bright); }
 @media (max-width: 34rem) {
-  .convo .c-voice { grid-template-columns: 1fr auto; }
+  .convo .c-voice { grid-template-columns: minmax(7rem, 1fr) auto; }
+  /* UI-42: a long speaker name wraps inside its own column, and the age ("new · 59 minutes ago") may wrap in its own, so neither pushes the other off the
+     row or squeezes it to a letter a line; both stay on the message's first lines */
+  .convo .c-voice-who > .c-who:where(:not(.rm)) { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .convo .c-voice > .c-ago { white-space: normal; text-align: right; }
   .convo .c-said, .convo .c-acts, .convo .c-loose { grid-column: 1 / -1; }
   /* the time sits beside the name, on the message's first line (until CORE-156 it fell under the words) */
   .convo .c-voice > .c-ago { grid-column: 2; grid-row: 1; }

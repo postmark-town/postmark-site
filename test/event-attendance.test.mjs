@@ -99,7 +99,10 @@ test("PIN the faces and renames the page carries are the build's own projection 
   assert.match(SRC, /\[h, \{ name: f\.name, accent: f\.accent, avatar: f\.avatar, monogram: f\.monogram \}\]/, "publicFaces' projection is the one this test carries");
   assert.match(SRC, /export const mentionAliases = roll\.aliases\(\);/);
   assert.match(PAGE, /^import \{ mentionAliases, publicFaces \} from "@\/lib\/resident-mentions\.mjs";$/m);
-  assert.match(PAGE, /const liveFaces = attendRefresh \? publicFaces\(residents\.map\(\(r\) => r\.handle\)\) : null;/);
+  // (the union of #491 into #488: the same projection rides whenever the section can mount a reader, CORE-178's F1 rule, whose case includes the
+  // roster repaint's own attendRefresh, so the repaint still has it)
+  assert.match(PAGE, /const liveFaces = carriesSpeakerFaces\(sections\) \? publicFaces\(residents\.map\(\(r\) => r\.handle\)\) : null;/);
+  assert.match(PAGE, /const attendRefresh = !sections\.cancelled && /, "the repaint's case is inside F1's (not cancelled)");
 });
 
 test("the island's mention is the build's, for a resident, a RENAMED resident (an alias), a public human, an unshown human and a handle with no resident", () => {
@@ -169,7 +172,11 @@ test("REFRESH ARRIVAL: the office's one-event read, as the page already asks it,
 
 test("PIN the island repaints from the read it already makes (no new fetch), only a KNOWN answer, only where the bake asked for it, with the carried faces", () => {
   const island = PAGE.slice(PAGE.indexOf("<script>"), PAGE.indexOf("</script>"));
-  assert.equal((island.match(/eventReadUrl\(/g) ?? []).length, 1, "one one-event read on the page");
+  // week 52's take-back buttons (postmark#5191) read the guest list for the signed-in reader's residents in this same script (rsvp.mjs § leavePainter's
+  // readList); apart from that one, the island's one-event read is the only read (carried onto week 52)
+  const takeBack = island.slice(island.indexOf("readList: async () => {"), island.indexOf("residentsOf(await res.json())"));
+  assert.match(takeBack, /eventReadUrl\(/, "the take-back reader's own read");
+  assert.equal((island.replace(takeBack, "").match(/eventReadUrl\(/g) ?? []).length, 1, "one one-event read on the page for the conversation and the roster");
   const start = island.slice(island.indexOf("const start = async"), island.indexOf("start();"));
   assert.match(start, /const s = body\?\.event \? eventSections\(body\.event\) : null;[\s\S]*?querySelector\("\[data-ev-attend\]\[data-ev-attend-refresh\]"\)[\s\S]*?s\?\.participants\.state === "known"[\s\S]*?paintAttendance\(attend, s\.participants, \{ doc: document, faces: json\("data-faces"\), aliases: json\("data-aliases"\) \}\)/);
   // the bake: the block lives in the card's one slot, under the RSVPs; it is drawn as before (after the event, or a known roster), refreshed where it could still change

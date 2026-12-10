@@ -45,6 +45,7 @@ function node(tag) {
     addEventListener(ev, fn) { this.listeners[ev] = fn; },
     scrollIntoView() { this.scrolled = true; },
     querySelector(sel) { return find(this, sel); },
+    querySelectorAll() { return []; },
   };
   Object.defineProperty(n, "className", { get() { return [...n.classList.set].join(" "); }, set(v) { n.classList.set = new Set(String(v).split(/\s+/).filter(Boolean)); } });
   return n;
@@ -70,17 +71,19 @@ function world({ url = "/conversations/", cards = [], office }) {
   at(url);
   const document = {
     querySelector: (s) => (s === "[data-selected]" ? selBox : s === "[data-say]" ? sayEl : s === ".c-head h1" ? h1El : null),
-    createElement: node, createComment: (t) => ({ comment: t, parentNode: null }),
+    createElement: node, createComment: (t) => ({ comment: t, parentNode: null }), createTextNode: (t) => { const n = node("#text"); n.textContent = String(t); return n; },
     documentElement: { classList: node("html").classList },
     dispatchEvent: (e) => events.push(e.type), getElementById: (id) => byId.get(id) ?? null,
   };
   const history = { pushState: (_s, _t, u) => { pushed.push(u); at(u); } };
   const fetch = (u) => { asked.push(u); return office(u); };
   const hook = () => ({ mount: (host, roomId, opts) => { mounts.push({ roomId, opts }); return Promise.resolve({ ok: true, reader: { refresh() {}, destroy() { this.destroyed = true; } } }); } });
-  const run = new Function("document", "location", "history", "fetch", "API", "hook", "faceForSpeaker", "wireReaders", "liveBox", "closedBox", "tick", "CustomEvent", "anchored", "poller",
+  // `identityForSpeaker` and `noteCaptionsIn` are week 52's (postmark#5058: the host's human identity and its captions), which the selected view hands its
+  // reader since this carry; the block's room links (POS-1429: ROOM_LINK, openRoomLink, roomNote) are inside SELECTED-VIEW now, so they run here too
+  const run = new Function("document", "location", "history", "fetch", "API", "hook", "faceForSpeaker", "wireReaders", "liveBox", "closedBox", "tick", "CustomEvent", "anchored", "poller", "identityForSpeaker", "noteCaptionsIn",
     `${EL}\n${BLOCK}\nreturn { syncSelected, anchorFromHash, selectedHash, get selected() { return selected; } };`);
   class CE { constructor(type) { this.type = type; } }
-  const api = run(document, location, history, fetch, API, hook, () => null, () => {}, node("div"), node("div"), () => {}, CE, false, { state: () => ({ fails: 0 }) });
+  const api = run(document, location, history, fetch, API, hook, () => null, () => {}, node("div"), node("div"), () => {}, CE, false, { state: () => ({ fails: 0 }) }, () => null, () => {});
   const go = (u) => { at(u); api.syncSelected(); };
   return { api, location, selBox, h1El, byId, asked, mounts, pushed, events, go };
 }
@@ -115,6 +118,7 @@ test("FALSIFIER: a historical room on NO list page, asked under a spelling the o
   assert.equal(w.mounts.length, 1);
   assert.equal(w.mounts[0].roomId, CANON, "the shared reader is mounted on the canonical room");
   assert.equal(w.mounts[0].opts.circle, null, "on its room, not a circle");
+  assert.equal(w.mounts[0].opts.primed?.find?.room?.id, CANON, "the reader is handed the named answer the page already holds (CORE-156's one ask on arrival)");
   assert.equal(typeof w.mounts[0].opts.faceForSpeaker, "function"); assert.equal(typeof w.mounts[0].opts.onNavigate, "function");
   assert.equal("hostOwnsHeader" in w.mounts[0].opts, false, "the reader keeps its own room header (the canonical one), as for a circle");
   assert.equal(w.selBox.hidden, false); assert.equal(w.h1El.textContent, "One conversation");
@@ -196,7 +200,8 @@ test("BACK AND FORWARD: a circle opened inside a room's view, Back to the room, 
   w.go(roomPermalink(ALIAS)); await flush();
   assert.equal(w.api.selected.rid, ALIAS);
   assert.match(page, /window\.addEventListener\("popstate", function \(\) \{ syncSelected\(\); \}\);/, "the page follows a history move that changes only the query");
-  assert.match(page, /window\.addEventListener\("hashchange", function \(\) \{ syncSelected\(\); anchored = false; tick\(\); \}\);/, "and still every fragment move");
+  // (week 52's POS-1429 also drops a room link's pending ask and its note on every fragment move, before the sync)
+  assert.match(page, /window\.addEventListener\("hashchange", function \(\) \{ roomLinkSeq\+\+; roomNote\(""\); syncSelected\(\); anchored = false; tick\(\); \}\);/, "and still every fragment move");
 });
 
 // ── the page's door (module script), run over fakes: what the reader is given to read with ──

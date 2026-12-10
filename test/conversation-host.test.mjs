@@ -15,7 +15,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { mountRoom } from "../src/lib/circle-reader-mount.mjs";
-import { FACES_WAIT_MS, faceNode, faceProvider, hostFaces, hostReaderOptions, inkOn, loadFaces, monogramOf, RESIDENTS_META, safeAvatarUrl, safeHexColor } from "../src/lib/conversation-host.mjs";
+import { FACES_WAIT_MS, faceNode, faceProvider, hostFaces, hostReaderOptions, humanOf, inkOn, loadFaces, monogramOf, RESIDENTS_META, safeAvatarUrl, safeHexColor } from "../src/lib/conversation-host.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const CONVO = read("town/pages/conversations/index.astro");
@@ -39,7 +39,8 @@ test("the card, its head, the faces and the reader's host are ONE stylesheet, im
   for (const own of [".convo .c-people {", ".convo .c-person {", ".convo .c-people-more {"]) assert.equal(CONVO.includes(own), true, `${own} stays on the Conversations page`);
   // CORE-177 on POS-1232: an event's room draws its own lines in the Conversations pane, so the pane (sized as that page's chat window), a speaker's name link,
   // the "more" buttons and the earlier-statements note moved here word for word
-  for (const sel of [".convo .c-voices {", ".convo .c-thread:not(.is-live) .c-voices {", ".convo .c-who {", ".convo .c-who.is-human {", ".convo .c-more {", ".convo .c-room-earlier {", ".convo .c-room-earlier > .c-more {"]) {
+  // (CORE-178 in the union of #491: the plain name's rule leaves a resident mention its own ink, `.c-who:where(:not(.rm))`, here where it moved)
+  for (const sel of [".convo .c-voices {", ".convo .c-thread:not(.is-live) .c-voices {", ".convo .c-who:where(:not(.rm)) {", ".convo .c-who.is-human {", ".convo .c-more {", ".convo .c-room-earlier {", ".convo .c-room-earlier > .c-more {"]) {
     assert.equal(CSS.split("\n" + sel).length - 1, 1, `${sel} is in conversation-host.css once`);
     assert.equal(CONVO.includes(sel), false, `${sel} is no longer kept on the Conversations page`);
     assert.equal(EVENT.includes(sel), false, `${sel} is not copied onto the event page`);
@@ -54,13 +55,15 @@ test("the card, its head, the faces and the reader's host are ONE stylesheet, im
 test("PIN the event page's own fallbacks stop at the room card's chrome, so the shared .c-perma and .c-fine win on a baked card as on an island-built one", () => {
   const css = EVENT.slice(EVENT.lastIndexOf("<style>"), EVENT.lastIndexOf("</style>"));
   // the page's scoped rules out-rank `.convo .c-perma` / `.convo .c-fine` on a baked card (its scope attribute) but not on an island-built one: so they must not reach them
-  assert.match(css, /^\s*\.ev-sec:not\(\.pm-paper\) a:not\(\.c-perma\) \{ color: var\(--pm-gold-bright\); \}$/m);
+  // (CORE-178 in the union of #491: the rule also leaves a resident mention its own ink, `:where(:not(.rm))`, which adds no specificity)
+  assert.match(css, /^\s*\.ev-sec:not\(\.pm-paper\) a:where\(:not\(\.rm\)\):not\(\.c-perma\) \{ color: var\(--pm-gold-bright\); \}$/m);
   assert.match(css, /^\s*\.ev-sec:not\(\.pm-paper\) \.ev-note:not\(\.c-fine\), \.ev-sec:not\(\.pm-paper\) \.soft \{ color: var\(--pm-paper\); \}$/m);
   for (const rule of css.match(/^[^{}\n]*\{[^}]*\bcolor\s*:/gm) ?? []) {
     const sel = rule.slice(0, rule.indexOf("{"));
     if (!/\.ev-sec:not\(\.pm-paper\)/.test(sel)) continue;
     for (const part of sel.split(",")) {
-      if (/\ba\b\s*$/.test(part.trim()) || /\ba:(?!not\(\.c-perma\))/.test(part)) assert.fail(`a dark-ground link rule that reaches the room's whole-talk link: ${part.trim()}`);
+      // (the union's `a:where(:not(.rm)):not(.c-perma)` still stops at the whole-talk link: the `:where` only leaves a resident mention its ink)
+      if (/\ba\b\s*$/.test(part.trim()) || /\ba:(?!not\(\.c-perma\)|where\(:not\(\.rm\)\):not\(\.c-perma\))/.test(part)) assert.fail(`a dark-ground link rule that reaches the room's whole-talk link: ${part.trim()}`);
       if (/\.ev-note(?!:not\(\.c-fine\))\s*$/.test(part.trim())) assert.fail(`a dark-ground note rule that reaches the room's fine print: ${part.trim()}`);
     }
   }
@@ -99,16 +102,32 @@ test("mountRoom hands the reader exactly the host options it is given, and a bar
   for (const k of ["faceForSpeaker", "hostOwnsHeader", "onState"]) assert.equal(k in b, false, `a bare mount passes no ${k}`);
   assert.equal(b.canReply, false, "and no Reply");
   assert.deepEqual(bare.filter((l) => l[0] !== "create"), [["showRoom", "r2"]], "it opens on its room");
+  // a caller's own reads (the Conversations door's CORE-156 source) are used only when they answer both reads; anything else is the keyless office reads
+  const own = { room: async () => ({}), circle: async () => ({}) };
+  const given = [];
+  await mountRoom({ doc: fakeDoc(), host: {}, roomId: "r3", importImpl: async () => fakeReader(given), source: own });
+  assert.equal(given.find((l) => l[0] === "create")[1].source, own);
+  for (const half of [{ room: async () => ({}) }, "x", null]) {
+    const l = [];
+    await mountRoom({ doc: fakeDoc(), host: {}, roomId: "r4", importImpl: async () => fakeReader(l), source: half });
+    const s = l.find((x) => x[0] === "create")[1].source;
+    assert.notEqual(s, half); assert.equal(typeof s.room, "function"); assert.equal(typeof s.circle, "function");
+  }
 });
 
 test("PIN both hosts mount the World's reader through mountRoom: the Conversations door with its own options, the event page with the shared host options", () => {
-  assert.match(CONVO, /import \{ mountRoom \} from "@\/lib\/circle-reader-mount\.mjs";/);
-  assert.match(CONVO, /const m = await mountRoom\(\{[\s\S]*?onState, onNavigate, circle,[\s\S]*?faceForSpeaker, hostOwnsHeader,\s*\}\);/, "the door delegates, passing what it was given");
+  // the door's own reads (CORE-156: the primed answer, the page told of each circle read) are the office source it hands the one setup
+  assert.match(CONVO, /import \{ mountRoom, officeSource \} from "@\/lib\/circle-reader-mount\.mjs";/);
+  // (CORE-178 in the union of #491: and the speaker identity the door builds from the poller's faces, handed to the same setup)
+  // (carried onto week 52: the identity is week 52's ONE hook, the human's else the resident's, spread in only when the host gave either half)
+  assert.match(CONVO, /const m = await mountRoom\(\{[\s\S]*?source,[\s\S]*?onState, onNavigate, circle,[\s\S]*?faceForSpeaker, hostOwnsHeader,[\s\S]*?\.\.\.\(\(human, resident\) => [\s\S]*?\{ identityForSpeaker: [^\n]*\n[\s\S]*?: null\),\s*\}\);/, "the door delegates, passing what it was given");
+  assert.equal(/loadReader\(/.test(CONVO), false, "and does not load the reader itself");
   assert.equal(/createCircleReader\(/.test(CONVO), false, "the door no longer builds the reader itself");
   assert.match(EVENT, /import \{ hostFaces, hostReaderOptions \} from "@\/lib\/conversation-host\.mjs";/);
   // CORE-177 on POS-1232: the event page draws a room's own lines when the office serves them (room-voices.mjs), and otherwise mounts the reader through the
   // one setup with the Conversations host's options (room-voices.mjs hands `readerOptions` to mountRoom; test/room-voices.test.mjs holds that)
-  assert.match(EVENT, /await drawRoomVoices\(\{ doc: document, card: box, reader, roomId: id,[\s\S]*?readerOptions: \{ hrefForCircle: [^\n]*?\.\.\.hostReaderOptions\(document, faces\.get\) \} \}\);/, "the event page's fallback mounts with the Conversations host's options");
+  // (CORE-178 in the union of #491: the fallback's options also carry the speaker identity, after the host's, from the build's faces on the section)
+  assert.match(EVENT, /await drawRoomVoices\(\{ doc: document, card: box, reader, roomId: id,[\s\S]*?readerOptions: \{ hrefForCircle: [^\n]*?\.\.\.hostReaderOptions\(document, faces\.get\), identityForSpeaker: speakerIdentity \} \}\);/, "the event page's fallback mounts with the Conversations host's options");
   assert.equal(/createCircleReader\(/.test(EVENT), false, "and never builds a reader of its own");
 });
 
@@ -116,7 +135,12 @@ test("PIN both hosts mount the World's reader through mountRoom: the Conversatio
 
 test("the face guards are the Conversations page's, word for word, so the two copies cannot drift", () => {
   const fn = (src, name) => { const m = new RegExp(`function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n\\s*\\}\\n`).exec(src); assert.ok(m, `no ${name}`); return m[0].replace(/^\s+/gm, "").replace(/^export /, ""); };
-  for (const name of ["safeAvatarUrl", "safeHexColor", "monogramOf", "inkOn", "humanOf"]) assert.equal(fn(HOST, name), fn(CONVO, name), `${name} differs from the Conversations page's`);
+  for (const name of ["safeAvatarUrl", "safeHexColor", "monogramOf", "inkOn"]) assert.equal(fn(HOST, name), fn(CONVO, name), `${name} differs from the Conversations page's`);
+  // humanOf is no longer word for word: week 52's postmark#5058 gave the Conversations page's copy a caption and the human's chosen town name (the page's own
+  // baked names and served captions). This host keeps the plain words ("the human of <house>"), which the page still says for a human with no chosen name.
+  assert.equal(humanOf("human-of-fox-hearth"), "the human of fox-hearth"); assert.equal(humanOf("fox-hearth"), null);
+  assert.match(fn(CONVO, "humanOf"), /^function humanOf\(handle, caption\) \{\nvar m = \/\^human-of-\(\.\+\)\$\/\.exec\(handle \|\| ""\);\nif \(!m\) return null;/, "the page's begins as this one does");
+  assert.match(CONVO, /if \(!name\) return "the human of " \+ m\[1\];/, "and falls back to the same plain words");
   const line = (src, v) => new RegExp(`^\\s*var ${v} = .*$`, "m").exec(src)?.[0].trim();
   for (const v of ["AVATAR_PATH", "TOWN_MEDIA_DOOR", "DOOR_PATH", "HEX", "DEFAULT_FACE_COLOR"]) assert.equal(line(HOST, v), line(CONVO, v), `${v} differs`);
   assert.match(CONVO, /fetch\("\/world-engine\/residents-meta\.json"/); assert.equal(RESIDENTS_META, "/world-engine/residents-meta.json", "the same residents-meta");

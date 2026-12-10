@@ -73,6 +73,20 @@ import { mentionAliases } from "@/lib/resident-mentions.mjs";
 import PostmarkLayout from "@/layouts/PostmarkLayout.astro";
 // the room card's and the circle reader's theme, shared with the event page's rooms (CORE-177)
 import "@/styles/conversation-host.css";
+import { declaredHouses } from "@/lib/household.mjs";
+
+// THE HUMAN'S CHOSEN NAME (postmark#5058). A household's human speaks under a
+// handle the world mints ("human-of-hartfield"), and this page used to say only
+// that handle back ("the human of hartfield") although the human had chosen a
+// town name. The registry's PUBLIC human_profile is already folded at build
+// (houses.mjs → publicHumanProfile, the HouseRail pill's source), so the page
+// bakes a map of chosen names only, keyed the way the world mints the handle:
+// the town_name and the house's name, nothing else from the row.
+const humanNames: Record<string, { name: string; house: string }> = {};
+for (const h of declaredHouses()) {
+  const town = h.humanProfile?.town_name;
+  if (h.slug && town) humanNames["human-of-" + h.slug] = { name: town, house: h.name || h.slug };
+}
 ---
 <PostmarkLayout
   halloweenFrame={false}
@@ -624,6 +638,47 @@ import "@/styles/conversation-host.css";
       }
 
       // ── READING A ROOM (CORE-156) ────────────────────────────────────────
+      // AGO:BEGIN
+      // HOW LONG AGO A MESSAGE WAS SAID (UI-42; Darko 2026-11-26: "I'd also prefer if we could return the "ago" time instead of Z time for conversations/", then
+      // "For this, I specifically mean next to individual messages. I think the Z timestamps for each room or conversation is totally [fine]"). So only a message's
+      // own time reads as an age; the room card's "began" and "latest" and a pin's notes keep their UTC clock. The exact UTC time stays in the <time datetime> and
+      // its hover title. The words are the site's own reader units, `agePhrase` in src/lib/page-freshness.mjs, restated because an inline script cannot import
+      // (test/conversations-ago.test.mjs holds this copy to that one, word for word); past a week a message shows its date instead ("Nov 14").
+      var AGO_MINUTE = 60000;
+      var AGO_WEEK = 7 * 24 * 60 * AGO_MINUTE;
+      var AGO_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      function agoPhrase(ms) {
+        if (!isFinite(ms) || ms < 0) return null;
+        var m = Math.floor(ms / AGO_MINUTE);
+        if (m < 2) return "just now";
+        if (m < 60) return m + " minutes ago";
+        var h = Math.round(m / 60);
+        if (h < 24) return h === 1 ? "an hour ago" : h + " hours ago";
+        var d = Math.round(h / 24);
+        return d === 1 ? "yesterday" : d + " days ago";
+      }
+      // "" when the office gave no time; a message the reader's clock places a little in the future (a clock running behind) was said "just now"
+      function agoOf(iso, nowMs) {
+        var at = Date.parse(String(iso == null ? "" : iso));
+        if (!isFinite(at) || !isFinite(nowMs)) return "";
+        var ms = Math.max(0, nowMs - at);
+        if (ms < AGO_WEEK) return agoPhrase(ms) || "";
+        var day = new Date(at), year = day.getUTCFullYear();
+        return AGO_MONTHS[day.getUTCMonth()] + " " + day.getUTCDate() + (year !== new Date(nowMs).getUTCFullYear() ? ", " + year : "");
+      }
+      // THE MINUTE TICK: every message time under `root` (a <time data-ago datetime>) is reworded in place, and only where its words changed. No room is
+      // redrawn, so a reader's scroll, focus and open circles are untouched, and the "new · " mark (the stylesheet's, before the words) stays.
+      function refreshAgo(root, nowMs) {
+        if (!root || typeof root.querySelectorAll !== "function") return 0;
+        var changed = 0;
+        Array.prototype.forEach.call(root.querySelectorAll("time[data-ago][datetime]"), function (t) {
+          var words = agoOf(t.getAttribute("datetime"), nowMs);
+          if (words && t.textContent !== words) { t.textContent = words; changed++; }
+        });
+        return changed;
+      }
+      // AGO:END
+
       // ROOM-DRAW:BEGIN
       // THE DRAWING IS SHARED (CORE-177; Wright 2026-11-25 03:54 / 04:14): src/lib/room-drawing.mjs holds the room's drawing (who answers whom, the whole
       // messages, the one replies button, "N new", the circle on the line), the one implementation every host uses. This inline script cannot import, so
@@ -642,6 +697,9 @@ import "@/styles/conversation-host.css";
         if (typeof make !== "function") return null;
         rooms = make({
           doc: document, el: el, faceNode: faceNode, personLink: personLink, humanOf: humanOf, dateTimeOf: dateTimeOf, canReply: canReply,
+          // week 52, carried into the shared drawing: a human's chosen name on each line (postmark#5058), and each message's age in words, kept true by the
+          // page's minute tick (UI-42, AGO above)
+          captionOf: captionOf, agoOf: agoOf,
           facesKey: function () { return faces; },
           pinNext: function () { return pinNext; },
           onReply: function (detail) { document.dispatchEvent(new CustomEvent("pm:reply-target", { detail: detail })); },
@@ -1426,10 +1484,75 @@ import "@/styles/conversation-host.css";
         try { history.pushState(null, "", "#circle-" + encodeURIComponent(id)); } catch (e) { /* the address stays; the view on screen is right */ }
         offerSelected(sel);
       }
-      function enterSelected(want) {
-        var cid = want.cid, rid = want.rid;
+
+      // ── THE ONE CONVERSATION ASKS ONLY WHEN ITS READER DOES (CORE-156) ──
+      // SELECTED-ASKS:BEGIN
+      // Until now this view asked `?circle=` twice on arrival and once more on EVERY answered poll, moved or not, with nothing keeping two asks from
+      // overlapping. It now asks once on arrival and never on the timer. What the poll does instead costs nothing: the list answer it already holds says
+      // how many lines that conversation has, and when that is more than the view was last given the view offers them ("2 new in this conversation. Show").
+      // Otherwise it says plainly that it does not update by itself, with a Refresh press. A press is ONE ask, never a second while it is in flight, and
+      // none while the page is waiting out a failed read. On the reader's own room step there is nothing to refresh, and the line stands down.
+      function selectedWasRead(sel, id, first, body) {
+        if (selected !== sel || !first || String(id) !== sel.cid) return;
+        var find = body && body.find && typeof body.find === "object" ? body.find : null;
+        var read = find && find.circle_read && typeof find.circle_read === "object" ? find.circle_read : null;
+        sel.says = read && isFinite(read.says) ? Number(read.says) : null;        // how many lines the office says this conversation holds, as of this read
+        if (find && find.room && find.room.id !== undefined && find.room.id !== null) paintSelectedPlace(sel, find.room);
+        offerSelected(sel);
+      }
+      // how many lines the LIST the page already holds shows in this conversation (the say and everything under it), or null when no room on the page holds it
+      function selectedInList(sel) {
+        var found = null;
+        [liveBox, closedBox].forEach(function (box) {
+          Array.prototype.forEach.call(box.querySelectorAll(".c-thread"), function (card) {
+            if (found !== null || !card.__t) return;
+            var shape = card.__room && card.__room.shape;      // the shape the card was last drawn from: nothing is worked out again
+            var node = shape ? shape.byId[sel.cid] : null;
+            if (node) found = 1 + node.total;
+          });
+        });
+        return found;
+      }
+      function offerSelected(sel) {
+        if (selected !== sel) return;
+        var row = sel.card.querySelector("[data-selected-fresh]");
+        if (!row) return;
+        row.hidden = !sel.reader || sel.step !== "circle";
+        if (row.hidden) return;
+        var words = row.querySelector("[data-selected-fresh-words]"), b = row.querySelector("[data-selected-refresh]");
+        var held = selectedInList(sel);
+        var fresh = held !== null && sel.says !== null && held > sel.says ? held - sel.says : 0;
+        var text = sel.waiting ? "The office isn't answering just now, so this page is not asking it for more. Try again once the conversations refresh."
+          : fresh ? fresh + " new in this conversation." : "This view does not update by itself.";
+        if (words.textContent !== text) words.textContent = text;
+        var label = sel.asking ? "Reading…" : fresh ? "Show" : "Refresh";
+        if (b.textContent !== label) b.textContent = label;
+        b.disabled = !!sel.asking;
+      }
+      function askSelected(sel) {
+        if (selected !== sel || !sel.reader || sel.asking || sel.step !== "circle") return;
+        sel.waiting = !!poller.state().fails;
+        if (sel.waiting) { offerSelected(sel); return; }
+        sel.asking = true;
+        offerSelected(sel);
+        var done = function () { sel.asking = false; offerSelected(sel); };
+        try { Promise.resolve(sel.reader.refresh({ quiet: false })).then(done, done); } catch (e) { done(); }
+      }
+      // the poll's call (no argument) asks the office NOTHING; the visitor's own say (`own`) is their act, and is one ask
+      function refreshSelected(own) {
+        if (!selected) return;
+        if (own) askSelected(selected);
+        else { selected.waiting = false; offerSelected(selected); }
+      }
+      // SELECTED-ASKS:END
+      // `want` is what the address selects (selectedHash: a circle, or a ?room= view, CORE-177). `via` (POS-1429) is a room link the office has already
+      // resolved: { link: the hash id as written, room: the office's `find.room`, answer: its whole body }. That view has no circle and no ?room= (cid and
+      // rid null): the reader opens the room itself, from the answer already in hand, and the address stays the link as written.
+      function enterSelected(want, via) {
+        var cid = via ? null : want.cid, rid = via ? null : want.rid;
         var card = el("article", "c-thread c-selected");
-        if (cid) card.setAttribute("data-selected-card", cid);
+        if (via) card.setAttribute("data-selected-card", via.link);
+        else if (cid) card.setAttribute("data-selected-card", cid);
         else card.setAttribute("data-selected-room", rid);
         var back = el("a", "c-selected-back", "← All conversations");
         back.href = "/conversations/";
@@ -1466,7 +1589,7 @@ import "@/styles/conversation-host.css";
         // the speaking area is the page's own (one form, one auth, one submit): it moves in under the reader and goes home afterwards
         if (sayEl && !sayHome) { sayHome = document.createComment("c-say-home"); sayEl.parentNode.insertBefore(sayHome, sayEl); }
         if (sayEl) card.appendChild(sayEl);
-        selected = { cid: cid, rid: rid, card: card, host: host, room: null, reader: null, mounting: false, mine: ++selSeq };
+        selected = { cid: cid, rid: rid, link: via ? via.link : null, roomAnswer: via ? via.answer : null, card: card, host: host, room: null, reader: null, mounting: false, mine: ++selSeq, answer: null, says: null, step: null, asking: false, waiting: false };
         document.dispatchEvent(new CustomEvent("pm:selected-change"));      // a reply target belongs to the conversation it was chosen in
         if (via) { paintSelectedPlace(selected, via.room); mountSelected(selected); return; }
         loadSelected(selected);
@@ -1483,7 +1606,8 @@ import "@/styles/conversation-host.css";
       }
       function syncSelected() {
         var want = selectedHash();
-        if (!want) { if (selected) leaveSelected(); return; }
+        // a room link's view (POS-1429) stands while the address is still that link; any other address leaves it
+        if (!want) { if (selected && selected.link && selected.link === linkHash()) return; if (selected) leaveSelected(); return; }
         if (selected && selectedKey(selected) === selectedKey(want)) return;
         if (selected) leaveSelected();
         enterSelected(want);
@@ -1501,8 +1625,49 @@ import "@/styles/conversation-host.css";
         card.scrollIntoView({ block: "start" });
         card.classList.add("is-anchored");
       }
+      var ROOM_LINK = /^t\d{1,18}-\S{1,150}$/;
+      var roomLinkSeq = 0;
+      function linkHash() {
+        try { return decodeURIComponent((location.hash || "").slice(1)); } catch (e) { return ""; }
+      }
+      // one plain line, in the one place; no control of its own (a visitor who wants another try follows the link again)
+      function roomNote(words) {
+        var n = document.querySelector("[data-room-link-note]");
+        if (!n) return;
+        n.textContent = words || "";
+        n.hidden = !words;
+        // the line sits below the page's intro and sign-in, where an arriving visitor (a phone especially) would not see it: it is brought into view the way
+        // the open room is (openRoomLink, enterSelected), ONCE per outcome. Only openRoomLink's answers set words, so a poll never scrolls it again.
+        if (words) { try { n.scrollIntoView({ block: "start" }); } catch (e) { /* the line is on the page either way */ } }
+      }
+      // ONE ask of the office for a room link, and what the answer says. The open room is shown through the page's one reader (enterSelected, with the answer
+      // already in hand); an answer that arrives after the address has moved on, or after a newer link was asked, is dropped and shows nothing.
+      // `find.room` is the room (an object with its canonical id) when the office holds it, and the id echoed back as a plain string when it does not. An ask
+      // that did not come back as an office answer at all is NOT "not found": it says plainly that it could not be asked (no control: the existing room view plus one line).
+      function openRoomLink(id) {
+        var mine = ++roomLinkSeq;
+        if (selected && selected.link === id) return;       // already on screen
+        roomNote("");
+        var stale = function () { return mine !== roomLinkSeq || linkHash() !== id; };
+        var couldNot = function () {
+          roomNote("The office couldn't open this conversation just now. That is not the same as it not existing.");
+        };
+        fetch(API + "?room=" + encodeURIComponent(id), { headers: { accept: "application/json" } })
+          .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (stale()) return;
+            var find = res.ok && res.d && res.d.find && typeof res.d.find === "object" ? res.d.find : null;
+            if (!find) { couldNot(); return; }
+            if (typeof find.room === "string") { roomNote("That conversation wasn't found. The link may be old, or the room may not be in the town's record."); return; }
+            var room = find.room && typeof find.room === "object" && find.room.id !== undefined && find.room.id !== null ? find.room : null;
+            if (!room) { couldNot(); return; }
+            enterSelected(null, { link: id, room: room, answer: res.d });
+            try { selBox.scrollIntoView({ block: "start" }); } catch (e) { /* the view is on the page either way */ }
+          })
+          .catch(function () { if (!stale()) couldNot(); });
+      }
       // SELECTED-VIEW:END
-      window.addEventListener("hashchange", function () { syncSelected(); anchored = false; tick(); });
+      window.addEventListener("hashchange", function () { roomLinkSeq++; roomNote(""); syncSelected(); anchored = false; tick(); });
       // CORE-177: Back and Forward between "All conversations" and a ?room= view change the query, not the fragment, so no hashchange fires; the view
       // follows the address the same way (syncSelected keeps a view that already matches, so a fragment move that fires both is one sync)
       window.addEventListener("popstate", function () { syncSelected(); });
@@ -1671,7 +1836,7 @@ import "@/styles/conversation-host.css";
       // CORE-156: the page draws each room's messages itself, and gives a message its Reply button only for a reader this says is signed in
       // (read at each drawing, never frozen; the office still judges the say)
       canReply: () => tokenIsFresh(__getTok()),
-      async mount(host, roomId, { onState = null, onNavigate = null, circle = null, faceForSpeaker = null, hostOwnsHeader = false, primed = null, onCircleRead = null } = {}) {
+      async mount(host, roomId, { onState = null, onNavigate = null, circle = null, faceForSpeaker = null, identityForSpeaker = null, noteCaptions = null, hostOwnsHeader = false, primed = null, primedRoom = null, onCircleRead = null, speakerFaces = null } = {}) {
         // CORE-156: the reader's reads go through here so that (1) a circle the page has ALREADY asked the office for is not asked for twice: `primed` is
         // that answer, handed to the reader for its first read of that circle and spent once; and (2) the page is told every circle answer the reader is
         // given (`onCircleRead(id, first, body)`), so it never asks again to learn what the reader just learned. Nothing here asks by itself.
@@ -1679,12 +1844,18 @@ import "@/styles/conversation-host.css";
         // first read of exactly that room is that answer, spent once (one ask on arrival, as for a circle)
         const office = officeSource({ base: OFFICE_BASE });
         let unspent = circle !== null && circle !== undefined && primed && typeof primed === "object" && primed.find && typeof primed.find === "object" ? primed : null;
+        // postmark#5058: every answer the reader is given is walked for human captions first, so its lines say the chosen name
+        const noted = (body) => { if (typeof noteCaptions === "function") { try { noteCaptions(body); } catch { /* a caption is a garnish */ } } return body; };
+        // POS-1429: a room the page has ALREADY asked the office for (a #t… link that matched no card) is handed to the reader for its first room read, spent once,
+        // so the link costs one ask, not two
+        let unspentLink = primedRoom && typeof primedRoom === "object" && primedRoom.find && typeof primedRoom.find === "object" ? primedRoom : null;
         let unspentRoom = (circle === null || circle === undefined) && primed && typeof primed === "object" && primed.find && typeof primed.find === "object"
           && primed.find.room && String(primed.find.room.id) === String(roomId) ? primed : null;
         const source = {
-          room: (id) => {
-            if (unspentRoom && String(id) === String(roomId)) { const body = unspentRoom; unspentRoom = null; return Promise.resolve(body); }
-            return office.room(id);
+          room: async (id) => {
+            if (unspentLink) { const body = unspentLink; unspentLink = null; return noted(body); }
+            if (unspentRoom && String(id) === String(roomId)) { const body = unspentRoom; unspentRoom = null; return noted(body); }
+            return noted(await office.room(id));
           },
           circle: async (id, after) => {
             const first = after === undefined || after === null || after === "";
@@ -1692,17 +1863,26 @@ import "@/styles/conversation-host.css";
             if (unspent && first && String(id) === String(circle)) { body = unspent; unspent = null; }
             else body = await office.circle(id, after);
             if (typeof onCircleRead === "function") { try { onCircleRead(id, first, body); } catch { /* the page's own note never fails a read */ } }
-            return body;
+            return noted(body);
           },
         };
         // CORE-177: mounted through the site's ONE reader setup (mountRoom: the staged World reader, its CSS once), with this source
         const m = await mountRoom({
-          doc: document, host, roomId, base: OFFICE_BASE, fetchImpl: (u, o) => fetch(u, o),
+          doc: document, host, roomId, source,
           canReply: tokenIsFresh(__getTok()),
           onReply: (target) => document.dispatchEvent(new CustomEvent("pm:reply-target", { detail: target })),
           onState, onNavigate, circle,
           hrefForCircle: (c) => `#circle-${encodeURIComponent(c)}`,
+          // mountRoom hands each optional on ONLY when given (the face provider, CORE-128; the page's own header, strictly `true`, WLD-215)
           faceForSpeaker, hostOwnsHeader,
+          // ONE identity hook for the reader, handed on ONLY when the host gave either half (a reader without the option, or a caller with neither, is
+          // unchanged): postmark#5058 / WLD-248, the host's human identity (chip and chosen name) for a house's human; else CORE-178 / WLD-248, the
+          // site's one resident mention from the faces the poller already read (`speakerFaces`, a getter: residents-meta's residents, or null until
+          // they land). The two are complementary (each is null for the other's speakers); a per-call `{ link: false }` (WLD-256) reaches both.
+          ...((human, resident) => (human || resident
+            ? { identityForSpeaker: (handle, opts) => (human && human(handle, opts)) || (resident && resident(handle, opts)) || null }
+            : {}))(typeof identityForSpeaker === "function" ? identityForSpeaker : null,
+            typeof speakerFaces === "function" ? identityProvider(document, speakerFaces, { aliases: residentAliasesOf(document) }) : null),
         });
         return m.ok ? { ok: true, reader: m.reader } : m;
       },
@@ -2027,6 +2207,34 @@ import "@/styles/conversation-host.css";
     /* THE CARD, ITS HEAD, THE FACES AND THE READER'S HOST are src/styles/conversation-host.css (CORE-177: moved there word for word, so the
        event page's rooms wear literally this theme); what follows is the chrome only this page draws. So are the room's pane, a speaker's name
        link, the "more" buttons and a room's earlier-statements note (CORE-177 on POS-1232: an event's room draws its own lines in that pane too) */
+    /* THE PIN (the Musical-Chairs Mantis): a quiet button at the end of the card's head, and the pinned conversation's own box */
+    .convo .c-hold {
+      margin-left: auto; font: 0.72rem/1.4 var(--pm-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #b9ad93;
+      background: none; border: 1px solid rgba(232, 196, 139, 0.35); border-radius: 999px; padding: 0.25em 0.9em; cursor: pointer; min-height: 2rem;
+    }
+    .convo .c-hold:hover { border-color: var(--pm-gold); color: var(--pm-gold-bright); }
+    .convo .c-hold[aria-pressed="true"] { border-color: var(--pm-gold); color: var(--pm-gold-bright); }
+    .convo .c-hold:focus-visible { outline: 2px solid var(--pm-gold-bright); outline-offset: 2px; }
+    .convo .c-held[hidden], .convo .c-held-note[hidden], .convo .c-updates[hidden] { display: none; }
+    /* the line keeps the page's reading column, as the rooms do: auto sides, so global.css's `main > *` centres it in the shell's width (POS-1503) */
+    .convo .c-updates { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; flex-wrap: wrap; margin: 0 auto 1rem; color: #b9ad93; font-size: 0.9rem; }
+    /* paused, the line stays at the top of the screen wherever the reader has scrolled: they always know the page is paused, and Resume is one press away.
+       Its band reaches 0.6rem past the column on each side: past the centred column on a wide screen, past the page's gutter on a narrow one (POS-1503) */
+    .convo .c-updates.is-paused {
+      max-width: calc(var(--shell-max, 860px) + 1.2rem); margin: 0 max(-0.6rem, calc((100% - var(--shell-max, 860px)) / 2 - 0.6rem)) 1rem;
+      position: sticky; top: 0; z-index: 5; padding: 0.45em 0.6rem; color: #f0e6d0;
+      background: #0d1426; border-bottom: 1px solid rgba(232, 196, 139, 0.35); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+    .convo .c-pause {
+      font: 0.72rem/1.4 var(--pm-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #b9ad93; background: none; cursor: pointer;
+      border: 1px solid rgba(232, 196, 139, 0.35); border-radius: 999px; padding: 0.25em 0.9em; min-height: 2rem;
+    }
+    .convo .c-pause:hover, .convo .c-pause[aria-pressed="true"] { border-color: var(--pm-gold); color: var(--pm-gold-bright); }
+    .convo .c-pause:focus-visible { outline: 2px solid var(--pm-gold-bright); outline-offset: 2px; }
+    .convo .c-held { margin-bottom: 1.5rem; }
+    .convo .c-held-note { margin: 0 0 0.8em; }
+    /* a pinned room that settles keeps the reading height it had, so the words under the reader do not jump when it finishes */
+    .convo [data-held] .c-thread:not(.is-live) .c-voices { max-height: min(62vh, 34rem); }
     .convo .c-people { margin: 0.6em 0 0; font-size: 0.82rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em 0.5em; }
     /* CORE-128: a speaker is their small face and their name, side by side (the same face the lines wear: about 20px) */
     .convo .c-person { display: inline-flex; align-items: center; gap: 0.35em; min-width: 0; }
@@ -2049,8 +2257,9 @@ import "@/styles/conversation-host.css";
     .convo .c-foot { margin: 2.5rem 0 1rem; padding-top: 1.2rem; border-top: 1px dashed rgba(232, 196, 139, 0.22); }
     .convo .c-foot p { margin: 0 0 0.6em; line-height: 1.6; }
 
-    /* CORE-82: the reply target and the #circle- note (the reader's host and the flat floor's note are conversation-host.css) */
-    .convo .c-voices[hidden], .convo .c-circles-note[hidden], .convo .c-say-reply[hidden], .convo .c-say-linked[hidden], .convo [data-selected][hidden], .convo .c-selected-note[hidden] { display: none; }
+    /* CORE-82: the reply target, the #circle- note and a room link's note (POS-1429) (the circle reader's host, for the one-conversation view and a long
+       room's earlier conversations, is conversation-host.css; the reader brings its own stylesheet, READER_CSS, added once by the module script) */
+    .convo .c-say-reply[hidden], .convo .c-say-linked[hidden], .convo [data-selected][hidden], .convo .c-selected-note[hidden], .convo .c-room-note[hidden] { display: none; }
     /* CORE-117: ONE conversation. The lists, the pins and the page's intro step aside; the card is the page's one thread, the speaking area sits under it */
     html.c-selecting .convo > *:not(.c-head):not([data-selected]) { display: none; }
     html.c-selecting .convo .c-head > *:not(h1):not(.c-crumb) { display: none; }

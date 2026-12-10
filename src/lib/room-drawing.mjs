@@ -106,17 +106,28 @@ export function showInPane(list, row) {
  * @param {() => boolean} host.pinNext                                      true while the reader's own say is landing
  * @param {(detail: {id: any, handle: string, said: string}) => void} host.onReply   a Reply press: the say the office served on that line
  * @param {(line: object, id: string) => string|null} [host.circleHref]     optional: where a line's "Open" goes (null: no Open); default `#circle-<id>`
+ * @param {(line: object) => string|null} [host.captionOf]                 optional (postmark#5058): the chosen name a line carries for a house's human; it is
+ *                                                                          handed to `personLink(handle, caption)` and `humanOf(handle, caption)`, and is part of
+ *                                                                          what a redraw compares. Without it a line's name is drawn from its handle alone.
+ * @param {(iso: string, nowMs: number) => string} [host.agoOf]            optional (UI-42): a message's age in words ("4 minutes ago"); the time is then marked
+ *                                                                          `data-ago` (a host's minute tick rewords it in place) and `aria-live="off"`. Without it
+ *                                                                          the time is the UTC clock.
  */
 export function createRoomDrawing(host) {
   var doc = host.doc, el = host.el, faceNode = host.faceNode, personLink = host.personLink, humanOf = host.humanOf, dateTimeOf = host.dateTimeOf;
   var canReply = host.canReply;
+  var captionOf = typeof host.captionOf === "function" ? host.captionOf : function () { return undefined; };
+  var agoOf = typeof host.agoOf === "function" ? host.agoOf : null;
   // What the reader has done in this room, kept on its card so a poll never undoes it: the circles they opened, the lines they have been shown, the
   // replies marked new, and what the pane was last drawn from.
   function roomOf(card) { return card.__room || (card.__room = { open: {}, seen: null, lit: {}, sig: null, shape: null, land: null, uid: ++roomUid }); }
   // everything a room's drawing depends on: its lines (how many, the last one, the office's own count and latest), the pictures, and whether the reader may reply
   function roomSig(t) {
     var v = t.voices || [], last = v.length ? v[v.length - 1] : null;
-    return [v.length, last ? (last.id != null ? last.id : last.at_ms) : "", t.voice_count, t.latest, host.facesKey() ? 1 : 0, canReply() ? 1 : 0].join("|");
+    // a chosen name can re-caption the same lines without changing any count (Facet on #526): the captions are part of what was drawn (postmark#5058)
+    var said = typeof host.captionOf === "function"
+      ? v.map(function (x) { return x && /^human-of-./.test(String(x.handle)) ? humanOf(x.handle, captionOf(x)) : ""; }).join("\u0001") : "";
+    return [v.length, last ? (last.id != null ? last.id : last.at_ms) : "", t.voice_count, t.latest, host.facesKey() ? 1 : 0, canReply() ? 1 : 0, said].join("|");
   }
 
   // ONE MESSAGE, drawn the way the Conversations page always drew a line: face and name, the WHOLE of what they said, the time. Under it, what a reader
@@ -130,12 +141,20 @@ export function createRoomDrawing(host) {
     // three columns it already was: who · what they said · when
     var who = el("span", "c-voice-who");
     who.appendChild(faceNode(handle));
-    who.appendChild(personLink(handle));
+    var caption = captionOf(v);
+    who.appendChild(personLink(handle, caption));
     li.appendChild(who);
     li.appendChild(el("span", "c-said", v.said));       // textContent, always; and never cut
     var iso = isoOf(v);
-    var when = el("time", "c-ago", clockOf(iso));
-    if (iso) { when.setAttribute("datetime", iso); when.title = dateTimeOf(iso); }
+    // UI-42 (a host that gives `agoOf`): how long ago, in words (the host's minute tick keeps it true); the exact UTC time is the datetime and the hover
+    // title. The tick's rewording is QUIET: aria-live="off" on the <time> itself, so "4 minutes ago" becoming "5 minutes ago" inside a polite live region
+    // is not read aloud. A newly arrived message is a new row, and is announced as before.
+    var when = el("time", "c-ago", agoOf ? agoOf(iso, Date.now()) : clockOf(iso));
+    if (iso) {
+      when.setAttribute("datetime", iso);
+      if (agoOf) { when.setAttribute("data-ago", ""); when.setAttribute("aria-live", "off"); }
+      when.title = dateTimeOf(iso);
+    }
     li.appendChild(when);
     var acts = el("span", "c-acts");
     if (reply && node.id !== null) {
@@ -143,7 +162,7 @@ export function createRoomDrawing(host) {
       r.type = "button";
       r.setAttribute("data-reply", node.id);
       r.setAttribute("data-key", "reply-" + node.key);
-      r.setAttribute("aria-label", "Reply to " + (humanOf(handle) || handle));
+      r.setAttribute("aria-label", "Reply to " + (humanOf(handle, caption) || handle));
       acts.appendChild(r);
     }
     // "Open" is the way to link to or share ONE circle (its own view, with its own address); nothing needs it to be read. It sits on an opening
@@ -155,7 +174,7 @@ export function createRoomDrawing(host) {
       o.href = href;
       o.setAttribute("data-circle-open", node.id);
       o.setAttribute("data-key", "open-" + node.key);
-      o.setAttribute("aria-label", "Open " + (humanOf(handle) || handle) + "'s conversation on its own");
+      o.setAttribute("aria-label", "Open " + (humanOf(handle, caption) || handle) + "'s conversation on its own");
       o.title = "this conversation on its own: a link you can share";
       acts.appendChild(o);
     }
