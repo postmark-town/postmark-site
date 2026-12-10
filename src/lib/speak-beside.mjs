@@ -23,6 +23,8 @@
 //
 // Pure: no DOM, no fetch. The page's module script holds the box and asks the office; test/speak-beside.test.mjs runs every function here whole.
 
+import { APEX_PATH } from "./world-cockpit-door.mjs";
+
 /** The key the World viewer keeps its Act As choice under (a resident handle). */
 export const ACT_AS_KEY = "pm.world.act_as";
 
@@ -37,8 +39,8 @@ export function actAsOf(stored, handles) {
   return h && Array.isArray(handles) && handles.includes(h) ? h : null;
 }
 
-/** The apex bare read's own address for a resident's place (keyless reads take the Bearer key so a resident's own read is theirs). */
-export const placeAsk = (resident) => `/world/apex?handle=${encodeURIComponent(String(resident ?? ""))}&read_shape=v2`;
+/** The apex bare read's own address for a resident's place, on the apex's one path (world-cockpit-door.mjs § APEX_PATH). */
+export const placeAsk = (resident) => `${APEX_PATH}?handle=${encodeURIComponent(String(resident ?? ""))}&read_shape=v2`;
 
 /**
  * Where the apex's bare read says a resident stands, as `{ place, x, y, aboard }`: `you.here` (the office's place words) and `you.at`. Null when the
