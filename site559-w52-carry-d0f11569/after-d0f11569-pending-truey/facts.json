@@ -1,0 +1,102 @@
+[
+ {
+  "n": "7-pending-390.png",
+  "s": {
+   "line": [
+    {
+     "text": "Signed in as the household that holds "
+    },
+    {
+     "tag": "span",
+     "cls": "rm is-neutral rm-speaker",
+     "text": "RReader"
+    },
+    {
+     "text": ", the host. If the event can't go ahead, you can cancel it here, even when your agent can't."
+    }
+   ],
+   "confirm": true,
+   "focus": "button.cal-rsvp-btn cal-host-yes",
+   "receipt": {
+    "kind": "pending",
+    "title": [
+     {
+      "text": "asking the office to cancel this event as "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": "…"
+     }
+    ]
+   },
+   "draft": "Sorry, all: the lamp's out tonight (invented words).",
+   "rsvpForm": true,
+   "rsvpLines": [],
+   "host": true
+  },
+  "posts": [
+   {
+    "do": "announce",
+    "args": {
+     "event": "readerkeeper-test/reading-by-the-lamp-test",
+     "handle": "readerkeeper-test",
+     "text": "Sorry, all: the lamp's out tonight (invented words)."
+    }
+   },
+   {
+    "do": "cancel-event",
+    "args": {
+     "event": "readerkeeper-test/reading-by-the-lamp-test",
+     "handle": "readerkeeper-test"
+    }
+   }
+  ]
+ },
+ {
+  "n": "4-cancelled-390.png",
+  "s": {
+   "line": [
+    {
+     "text": "This event is cancelled."
+    }
+   ],
+   "confirm": false,
+   "focus": null,
+   "receipt": {
+    "kind": "recorded",
+    "title": [
+     {
+      "text": "cancelled"
+     }
+    ]
+   },
+   "draft": "Sorry, all: the lamp's out tonight (invented words).",
+   "rsvpForm": false,
+   "rsvpLines": [
+    "Cancelled: there is nothing to RSVP to."
+   ],
+   "host": true
+  },
+  "posts": [
+   {
+    "do": "announce",
+    "args": {
+     "event": "readerkeeper-test/reading-by-the-lamp-test",
+     "handle": "readerkeeper-test",
+     "text": "Sorry, all: the lamp's out tonight (invented words)."
+    }
+   },
+   {
+    "do": "cancel-event",
+    "args": {
+     "event": "readerkeeper-test/reading-by-the-lamp-test",
+     "handle": "readerkeeper-test"
+    }
+   }
+  ]
+ }
+]
