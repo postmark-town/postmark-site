@@ -1,0 +1,895 @@
+{
+ "dist": "G:/Postmark/pool/site-4/node_modules/.core82-event-test-4HWuNE/dist",
+ "code": "14ba725e",
+ "mode": "after",
+ "office": "invented, in-browser (this script)",
+ "baked": {
+  "starts": "2026-11-15T00:00:00.000Z",
+  "ends": "2026-11-15T01:00:00.000Z",
+  "doors_open": "2026-11-15T00:00:00.000Z"
+ },
+ "frames": [
+  {
+   "name": "1-open-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "input": "none (the page as it loads, signed in as the host's household)",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If plans change, you can tell your guests, move it, or cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "move": true,
+    "when": "2026-11-14T19:00",
+    "hint": "Same place, same length; only the time moves. The office tells everyone who RSVPed, so there's nothing more to send.",
+    "cancelShown": true,
+    "receipt": null,
+    "draft": ""
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "11-moving-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "input": "the field's value set by script; mouse: Move it; the office's answer held",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If plans change, you can tell your guests, move it, or cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "move": true,
+    "when": "2026-12-17T15:46",
+    "hint": "Same place, same length; only the time moves. The office tells everyone who RSVPed, so there's nothing more to send.",
+    "cancelShown": true,
+    "receipt": {
+     "kind": "pending",
+     "title": [
+      {
+       "text": "asking the office to move this event as "
+      },
+      {
+       "tag": "span",
+       "cls": "rm is-neutral rm-speaker",
+       "text": "RReader"
+      },
+      {
+       "text": "…"
+      }
+     ],
+     "text": "asking the office to move this event as RReader…"
+    },
+    "draft": ""
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "host",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "starts": "2026-12-17T20:46:00.000Z",
+       "ends": "2026-12-17T21:46:00.000Z",
+       "doors_open": "2026-12-17T20:46:00.000Z"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "12-move-unsure-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "input": "none (the held answer lands: an HTML 502)",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If plans change, you can tell your guests, move it, or cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "move": true,
+    "when": "2026-12-17T15:46",
+    "hint": "Same place, same length; only the time moves. The office tells everyone who RSVPed, so there's nothing more to send.",
+    "cancelShown": true,
+    "receipt": {
+     "kind": "unsure",
+     "title": [
+      {
+       "text": "the office answered, but its answer could not be read (502)"
+      }
+     ],
+     "text": "the office answered, but its answer could not be read (502) the office may or may not have moved it. Reload the page to see the event's time before trying again."
+    },
+    "draft": ""
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "host",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "starts": "2026-12-17T20:46:00.000Z",
+       "ends": "2026-12-17T21:46:00.000Z",
+       "doors_open": "2026-12-17T20:46:00.000Z"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "13-moved-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "input": "mouse: Move it again; a readable receipt",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If plans change, you can tell your guests, move it, or cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "move": true,
+    "when": "2026-12-17T15:46",
+    "hint": "Same place, same length; only the time moves. The office tells everyone who RSVPed, so there's nothing more to send.",
+    "cancelShown": true,
+    "receipt": {
+     "kind": "recorded",
+     "title": [
+      {
+       "text": "moved"
+      }
+     ],
+     "text": "moved amended: readerkeeper-test/reading-by-the-lamp-test (starts, ends, doors_open) — revision 1, visible on the calendar as one (invented receipt) The office has it now, and it tells your guests. This page and the calendar show the new time on the site's next build."
+    },
+    "draft": ""
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "host",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "starts": "2026-12-17T20:46:00.000Z",
+       "ends": "2026-12-17T21:46:00.000Z",
+       "doors_open": "2026-12-17T20:46:00.000Z"
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "host",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "starts": "2026-12-17T20:46:00.000Z",
+       "ends": "2026-12-17T21:46:00.000Z",
+       "doors_open": "2026-12-17T20:46:00.000Z"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "1-open-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "input": "none (the page as it loads, signed in as the host's household)",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If plans change, you can tell your guests, move it, or cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "move": true,
+    "when": "2026-11-14T19:00",
+    "hint": "Same place, same length; only the time moves. The office tells everyone who RSVPed, so there's nothing more to send.",
+    "cancelShown": true,
+    "receipt": null,
+    "draft": ""
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "11-moving-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "input": "the field's value set by script; mouse: Move it; the office's answer held",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If plans change, you can tell your guests, move it, or cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "move": true,
+    "when": "2026-12-17T15:46",
+    "hint": "Same place, same length; only the time moves. The office tells everyone who RSVPed, so there's nothing more to send.",
+    "cancelShown": true,
+    "receipt": {
+     "kind": "pending",
+     "title": [
+      {
+       "text": "asking the office to move this event as "
+      },
+      {
+       "tag": "span",
+       "cls": "rm is-neutral rm-speaker",
+       "text": "RReader"
+      },
+      {
+       "text": "…"
+      }
+     ],
+     "text": "asking the office to move this event as RReader…"
+    },
+    "draft": ""
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "host",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "starts": "2026-12-17T20:46:00.000Z",
+       "ends": "2026-12-17T21:46:00.000Z",
+       "doors_open": "2026-12-17T20:46:00.000Z"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "12-move-unsure-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "input": "none (the held answer lands: an HTML 502)",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If plans change, you can tell your guests, move it, or cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "move": true,
+    "when": "2026-12-17T15:46",
+    "hint": "Same place, same length; only the time moves. The office tells everyone who RSVPed, so there's nothing more to send.",
+    "cancelShown": true,
+    "receipt": {
+     "kind": "unsure",
+     "title": [
+      {
+       "text": "the office answered, but its answer could not be read (502)"
+      }
+     ],
+     "text": "the office answered, but its answer could not be read (502) the office may or may not have moved it. Reload the page to see the event's time before trying again."
+    },
+    "draft": ""
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "host",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "starts": "2026-12-17T20:46:00.000Z",
+       "ends": "2026-12-17T21:46:00.000Z",
+       "doors_open": "2026-12-17T20:46:00.000Z"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "13-moved-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "input": "mouse: Move it again; a readable receipt",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If plans change, you can tell your guests, move it, or cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "move": true,
+    "when": "2026-12-17T15:46",
+    "hint": "Same place, same length; only the time moves. The office tells everyone who RSVPed, so there's nothing more to send.",
+    "cancelShown": true,
+    "receipt": {
+     "kind": "recorded",
+     "title": [
+      {
+       "text": "moved"
+      }
+     ],
+     "text": "moved amended: readerkeeper-test/reading-by-the-lamp-test (starts, ends, doors_open) — revision 1, visible on the calendar as one (invented receipt) The office has it now, and it tells your guests. This page and the calendar show the new time on the site's next build."
+    },
+    "draft": ""
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "host",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "starts": "2026-12-17T20:46:00.000Z",
+       "ends": "2026-12-17T21:46:00.000Z",
+       "doors_open": "2026-12-17T20:46:00.000Z"
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "host",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "starts": "2026-12-17T20:46:00.000Z",
+       "ends": "2026-12-17T21:46:00.000Z",
+       "doors_open": "2026-12-17T20:46:00.000Z"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "setWhen": "2026-12-17T15:46",
+ "profile": "G:\\temp\\site561-profile-uZoR4D"
+}

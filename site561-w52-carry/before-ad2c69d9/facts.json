@@ -1,0 +1,190 @@
+{
+ "dist": "G:/Postmark/pool/site-4/node_modules/.core82-event-test-IgHatA/dist",
+ "code": "ad2c69d9",
+ "mode": "before",
+ "office": "invented, in-browser (this script)",
+ "baked": {
+  "starts": "2026-11-15T00:00:00.000Z",
+  "ends": "2026-11-15T01:00:00.000Z",
+  "doors_open": "2026-11-15T00:00:00.000Z"
+ },
+ "frames": [
+  {
+   "name": "0-open-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "input": "none (the page as it loads, signed in as the host's household)",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If the event can't go ahead, you can cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "move": false,
+    "when": null,
+    "hint": null,
+    "cancelShown": true,
+    "receipt": null,
+    "draft": ""
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "0-open-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "input": "none (the page as it loads, signed in as the host's household)",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If the event can't go ahead, you can cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "move": false,
+    "when": null,
+    "hint": null,
+    "cancelShown": true,
+    "receipt": null,
+    "draft": ""
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  }
+ ],
+ "profile": "G:\\temp\\site561-profile-1rmrlI"
+}
