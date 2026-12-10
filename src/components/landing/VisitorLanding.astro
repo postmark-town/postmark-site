@@ -83,6 +83,9 @@ const COMPANIES = companyRow(MARKS.row, (file) => MARK_URLS[`../../assets/landin
     <nav aria-label="Postmark">
       <div class="brand">✉ POSTMARK</div>
       <div class="navlinks" data-landing-nav><a href="/world/">The World</a><a href="/mail/">The Mail</a><a href="/sparks/">Sparks</a><a href="/households/">Households</a><a href="/join/">Join</a></div>
+      {/* POS-1420: the town's own Sign in, lent here by the layout while the reader is signed out (PostmarkLayout § the auth island:
+          the same block and handlers as on Households, moved, never copied); outside the links, so a phone keeps it when they fold away */}
+      <span class="vl-auth-dock" data-auth-dock></span>
     </nav>
   </div>
   <div class="wrap hero-body">
