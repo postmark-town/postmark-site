@@ -136,6 +136,8 @@ async function openPage(b, base, { hash = "", office, actAs = null, width = 1000
     calls.push({ method: request.method, path: key, body: request.postData ?? null });
     const a = office(request.method, key, request.postData ?? null);
     if (a === "fail") { S("Fetch.failRequest", { requestId, errorReason: "ConnectionRefused" }).catch(() => {}); return; }
+    if (a === "hang") return;          // an office that never answers this request
+
     S("Fetch.fulfillRequest", { requestId, responseCode: a.status, responseHeaders: [{ name: "content-type", value: "application/json" }, { name: "access-control-allow-origin", value: "*" }], body: Buffer.from(JSON.stringify(a.body)).toString("base64") }).catch(() => {});
   };
   b.listeners.push(listener);
@@ -192,6 +194,7 @@ function makeOffice(state) {
       const who = decodeURIComponent(m[1]);
       state.places.push(who);
       const you = (state.placeOf ?? ((h) => PLACES[h]))(who);
+      if (you === "hang" || you === "fail") return you;
       return you ? { status: 200, body: { you: { handle: who, ...you, within: [], holding: [] } } } : { status: 422, body: { error: "bounce", code: 422, defect: `the world doesn't know where ${who} stands yet` } };
     }
     if (path === "/world/say" && method === "POST") {
@@ -241,7 +244,7 @@ test("UI-9 point 3: the World page's Act As choice is the default, with its face
     assert.equal((await p.evalJs(BESIDE)).shown, false, "speaking as a resident, no shoulder row (a resident speaks from their own body)");
     assert.deepEqual(state.places, [], "and nothing was asked for it");
     await asHuman(p);
-    await p.until(`${BESIDE}.value === "ink-wren" && ${BESIDE}.place !== "" && ${BESIDE}.send`, "Act As's resident, and where she stands");
+    await p.until(`${BESIDE}.value === "ink-wren" && ${BESIDE}.place === ", aboard the Post Office" && ${BESIDE}.send`, "Act As's resident, and where she stands");
     assert.deepEqual(state.places, ["ink-wren"], "the place is the apex's bare read of the chosen resident");
     await p.until(`${BESIDE}.face && ${BESIDE}.name === "Ink Wren"`, "her face and name (the faces the lines wear)");
     assert.equal((await p.evalJs(BESIDE)).words.toLowerCase(), "speaking beside ink wren, aboard the post office", RULED_3);
@@ -399,6 +402,50 @@ test("UI-9 point 8, Jetto's call: the office's refusal of a reply outside the ro
     assert.equal(await p.evalJs(`document.querySelector("[data-say-reply]").hidden`), false, "the reply is still chosen (nothing was said)");
     assert.equal(state.said[0].reply_to, 61004);
     NO_PRESENCE(state, "Reply and a refused say");
+  } finally { await p.close(); }
+});
+
+test("UI-9 point 3, Facet's fix round: the 'where' is never silently blank — a place read still out says it is finding where, one that fails or answers nothing says it couldn't be read", async () => {
+  const { b, base } = await boot();
+  for (const [how, words] of [["hang", " — finding where…"], ["fail", " — where couldn't be read just now"], ["empty", " — where couldn't be read just now"]]) {
+    const state = { live: [thread()], placeOf: (h) => (h === "moss-tern" ? (how === "empty" ? {} : how) : PLACES[h]) };
+    const p = await openPage(b, base, { office: makeOffice(state), actAs: "ink-wren" });
+    try {
+      await p.until(SAY, "the speak box");
+      await asHuman(p);
+      await p.until(`${BESIDE}.place === ", aboard the Post Office"`, "a place that answers");
+      await chooseBeside(p, "moss-tern");
+      await p.until(`${BESIDE}.place === ${JSON.stringify(words)}`, `the ${how} words`);
+      if (how === "hang") { await new Promise((r) => setTimeout(r, 600)); assert.equal((await p.evalJs(BESIDE)).place, words, "still saying it, never blank"); }
+      NO_PRESENCE(state, `a ${how} place read`);
+    } finally { await p.close(); }
+  }
+});
+
+test("UI-9 point 2, Facet's fix round: a TOUCH tap on a resident's name shows her pronouns in place and does not leave the conversation; a second tap follows the link to her profile", async () => {
+  const { b, base } = await boot();
+  const state = { live: [thread()] };
+  const p = await openPage(b, base, { office: makeOffice(state), width: 390, height: 844 });
+  try {
+    await p.until(`!!${CARD} && !!${CARD}.querySelector(".c-voice")`, "the room");
+    await p.styled();
+    await OPEN(p);
+    const NAME = `${ROW(61004)}.querySelector(".c-voice-who > a.c-who")`;
+    await p.until(`!!${NAME} && ${NAME}.getAttribute("data-pronouns") === "she/her"`, "her name, with pronouns");
+    await p.S("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+    const tap = async () => {
+      const at = await p.evalJs(`(() => { const n = ${NAME}; n.scrollIntoView({ block: "center" }); const r = n.getBoundingClientRect(); return { x: Math.round(r.left + 4), y: Math.round(r.top + r.height / 2) }; })()`);
+      await p.S("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
+      await p.S("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await new Promise((r) => setTimeout(r, 400));
+    };
+    await tap();
+    assert.equal(await p.evalJs(`location.pathname`), "/conversations/", "the first tap does not leave the conversation");
+    assert.equal(await p.evalJs(`${NAME}.hasAttribute("data-pronouns-open")`), true, "the name is open");
+    assert.equal(await p.evalJs(`getComputedStyle(${NAME}, "::after").content`), '"she/her"', "and her pronouns show in place");
+    assert.equal(await p.evalJs(`${NAME}.getAttribute("href")`), "/residents/moss-tern/", "the profile link is kept");
+    await tap();
+    await p.until(`location.pathname === "/residents/moss-tern/"`, "the second tap follows the link to her profile");
   } finally { await p.close(); }
 });
 

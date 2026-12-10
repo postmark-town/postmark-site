@@ -55,6 +55,10 @@ export function placeOf(answer) {
   return { place, ...(at && typeof at.x === "number" && typeof at.y === "number" ? { x: at.x, y: at.y } : {}), ...(place && /^aboard /.test(place) ? { aboard: true } : {}) };
 }
 
+/** The row's words for the "where" while the place read is out, and when it could not be read (Facet's fix round: never silently blank). */
+export const PLACE_WAITING = "finding where…";
+export const PLACE_UNREAD = "where couldn't be read just now";
+
 /**
  * Where the office says a voice stands, as the box's words after the resident: "in the Swallets", "aboard the Post Office", "at the Origin",
  * "near the Old Well", "on open ground", or "" when the office named no place. The office's place words are the mark names it stands in

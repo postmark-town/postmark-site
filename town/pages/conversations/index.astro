@@ -1976,6 +1976,19 @@ for (const r of residentRoll as any[]) {
       document.addEventListener("pm:reply-cleared", homeSay);
       // DOCK:END
 
+      // A TAP SHOWS PRONOUNS IN PLACE (Facet's fix round on UI-9 point 2; withPronouns above): a resident's name is a link to their page, so on a
+      // touch screen a tap left the conversation before the pronouns could show. The smallest shape that keeps both: a touch tap on a name that
+      // carries pronouns first shows them where it is (the name is marked open), and a second tap on the same name follows its link to the profile.
+      // A mouse click and a key keep the link exactly as before (hover and focus show the pronouns there). One open at a time.
+      document.addEventListener("click", function (ev) {
+        var t = ev.target && ev.target.closest ? ev.target.closest(".c-who[data-pronouns]") : null;
+        if (!t || !t.closest(".convo") || !(ev.pointerType === "touch" || ev.pointerType === "pen")) return;
+        if (t.hasAttribute("data-pronouns-open")) return;            // the second tap: the link is followed
+        Array.prototype.forEach.call(document.querySelectorAll("[data-pronouns-open]"), function (n) { n.removeAttribute("data-pronouns-open"); });
+        t.setAttribute("data-pronouns-open", "");
+        if (t.tagName === "A") ev.preventDefault();
+      }, true);
+
       // UI-9: the speaking box (the module script below) names and pictures the resident a human speaks beside the way this page's lines do: the same
       // face node, and the same name (a resident's public name once the faces land, else the handle). The module cannot reach this script's state, so
       // these two are its one door to it.
@@ -2259,7 +2272,7 @@ for (const r of residentRoll as any[]) {
     };
     document.dispatchEvent(new CustomEvent("pm:circles-ready"));
     // UI-9 (CORE-122 points 3, 5, 7 and 8): whose shoulder a human speaks from, said and sent; and why a reply outside the room was refused
-    import { ACT_AS_KEY, actAsOf, besidePlace, placeAsk, placeOf, sayPayload, notInRoom, notHereWords } from "@/lib/speak-beside.mjs";
+    import { ACT_AS_KEY, actAsOf, besidePlace, placeAsk, placeOf, sayPayload, notInRoom, notHereWords, PLACE_WAITING, PLACE_UNREAD } from "@/lib/speak-beside.mjs";
     const HUMAN = "__human__";     // a select value no handle can collide with
     const MAX = 500;
 
@@ -2368,18 +2381,19 @@ for (const r of residentRoll as any[]) {
     async function refreshShoulder() {
       if (!isHuman() || !beside) { paintShoulder(""); syncSend(); return; }
       const mine = ++shoulderSeq, asked = beside;
-      paintShoulder("");
+      // Facet's fix round (UI-9): the "where" is never silently blank. While the read is out the row says so; a read that fails says that.
+      paintShoulder(" — " + PLACE_WAITING);
       const tok = getTok();
       let where = null, why = "";
       try {
         const res = await fetch(OFFICE_BASE + placeAsk(asked), { headers: { accept: "application/json", ...(tokenIsFresh(tok) ? { authorization: "Bearer " + tok.access_token } : {}) } });
         const data = await res.json().catch(() => ({}));
         where = res.ok ? placeOf(data) : null;
-        if (!res.ok) why = data?.defect || "";
+        if (!res.ok) why = typeof data?.defect === "string" ? data.defect : "";
       } catch { where = null; }
       if (mine !== shoulderSeq || asked !== beside) return;   // a newer choice asked since
-      // points 3 and 7: ", in the Swallets" / ", at the Origin"; no place said, none made up (the office's refusal in its words when it gave one)
-      paintShoulder(besidePlace(where) ? ", " + besidePlace(where) : why ? " — " + why : "");
+      // points 3 and 7: ", in the Swallets" / ", at the Origin"; else the office's refusal in its words, else plainly unread (never a made-up place)
+      paintShoulder(besidePlace(where) ? ", " + besidePlace(where) : " — " + (why || PLACE_UNREAD));
     }
     asEl?.addEventListener("change", () => { paintShoulder(); syncSend(); if (isHuman()) refreshShoulder(); });
     withEl?.addEventListener("change", () => { if (!withEl.value) return; beside = withEl.value; syncSend(); refreshShoulder(); });
@@ -2947,10 +2961,10 @@ for (const r of residentRoll as any[]) {
     .convo .c-voice-who:has(> .c-beside) { flex-wrap: wrap; }
     .convo .c-beside { display: inline-flex; align-items: center; gap: 0.3em; min-width: 0; font-size: 0.82rem; color: rgba(232, 196, 139, 0.7); }
     .convo .c-beside > .c-face { width: 18px; height: 18px; font-size: 0.58rem; box-sizing: border-box; }
-    /* point 2: pronouns on the name's hover (its title) or tap (a focused name shows them beside it), never on the line itself */
+    /* point 2: pronouns on the name's hover (its title), a key (a focused name) or a tap (the first touch tap opens the name), never on the line itself */
     .convo .c-who[data-pronouns] { position: relative; }
     .convo .c-who[data-pronouns]:focus { outline: 2px solid var(--pm-gold-bright); outline-offset: 2px; border-radius: 3px; }
-    .convo .c-who[data-pronouns]:focus::after {
+    .convo .c-who[data-pronouns]:focus::after, .convo .c-who[data-pronouns][data-pronouns-open]::after {
       content: attr(data-pronouns); position: absolute; left: 0; top: calc(100% + 0.35em); z-index: 3; white-space: nowrap;
       padding: 0.25em 0.55em; border-radius: 6px; font: 0.72rem/1.3 var(--pm-mono); font-style: normal; letter-spacing: 0.02em;
       color: #f6e6c4; background: #0d1426; border: 1px solid rgba(232, 196, 139, 0.45);
