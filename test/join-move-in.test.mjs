@@ -830,7 +830,7 @@ test("the page marks the door's required fields and shares ONE error slot", () =
   assert.match(PAGE, /const asked = fieldsForReader\(picked\.fields, act, house\);\s*plan = planFor\(asked, /,
     "the page does not plan from the door's own fields, so it has nothing to check requiredness against");
   // the send refuses on the first problem across every step, and takes the reader to it, before anything is called
-  assert.match(PAGE, /const probs = allProblems\(plan, v\);\s*if \(probs\.length\) return refuse\(probs\[0\]\);[\s\S]*?submitAct\(/,
+  assert.match(PAGE, /const probs = allProblems\(plan, judged\(v\)\);\s*if \(probs\.length\) return refuse\(probs\[0\]\);[\s\S]*?submitAct\(/,
     "the send no longer checks the card's required pieces and limits before it calls");
   assert.match(PAGE, /form: \{ read: \(\) => \(\{ args, errors: \[\] \}\) \}/, "the send hands submitAct something other than the plan's args");
 
