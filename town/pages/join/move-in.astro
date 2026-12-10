@@ -59,7 +59,17 @@ import { plateName } from "@/lib/houses.mjs";
 import residents from "@/data/postmark/residents.json";
 import householdsRead from "@/data/postmark/households-read.json";
 import { inviteRoll } from "@/lib/join-invite.mjs";
+import { inviterOptions } from "@/lib/join-inviter.mjs";
+import { publicFaces } from "@/lib/resident-mentions.mjs";
 const INVITE_ROLL = JSON.stringify([...inviteRoll({ households: registry, residents, live: householdsRead?.live === true })]);
+// WHO INVITED YOU (POS-1371): the box suggests residents as you type (a native datalist, as the mail composer's To box does), "Shown name (handle)";
+// with no live roll (a kept registry snapshot) or no residents, nothing can be checked: the box offers no suggestions, the page says so beside the
+// box and on Look it over, and only a typed text that is itself a plausible handle is sent (join-inviter.mjs). The options and their faces travel
+// only when they will be used.
+const INVITERS_ON = householdsRead?.live === true && inviterOptions(residents).length > 0;
+const INVITERS = INVITERS_ON ? inviterOptions(residents) : [];
+// the resident's public face (name, colour, picture, initial) for the live half's mention on Look it over (resident-mentions.mjs § publicFaces)
+const INVITER_FACES = publicFaces(INVITERS.map((o) => o.handle));
 import ConnectAgent from "@/components/ConnectAgent.astro";
 const houses = Object.fromEntries(Object.entries(registry.households ?? {}).map(([slug, row]: [string, any]) =>
   [slug, { name: plateName(row?.name, slug), provisional: row?.provisional === true }]));
@@ -132,7 +142,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     <!-- THE STEPS (CORE-188). Every step is here from the start and shown one at a time; the step lives in the URL hash (#step-N, #review), so the
          browser's Back walks them backwards and every answer stays in its box. Which pieces an act asks, and which it sends, is the office's card's
          (join-draft.mjs planFor); a piece the act does not take is still here, marked as kept for after joining. -->
-    <section class="act jf-act" data-gate-act data-houses={JSON.stringify(houses)} data-invite-roll={INVITE_ROLL} tabindex="-1" hidden>
+    <section class="act jf-act" data-gate-act data-houses={JSON.stringify(houses)} data-invite-roll={INVITE_ROLL} data-inviters-live={INVITERS_ON ? "1" : ""} data-inviters={JSON.stringify(INVITERS)} data-inviter-faces={JSON.stringify(INVITER_FACES)} tabindex="-1" hidden>
       <div class="jd-top">
         <button type="button" class="jf-back" data-jf-back hidden>← Back</button>
         <div class="jf-dots" data-jf-dots aria-hidden="true"></div>
@@ -245,8 +255,10 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
         <h2 class="jf-q">{stepOf("found").q}</h2>
         <div class="jd-sf" data-piece-field="invited_by">
           <label class="jd-sf-t" for="jd-invited_by">{C.invited_by.label}</label>
-          <input id="jd-invited_by" type="text" data-piece="invited_by" placeholder={C.invited_by.placeholder} autocomplete="off" aria-describedby="jd-found-public" />
+          <input id="jd-invited_by" type="text" data-piece="invited_by" list={INVITERS_ON ? "jd-inviters" : undefined} placeholder={C.invited_by.placeholder} autocomplete="off" aria-describedby="jd-found-public" />
+          {INVITERS_ON && <datalist id="jd-inviters">{INVITERS.map((o) => <option value={o.text}></option>)}</datalist>}
           <p class="jd-sf-hint" id="jd-found-public" data-hint-for="invited_by">{C.invited_by.hint}</p>
+          <p class="jd-sf-note" id="jd-inviter-note" data-inviter-note aria-live="polite"></p>
           <p class="jd-sf-count" data-count-for="invited_by" aria-live="polite"></p>
           <p class="jd-sf-problem" data-problem-for="invited_by" aria-live="polite"></p>
         </div>
@@ -390,6 +402,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
         <li data-in-letters></li>
       </ul>
       <p class="jd-in-from" data-in-from hidden>In the office's own words.</p>
+      <p class="jd-in-invite" data-in-invite role="status" hidden></p>
       <section class="jd-review-sec" data-in-after hidden>
         <h3>Saved after the office let them in</h3>
         <p class="jd-review-note">Each part was saved on its own, after the join. One that didn't save leaves the join as it is.</p>
@@ -425,12 +438,14 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       keepsHouse, fieldsForReader, houseOfMe, fieldsOfArrival,
     } from "@/lib/join-move-in.mjs";
     import { recallInvite } from "@/lib/join-invite.mjs";
+    import { resolveInviter, inviterReview, inviterSent, inviterJudged, inviterMention } from "@/lib/join-inviter.mjs";
+    import { mentionNode } from "@/lib/resident-mention.mjs";
     import {
       STEPS, planFor, countOf, countWords, hexOf, stepProblems, problemWords, argsFrom, allProblems, pieceProblem,
       stepOfHash, hashOfStep, kickerOf, dotsOf, inLines, INVITE_HEARD, admitsNow, cosignRoad,
     } from "@/lib/join-draft.mjs";
     import { afterAdmission, cropOf } from "@/lib/join-after.mjs";
-    import { boardRequest, berthOf, boardRefusal, beginBody, berthToken, cosignOf, admittedBy, residentOf, residentWords, berthSlugFor, actAnswer } from "@/lib/join-berth.mjs";
+    import { boardRequest, berthOf, boardRefusal, beginBody, berthToken, cosignOf, admittedBy, inviteLineOf, residentOf, residentWords, berthSlugFor, actAnswer } from "@/lib/join-berth.mjs";
     import { sendAct } from "@/lib/office-write.mjs";
     import { fileProblem } from "@/lib/sheet-upload.mjs";
 
@@ -623,6 +638,19 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
 
     // ── the plan, on the page ────────────────────────────────────────────────
     const control = (id) => $(`[data-piece="${id}"]`);
+    // WHO INVITED YOU (POS-1371): what the box holds is said as a name; only a resolved handle is ever sent as `invited_by` (join-inviter.mjs)
+    const inviters = (() => { try { return JSON.parse(gateAct.dataset.inviters || "[]"); } catch { return []; } })();
+    const inviterKnown = (() => { try { return new Set(JSON.parse(gateAct.dataset.inviteRoll || "[]")); } catch { return new Set(); } })();
+    const inviterOpts = () => ({ known: inviterKnown, live: gateAct.dataset.invitersLive === "1" });
+    const inviterOf = (v) => resolveInviter(v.invited_by, inviters, inviterOpts());
+    /** The draft as the office is told it: `invited_by` becomes the resolved handle, or is left out. */
+    const sendValues = (v) => (plan.pieces.invited_by ? inviterSent(v, inviters, inviterOpts()) : v);
+    /** The draft as the LIMITS judge it: `invited_by` is the handle the office will be given (64 at most), never the words in the box ("Name (handle)" can be longer). Every count, problem, Continue and Send reads this. */
+    const judged = (v) => (plan && plan.pieces.invited_by ? inviterJudged(v, inviters, inviterOpts()) : v);
+    // the resolved resident on Look it over wears the site's one mention (resident-mention.mjs § mentionNode): their public face from the build's
+    // roll, on the paper they sit on, and no link (the page must not leave the form), with the handle that is sent beside it in plain words
+    const inviterFaces = (() => { try { return JSON.parse(gateAct.dataset.inviterFaces || "{}"); } catch { return {}; } })();
+    const inviterWho = (res) => { const m = inviterMention(res, inviterFaces); return [mentionNode(document, m.model, m.opts), ` (${res.handle})`]; };
     function applyPlan() {
       for (const el of $$("[data-piece]")) {
         const id = el.dataset.piece;
@@ -728,23 +756,31 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     const stoppedFor = new Set();
     function paintPiece(id) {
       const v = values();
+      // what the limits judge: the inviter's handle, not the label in its box (POS-1371, Facet's read of #571)
+      const jv = judged(v);
       const p = plan && plan.pieces[id];
       // the live count, in the office's measure (code points)
       for (const el of $$(`[data-count-for="${id}"]`)) {
         const field = p ?? (id.startsWith("extra:") ? (() => { const x = plan.extra.find((e) => "extra:" + e.wire === id); return x ? { max: x.max } : null; })() : null);
         if (!field || (p && !p.counted)) { el.textContent = ""; continue; }
-        const c = countOf(field, v[id] ?? "");
+        const c = countOf(field, jv[id] ?? "");
         el.textContent = countWords(c);
         el.dataset.over = c.over ? "1" : "";
       }
       // THE PROBLEM BESIDE THE PIECE, AS SOON AS IT'S WRONG (Darko's lane brief, 2026-11-26: "not after Continue")
-      const problem = plan ? pieceProblem(plan, id, v, { missing: stoppedFor.has(id) }) : null;
+      const problem = plan ? pieceProblem(plan, id, jv, { missing: stoppedFor.has(id) }) : null;
       if (!problem) stoppedFor.delete(id);
       for (const el of $$(`[data-problem-for="${id}"]`)) el.textContent = problem ? problemWords(problem) : "";
       const box = boxOf(id);
       if (box) box.setAttribute("aria-invalid", problem ? "true" : "false");
       fit(box);
       const text = (v[id] ?? "").trim();
+      if (id === "invited_by") {
+        // the note is described by only while it says something, so an empty one is never read out as a second, blank description
+        const note = $("[data-inviter-note]"), words = inviterOf(v).words;
+        if (note) note.textContent = words;
+        box?.setAttribute("aria-describedby", words ? "jd-found-public jd-inviter-note" : "jd-found-public");
+      }
       if (id === "agent") show1("agent", text);
       else if (id === "household") fillHouseChip();
       else if (id === "color") {
@@ -973,7 +1009,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     function forward(skip) {
       const walked = [...plan.steps, "review"];
       if (!skip) {
-        const probs = stepProblems(plan, at, values());
+        const probs = stepProblems(plan, at, judged(values()));
         if (probs.length) return refuse(probs[0]);
       }
       go(returnTo ?? walked[walked.indexOf(at) + 1]);
@@ -995,7 +1031,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     function refuse(p) {
       if (p.step && p.step !== at) go(p.step);
       // every piece this step stops on says so beside itself, not only the first
-      for (const q of stepProblems(plan, at, values())) { stoppedFor.add(q.id); paintPiece(q.id); }
+      for (const q of stepProblems(plan, at, judged(values()))) { stoppedFor.add(q.id); paintPiece(q.id); }
       showError(problemWords(p), null);
       const box = boxOf(p.id);
       if (box && typeof box.focus === "function") { box.focus({ preventScroll: true }); clearOfBubble(box, { centre: true }); }
@@ -1018,7 +1054,10 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
         const wrap = document.createElement("div");
         const dt = document.createElement("dt"); dt.textContent = k;
         if (tag) { const t = document.createElement("span"); t.className = "jd-tag" + (tag === "public" ? " is-public" : ""); t.textContent = tag; dt.append(" ", t); }
-        const dd = document.createElement("dd"); dd.textContent = v || "left blank"; if (!v) dd.className = "jd-blank";
+        const dd = document.createElement("dd");
+        // a row's value is words, or a list of nodes and words (the resolved inviter wears the site's one mention)
+        if (Array.isArray(v)) dd.append(...v); else dd.textContent = v || "left blank";
+        if (!v) dd.className = "jd-blank";
         wrap.append(dt, dd); host.appendChild(wrap);
       }
     }
@@ -1051,12 +1090,12 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
         ...(P.household ? [["Household name", v.household]] : house ? [["Adding to", house.name]] : []),
       ]);
       rowsInto($("[data-review-found-list]"), [
-        ...(P.invited_by ? [["Who invited you?", v.invited_by, "public"]] : []),
+        ...(P.invited_by ? [["Who invited you?", (() => { const r = inviterOf(v); return r.kind === "resident" ? inviterWho(r) : inviterReview(r); })(), "public"]] : []),
         ...(P.heard ? [["Where you heard", control("heard")?.selectedOptions?.[0]?.value ? control("heard").selectedOptions[0].dataset.label ?? control("heard").selectedOptions[0].textContent : "", "private"]] : []),
         ...(P.heard_note ? [["Anything to add?", v.heard_note, "private"]] : []),
       ]);
       $("[data-review-found]").hidden = !(P.invited_by || P.heard || P.heard_note);
-      const { args, kept } = argsFrom(plan, v, media());
+      const { args, kept } = argsFrom(plan, sendValues(v), media());
       // on the co-sign road begin carries the handle too; the berth boards under the handle, or under a shorter name of its own (berthNameFor)
       const road = cosignRoad(act);
       const berthName = road ? berthNameFor(v.handle) : "";
@@ -1073,9 +1112,9 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     submitBtn.addEventListener("click", async () => {
       if (sending || !plan || !act) return;
       const v = values();
-      const probs = allProblems(plan, v);
+      const probs = allProblems(plan, judged(v));
       if (probs.length) return refuse(probs[0]);
-      const { args, kept, writes } = argsFrom(plan, v, media());
+      const { args, kept, writes } = argsFrom(plan, sendValues(v), media());
       formError.hidden = true;
       // a new house's road rides its own berth, never the reader's sign-in, so it needs none
       if (cosignRoad(act)) return sendCosign(v, args, kept, writes);
@@ -1185,7 +1224,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       put("[data-cosign-status]", "The office has your co-sign. Setting what the join didn't carry…");
       // the finishing writes, and "You're in", go to the ADMITTED resident, never the berth's temporary slug
       sentWrites = await finishAfter(cosign.resident, berthToken(berth), cosign.writes);
-      paintIn({}, { ...cosign.v, handle: cosign.resident });
+      paintIn({}, { ...cosign.v, handle: cosign.resident }, inviteLineOf(me));
       only(gateIn);
       window.scrollTo({ top: 0 });
     }
@@ -1220,7 +1259,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       only(gateReply);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    function paintIn(said, v) {
+    function paintIn(said, v, invite = "") {
       // the house is in whatever the finishing writes did; she says so, and says plainly when one of them didn't save
       const missed = (sentWrites || []).some((r) => !r.ok);
       regAt("in", missed ? "inPartly" : "in");
@@ -1232,6 +1271,9 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       if (lines.pageHref) { link.href = lines.pageHref; link.hidden = false; }
       put("[data-in-letters]", lines.letters);
       $("[data-in-from]").hidden = !lines.fromOffice;
+      // the office's own sentence on the inviter (POS-1433), plain text, only when it sent one
+      put("[data-in-invite]", invite);
+      $("[data-in-invite]").hidden = !invite;
       // what this page set after the admission, part by part, in what actually happened; then what was never sent
       const NAMES = { profile: "Profile", picture: "Picture", sheet: "Reference sheet", appearance: "Appearance", detail: "Appearance detail", after: "The rest" };
       const done = (sentWrites || []).map((r) => ({ label: NAMES[r.id] || r.id, value: r.ok ? "saved" : "not saved", where: r.words }));
@@ -1329,7 +1371,10 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     .jd-sf-count[data-over="1"], .jd-drawer :global(.profile-edit-count[data-over="1"]) { color: #f5b3a0; }
     /* a piece's problem, under it, as soon as it's wrong (the drawer's fields draw theirs through ResidentField: :global) */
     .jd-sf-problem, .jd-drawer :global(.profile-edit-problem) { margin: 0.3em 0 0; font-family: var(--pm-mono); font-size: 0.7rem; line-height: 1.45; color: #f5b3a0; }
-    .jd-sf-problem:empty, .jd-drawer :global(.profile-edit-problem:empty) { display: none; }
+    /* the plain words under the inviter box when what was typed is not a resident the town knows (POS-1371): a note, never a stopper */
+    .jd-sf-note { margin: 0.45em 0 0; font-size: 17px; line-height: 1.5; color: #f0d9a8; }
+    .jd-sf-note:empty { display: none; }
+    .jd-sf-problem:empty,.jd-drawer :global(.profile-edit-problem:empty) { display: none; }
     /* the last step in big words (UI-54): question-sized labels in the question's own face, big boxes, one short line each; this step only */
     .jd-found .jd-sf { margin-top: 1.6em; }
     .jd-found .jd-sf-t { font-family: inherit; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: normal; margin-bottom: 0.4em; }
@@ -1426,6 +1471,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     .jd-in-lines { margin: 0.6em 0 0; padding-left: 1.1em; display: grid; gap: 0.6em; }
     .jd-in-lines li { color: var(--pm-ink); line-height: 1.55; }
     .jd-in-from { font-size: 0.82rem; color: var(--pm-ink-soft) !important; }
+    .jd-in-invite { margin: 0.8em 0 0; color: var(--pm-ink); line-height: 1.55; }
     .jd-in .jd-review-sec { margin-top: 1.4em; }
 
     /* the one error slot, in her bubble, on her paper: the paper's own inks */

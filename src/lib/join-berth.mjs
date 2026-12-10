@@ -165,3 +165,13 @@ export function cosignOf(answer, slug, origins) {
 export function admittedBy(me, resident) {
   return Boolean(me && Array.isArray(me.handles) && me.handles.includes(resident));
 }
+
+/**
+ * The office's own one-sentence inviter outcome (POS-1433: the berth key's /me returns `invite`), for the "You're in" page. It is the office's words,
+ * never rewritten or re-judged here: a non-empty string is said as it came, and anything else (null for no inviter or an older row, an absent key
+ * from an office that has not shipped POS-1433, a non-string) says nothing, so the page is exactly what it was.
+ */
+export function inviteLineOf(me) {
+  const v = me && typeof me === "object" ? me.invite : null;
+  return typeof v === "string" && v.trim() !== "" ? v.trim() : "";
+}
