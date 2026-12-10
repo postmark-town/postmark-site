@@ -854,31 +854,37 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
     // profile information, field labels and explanatory text when scrolling … A collapsible or repositionable speech bubble … would improve the
     // experience without losing Regina's presence"). Once the page has scrolled her up to the top and the READER scrolls on (a wheel, a touch, a
     // scrolling key; never the page's own scroll to a box), her words fold away and only her picture and the step's button stay over the page.
-    // She unfolds the moment she speaks again (a piece's help, her step line, a step), when a refusal lands in her error slot, and back at her own
-    // place at the top. The fold keeps her box's height (a min-height), so nothing under her moves, and the empty part of it lets the pointer
-    // through to the page; her words are hidden from view, not from the page (display:none, re-shown, never rewritten).
+    // She unfolds the moment she speaks again (a piece's help, her step line, a step; a refusal focuses its piece, and she speaks its help), and
+    // back at her own place at the top. The fold keeps her box's height (a min-height), so nothing under her moves, and the empty part of it lets
+    // the pointer through to the page; her words are hidden from view, not from the page (display:none, re-shown, never rewritten).
+    // The reader's gesture is remembered until she next speaks, and the fold is decided as the page scrolls: a wheel turned at the top folds her
+    // once its own scroll carries her up over the page, not only on a later turn.
     const regHome = $(".jd-top", gateAct);
     const regStuck = () => Boolean(regHome) && regHome.getBoundingClientRect().bottom < 0;
+    let readerScrolls = false;
     function foldReg() {
-      if (!actBubble || actBubble.classList.contains("is-folded") || !formError.hidden || !regStuck()) return;
+      if (!readerScrolls || !actBubble || actBubble.classList.contains("is-folded") || !formError.hidden || !regStuck()) return;
       // her exact height, fraction and all: a rounded one moved the page under her by a pixel
       actBubble.style.minHeight = actBubble.getBoundingClientRect().height + "px";
       actBubble.classList.add("is-folded");
     }
-    function unfoldReg() {
+    // `spoke`: she has something to say, so the reader's last gesture is spent; back at her place she unfolds without forgetting it
+    function unfoldReg({ spoke = true } = {}) {
+      if (spoke) readerScrolls = false;
       const reg = document.querySelector('[data-reg-at="act"]');
       if (!reg || !reg.classList.contains("is-folded")) return;
       reg.classList.remove("is-folded");
       reg.style.minHeight = "";
     }
-    window.addEventListener("wheel", foldReg, { passive: true });
-    window.addEventListener("touchmove", foldReg, { passive: true });
+    const readerScrolled = () => { readerScrolls = true; foldReg(); };
+    window.addEventListener("wheel", readerScrolled, { passive: true });
+    window.addEventListener("touchmove", readerScrolled, { passive: true });
     const SCROLL_KEYS = new Set(["PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End", " "]);
     window.addEventListener("keydown", (e) => {
       const t = e.target;
-      if (SCROLL_KEYS.has(e.key) && !(t instanceof HTMLElement && t.closest("input, textarea, select, button, a, [contenteditable]"))) foldReg();
+      if (SCROLL_KEYS.has(e.key) && !(t instanceof HTMLElement && t.closest("input, textarea, select, button, a, [contenteditable]"))) readerScrolled();
     });
-    window.addEventListener("scroll", () => { if (!regStuck()) unfoldReg(); }, { passive: true });
+    window.addEventListener("scroll", () => { if (!regStuck()) unfoldReg({ spoke: false }); else foldReg(); }, { passive: true });
     actBubble?.addEventListener("pointerdown", () => { holdWords = true; });
     window.addEventListener("pointerup", () => { if (!holdWords) return; setTimeout(() => { holdWords = false; }, 0); });
 
@@ -1079,8 +1085,6 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       if (hint) { const s = document.createElement("span"); s.textContent = " — " + hint; formError.appendChild(s); }
       // no scroll here: the slot is in her bubble, which stays on screen (sticky); refuse() brings the refused piece clear of her
       formError.hidden = false;
-      // a refusal is never said into a folded bubble (POS-1375 item 4)
-      unfoldReg();
     }
     function setStatus(msg) { status.hidden = !msg; status.textContent = msg; }
 

@@ -254,6 +254,11 @@ const LEFT = "new Promise((r) => setTimeout(() => r(true), 0))";
 // where the page stands, for a fold that didn't happen: the scroll, how far it can go, her place's bottom on screen, her error slot, the focus
 const WHERE = `JSON.stringify({ y: Math.round(scrollY), max: document.documentElement.scrollHeight - innerHeight, home: Math.round(document.querySelector(".jd-top").getBoundingClientRect().bottom),
   error: !document.querySelector("[data-form-error]").hidden, focus: document.activeElement?.id || document.activeElement?.tagName })`;
+// her fold, waited on as the page's own event (a wheel's scroll can still be gliding when the wheel returns), with where the page stood if it never came
+async function foldedSoon(p, what) {
+  try { await p.until(`${REG}.classList.contains("is-folded")`, what, 5000); }
+  catch { assert.fail(`the Maddox House: "the floating speech bubble repeatedly covers profile information, field labels and explanatory text when scrolling": no fold after ${what}: ${await p.js(WHERE)}`); }
+}
 // the box's top in the document (scroll included): what a reflow under her would move
 const DOC_TOP = (sel) => `Math.round(document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect().top + scrollY)`;
 
@@ -280,6 +285,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
       // THE READER SCROLLS: a real wheel, down past her place; she is stuck over the page
       const before = await p.js(DOC_TOP("[data-blank-page] .profile-bio"));
       await p.wheel(120, 5);
+      await foldedSoon(p, "the reader's scroll");
       assert.ok(await p.js(`document.querySelector(".jd-top").getBoundingClientRect().bottom < 0`), "the wheel didn't scroll her past her place, so this proves nothing");
       const folded = await p.js(REG_STATE);
       assert.equal(folded.folded, true, `the Maddox House: "the floating speech bubble repeatedly covers profile information, field labels and explanatory text when scrolling"`);
@@ -303,7 +309,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
       await p.js(`document.activeElement.blur(), true`);
       await p.js(LEFT);
       await p.wheel(120, 3);
-      assert.equal((await p.js(REG_STATE)).folded, true, `she didn't fold again on the reader's scroll: ${await p.js(WHERE)}`);
+      await foldedSoon(p, "the reader's scroll, again");
       await p.click("[data-jf-next]");
       await p.until(`!document.querySelector("[data-form-error]").hidden`, "the refusal");
       const refused = await p.js(REG_STATE);
@@ -324,7 +330,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
       await p.js(`document.activeElement.blur(), true`);
       await p.js(LEFT);
       await p.wheel(120, 3);
-      assert.equal((await p.js(REG_STATE)).folded, true, `she didn't fold again: ${await p.js(WHERE)}`);
+      await foldedSoon(p, "the reader's scroll, once more");
       await p.js(`window.scrollTo(0, 0), true`);
       await p.until(`!${REG}.classList.contains("is-folded")`, "her unfold at her own place at the top");
       assert.deepEqual(p.faults, [], "the page threw");
