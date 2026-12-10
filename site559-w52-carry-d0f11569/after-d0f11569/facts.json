@@ -1,0 +1,1016 @@
+{
+ "dist": "/home/seat/trees-interfaces/pool/site-3/node_modules/.core82-event-test-Ov314J/dist",
+ "code": "d0f11569",
+ "mode": "after",
+ "office": "invented, in-browser (this script)",
+ "frames": [
+  {
+   "name": "1-open-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "input": "none (the page as it loads, signed in as the host's household)",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If the event can't go ahead, you can cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "confirm": false,
+    "cancelShown": true,
+    "receipt": null,
+    "draft": "",
+    "focus": null,
+    "rsvpForm": true,
+    "rsvpLines": []
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "2-confirm-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "input": "mouse: Cancel this event",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If the event can't go ahead, you can cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "confirm": true,
+    "cancelShown": false,
+    "receipt": null,
+    "draft": "",
+    "focus": "Keep it",
+    "rsvpForm": true,
+    "rsvpLines": []
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "3-kept-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "input": "keyboard: Enter on the focused Keep it",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If the event can't go ahead, you can cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "confirm": false,
+    "cancelShown": true,
+    "receipt": null,
+    "draft": "",
+    "focus": "Cancel this event",
+    "rsvpForm": true,
+    "rsvpLines": []
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "5-sending-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "input": "keyboard text (Input.insertText) into the textarea; mouse: Send to the guests; the office's answer held",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If the event can't go ahead, you can cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "confirm": false,
+    "cancelShown": true,
+    "receipt": {
+     "kind": "pending",
+     "title": [
+      {
+       "text": "asking the office to announce this as "
+      },
+      {
+       "tag": "span",
+       "cls": "rm is-neutral rm-speaker",
+       "text": "RReader"
+      },
+      {
+       "text": "…"
+      }
+     ],
+     "text": "asking the office to announce this as RReader…"
+    },
+    "draft": "Sorry, all: the lamp's out tonight (invented words).",
+    "focus": "button.cal-rsvp-btn",
+    "rsvpForm": true,
+    "rsvpLines": []
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "announce",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "text": "Sorry, all: the lamp's out tonight (invented words)."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "6-unsure-kept-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "input": "the held answer released: a 200 whose body is not JSON",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If the event can't go ahead, you can cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "confirm": false,
+    "cancelShown": true,
+    "receipt": {
+     "kind": "unsure",
+     "title": [
+      {
+       "text": "the office answered, but its answer could not be read"
+      }
+     ],
+     "text": "the office answered, but its answer could not be read your words may or may not have reached the guests. Reload the page and look under From the host before sending them again; they're kept here."
+    },
+    "draft": "Sorry, all: the lamp's out tonight (invented words).",
+    "focus": "button.cal-rsvp-btn",
+    "rsvpForm": true,
+    "rsvpLines": []
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "announce",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "text": "Sorry, all: the lamp's out tonight (invented words)."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "4-cancelled-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "input": "mouse: Cancel this event, then Yes, cancel it",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "This event is cancelled."
+     }
+    ],
+    "open": false,
+    "confirm": false,
+    "cancelShown": false,
+    "receipt": {
+     "kind": "recorded",
+     "title": [
+      {
+       "text": "cancelled"
+      }
+     ],
+     "text": "cancelled cancelled: readerkeeper-test/reading-by-the-lamp-test is marked cancelled; its guests see that (invented receipt). The office has it now. This page and the calendar show the event as cancelled on the site's next build."
+    },
+    "draft": "Sorry, all: the lamp's out tonight (invented words).",
+    "focus": null,
+    "rsvpForm": false,
+    "rsvpLines": [
+     "Cancelled: there is nothing to RSVP to."
+    ]
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "announce",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "text": "Sorry, all: the lamp's out tonight (invented words)."
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "cancel-event",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "1-open-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "input": "none (the page as it loads, signed in as the host's household)",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If the event can't go ahead, you can cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "confirm": false,
+    "cancelShown": true,
+    "receipt": null,
+    "draft": "",
+    "focus": null,
+    "rsvpForm": true,
+    "rsvpLines": []
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "2-confirm-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "input": "mouse: Cancel this event",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If the event can't go ahead, you can cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "confirm": true,
+    "cancelShown": false,
+    "receipt": null,
+    "draft": "",
+    "focus": "Keep it",
+    "rsvpForm": true,
+    "rsvpLines": []
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "6-unsure-kept-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "input": "the held answer released: a 200 whose body is not JSON",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "Signed in as the household that holds "
+     },
+     {
+      "tag": "span",
+      "cls": "rm is-neutral rm-speaker",
+      "text": "RReader"
+     },
+     {
+      "text": ", the host. If the event can't go ahead, you can cancel it here, even when your agent can't."
+     }
+    ],
+    "open": true,
+    "confirm": false,
+    "cancelShown": true,
+    "receipt": {
+     "kind": "unsure",
+     "title": [
+      {
+       "text": "the office answered, but its answer could not be read"
+      }
+     ],
+     "text": "the office answered, but its answer could not be read your words may or may not have reached the guests. Reload the page and look under From the host before sending them again; they're kept here."
+    },
+    "draft": "Sorry, all: the lamp's out tonight (invented words).",
+    "focus": "button.cal-rsvp-btn",
+    "rsvpForm": true,
+    "rsvpLines": []
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "announce",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "text": "Sorry, all: the lamp's out tonight (invented words)."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "4-cancelled-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "input": "mouse: Cancel this event, then Yes, cancel it",
+   "state": {
+    "hostSection": true,
+    "heading": "You're hosting this",
+    "line": [
+     {
+      "text": "This event is cancelled."
+     }
+    ],
+    "open": false,
+    "confirm": false,
+    "cancelShown": false,
+    "receipt": {
+     "kind": "recorded",
+     "title": [
+      {
+       "text": "cancelled"
+      }
+     ],
+     "text": "cancelled cancelled: readerkeeper-test/reading-by-the-lamp-test is marked cancelled; its guests see that (invented receipt). The office has it now. This page and the calendar show the event as cancelled on the site's next build."
+    },
+    "draft": "Sorry, all: the lamp's out tonight (invented words).",
+    "focus": null,
+    "rsvpForm": false,
+    "rsvpLines": [
+     "Cancelled: there is nothing to RSVP to."
+    ]
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "announce",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test",
+       "text": "Sorry, all: the lamp's out tonight (invented words)."
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/household",
+     "body": {
+      "do": "cancel-event",
+      "args": {
+       "event": "readerkeeper-test/reading-by-the-lamp-test",
+       "handle": "readerkeeper-test"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

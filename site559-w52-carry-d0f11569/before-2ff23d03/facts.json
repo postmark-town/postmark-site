@@ -1,0 +1,130 @@
+{
+ "dist": "/home/seat/trees-interfaces/pool/site-3/node_modules/.core82-event-test-qM8yXW/dist",
+ "code": "2ff23d03",
+ "mode": "before",
+ "office": "invented, in-browser (this script)",
+ "frames": [
+  {
+   "name": "0-signed-in-host-1440.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 1440,
+   "input": "none (the page as it loads, signed in as the host's household)",
+   "state": {
+    "hostSection": false,
+    "heading": null,
+    "line": null,
+    "open": false,
+    "confirm": false,
+    "cancelShown": false,
+    "receipt": null,
+    "draft": null,
+    "focus": null,
+    "rsvpForm": true,
+    "rsvpLines": []
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  },
+  {
+   "name": "0-signed-in-host-390.png",
+   "page": "/events/readerkeeper-test/reading-by-the-lamp-test/",
+   "width": 390,
+   "input": "none (the page as it loads, signed in as the host's household)",
+   "state": {
+    "hostSection": false,
+    "heading": null,
+    "line": null,
+    "open": false,
+    "confirm": false,
+    "cancelShown": false,
+    "receipt": null,
+    "draft": null,
+    "focus": null,
+    "rsvpForm": true,
+    "rsvpLines": []
+   },
+   "asked": [
+    {
+     "method": "GET",
+     "path": "/api/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    },
+    {
+     "method": "GET",
+     "path": "/api/me"
+    },
+    {
+     "method": "GET",
+     "path": "/api/calendar/readerkeeper-test/reading-by-the-lamp-test"
+    }
+   ]
+  }
+ ]
+}
