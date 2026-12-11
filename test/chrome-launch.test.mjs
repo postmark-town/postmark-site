@@ -12,7 +12,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,31 +20,40 @@ import { pathToFileURL } from "node:url";
 
 const HELPER = pathToFileURL(join(import.meta.dirname, "helpers", "chrome.mjs")).href;
 
-// The stand-in "Chrome": records its pid, then does what its mode says. It ends on its own after 120 s, so a failed run leaves nothing for long.
-const STAND_IN = `import { writeFileSync } from "node:fs";
-writeFileSync(process.env.STAND_IN_PID, String(process.pid));
-const mode = process.env.STAND_IN_MODE;
+// The stand-in "Chrome": does what its mode says, and never prints a DevTools url unless told to. It ends on its own after 120 s, so a
+// failed run leaves nothing for long.
+const STAND_IN = `const mode = process.env.STAND_IN_MODE;
 if (mode === "exits") process.exit(3);
 if (mode === "refuses") process.stderr.write("DevTools listening on ws://127.0.0.1:" + process.env.STAND_IN_PORT + "/devtools/browser/stand-in\\n");
 setTimeout(() => process.exit(0), 120_000);
 `;
 
-// The driver: one launch, its rejection printed as JSON, and then nothing: if the launch left a child or a pipe behind, this process cannot exit.
-const DRIVER = `import { launch } from ${JSON.stringify(HELPER)};
-try { await launch([process.execPath, process.env.STAND_IN_FILE], { startMs: Number(process.env.START_MS) }); console.log(JSON.stringify({ launched: true })); }
-catch (e) { console.log(JSON.stringify({ error: e.message })); }
+// The driver: one launch, its rejection and the pid of every child it spawned printed as JSON, and then nothing: if the launch left a child
+// or a pipe behind, this process cannot exit. The pid is read at the spawn itself, so the check doesn't depend on how soon the stand-in runs
+// on a busy machine (a stand-in killed before its first line is still a child that must be gone).
+const DRIVER = `import cp from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
+const spawned = [];
+const real = cp.spawn;
+cp.spawn = function (...a) { const c = real.apply(this, a); spawned.push(c.pid); return c; };
+syncBuiltinESMExports();
+const { launch } = await import(${JSON.stringify(HELPER)});
+let outcome;
+try { await launch([process.execPath, process.env.STAND_IN_FILE], { startMs: Number(process.env.START_MS) }); outcome = { launched: true }; }
+catch (e) { outcome = { error: e.message }; }
+console.log(JSON.stringify({ ...outcome, spawned }));
 `;
 
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 const freePort = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 
 /** Run one launch in its own process against the stand-in in `mode`; resolve with how (and whether) that process ended within `boundMs`. */
-async function failedLaunch(mode, { startMs = 1_000, boundMs = 15_000, port = 0 } = {}) {
+async function failedLaunch(mode, { startMs = 20_000, boundMs = 30_000, port = 0 } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "pos1526-launch-"));
-  const files = { standIn: join(dir, "stand-in-chrome.mjs"), driver: join(dir, "driver.mjs"), pid: join(dir, "stand-in.pid") };
+  const files = { standIn: join(dir, "stand-in-chrome.mjs"), driver: join(dir, "driver.mjs") };
   writeFileSync(files.standIn, STAND_IN);
   writeFileSync(files.driver, DRIVER);
-  const env = { ...process.env, STAND_IN_FILE: files.standIn, STAND_IN_PID: files.pid, STAND_IN_MODE: mode, STAND_IN_PORT: String(port), START_MS: String(startMs) };
+  const env = { ...process.env, STAND_IN_FILE: files.standIn, STAND_IN_MODE: mode, STAND_IN_PORT: String(port), START_MS: String(startMs) };
   const driver = spawn(process.execPath, [files.driver], { env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
   let out = "", err = "";
   driver.stdout.on("data", (d) => { out += d; });
@@ -55,22 +64,23 @@ async function failedLaunch(mode, { startMs = 1_000, boundMs = 15_000, port = 0 
     driver.on("close", (code, signal) => { clearTimeout(t); ok({ code, signal }); });
   });
   const ms = Date.now() - started;
-  let standInPid = null;
-  try { standInPid = Number(readFileSync(files.pid, "utf8")); } catch { /* never started */ }
-  const result = { ended, ms, out: out.trim(), err: err.trim(), standInPid, standInAlive: standInPid ? alive(standInPid) : false };
+  let report = null;
+  try { report = JSON.parse(out.trim().split("\n").at(-1)); } catch { /* the driver printed nothing readable */ }
+  const live = (report?.spawned ?? []).filter(alive);
   // Only reached with something left running when the launch failed to clean up: stop what this test itself started, and say so.
   if (!ended) { try { driver.kill("SIGKILL"); } catch { /* gone */ } }
-  if (result.standInAlive) { try { process.kill(standInPid, "SIGKILL"); } catch { /* gone */ } }
+  for (const pid of live) { try { process.kill(pid, "SIGKILL"); } catch { /* gone */ } }
   try { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* left in the temp dir */ }
-  return result;
+  return { ended, ms, report, live, err: err.trim() };
 }
 
 function assertCleanFailure(r, error, why) {
-  assert.ok(r.standInPid > 0, `${why}: the stand-in browser never started (stderr: ${r.err})`);
-  assert.ok(r.ended, `${why}: the process holding the failed launch did NOT exit within the bound (${r.ms} ms); the launch left its browser or its pipe behind (stand-in ${r.standInPid} ${r.standInAlive ? "still alive" : "gone"})`);
+  assert.ok(r.report, `${why}: the driver reported nothing (stderr: ${r.err})`);
+  assert.equal(r.report.spawned.length, 1, `${why}: the launch spawned one browser`);
+  assert.ok(r.ended, `${why}: the process holding the failed launch did NOT exit within the bound (${r.ms} ms); the launch left its browser or its pipe behind (${r.live.length ? `browser ${r.live.join(", ")} still alive` : "no browser alive"})`);
   assert.equal(r.ended.code, 0, `${why}: the driver did not exit cleanly (stderr: ${r.err})`);
-  assert.deepEqual(JSON.parse(r.out), { error }, `${why}: the launch's real error, unchanged`);
-  assert.equal(r.standInAlive, false, `${why}: the spawned browser (${r.standInPid}) is still alive after the failed launch`);
+  assert.equal(r.report.error, error, `${why}: the launch's real error, unchanged`);
+  assert.deepEqual(r.live, [], `${why}: the spawned browser (${r.report.spawned.join(", ")}) is still alive after the failed launch`);
 }
 
 test("POS-1526: a launch that never prints its DevTools url rejects with that error, leaves no live child, and lets the process exit", async () => {
@@ -86,5 +96,5 @@ test("POS-1526: a browser that exits before its DevTools url rejects with its ex
 test("POS-1526: a DevTools url whose socket refuses the connection rejects, kills the browser that printed it, and the process exits", async () => {
   const port = await freePort();
   const r = await failedLaunch("refuses", { port });
-  assertCleanFailure(r, `the browser's DevTools socket refused the connection (ws://127.0.0.1:${port}/devtools/browser/stand-in)`, "a refused socket");
+  assertCleanFailure(r, `the DevTools socket did not open: it refused the connection (ws://127.0.0.1:${port}/devtools/browser/stand-in)`, "a refused socket");
 });

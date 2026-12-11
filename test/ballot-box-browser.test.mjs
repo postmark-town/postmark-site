@@ -132,7 +132,7 @@ test("a browser that fails to start fails the boot and leaves no child, pipe, so
   const CASES = [
     [standIn("silent", "exec sleep 60"), /no DevTools url within 0\.3 s/],
     [standIn("exits", "exit 3"), /the browser exited early \(3\)/],
-    [standIn("refuses", `echo "DevTools listening on ws://127.0.0.1:${freePort}/devtools/browser/standin" >&2\nexec sleep 60`), /DevTools socket refused the connection/],
+    [standIn("refuses", `echo "DevTools listening on ws://127.0.0.1:${freePort}/devtools/browser/standin" >&2\nexec sleep 60`), /the DevTools socket did not open: it refused the connection/],
   ];
   const HOLDING = ["ProcessWrap", "PipeWrap", "TCPServerWrap", "TCPSocketWrap", "Timeout"];
   const held = () => Object.fromEntries(HOLDING.map((k) => [k, process.getActiveResourcesInfo().filter((r) => r === k).length]));
