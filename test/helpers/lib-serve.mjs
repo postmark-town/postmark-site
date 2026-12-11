@@ -6,9 +6,11 @@
 // week 50 took main's POS-1437) answered 404, the page's module never ran, and every reader test timed out. The built site bundles these
 // imports, so the page was right and the harness was wrong.
 //
-// The rule: any /src/lib/**/<name>.mjs whose every segment is a plain name (letters, digits, `.`, `_`, `-`; never `.` or `..`) and which
-// resolves to a file inside src/lib. Nothing outside src/lib is ever served.
-import { existsSync, readFileSync, statSync } from "node:fs";
+// The rule: any /src/lib/**/<name>.mjs whose every segment is a plain name (letters, digits, `.`, `_`, `-`; never `.` or `..`), which resolves
+// to a file inside src/lib, and whose REAL path (links followed) is inside src/lib's real path. Nothing outside src/lib is ever served, through a
+// `..` or through a junction or symlink that points out.
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { posix, resolve, sep } from "node:path";
 
 const PREFIX = "/src/lib/";
@@ -22,13 +24,30 @@ export function libFile(root, urlPath) {
   const lib = resolve(root, "src", "lib");
   const file = resolve(lib, ...segs);
   if (!file.startsWith(lib + sep)) return null;
-  return existsSync(file) && statSync(file).isFile() ? file : null;
+  if (!existsSync(file) || !statSync(file).isFile()) return null;
+  // a link inside src/lib that points out: its target is judged, not its name
+  return realpathSync(file).startsWith(realpathSync(lib) + sep) ? file : null;
 }
 
-// static imports and re-exports (`import … from "x"`, `export … from "x"`), bare `import "x"`, and literal dynamic `import("x")`
-const IMPORT = /(?:^|[\n;])[ \t]*(?:import|export)\s[^;]*?\bfrom\s*["']([^"']+)["']|(?:^|[\n;])[ \t]*import\s*["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/g;
-// comments are stripped before the scan, so an import quoted in prose is not followed
-const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
+// THE SCAN is es-module-lexer's, the parser Vite and Astro themselves use to find a module's imports: it tracks strings, template literals,
+// regular expressions and both kinds of comment in one pass, so an import is never hidden by a comment or a string and never invented from one.
+// It is ASTRO'S dependency, not this repo's (astro's own package.json lists "es-module-lexer" under "dependencies"; this repo's package.json and
+// lockfile do not name it). So it is resolved FROM ASTRO'S FOLDER, as astro itself resolves it: wherever npm installs it for astro (hoisted or
+// nested under astro), this finds the same copy, and a re-install cannot make it a hoisting accident. If astro ever stops depending on it, the
+// require below throws by name and every test that walks the graph fails loudly; nothing skips.
+const fromHere = createRequire(import.meta.url);
+const fromAstro = createRequire(fromHere.resolve("astro/package.json"));
+const lexer = fromAstro("es-module-lexer");
+await lexer.init;
+
+/**
+ * The module specifiers a browser would load from this source: static imports, re-exports (`export … from`), bare `import "x"`, and dynamic
+ * `import("x")` with a literal. A dynamic import of a computed value and `import.meta` carry no specifier and are left out.
+ */
+export function importSpecifiers(source) {
+  const [imports] = lexer.parse(source);
+  return imports.filter((i) => i.d !== -2 && typeof i.n === "string").map((i) => i.n);
+}
 
 /**
  * Walk the modules a browser loads from `entries` (URL paths under /src/lib/), resolving each import as the browser does against the
@@ -45,8 +64,7 @@ export function moduleGraph(root, entries) {
     const file = libFile(root, url);
     seen.set(url, file);
     if (!file) continue;
-    for (const m of stripComments(readFileSync(file, "utf8")).matchAll(IMPORT)) {
-      const spec = m[1] ?? m[2] ?? m[3];
+    for (const spec of importSpecifiers(readFileSync(file, "utf8"))) {
       if (spec.startsWith("./") || spec.startsWith("../")) queue.push(posix.normalize(posix.join(posix.dirname(url), spec)));
       else if (spec.startsWith("/")) queue.push(spec);
       else unresolved.push(`${url} imports ${spec}`);
