@@ -449,16 +449,21 @@ test("UI-9 point 3, Facet's fix round: the 'where' is never silently blank — a
 test("UI-9 point 2, Facet's fix round: a TOUCH tap on a resident's name shows her pronouns in place and does not leave the conversation; a second tap follows the link to her profile", async () => {
   const { b, base } = await boot();
   const state = { live: [thread()] };
-  const p = await openPage(b, base, { office: makeOffice(state), width: 390, height: 844 });
+  // a phone's width, and a window tall enough that every line is on screen without scrolling: a touch is only ever aimed at a point in the viewport
+  // (this harness's page did not scroll the window to the name, and a touch at a point below the viewport landed on whatever was there after a redraw)
+  const p = await openPage(b, base, { office: makeOffice(state), width: 390, height: 2400 });
   try {
     await p.until(`!!${CARD} && !!${CARD}.querySelector(".c-voice")`, "the room");
     await p.styled();
     await OPEN(p);
     const NAME = `${ROW(61004)}.querySelector(".c-voice-who > a.c-who")`;
     await p.until(`!!${NAME} && ${NAME}.getAttribute("data-pronouns") === "she/her"`, "her name, with pronouns");
+    await p.until(`${NAME}.getBoundingClientRect().bottom < innerHeight`, "her name inside the viewport");
     await p.S("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
     const tap = async () => {
-      const at = await p.evalJs(`(() => { const n = ${NAME}; n.scrollIntoView({ block: "center" }); const r = n.getBoundingClientRect(); return { x: Math.round(r.left + 4), y: Math.round(r.top + r.height / 2) }; })()`);
+      // an INSTANT scroll (a smooth one is still moving when the point is measured, and the touch lands on another name)
+      const at = await p.evalJs(`(() => { const n = ${NAME}; n.scrollIntoView({ block: "center", behavior: "instant" }); const r = n.getBoundingClientRect(); return { x: Math.round(r.left + 4), y: Math.round(r.top + r.height / 2) }; })()`);
+      assert.equal(await p.evalJs(`(() => { const e = document.elementFromPoint(${at.x}, ${at.y}); return !!e && e.closest(".c-who") === ${NAME}; })()`), true, "control: the point is on her name");
       await p.S("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
       await p.S("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       await new Promise((r) => setTimeout(r, 400));
@@ -477,15 +482,29 @@ test("UI-9 point 2, Facet's fix round: a TOUCH tap on a resident's name shows he
     await tap();
     assert.equal(await p.evalJs(`location.pathname`), "/conversations/", "so the next tap on the name shows the pronouns again, and does not leave");
     assert.equal(await p.evalJs(`${NAME}.hasAttribute("data-pronouns-open")`), true);
-    state.live = [thread([...LINES(), line(61007, "pica", "A redraw comes.", 7, { reply_to: 61001 })])];
-    await p.poll();
-    await p.until(`!!${ROW(61007)}`, "the redraw");
-    assert.equal(await p.evalJs(`document.querySelectorAll("[data-pronouns-open]").length`), 0, "a redraw closes it");
-    await tap();
-    assert.equal(await p.evalJs(`location.pathname`), "/conversations/", "after a redraw the first tap shows again");
     await tap();
     await p.until(`location.pathname === "/residents/moss-tern/"`, "the second tap follows the link to her profile");
   } finally { await p.close(); }
+  // and a redraw closes an open name (its names are drawn afresh). No tap is aimed after the redraw: on this harness a touch measured on a just-redrawn
+  // pane landed on the line below (a click record showed it on pica's name), so the close is read from the page itself.
+  const q = await openPage(b, base, { office: makeOffice(state), width: 390, height: 2400 });
+  try {
+    await q.until(`!!${CARD} && !!${CARD}.querySelector(".c-voice")`, "the room");
+    await q.styled();
+    await OPEN(q);
+    const NAME = `${ROW(61004)}.querySelector(".c-voice-who > a.c-who")`;
+    await q.until(`!!${NAME} && ${NAME}.getAttribute("data-pronouns") === "she/her" && ${NAME}.getBoundingClientRect().bottom < innerHeight`, "her name, in view");
+    await q.S("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+    const at = await q.evalJs(`(() => { const r = ${NAME}.getBoundingClientRect(); return { x: Math.round(r.left + 4), y: Math.round(r.top + r.height / 2) }; })()`);
+    await q.S("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
+    await q.S("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await q.until(`${NAME}.hasAttribute("data-pronouns-open")`, "open");
+    state.live = [thread([...LINES(), line(61007, "pica", "A redraw comes.", 7, { reply_to: 61001 })])];
+    await q.poll();
+    await q.until(`!!${ROW(61007)}`, "the redraw");
+    assert.equal(await q.evalJs(`document.querySelectorAll("[data-pronouns-open]").length`), 0, "a redraw closes it");
+    assert.equal(await q.evalJs(`location.pathname`), "/conversations/");
+  } finally { await q.close(); }
 });
 
 test("UI-9 point 2, the review's note: a MOUSE click on a resident's name follows her link at once, as before (only a touch tap opens the pronouns first)", async () => {
