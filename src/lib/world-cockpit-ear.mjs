@@ -20,8 +20,9 @@
 // after each of them would be work for nothing. The office ends a stream when its reader changes rooms, so the next connection starts afresh.
 //
 // WHAT THE STREAM DOES NOT COVER KEEPS A POLL, SLOWER. Talk out of the reader's earshot never comes down the stream, so while it is open the
-// version is still asked every BACKSTOP_MS (30 s): that talk shows in about the 37 seconds it took before, for a quarter of the requests, and
-// the list itself is fetched only when it changed. The mount's own seven-second tick is unchanged and now mostly asks nothing: it is handed
+// version is still asked every BACKSTOP_MS (20 s, which the mount's seven-second tick makes every third tick, 21 s): with the office's
+// ten-second pace that talk shows within about 31 seconds, never later than the 37 it took before, for a third of the requests, and the list
+// itself is fetched only when it changed. (At 30 s the tick made it 35, and with the pace about 45: later than before, for that talk.) The mount's own seven-second tick is unchanged and now mostly asks nothing: it is handed
 // the list already held, which is what lets the bubbles fade on the door's clock with no request.
 //
 // EVERY OTHER CASE IS TODAY'S POLL, EXACTLY: `read()` hands the mount `readList()`, the plain GET the island always made, whenever no stream is
@@ -40,7 +41,7 @@
 /** The stream's door. The office answers it only with a Bearer key, which is why this is `fetch` and never an EventSource. */
 export const SAY_STREAM_PATH = "/world/say/stream";
 /** While a stream is open, how often the version is asked anyway, for talk the stream does not carry (out of earshot). */
-export const BACKSTOP_MS = 30_000;
+export const BACKSTOP_MS = 20_000;
 /** How long a frame's voice is looked for in the list, and how often. The office's version moves at most once in ten seconds. */
 export const WANT_MS = 20_000;
 export const CHASE_MS = 3_500;
