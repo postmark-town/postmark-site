@@ -24,13 +24,13 @@
 
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
-import { homedir, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { libFile } from "./helpers/lib-serve.mjs";
+import { findChrome, launch } from "./helpers/chrome.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 // CORE-156: the page is read with LF line ends (a Windows checkout under core.autocrlf holds CRLF, and the slices below are cut at "\n", so the file
@@ -75,73 +75,6 @@ function serve({ withReader }) {
     send(404, "text/plain", "not found");
   });
   return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(server)));
-}
-
-// ── a minimal, bounded CDP client (the repo's browser tests' own) ───────────────────────────────────────────────────────────
-
-function findChrome() {
-  const named = [process.env.CHROME_BIN, ...["google-chrome-stable", "google-chrome", "chromium", "chromium-browser"].map((n) => {
-    const r = spawnSync("sh", ["-c", `command -v ${n}`], { encoding: "utf8" });
-    return r.status === 0 ? r.stdout.trim() : null;
-  })].filter(Boolean);
-  if (named.length) return named[0];
-  try {
-    const cache = join(homedir(), ".cache", "ms-playwright");
-    for (const d of readdirSync(cache).filter((n) => n.startsWith("chromium-")).sort().reverse()) {
-      const bin = join(cache, d, "chrome-linux64", "chrome");
-      if (existsSync(bin)) return bin;
-    }
-  } catch { /* none */ }
-  return null;
-}
-
-// `startMs` is the real 20 s startup limit; the argument exists only so the test of the failure path below need not wait it out.
-async function launch(chrome, { startMs = 20_000 } = {}) {
-  const profile = mkdtempSync(join(tmpdir(), "core82-convo-profile-"));
-  const child = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--disable-sync", "--disable-extensions", "--hide-scrollbars",
-    "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"], detached: true });
-  child.unref();
-  // CORE-144: the child is detached and its stderr is piped, so a start that fails (the 20 s timeout, an early exit, a refused socket) must reap
-  // both, or the dead launch keeps the process alive and the job hangs instead of failing with its real error.
-  const reap = () => {
-    if (child.exitCode === null && child.signalCode === null) { try { process.kill(-child.pid, "SIGKILL"); } catch { try { child.kill("SIGKILL"); } catch { /* gone */ } } }
-    try { child.stderr.destroy(); } catch { /* gone */ }
-    rmSync(profile, { recursive: true, force: true });
-  };
-  let ws;
-  try {
-    const wsUrl = await new Promise((ok, no) => {
-      let buf = "";
-      const t = setTimeout(() => no(new Error(`no DevTools url within ${startMs / 1000} s`)), startMs);
-      child.stderr.on("data", (d) => { buf += d; const m = /DevTools listening on (ws:\/\/\S+)/.exec(buf); if (m) { clearTimeout(t); ok(m[1]); } });
-      child.on("exit", (c) => { clearTimeout(t); no(new Error(`the browser exited early (${c})`)); });
-    });
-    ws = new WebSocket(wsUrl);
-    await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
-  } catch (e) { try { ws?.close(); } catch { /* gone */ } reap(); throw e; }
-  let id = 0;
-  const pending = new Map(), listeners = [];
-  ws.onmessage = (ev) => {
-    const m = JSON.parse(ev.data);
-    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } else listeners.forEach((l) => l(m));
-  };
-  const send = (method, params = {}, sessionId) => new Promise((ok, no) => {
-    const i = ++id;
-    pending.set(i, (m) => (m.error ? no(new Error(`${method}: ${m.error.message}`)) : ok(m.result)));
-    ws.send(JSON.stringify({ id: i, method, params, ...(sessionId ? { sessionId } : {}) }));
-    setTimeout(() => { if (pending.delete(i)) no(new Error(`${method}: no answer in 30 s`)); }, 30_000);
-  });
-  return {
-    send, listeners,
-    close: () => {
-      try { ws.close(); } catch { /* gone */ }
-      try { process.kill(-child.pid, "SIGKILL"); } catch { try { child.kill("SIGKILL"); } catch { /* gone */ } }
-      try { child.stderr.destroy(); } catch { /* gone */ }
-      // CORE-156: Windows holds the profile for a moment after the kill (EPERM); a throw here used to skip closing the servers, and the file never exited.
-      // The folder is this run's own mkdtemp: retried, and a leftover temp folder is not a failed test.
-      try { rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 150 }); } catch { /* left in the temp dir */ }
-    },
-  };
 }
 
 /** Open the harness. `office(method, pathAndQuery, bodyText)` answers every /api/* request: `{ status, body }`, or "fail" for a network failure. */
