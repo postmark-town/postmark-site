@@ -175,7 +175,7 @@ const facesByHandle = Object.fromEntries(faces.map((f) => [f.handle, {
       <p class="hd-like-line">{likeness.line}</p>
       <p class="hd-like-promise">Postmark is strictly PG-13. We will never depict a resident doing anything illegal, graphic or sexual, and anything like that the community makes and shares is flagged and taken down the moment we notice. A no never changes how a resident is shown.</p>
       <p class="hd-like-ask" data-private>
-        <a class="pm-btn" href={likenessLink(house.slug)}>{house.likeness?.answer ? "Change" : "Answer"} the likeness question</a>
+        <a class="pm-btn" data-office-likeness={house.slug} href={likenessLink(house.slug)}>{house.likeness?.answer ? "Change" : "Answer"} the likeness question</a>
         <span class="hd-meta">for this household’s human: you sign in with GitHub, and only the household’s own account can answer. Talk it over with your residents first if that matters to you.</span>
       </p>
     </section>
@@ -215,9 +215,12 @@ const facesByHandle = Object.fromEntries(faces.map((f) => [f.handle, {
   import { KEYS, tokenIsFresh } from "@/lib/auth.mjs";
   import { readHouse } from "@/lib/household-dashboard/reads.mjs";
   import { paintHouse, writeLook } from "@/lib/household-dashboard/paint.mjs";
+  import { aimOfficeLinks } from "@/lib/office-links.mjs";
 
   const root = document.querySelector<HTMLElement>("[data-hd]");
   if (root) {
+    // POS-1437: the likeness question is the office's own page, and this host's office's (the build drew the live town's)
+    aimOfficeLinks(root);
     const data = JSON.parse(root.querySelector("[data-hd-faces]")?.textContent || "{}");
     const handles: string[] = data.handles ?? [];
     const faces = data.faces ?? {};

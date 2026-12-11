@@ -84,6 +84,8 @@ export const SOURCES = Object.freeze([
   "src/components/ResidentCard.astro",
   // POS-999: the household's sub-rail, drawn in the household page's strip and on every resident page (it prints the house's plate)
   "src/components/HouseRail.astro",
+  // POS-1437: HouseRail's and HouseDashboard's scripts aim the office's own pages (the human's form, the likeness question) at this host's office
+  "src/lib/office-links.mjs",
   "src/components/household-dashboard/HouseDashboard.astro", "src/components/household-dashboard/ResidentCard.astro",
   // POS-984: a declared house's household page is the Hearth (HouseholdPage.astro) and nothing else of the site's but its strip; the quests board is still HouseDashboard's, for an undeclared shared house
   "town/components/HouseholdPage.astro", "src/components/hearth/Hearth.astro", "src/components/hearth/HearthSlot.astro",
