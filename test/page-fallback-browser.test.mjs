@@ -122,7 +122,7 @@ async function boot() {
   assert.ok(existsSync(join(DIST, "404.html")), `the build in ${DIST} has no 404.html: town/pages/404.astro is what makes it (the base commit has no such page, and a missing path then shows the web server's bare 404)`);
   chrome = findChrome();
   assert.ok(chrome, "built pages exist but no Chrome/Chromium was found: set CHROME_BIN. (This fails rather than skips: a skipped render is not a passed one.)");
-  server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`;
+  if (!server) { server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`; }   // POS-1526: one server, never orphaned by a failed launch
   browser = await launch(chrome);
 }
 async function bootControl() {

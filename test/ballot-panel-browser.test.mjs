@@ -125,7 +125,7 @@ async function setup() {
   if (browser) return;
   assert.ok(chrome, "built pages exist but no Chrome was found (set CHROME_BIN): this must fail, not skip");
   if (BASE_URL) base = BASE_URL.replace(/\/+$/, "");
-  else { server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`; }
+  else if (!server) { server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`; }   // POS-1526: one server, never orphaned by a failed launch
   browser = await launch(chrome);
 }
 after(() => { browser?.close(); server?.close(); });

@@ -144,7 +144,7 @@ async function boot() {
   chrome = findChrome();
   assert.ok(chrome, "built pages (or a base url) exist but no Chrome/Chromium was found: set CHROME_BIN. (This fails rather than skips: a skipped render is not a passed one.)");
   if (BASE_URL) base = BASE_URL.replace(/\/+$/, "");
-  else { server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`; }
+  else if (!server) { server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`; }   // POS-1526: one server, never orphaned by a failed launch
   browser = await launch(chrome);
 }
 // Teardown that cannot hang the run: kill the browser group, drop every connection, and give the server's close a bound.
