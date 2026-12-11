@@ -8,7 +8,7 @@
 // built here is elements this file creates itself.
 
 import {
-  feedOf, splitAtLook, countKinds, lastActOf, standsAtOf, hungOf, cardNumbersOf, holdsOf,
+  feedOf, splitAtLook, countKinds, lastActOf, lastActiveOn, standsAtOf, standsLabelOf, hungOf, cardNumbersOf, holdsOf,
   clocksOf, needsOf, comingUpOf, questsOf, numbersOf, readLook, writeLook, whenOf, dayWordOf, NOT_READING,
 } from "./fold.mjs";
 import { hungLine } from "./hung-line.mjs";
@@ -324,12 +324,16 @@ function paintCards(root, items, reads, ctx) {
     // a resident whose own reads are still out has not shown their last act, whatever the town's conversations already say of them
     // (a letter of theirs may be newer), and with the conversations still out, no act yet is not "nothing on the record"
     const reading = ctx.reading ?? NOT_READING;
+    // a walk counts (POS-1441): the office's own last act of theirs, when it is newer than the act the page can name
+    const last = lastActiveOn(act, reads.doorsteps?.[h]);
     if (reading.residents.includes(h)) set("[data-hd-last]", "still reading…");
-    else if (act) {
-      const what = act.kind === "said" ? "said" + (act.place ? ", in " + act.place : "") : "a letter to " + (act.other ?? "someone");
-      set("[data-hd-last]", whenOf(act.at, ctx.now) + " — " + what);
+    else if (last) {
+      const what = !last.act ? null : last.act.kind === "said" ? "said" + (last.act.place ? ", in " + last.act.place : "") : "a letter to " + (last.act.other ?? "someone");
+      set("[data-hd-last]", whenOf(last.at, ctx.now) + (what ? " — " + what : ""));
     } else set("[data-hd-last]", reading.house.includes("conversations") ? "still reading…" : "nothing on the record lately");
     row("stands", stands ? (stands.moving ? (stands.place ? "walking toward " + stands.place : "walking") : stands.place) : null);
+    // the row's label follows its value: "on the way" while they walk (POS-1441)
+    set("[data-hd-stands-dt]", standsLabelOf(stands));
     row("doing", act?.text ? "“" + clip(act.text, 120) + "”" : null);
     if (live) live.hidden = false;
 
