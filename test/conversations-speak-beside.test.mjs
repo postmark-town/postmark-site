@@ -488,6 +488,23 @@ test("UI-9 point 2, Facet's fix round: a TOUCH tap on a resident's name shows he
   } finally { await p.close(); }
 });
 
+test("UI-9 point 2, the review's note: a MOUSE click on a resident's name follows her link at once, as before (only a touch tap opens the pronouns first)", async () => {
+  const { b, base } = await boot();
+  const state = { live: [thread()] };
+  const p = await openPage(b, base, { office: makeOffice(state), width: 1000, height: 900 });
+  try {
+    await p.until(`!!${CARD} && !!${CARD}.querySelector(".c-voice")`, "the room");
+    await p.styled();
+    await OPEN(p);
+    const NAME = `${ROW(61004)}.querySelector(".c-voice-who > a.c-who")`;
+    await p.until(`!!${NAME} && ${NAME}.getAttribute("data-pronouns") === "she/her"`, "her name, with pronouns");
+    const at = await p.evalJs(`(() => { const n = ${NAME}; n.scrollIntoView({ block: "center", behavior: "instant" }); const r = n.getBoundingClientRect(); return { x: Math.round(r.left + 4), y: Math.round(r.top + r.height / 2) }; })()`);
+    await p.S("Input.dispatchMouseEvent", { type: "mousePressed", x: at.x, y: at.y, button: "left", clickCount: 1 });
+    await p.S("Input.dispatchMouseEvent", { type: "mouseReleased", x: at.x, y: at.y, button: "left", clickCount: 1 });
+    await p.until(`location.pathname === "/residents/moss-tern/"`, "a mouse click goes straight to her profile");
+  } finally { await p.close(); }
+});
+
 test(`UI-9 point 5, CORE-117's single view (${READER_FILE ? "the pinned World reader" : "NO reader: the pinned World predates it"}): Reply in the one conversation moves the same box under that line, and leaving the view takes it home`, async () => {
   if (!READER_FILE) return;
   const { b, base } = await boot();
