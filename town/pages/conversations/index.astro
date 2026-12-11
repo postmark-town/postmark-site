@@ -1628,7 +1628,9 @@ for (const h of declaredHouses()) {
       // AN OFFICE WITHOUT THE VERSION READ (an older office: a 404, or an answer with no `v`) is asked for the list exactly as before, `?closed=` with no `v`,
       // every seven seconds, and is asked for the version again only after VERSION_REPROBE_MS, so a later office is picked up without a reload and an older one
       // is not sent two requests a poll. A version ask that FAILED (the network, a 5xx, a 429) is not that: this one ask falls back to the plain list, whose
-      // own answer or failure is the ask's, and the next ask tries the version again.
+      // own answer or failure is the ask's, and the next ask tries the version again. That plain list is nginx's thirty-second copy, which can be OLDER than the
+      // list on the page, so when the page holds a list fetched under a version the plain one is painted only if its newest voice is newer; otherwise the held
+      // list is painted again and kept (the ear's guard, world-cockpit-ear.mjs, restated: an inline script cannot import). A tie keeps the held list.
       // It must never: paint a list older than the one on the page; send `v` on any read but the main list's (`?room=` and `?circle=` are paced per address
       // at the front door and must stay as rare as they are); or ask the office twice when once would do.
       var VERSION_REPROBE_MS = 5 * 60 * 1000;
@@ -1647,20 +1649,30 @@ for (const h of declaredHouses()) {
             return r.json().then(function (d) { return d && typeof d.v === "string" && d.v ? { v: d.v } : { none: true }; }, function () { return { none: true }; });
           }, function () { return null; });
       }
+      // the instant (ms) of the newest voice a conversations answer carries in its live threads, or -Infinity
+      function newestVoiceMs(d) {
+        var newest = -Infinity;
+        (d && Array.isArray(d.live) ? d.live : []).forEach(function (t) {
+          (t && Array.isArray(t.voices) ? t.voices : []).forEach(function (v) { if (v && isFinite(v.at_ms) && v.at_ms > newest) newest = v.at_ms; });
+        });
+        return newest;
+      }
       function ask() {
         if (versionOffAt !== null && Date.now() - versionOffAt < VERSION_REPROBE_MS) return askList(null);
         return askVersion().then(function (ans) {
           versionOffAt = ans && ans.none ? Date.now() : null;
+          if (!ans && listHeld) return askList(null, listHeld);
           if (!ans || ans.none) return askList(null);
           if (listHeld && ans.v === listV) return show(listHeld);
           return askList(ans.v);
         }).catch(function () { return officeSilent(); });
       }
-      function askList(v) {
+      function askList(v, held) {
         return fetch(pageUrl(null) + (v ? "&v=" + encodeURIComponent(v) : ""), { headers: { accept: "application/json" } })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             if (!d) return officeSilent();
+            if (held && newestVoiceMs(d) <= newestVoiceMs(held)) return show(held);   // nginx's copy is not newer than the page's: keep the page's
             listV = v; listHeld = v ? d : null;
             return show(d);
           })

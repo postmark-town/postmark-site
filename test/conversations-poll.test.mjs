@@ -348,12 +348,33 @@ test("FALLBACK, A VERSION ASK THAT FAILED (the network, a 500, a 429): that one 
     const p = pageAsk((url) => (url === VERSION ? (down ? fail() : answer(200, { v: "aaaa" })) : answer(200, listBody(1))));
     assert.equal(await p.ask(), true, `${name}: the list answered, so the ask is answered`);
     assert.deepEqual(p.asked, [VERSION, LIST], `${name}: the list is asked with no \`v\``);
+    assert.deepEqual(p.painted.at(-1), listBody(1).live, `${name}: with no list held under a version, the plain list is what is painted`);
     assert.equal(await p.ask(), true);
     assert.deepEqual(p.asked.slice(2), [VERSION, LIST], `${name}: a failure is not "no version read": the version is asked again at the very next ask`);
     down = false;
     await p.ask();
     assert.deepEqual(p.asked.slice(4), [VERSION, `${LIST}&v=aaaa`], `${name}: and once it answers the page is on it`);
   }
+  // AFTER A LIST FETCHED UNDER A VERSION, the plain list is nginx's 30 s copy and can be OLDER: what is PAINTED is never older than what is on the page
+  const said = (at) => ({ live: [{ id: "room", voices: [{ handle: "ann", said: "hi", at_ms: at }] }], closed: [], pinned: [], earshot_m: 60 });
+  let versionDown = false, plainAt = 100;
+  const q = pageAsk((url) => (url === VERSION ? (versionDown ? answer(429, { error: "rate" }) : answer(200, { v: "aaaa" }))
+    : url === `${LIST}&v=aaaa` ? answer(200, said(200)) : answer(200, said(plainAt))));
+  await q.ask();
+  assert.deepEqual(q.painted.at(-1), said(200).live, "the versioned list, whose newest voice is at 200, is on the page");
+  versionDown = true;
+  assert.equal(await q.ask(), true);
+  assert.deepEqual(q.asked.slice(-1), [LIST], "a failed version ask still asks the plain list");
+  assert.deepEqual(q.painted.at(-1), said(200).live, "the plain copy (newest voice 100) is older: the page's own list is painted again, and the voice stays");
+  plainAt = 200;
+  await q.ask();
+  assert.deepEqual(q.painted.at(-1), said(200).live, "a tie keeps the held list");
+  versionDown = false;
+  await q.ask();
+  assert.deepEqual(q.asked.slice(-1), [VERSION], "the held list and its version were kept: an unmoved version fetches nothing");
+  versionDown = true; plainAt = 300;
+  await q.ask();
+  assert.deepEqual(q.painted.at(-1), said(300).live, "a plain copy that IS newer is painted, as before");
   // when the office is simply down, both steps fail and the ask says what it always said, once
   const p = pageAsk(() => { throw new TypeError("Failed to fetch"); });
   assert.equal(await p.ask(), false);
