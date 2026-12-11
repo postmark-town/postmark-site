@@ -364,3 +364,72 @@ test("talk out of earshot: with the mount's seven-second tick the version is ask
   }
   assert.deepEqual(asks, [3, 6]);
 });
+
+// ── the switch: the island builds the ear only when the build sets PUBLIC_COCKPIT_EAR=1 ──
+//
+// The stream marks the acting resident as listening where they stand (on opening and on every beat), so other people see them at the door and
+// among a say's listeners. That is the founder's to rule on, so a merge must not turn it on. This runs the island's own <script> (its imports
+// replaced by stand-ins, its import.meta.env by the value under test) and watches every request it makes.
+
+import { readFileSync } from "node:fs";
+
+const islandSrc = readFileSync(new URL("../src/components/WorldCockpit.astro", import.meta.url), "utf8").match(/<script>([\s\S]*?)<\/script>/)[1];
+
+async function bootIsland(earSetting) {
+  const asked = [];
+  let mounted = null, stop = null;
+  const sse = { ok: true, status: 200, headers: { get: () => "text/event-stream" }, body: { getReader: () => ({ read: () => new Promise(() => {}) }) } };
+  const fetchStub = async (url, init = {}) => {
+    asked.push({ url, headers: init.headers ?? {} });
+    if (url === "/api/me") return json(200, { handles: ["ann"] });
+    if (url.startsWith("/api" + SAY_STREAM_PATH)) return sse;
+    if (url === "/api/world/conversations/version") return json(200, { v: "v1" });
+    if (url.startsWith("/api/world/conversations")) return json(200, { live: [] });
+    return json(404, {});
+  };
+  const src = islandSrc.replace(/^\s*import .*$/gm, "")
+    .replace(/import\.meta\.env\.PUBLIC_OFFICE_BASE/g, "undefined")
+    .replace(/import\.meta\.env\.PUBLIC_COCKPIT_EAR/g, earSetting === undefined ? "undefined" : JSON.stringify(earSetting));
+  const document = {
+    readyState: "complete", hidden: false, visibilityState: "visible", body: {},
+    documentElement: { hasAttribute: () => true },
+    querySelector: (sel) => (sel === ".wv #wv-overlay" ? { childNodes: [1], ownerSVGElement: {} } : null),
+    addEventListener() {}, removeEventListener() {},
+  };
+  const mountCockpit = (o) => {
+    mounted = o;
+    if (o.watchVoices) stop = o.watchVoices(async () => { await o.readVoices(); });
+    return { update() {}, destroy() {} };
+  };
+  new Function("document", "window", "localStorage", "fetch", "console", "mountCockpit", "cockpitShows", "gridFrom", "APEX_PATH", "orientingHandle", "readDoor",
+    "KEYS", "tokenIsFresh", "officeBase", "CHANNEL_HEADER", "CHANNEL_WEB", "cockpitEar", src)(
+    document, { addEventListener() {} }, { getItem: (k) => (k === "pm_key" ? "k-1" : null) }, fetchStub, { warn() {} }, mountCockpit, () => true, () => null,
+    "/world/apex", (me) => me?.handles?.[0] ?? null, async () => ({ standpoint: {} }), { token: "pm.token" }, () => false, () => "/api", "x-pm-channel", "web", cockpitEar);
+  await flush();
+  if (mounted?.readVoices) await mounted.readVoices();
+  await flush();
+  return { asked, mounted, stop };
+}
+
+for (const setting of [undefined, "", "0", "true"]) {
+  test(`the ear is OFF with PUBLIC_COCKPIT_EAR ${setting === undefined ? "unset" : JSON.stringify(setting)}: no stream is opened, and the voices read is today's plain poll`, async () => {
+    const { asked, mounted } = await bootIsland(setting);
+    assert.ok(mounted, "the cockpit mounted");
+    assert.equal(asked.filter((x) => x.url.includes(SAY_STREAM_PATH)).length, 0, "no stream is opened");
+    assert.equal(asked.filter((x) => x.url.includes("/version")).length, 0, "and no version is asked");
+    assert.equal(mounted.watchVoices, undefined, "the mount is handed no ear");
+    assert.equal(asked.filter((x) => x.url === "/api/world/conversations").length, 1, "its voices read is the bare list, exactly as before");
+  });
+}
+
+test("the ear is ON only with PUBLIC_COCKPIT_EAR=1: one stream, the key on it alone", async () => {
+  const { asked, mounted, stop } = await bootIsland("1");
+  try {
+    assert.equal(typeof mounted.watchVoices, "function");
+    const streams = asked.filter((x) => x.url.includes(SAY_STREAM_PATH));
+    assert.equal(streams.length, 1);
+    assert.match(streams[0].url, /\?handle=ann&since=\d+$/);
+    assert.equal(streams[0].headers.authorization, "Bearer k-1");
+    for (const x of asked.filter((x) => x.url.includes("/world/conversations"))) assert.equal(x.headers.authorization, undefined, x.url);
+  } finally { stop?.(); }
+});
