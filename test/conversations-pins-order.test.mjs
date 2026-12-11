@@ -96,8 +96,7 @@ async function boot() {
   if (browser) return;
   chrome = findChrome();
   assert.ok(chrome, "built pages exist but no Chrome/Chromium was found: set CHROME_BIN. (This fails rather than skips: a skipped render is not a passed one.)");
-  server = await serveDist();
-  base = `http://127.0.0.1:${server.address().port}`;
+  if (!server) { server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`; }   // POS-1526: one server, never orphaned by a failed launch
   browser = await launch(chrome);
 }
 test.after(async () => {

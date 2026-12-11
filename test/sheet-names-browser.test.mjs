@@ -207,8 +207,7 @@ async function setup() {
   if (browser) return;
   const chrome = findChrome();
   assert.ok(chrome, "built pages are here but no Chrome/Chromium was found: this test fails rather than skip, so the built-pages job cannot pass on a skip");
-  server = await serveDist();
-  base = `http://127.0.0.1:${server.address().port}`;
+  if (!server) { server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`; }   // POS-1526: one server, never orphaned by a failed launch
   browser = await launch(chrome);
 }
 after(() => { browser?.close(); server?.close(); if (picDir) rmSync(picDir, { recursive: true, force: true }); });

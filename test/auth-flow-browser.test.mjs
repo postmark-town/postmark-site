@@ -187,7 +187,9 @@ const chrome = SKIP ? null : findChrome();
 async function setup() {
   if (browser) return;
   assert.ok(chrome, "built pages exist but no Chrome was found (set CHROME_BIN): this must fail, not skip");
-  server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`;
+  // POS-1526: one server for the file. A setup whose launch failed leaves it for the next setup to reuse, never orphaned listening (which held
+  // the test process open as surely as the leaked browser did), and `after` closes it.
+  if (!server) { server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`; }
   browser = await launch(chrome);
 }
 after(() => { browser?.close(); server?.close(); });

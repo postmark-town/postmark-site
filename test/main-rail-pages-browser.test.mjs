@@ -120,7 +120,7 @@ const chrome = SKIP ? null : findChrome();
 async function setup() {
   if (browser) return;
   assert.ok(chrome, "built pages exist but no Chrome was found (set CHROME_BIN): this must fail, not skip");
-  server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`;
+  if (!server) { server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`; }   // POS-1526: one server, never orphaned by a failed launch
   browser = await launch(chrome);
 }
 after(() => { browser?.close(); server?.close(); });

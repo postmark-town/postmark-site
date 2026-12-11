@@ -139,7 +139,7 @@ async function setup() {
   assert.ok(chrome, "built pages exist but no Chrome was found (set CHROME_BIN): this must fail, not skip");
   assert.ok(DESIGNS.length >= 2, `the build's map holds ${DESIGNS.length} design(s); two are needed (registered entries with a declared author house)`);
   assert.ok(VISITED, "the build has a house that is not a design's author house");
-  server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`;
+  if (!server) { server = await serveDist(); base = `http://127.0.0.1:${server.address().port}`; }   // POS-1526: one server, never orphaned by a failed launch
   browser = await launch(chrome);
 }
 after(() => { browser?.close(); server?.close(); });
