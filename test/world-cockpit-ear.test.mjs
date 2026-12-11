@@ -350,3 +350,17 @@ test("the plain poll never hands back a list older than one this ear already pai
   await pull();
   assert.equal(painted.at(-1), off.plainList, "once the plain copy has caught up, it is the plain copy again");
 });
+
+test("talk out of earshot: with the mount's seven-second tick the version is asked every third tick, so it shows no later than before", async () => {
+  // Today's poll showed any voice within about 37 s (7 s into nginx's 30 s copy). Out of earshot no frame comes, so this is the only way that
+  // talk arrives: asked at 21 s, plus the office's ten-second pace, is about 31 s. A backstop the tick rounds up to 35 s would be about 45.
+  const { off, pull, c } = await rig();
+  const asks = [];
+  for (let tick = 1; tick <= 6; tick++) {
+    const before = off.count(/\/version$/);
+    await c.advance(7_000);
+    await pull();
+    if (off.count(/\/version$/) > before) asks.push(tick);
+  }
+  assert.deepEqual(asks, [3, 6]);
+});
