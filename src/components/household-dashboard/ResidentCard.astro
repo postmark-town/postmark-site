@@ -7,13 +7,15 @@
 // The static card is the floor every reader gets, scripts or not: the face,
 // the colour and its name, the bio's first line, the home. The rows that come
 // from live reads (last active, stands at, doing, the numbers) are filled by
-// the page's script and ship hidden until they are.
+// the page's script and ship hidden until they are. The "stands at" row's label
+// is the script's too: "on the way" while they walk (fold.mjs § STANDS_LABELS).
 //
 // RESIDENT WORDS ARE TEXT. The name, colour name, bio line and home name are
 // the resident's own and render through Astro's escaping, never set:html.
 import { editHref } from "@/lib/profile-edit.mjs";
 import ResidentMention from "@/components/ResidentMention.astro";
 import { inkOn } from "@/lib/resident-mention.mjs";
+import { STANDS_LABELS } from "@/lib/household-dashboard/fold.mjs";
 interface Props {
   face: any;
   /** the seat link: this resident, on the house's own page */
@@ -69,7 +71,7 @@ const style = ink ? `--hd-c: ${ink}` : undefined;
 
   <dl class="hd-card-live" data-hd-live hidden>
     <dt>last active</dt><dd data-hd-last></dd>
-    <dt data-hd-stands-dt>stands at</dt><dd data-hd-stands></dd>
+    <dt data-hd-stands-dt>{STANDS_LABELS.still}</dt><dd data-hd-stands></dd>
     <dt data-hd-doing-dt>doing</dt><dd class="hd-doing" data-hd-doing></dd>
     <dt data-hd-holds-dt hidden>holds</dt><dd data-hd-holds hidden></dd>
     <dt data-hd-chests-dt hidden>chests</dt><dd data-hd-chests hidden></dd>

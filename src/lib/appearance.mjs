@@ -11,13 +11,18 @@
 // Pure: the page's script and the build both call these, and the tests do too.
 // Every read the page makes goes through officeOrigin (household-dashboard/reads.mjs).
 
+import { officeOrigin } from "./household-dashboard/reads.mjs";
+
 /** "given" | "not given", from a registry row as households.json prints it. */
 export function likenessOf(rec) {
   return rec?.likeness?.answer === "yes" ? "given" : "not given";
 }
 
-/** The office page a household's human answers on. */
-export function likenessLink(slug, api = "https://postmark.town/api") {
+/**
+ * The office page a household's human answers on: this host's own office (officeOrigin, POS-1437), so on the Testing site it is the Testing
+ * office's. The build has no host and draws the live office's page; the page's own script re-aims it (office-links.mjs).
+ */
+export function likenessLink(slug, api = officeOrigin()) {
   return `${api}/oauth/likeness?household=${encodeURIComponent(slug)}`;
 }
 

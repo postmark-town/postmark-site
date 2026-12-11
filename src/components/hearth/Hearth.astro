@@ -147,7 +147,7 @@ const stampIcon = iconPaths("stamp");
             </summary>
             <div class="hearth-settings-panel">
               <span class="hearth-likeness" data-hd-likeness={likeness.state} title={likeness.line}>
-                likeness: {likeness.state} · <a href={likenessLink(house.slug)}>{house.likeness?.answer ? "Change" : "Answer"} the likeness question</a>
+                likeness: {likeness.state} · <a data-office-likeness={house.slug} href={likenessLink(house.slug)}>{house.likeness?.answer ? "Change" : "Answer"} the likeness question</a>
               </span>
             </div>
           </details>

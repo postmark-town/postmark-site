@@ -440,5 +440,6 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          # NEVER add --inplace, here or to pr-preview.yml's rsync: PR previews hard-link dev's files, so a linked preview file and dev's own file are one inode, and an in-place write changes both.
           rsync -az --delete -e "ssh -i ~/.ssh/deploy_key" dist-town/ "$USER@$HOST:$WEBROOT"
           echo "${{ steps.lane.outputs.channel }}: deployed $(du -sh dist-town | cut -f1) to $HOST:$WEBROOT"

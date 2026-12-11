@@ -193,6 +193,7 @@ jobs:
           # what differs. --checksum because the runner's fresh mtimes would defeat the
           # size-and-mtime match. dev's deploy replaces files by temp-and-rename, so a
           # linked preview keeps the old inode; nothing in dev's webroot is written.
+          # NEVER add --inplace, here or to deploy.yml's dev rsync: a linked preview file and dev's own file are one inode, so an in-place write changes both.
           rsync -rz --delete --checksum --stats --chmod=D755,F644 \
             --link-dest=/var/www/postmark-dev-site/ \
             -e "ssh -i ~/.ssh/deploy_key" "$SRC/" "$USER@$HOST:/var/www/postmark-dev-pr/$PR/"
@@ -257,7 +258,7 @@ jobs:
 
           Built from head `@@SHA@@`. It updates on every push to this PR and is removed when the PR closes.
 
-          **Known limit:** root-relative links (`/data`, `/media`, and the nav hrefs) resolve to dev's root, which is the open train, and `/api` reaches the dev office. So the preview proves this PR's own pages; clicking through lands on the train's pages.
+          **Known limit:** root-relative links (`/data`, `/media`, and the nav hrefs) resolve to dev's root, which is the open train, and `/api` reaches the dev office. So the preview proves this PR's own pages; clicking through lands on the train's pages. It is built from this PR's head as pushed, not its merge with the base branch, so a PR that is behind its base previews older code than the base holds.
           EOF
           fi
           sed -i -e "s|@@MARKER@@|$MARKER|" -e "s|@@N@@|$PR|g" -e "s|@@SHA@@|$SHA|g" "$RUNNER_TEMP/body.md"
