@@ -106,7 +106,7 @@ const later = () => { let done; const p = new Promise((r) => { done = r; }); ret
 
 test("FACET · an answer that came but couldn't be read is unsure, never done; each act says what to check, in its own words", async () => {
   const receiptOf = need("receiptOf"), W = need("HOST_WORDS");
-  for (const act of ["cancel", "announce"]) {
+  for (const act of ["cancel", "announce", "move"]) {
     const r = receiptOf({ ok: true, status: 200, body: null }, act);
     assert.deepEqual([r.kind, r.title], ["unsure", W.unreadable], act);
     assert.match(r.body, /may or may not/);
@@ -115,10 +115,13 @@ test("FACET · an answer that came but couldn't be read is unsure, never done; e
   }
   assert.equal(/cancelled/.test(W.unsure.announce), false, "an unsure announcement isn't told to look for a cancellation");
   assert.match(W.unsure.announce, /From the host/); assert.match(W.unsure.announce, /kept here/);
+  assert.match(W.unsure.move, /time/);
   const sent = await need("announceEvent")({ base: "https://o.test", token: "t", event: "x/y", handle: "june", text: "hi", fetchImpl: answer({ ok: true, unreadable: true }) });
   assert.equal(sent.kind, "unsure", "the office's 200 that isn't its JSON is not 'announced'");
   const gone = await need("cancelEvent")({ base: "https://o.test", token: "t", event: "x/y", handle: "june", fetchImpl: answer({ ok: true, unreadable: true }) });
   assert.equal(gone.kind, "unsure");
+  const moved = await need("moveEvent")({ base: "https://o.test", token: "t", event: "x/y", handle: "june", times: { starts: "a", ends: "b", doors_open: "c" }, fetchImpl: answer({ ok: true, unreadable: true }) });
+  assert.equal(moved.kind, "unsure");
 });
 
 // Site584 FIX-1 (the independent review of the week-52 carry): an answer whose body isn't the office's JSON is unsure WHATEVER its status. A gateway's
@@ -147,6 +150,27 @@ test("FIX-1 · a 502 or 504 the page can't read is unsure, with the act's own ch
   const island = PAGE.slice(PAGE.indexOf("THE HOST'S ISLAND"));
   assert.match(island, /\(r\) => \{ if \(r\.kind === "recorded"\) tell\.querySelector\("\[data-host-text\]"\)\.value = ""; \}/, "the draft is cleared only on recorded");
   assert.match(island, /if \(r\.kind === "recorded"\) \{\s*open\.hidden = true;/, "the RSVP box gives way only on recorded");
+});
+
+// FIX-1 reaches the move (site #561, carried onto week 52): the move reads its answer through the same receiptOf, so a gateway's 502 or 504 is
+// unsure there too, in the move's own words, never "refused", and never "moved": a host told "refused" would move it again. The office's own
+// readable refusal stays its words. (The office never stakes a move: events-store.mjs § amendEvent is a plain write, so a move has no
+// "landed, not recorded" answer; only hosting and cancelling go through stakeWindow.)
+test("FIX-1 · the move too: a 502 or 504 the page can't read is unsure, with the move's own check-before-retry words; the office's 409 and a readable success stay as they were", async () => {
+  const W = need("HOST_WORDS"), moveEvent = need("moveEvent");
+  const times = { starts: "2026-12-12T20:30:00.000Z", ends: "2026-12-12T22:30:00.000Z", doors_open: "2026-12-12T20:15:00.000Z" };
+  const move = (f) => moveEvent({ base: "https://o.test", token: "t", event: "x/y", handle: "june", times, fetchImpl: f });
+  for (const status of [502, 504]) {
+    const r = await move(answer({ ok: false, status, unreadable: true }));   // an HTML gateway page: res.json() throws
+    assert.equal(r.kind, "unsure", `an unreadable ${status} to a move is not a refusal`);
+    assert.equal(r.body, W.unsure.move, `${status}: the move's own guidance`);
+    assert.match(r.title, new RegExp(`could not be read.*${status}`), `${status}: says the answer couldn't be read, and its status`);
+    assert.doesNotMatch(r.title, /refused|moved/);
+  }
+  const no = await move(answer({ ok: false, status: 409, body: { error: "bounce", defect: "\"x/y\" was cancelled", hint: "a cancelled event is not amended — host a new one" } }));
+  assert.deepEqual([no.kind, no.title], ["bounce", "\"x/y\" was cancelled"], "the office's 409");
+  const ok = await move(answer({ ok: true, body: { did: "host", result: { receipt: "amended: x/y (starts, ends, doors_open) — invented" } } }));
+  assert.deepEqual([ok.kind, ok.title], ["recorded", "moved"], "a readable success");
 });
 
 // POS-1505: the cancellation's stake return LANDED in the ledger while the office's record of the event rolled back. The office's own shape
@@ -192,7 +216,7 @@ test("FIX-1 · the unsure announcement says where its words would be on week 52'
 
 test("FACET · the page: only a readable 'announced' clears the draft; an unsure cancel leaves the RSVP box and closes the confirmation", () => {
   const island = PAGE.slice(PAGE.indexOf("THE HOST'S ISLAND"));
-  const tell = island.slice(island.indexOf("[data-host-tell]"), island.indexOf("cancelBtn?.addEventListener"));
+  const tell = island.slice(island.indexOf("[data-host-tell]"), island.indexOf("[data-host-move-btn]"));
   assert.match(tell, /\(r\) => \{ if \(r\.kind === "recorded"\) tell\.querySelector\("\[data-host-text\]"\)\.value = ""; \}/);
   const yes = island.slice(island.indexOf("[data-host-yes]"));
   assert.match(yes, /if \(r\.kind === "recorded"\) \{[\s\S]*?\}\n\s+else \{ confirmBox\.hidden = true; cancelBtn\.hidden = false; \}/);
@@ -240,7 +264,7 @@ test("FACET · the page loads the host's sign-in through hostLoader, resets on e
   assert.match(island, /const loader = hostLoader\(\{/);
   assert.match(island, /onReset: \(\) => \{\n\s+gate = \{ show: false \}; sending = false;\n\s+hostBox\.hidden = true; confirmBox\.hidden = true; cancelBtn\.hidden = false;/);
   assert.match(island, /isCurrent: \(\) => at === loader\.current\(\)/);
-  assert.equal((island.match(/await write\(/g) || []).length, 2, "announce and cancel");
+  assert.equal((island.match(/await write\(/g) || []).length, 3, "announce, move and cancel");
   assert.equal(/async function load\(\)/.test(island), false);
 });
 
@@ -261,8 +285,54 @@ test("WEEK 52 · the host named in the open line, 'sending' and 'pending' wears 
   assert.match(island, /if \(g\.open\) named\(line, HOST_WORDS\.line, g\.handle\)/, "the open line");
   assert.match(island, /HOST_WORDS\.sending\(gate\.handle\) \}, HOST_WORDS\.sending\)/, "sending");
   assert.match(island, /HOST_WORDS\.pending\(gate\.handle\) \}, HOST_WORDS\.pending\)/, "pending");
+  assert.match(island, /HOST_WORDS\.moving\(gate\.handle\) \}, HOST_WORDS\.moving\)/, "moving (site #561)");
   assert.equal(/line\.textContent = g\.open \? HOST_WORDS\.line/.test(island), false, "the open line is no longer plain text");
   // each slot names the host exactly once, which is where the mention goes (the page splits the words there)
   const WORDS = need("HOST_WORDS");
-  for (const k of ["line", "sending", "pending"]) assert.equal(WORDS[k]("\u0000").split("\u0000").length, 2, `${k} names the host once`);
+  for (const k of ["line", "sending", "moving", "pending"]) assert.equal(WORDS[k]("\u0000").split("\u0000").length, 2, `${k} names the host once`);
+});
+
+test("moving it instead: the same length and doors lead at a new start, checked first, sent as the office's own amend (host with event:)", async () => {
+  const shiftedTimes = need("shiftedTimes"), moveCheck = need("moveCheck"), moveBody = need("moveBody");
+  const ev = { starts: "2026-12-05T19:00:00.000Z", ends: "2026-12-05T21:00:00.000Z", doors_open: "2026-12-05T18:45:00.000Z" };
+  const t = shiftedTimes(ev, "2026-12-12T20:30:00.000Z");
+  assert.deepEqual(t, { starts: "2026-12-12T20:30:00.000Z", ends: "2026-12-12T22:30:00.000Z", doors_open: "2026-12-12T20:15:00.000Z" }, "two hours long, doors fifteen minutes early, a week and ninety minutes later");
+  assert.deepEqual(shiftedTimes({ starts: ev.starts, ends: ev.ends }, "2026-12-06T19:00:00.000Z").doors_open, "2026-12-06T19:00:00.000Z", "no doors_open: doors at the start, as the office reads it");
+  assert.equal(shiftedTimes(ev, "not a time"), null);
+  const now = Date.parse("2026-12-04T00:00:00Z");
+  assert.equal(moveCheck(ev, "2026-12-12T20:30:00Z", now), null);
+  assert.match(moveCheck(ev, NaN, now), /Pick a date/);
+  assert.match(moveCheck(ev, "2026-12-01T00:00:00Z", now), /already passed/);
+  assert.match(moveCheck(ev, ev.starts, now), /already starts/);
+  assert.deepEqual(moveBody({ event: "wright/x", handle: "wright", times: t }),
+    { do: "host", args: { event: "wright/x", handle: "wright", starts: t.starts, ends: t.ends, doors_open: t.doors_open } });
+  const { f, seen } = fakeFetch({ ok: true, status: 200, body: { did: "host", result: { receipt: "amended wright/x: starts, ends, doors_open (revision 1)" } } });
+  const r = await need("moveEvent")({ base: "https://o.test", token: "tok", event: "wright/x", handle: "wright", times: t, fetchImpl: f });
+  assert.equal(seen[0].url, "https://o.test/household");
+  assert.equal(seen[0].init.headers["x-postmark-channel"], "web");
+  assert.equal(JSON.parse(seen[0].init.body).do, "host");
+  assert.equal(r.kind, "recorded"); assert.equal(r.title, "moved"); assert.match(r.rebuild, /new time/);
+  const { f: f2 } = fakeFetch({ ok: false, status: 409, body: { error: "bounce", defect: "\"wright/x\" was cancelled", hint: "a cancelled event is not amended — host a new one" } });
+  const no = await need("moveEvent")({ base: "https://o.test", token: "tok", event: "wright/x", handle: "wright", times: t, fetchImpl: f2 });
+  assert.deepEqual([no.kind, no.title], ["bounce", "\"wright/x\" was cancelled"]);
+  assert.equal(need("localInputValue")("not a time"), "");
+});
+
+test("the page: tell, then move, then cancel, in that order; a move prepares no word to the guests (the office tells them)", () => {
+  const tell = PAGE.indexOf("data-host-tell"), move = PAGE.indexOf("data-host-move"), cancel = PAGE.indexOf("data-host-cancel");
+  assert.ok(tell > 0 && tell < move && move < cancel, `${tell} ${move} ${cancel}`);
+  assert.match(PAGE, /data-starts=\{event\.starts\}/, "the build hands the island the event's times");
+  const island = PAGE.slice(PAGE.indexOf("THE HOST'S ISLAND"));
+  assert.match(island, /moveCheck\(/); assert.match(island, /shiftedTimes\(/); assert.match(island, /moveEvent\(/);
+  const afterMove = island.slice(island.indexOf("[data-host-move-btn]"), island.indexOf("cancelBtn?.addEventListener"));
+  assert.equal(/movedNote|data-host-text/.test(afterMove), false, "a move neither drafts a note nor touches the host's draft (office #1341 tells the guests)");
+  assert.equal(/announceEvent\(/.test(afterMove), false, "and never sends one for them");
+});
+
+test("FACET · with office #1341 telling the guests of a move, the hint says so and no note is prepared; the open line offers the move", () => {
+  const W = need("HOST_WORDS");
+  assert.match(W.moveHint, /office tells everyone who RSVPed/);
+  assert.equal(/aren't woken/.test(W.moveHint), false);
+  assert.equal("movedNote" in W, false, "no site-made second copy of the office's notice");
+  assert.equal(W.line("june"), "Signed in as the household that holds june, the host. If plans change, you can tell your guests, move it, or cancel it here, even when your agent can't.");
 });
