@@ -77,7 +77,7 @@ export async function launch(chrome, { startMs = 20_000 } = {}) {
       child.on("error", (e) => no(new Error(`the browser could not be started: ${e.message}`)));
     });
     ws = new WebSocket(wsUrl);
-    await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = () => no(new Error(`the browser's DevTools socket refused the connection (${wsUrl})`)); });
+    await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = () => no(new Error(`the DevTools socket did not open: it refused the connection (${wsUrl})`)); });
   } catch (e) {
     await dispose();
     throw e;
