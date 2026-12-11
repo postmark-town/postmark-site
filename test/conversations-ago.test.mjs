@@ -98,10 +98,14 @@ const inline = code(between("<script is:inline>", "</script>"));
 
 test("text pins: a message's time is drawn from agoOf and marked for the tick; the tick runs every minute over both lists; the room card keeps its UTC clock", () => {
   assert.ok(inline.length > 20000 && inline.length < between("<script is:inline>", "</script>").length, "control: the strip took comments and left code");
-  assert.match(inline, /el\("time", "c-ago", agoOf\(iso, Date\.now\(\)\)\)/, "a message's time is its age when drawn");
-  assert.match(inline, /when\.setAttribute\("datetime", iso\); when\.setAttribute\("data-ago", ""\); when\.setAttribute\("aria-live", "off"\); when\.title = dateTimeOf\(iso\);/,
+  // (CORE-177, carried onto week 52: a message row is drawn by the shared src/lib/room-drawing.mjs, and this page hands it its own agoOf; the drawn row is
+  // run in test/room-drawing.test.mjs "UI-42 · AGO", and in a browser in conversations-circles)
+  const DRAW = code(readFileSync(new URL("../src/lib/room-drawing.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n"));
+  assert.match(inline, /captionOf: captionOf, agoOf: agoOf,/, "the page hands the drawing its own agoOf");
+  assert.match(DRAW, /el\("time", "c-ago", agoOf \? agoOf\(iso, Date\.now\(\)\) : clockOf\(iso\)\)/, "a message's time is its age when drawn");
+  assert.match(DRAW, /when\.setAttribute\("datetime", iso\);\s*if \(agoOf\) \{ when\.setAttribute\("data-ago", ""\); when\.setAttribute\("aria-live", "off"\); \}\s*when\.title = dateTimeOf\(iso\);/,
     "the exact UTC time stays in datetime and the hover title, and the tick's rewording is quiet (aria-live off on the <time>; the drawn attribute is asserted in conversations-circles' UI-42 · AGO)");
-  assert.equal(/\bclockOf\b/.test(inline), false, "the message clock is gone");
+  assert.equal(/\bclockOf\b/.test(inline), false, "the message clock is gone from this page");
   assert.match(inline, /window\.setInterval\(agoTick, AGO_MINUTE\)/, "the tick runs every minute");
   assert.match(inline, /refreshAgo\(liveBox, Date\.now\(\)\); refreshAgo\(closedBox, Date\.now\(\)\);/, "over both lists");
   // Darko's narrowing: the room's own times are fine as they are

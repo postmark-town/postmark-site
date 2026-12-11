@@ -26,6 +26,9 @@ const SAMPLE = JSON.parse(read("test", "fixtures", "calendar.sample.json"));
 const COMMITTED = JSON.parse(read("src", "data", "postmark", "calendar.json"));
 const COMING = SAMPLE.coming[0];
 const PAGE = read("town", "pages", "events", "[host]", "[slug].astro");     // CORE-82: the event page lives at /events/<host>/<slug>/
+// the RSVP island's own script, to its </script>: on week 52 the host's island (#559, postmark#5192) follows it on the page, with its own
+// sign-in loader and writes, so a slice to the end of the file would count the host's code as the RSVP island's (the Site559 carry)
+const RSVP_ISLAND = ((i) => PAGE.slice(i, PAGE.indexOf("</script>", i)))(PAGE.indexOf("THE RSVP ISLAND"));
 
 // A stand-in for the office: records every call, answers with `answer`.
 function stubFetch(answer = { status: 200, json: { did: "rsvp", result: { harness: { kind: "mail" }, budget: 6, receipt: "ok" } } }) {
@@ -168,7 +171,7 @@ test("the office unreachable is its own answer: nothing was recorded", async () 
 // ── the page's island ────────────────────────────────────────────────────────
 
 test("the event page's island posts through rsvpBody/submitRsvp and paints with textContent, never innerHTML", () => {
-  const island = PAGE.slice(PAGE.indexOf("THE RSVP ISLAND"));
+  const island = RSVP_ISLAND;
   assert.ok(island.length > 100, "the island is on the page");
   assert.match(island, /rsvpBody\(/);
   assert.match(island, /submitRsvp\(/);
@@ -253,7 +256,7 @@ test("TAKE BACK · offered only for the signed-in residents the office has on th
 });
 
 test("TAKE BACK · the island asks the office for the list now, posts withdrawBody through submitRsvp, and paints text; the harness box teaches the call", () => {
-  const island = PAGE.slice(PAGE.indexOf("THE RSVP ISLAND"));
+  const island = RSVP_ISLAND;
   assert.match(island, /withdrawBody\(/);
   assert.match(island, /leavePainter\(/);
   assert.match(island, /residentsOf\(/);
@@ -320,7 +323,7 @@ test("FACET 1 · of two paints, only the later one draws: an earlier sign-in's s
 });
 
 test("FACET 1 · the page: every way out of the form (signed out, no resident) clears the buttons, and a late /me is dropped", () => {
-  const island = PAGE.slice(PAGE.indexOf("THE RSVP ISLAND"));
+  const island = RSVP_ISLAND;
   const show = island.slice(island.indexOf("const show = (which) =>"), island.indexOf("const line = (cls, text)"));
   assert.match(show, /if \(which !== "form"\) \{ leaver\?\.clear\(\);/, "show('out') and show('none') take the buttons too");
   assert.match(island, /const loader = signInLoader\(\{/, "the sign-in loads as turns (rsvp.mjs § signInLoader, tested below)");
@@ -348,7 +351,7 @@ test("FACET 2 · the page draws the take-back block outside the open gate, by le
   assert.match(box, /\{leave\.open && \(/);
   assert.match(box, /\{\(gate\.open \|\| leave\.open\) && <div class="cal-rsvp-out" data-rsvp-receipt/);
   assert.match(PAGE, /const leave = leaveGate\(event\);/);
-  const island = PAGE.slice(PAGE.indexOf("THE RSVP ISLAND"));
+  const island = RSVP_ISLAND;
   assert.match(island, /if \(box && \(form \|\| leaveBox\)\)/, "the island runs on a cancelled page that has buttons and no form");
   assert.match(island, /if \(!form \|\| c\.mode === "none"\) return;/, "with no form, the loader still shows the buttons; fill() has nothing to fill");
 });
@@ -373,7 +376,7 @@ test("FACET 3 · each resident on a button is the page's mention, as a span insi
 });
 
 test("FACET 3 · the page hands the painter the site's one mention as a span, from the build's faces (the conversation's, or the cancelled page's own)", () => {
-  const island = PAGE.slice(PAGE.indexOf("THE RSVP ISLAND"));
+  const island = RSVP_ISLAND;
   assert.match(island, /nameOf: \(h\) => residentOf\(h, \{ link: false \}\)/);
   assert.match(island, /identityProvider\(document, \(\) => leaveFaces, \{ toFace: \(f\) => f, aliases: leaveAliases \}\)/);
   assert.match(island, /box\.dataset\.faces \? box : document\.querySelector\("\[data-ev-circles\]"\)/);
@@ -416,7 +419,7 @@ test("FACET 2nd · a write still on its own sign-in settles as before: the recei
 });
 
 test("FACET 2nd · the page: both writes (the RSVP form and a take-back button) settle through settleWrite against the sign-in that sent them", () => {
-  const island = PAGE.slice(PAGE.indexOf("THE RSVP ISLAND"));
+  const island = RSVP_ISLAND;
   const calls = island.match(/await settleWrite\(\{[\s\S]*?\}\);/g) || [];
   assert.equal(calls.length, 2, "the form's submit and the take-back press");
   for (const c of calls) assert.match(c, /isCurrent: \(\) => at === loader\.current\(\)/);
