@@ -963,9 +963,11 @@ test("REPLY: a chosen target shows 'replying to …' with Clear; reply_to rides 
   } finally { await p.close(); }
 });
 
+// UI-9 (Jetto's call within CORE-122, 2026-12-10): until then this test used the office's "say 50105 is not in the room you are speaking into", which the
+// box now words as "<name> isn't in this room." (test/conversations-speak-beside.test.mjs, point 8). Any OTHER refusal is still the office's own words.
 test("REPLY: the office's refusal (422) is shown verbatim and the target is kept; a long said is cut for the row and shown as text", async () => {
   const { b, base } = await boot(false);
-  const state = { live: [thread()], sayAnswer: () => ({ status: 422, body: { spoke: false, error: "bounce", code: 422, defect: "say 50105 is not in the room you are speaking into", hint: "walk to where it was said, or reply to a say you can hear" } }) };
+  const state = { live: [thread()], sayAnswer: () => ({ status: 422, body: { spoke: false, error: "bounce", code: 422, defect: "you just spoke", hint: "walk to where it was said, or reply to a say you can hear" } }) };
   const p = await openPage(b, base, { office: makeOffice(state), signedIn: true });
   try {
     await p.until(SAY, "the speak box");
@@ -975,7 +977,7 @@ test("REPLY: the office's refusal (422) is shown verbatim and the target is kept
     assert.equal(await p.evalJs(`document.querySelectorAll("[data-say-reply] b").length`), 0, "their words are text");
     await sendSay(p, "this will be refused");
     await p.until(`!document.querySelector("[data-say-bounce]").hidden`, "the refusal");
-    assert.equal(await p.evalJs(`document.querySelector("[data-say-bounce] b").textContent`), "say 50105 is not in the room you are speaking into", "the office's defect, verbatim");
+    assert.equal(await p.evalJs(`document.querySelector("[data-say-bounce] b").textContent`), "you just spoke", "the office's defect, verbatim");
     assert.match(await p.evalJs(`document.querySelector("[data-say-bounce]").textContent`), /walk to where it was said/);
     assert.equal(state.said[0].reply_to, 50105, "the refused say did carry the chosen id");
     assert.equal(await p.evalJs(`document.querySelector("[data-say-reply]").hidden`), false, "and the target stands (nothing was said)");

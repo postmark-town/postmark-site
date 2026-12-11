@@ -159,6 +159,21 @@ test("BINDING: one read on first draw; the room's lines drawn by the ONE room dr
   assert.equal(card.querySelector("[data-room-voices-page]").hidden, true, "a whole page says nothing more about itself");
 });
 
+// UI-9 (port into CORE-177's shared drawing): UI-9's byline is the Conversations page's, given through the drawing's own optional seams
+// (bylineAfter, personLink's line, lineSig, beforeDraw/afterDraw), and the event page's host gives none. So an event room draws a human's line exactly as
+// before, whatever shoulder and pronouns the office's line carries. CONTROL: the same lines on the Conversations host do say them
+// (test/conversations-speak-beside.test.mjs).
+test("UI-9 port: an event room draws a human line with no '· beside' and no pronouns on the name, though the line carries both (the seams are the Conversations page's)", async () => {
+  const doc = makeDoc(), { card, reader } = cardOf(doc);
+  const lines = MODERN.map((v) => (v.handle.startsWith("human-of-") ? { ...v, beside: "wren", pronouns: "they/them", speaker: "Rowan, of Fox Hearth" } : v));
+  await drawRoomVoices({ doc, card, reader, roomId: ROOM, base: BASE, fetchImpl: office([answer(lines, page(lines))]).fetchImpl });
+  const human = rowsOf(card).find((r) => r.getAttribute("data-say") === "204");
+  assert.ok(human, "control: the human's line is drawn");
+  assert.equal(human.querySelectorAll(".c-beside").length, 0, "no shoulder on an event room's line");
+  assert.equal(human.querySelectorAll("[data-pronouns]").length, 0, "no pronouns on an event room's name");
+  assert.equal(card.querySelectorAll("[data-reply]").length, 0, "and still nothing to reply with, so no speaking box docks here");
+});
+
 test("faces: drawn through the same getter the page's bounded faces give, read at each drawing", async () => {
   const doc = makeDoc(), { card, reader } = cardOf(doc);
   let faces = null;

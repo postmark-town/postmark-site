@@ -112,6 +112,16 @@ export function showInPane(list, row) {
  * @param {(iso: string, nowMs: number) => string} [host.agoOf]            optional (UI-42): a message's age in words ("4 minutes ago"); the time is then marked
  *                                                                          `data-ago` (a host's minute tick rewords it in place) and `aria-live="off"`. Without it
  *                                                                          the time is the UTC clock.
+ * UI-9's seams (CORE-122 on the Conversations page; a host that gives none draws exactly as before):
+ * @param {(line: object, handle: string) => Element|null} [host.bylineAfter]  optional: a node drawn after the speaker's name in the byline (the page's
+ *                                                                          "· beside Kogane", points 4 and 6), or null for none. `personLink` is also handed the
+ *                                                                          line as its third argument, so a host can say what the line carries on the name
+ *                                                                          (point 2's pronouns); a host whose `personLink` takes one or two arguments is unchanged.
+ * @param {(line: object) => string} [host.lineSig]                        optional: what of a line, beyond its caption, the host draws (a redraw compares it)
+ * @param {(list: Element) => any} [host.beforeDraw]                       optional: called just before a pane is cleared for a redraw; its answer is handed to
+ * @param {(list: Element, kept: any) => void} [host.afterDraw]            optional: called once the pane is drawn again (the page's speaking box, docked under a
+ *                                                                          line by a Reply, goes back under it with the reader's caret: point 5)
+ * A Reply press hands `onReply` the pressed line's element too, as `line` (point 5: the one box moves under it).
  */
 export function createRoomDrawing(host) {
   var doc = host.doc, el = host.el, faceNode = host.faceNode, personLink = host.personLink, humanOf = host.humanOf, dateTimeOf = host.dateTimeOf;
@@ -127,7 +137,9 @@ export function createRoomDrawing(host) {
     // a chosen name can re-caption the same lines without changing any count (Facet on #526): the captions are part of what was drawn (postmark#5058)
     var said = typeof host.captionOf === "function"
       ? v.map(function (x) { return x && /^human-of-./.test(String(x.handle)) ? humanOf(x.handle, captionOf(x)) : ""; }).join("\u0001") : "";
-    return [v.length, last ? (last.id != null ? last.id : last.at_ms) : "", t.voice_count, t.latest, host.facesKey() ? 1 : 0, canReply() ? 1 : 0, said].join("|");
+    // UI-9: what else of each line the host draws (a human line's shoulder and pronouns), when the host says
+    var drawn = typeof host.lineSig === "function" ? v.map(function (x) { try { return String(host.lineSig(x) || ""); } catch (e) { return ""; } }).join("\u0001") : "";
+    return [v.length, last ? (last.id != null ? last.id : last.at_ms) : "", t.voice_count, t.latest, host.facesKey() ? 1 : 0, canReply() ? 1 : 0, said, drawn].join("|");
   }
 
   // ONE MESSAGE, drawn the way the Conversations page always drew a line: face and name, the WHOLE of what they said, the time. Under it, what a reader
@@ -142,7 +154,9 @@ export function createRoomDrawing(host) {
     var who = el("span", "c-voice-who");
     who.appendChild(faceNode(handle));
     var caption = captionOf(v);
-    who.appendChild(personLink(handle, caption));
+    who.appendChild(personLink(handle, caption, v));
+    // UI-9 (a host that gives `bylineAfter`): what follows the name, such as a human line's "· beside Kogane"
+    if (typeof host.bylineAfter === "function") { var extra = null; try { extra = host.bylineAfter(v, handle); } catch (e) { extra = null; } if (extra) who.appendChild(extra); }
     li.appendChild(who);
     li.appendChild(el("span", "c-said", v.said));       // textContent, always; and never cut
     var iso = isoOf(v);
@@ -270,11 +284,14 @@ export function createRoomDrawing(host) {
     var anchor = !press && !first ? anchorOf(list) : null;
     var focus = doc.activeElement && list.contains(doc.activeElement) ? doc.activeElement.getAttribute("data-key") : null;
     var reply = canReply();
+    // UI-9 (a host that gives them): what the host keeps across the clearing below (the page's docked speaking box and the reader's caret in it)
+    var kept = typeof host.beforeDraw === "function" ? host.beforeDraw(list) : null;
     list.textContent = "";
     shape.tops.forEach(function (n) {
       list.appendChild(voiceRow(n, st, reply));
       if (n.kids.length) list.appendChild(foldRow(n, st, reply));
     });
+    if (typeof host.afterDraw === "function") host.afterDraw(list, kept);
     if (focus) focusKeyed(list, focus);
     // for the paint that called: where the reader's line was, and their own reply if one just landed (the host places the pane)
     st.land = { anchor: anchor, own: pinNext ? landed : null };
@@ -290,7 +307,8 @@ export function createRoomDrawing(host) {
     if (hit.hasAttribute("data-reply")) {
       var say = st.shape.byId[hit.getAttribute("data-reply")];
       // the id is the one the OFFICE served on that line; the words are theirs (text, never markup)
-      if (say) host.onReply({ id: say.v.id, handle: String(say.v.handle), said: String(say.v.said == null ? "" : say.v.said) });
+      // UI-9: and the pressed line, so a host's one speaking box can move in under it (point 5)
+      if (say) host.onReply({ id: say.v.id, handle: String(say.v.handle), said: String(say.v.said == null ? "" : say.v.said), line: hit.closest(".c-voice") });
       return;
     }
     var showNew = hit.hasAttribute("data-new");

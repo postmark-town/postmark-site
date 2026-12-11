@@ -178,8 +178,35 @@ test("a poll that moved nothing redraws nothing; focus survives a redraw; the si
 test("Reply names exactly the say the office served on that line; the host says what it means", () => {
   const doc = makeDoc(); const { drawing, state } = hostOf(doc); const { c, list } = card(doc);
   state.reply = true; c.__t = thread(LINES); drawing.drawRoom(c, c.__t);
-  press(drawing, c, list.querySelector("[data-reply]"));
-  assert.deepEqual(state.replies, [{ id: 50101, handle: "pica", said: LINES[0].said }]);
+  const pressed = list.querySelector("[data-reply]");
+  press(drawing, c, pressed);
+  // UI-9 (point 5): the detail also hands over the pressed line, so a host's one speaking box can move in under it. Until UI-9 this asserted exactly
+  // { id, handle, said }; those three are unchanged.
+  const { line, ...said } = state.replies[0];
+  assert.deepEqual(said, { id: 50101, handle: "pica", said: LINES[0].said });
+  assert.equal(state.replies.length, 1);
+  assert.equal(line, pressed.closest(".c-voice"), "the line the Reply was pressed on");
+});
+
+test("UI-9's seams: a host that gives bylineAfter, lineSig, beforeDraw and afterDraw gets them; personLink is handed the line; a host that gives none draws as before", () => {
+  const doc = makeDoc();
+  const seen = { kept: [], after: [], links: [] };
+  const { drawing } = hostOf(doc, {
+    personLink: (h, caption, line) => { seen.links.push(line && line.id); const a = doc.createElement("a"); a.className = "c-who"; a.textContent = h; return a; },
+    bylineAfter: (line) => (line.beside ? (() => { const s = doc.createElement("span"); s.className = "c-beside"; s.textContent = "· beside " + line.beside; return s; })() : null),
+    lineSig: (line) => line.beside || "",
+    beforeDraw: (list) => { seen.kept.push(list); return "kept"; },
+    afterDraw: (list, kept) => { seen.after.push([list, kept, list.querySelectorAll(".c-voice").length]); },
+  });
+  const { c, list } = card(doc);
+  const lines = (beside) => LINES.map((l, i) => (i === 0 ? { ...l, beside } : l));
+  c.__t = thread(lines("moss-tern")); drawing.drawRoom(c, c.__t);
+  assert.equal(list.querySelectorAll(".c-beside").length, 1, "bylineAfter's node is drawn after the name, on the line that has one");
+  assert.ok(seen.links.includes(LINES[0].id), "personLink is handed the line");
+  assert.deepEqual(seen.after.map((x) => [x[0] === list, x[1], x[2] > 0]), [[true, "kept", true]], "afterDraw runs once the pane is drawn, with what beforeDraw kept");
+  assert.notEqual(drawing.roomSig(thread(lines("ink-wren"))), drawing.roomSig(c.__t), "lineSig is part of what a redraw compares");
+  const plain = hostOf(makeDoc()).drawing;
+  assert.equal(plain.roomSig(thread(lines("ink-wren"))), plain.roomSig(thread(lines("moss-tern"))), "control: a host without lineSig compares as before");
 });
 
 test("keys and controlled ids are unique: across two cards and across two hosts on one page", () => {
