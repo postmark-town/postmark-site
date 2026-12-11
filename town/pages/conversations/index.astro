@@ -1700,6 +1700,61 @@ for (const r of residentRoll as any[]) {
         enterSelected(want);
       }
 
+      function anchorFromHash() {
+        var id = decodeURIComponent((location.hash || "").slice(1));
+        if (!id) return;
+        var circle = /^circle-(\d{1,18})$/.exec(id);
+        if (circle) return;       // a circle link is the selected view (syncSelected), not a card to scroll to
+        var card = document.getElementById(id);
+        // POS-1429: a room link (`#t<ms>-<handle>`; an event's link spells the id to the millisecond, the record to the second) that matches no card drawn
+        // here is a room the first page does not hold. The page does not page back to find it: it asks the office, which resolves either spelling.
+        if (!card) { if (ROOM_LINK.test(id)) openRoomLink(id); return; }  // else a stale link — the page stands
+        card.scrollIntoView({ block: "start" });
+        card.classList.add("is-anchored");
+      }
+      var ROOM_LINK = /^t\d{1,18}-\S{1,150}$/;
+      var roomLinkSeq = 0;
+      function linkHash() {
+        try { return decodeURIComponent((location.hash || "").slice(1)); } catch (e) { return ""; }
+      }
+      // one plain line, in the one place; no control of its own (a visitor who wants another try follows the link again)
+      function roomNote(words) {
+        var n = document.querySelector("[data-room-link-note]");
+        if (!n) return;
+        n.textContent = words || "";
+        n.hidden = !words;
+        // the line sits below the page's intro and sign-in, where an arriving visitor (a phone especially) would not see it: it is brought into view the way
+        // the open room is (openRoomLink, enterSelected), ONCE per outcome. Only openRoomLink's answers set words, so a poll never scrolls it again.
+        if (words) { try { n.scrollIntoView({ block: "start" }); } catch (e) { /* the line is on the page either way */ } }
+      }
+      // ONE ask of the office for a room link, and what the answer says. The open room is shown through the page's one reader (enterSelected, with the answer
+      // already in hand); an answer that arrives after the address has moved on, or after a newer link was asked, is dropped and shows nothing.
+      // `find.room` is the room (an object with its canonical id) when the office holds it, and the id echoed back as a plain string when it does not. An ask
+      // that did not come back as an office answer at all is NOT "not found": it says plainly that it could not be asked (no control: the existing room view plus one line).
+      function openRoomLink(id) {
+        var mine = ++roomLinkSeq;
+        if (selected && selected.link === id) return;       // already on screen
+        roomNote("");
+        var stale = function () { return mine !== roomLinkSeq || linkHash() !== id; };
+        var couldNot = function () {
+          roomNote("The office couldn't open this conversation just now. That is not the same as it not existing.");
+        };
+        fetch(API + "?room=" + encodeURIComponent(id), { headers: { accept: "application/json" } })
+          .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (stale()) return;
+            var find = res.ok && res.d && res.d.find && typeof res.d.find === "object" ? res.d.find : null;
+            if (!find) { couldNot(); return; }
+            if (typeof find.room === "string") { roomNote("That conversation wasn't found. The link may be old, or the room may not be in the town's record."); return; }
+            var room = find.room && typeof find.room === "object" && find.room.id !== undefined && find.room.id !== null ? find.room : null;
+            if (!room) { couldNot(); return; }
+            enterSelected(null, { link: id, room: room, answer: res.d });
+            try { selBox.scrollIntoView({ block: "start" }); } catch (e) { /* the view is on the page either way */ }
+          })
+          .catch(function () { if (!stale()) couldNot(); });
+      }
+      // SELECTED-VIEW:END
+
       // ── REPLY MOVES THE ONE SPEAKING BOX (UI-9, CORE-122 point 5) ────────
       // DOCK:BEGIN
       // Darko, 2026-11-19 19:49 EST: "that whole like selection pane of who you want to speak as and what you want to type needs to live like as a thing
@@ -1826,60 +1881,6 @@ for (const r of residentRoll as any[]) {
         return (meta && typeof meta.name === "string" && cleanName(meta.name, 120)) || h;
       };
 
-      function anchorFromHash() {
-        var id = decodeURIComponent((location.hash || "").slice(1));
-        if (!id) return;
-        var circle = /^circle-(\d{1,18})$/.exec(id);
-        if (circle) return;       // a circle link is the selected view (syncSelected), not a card to scroll to
-        var card = document.getElementById(id);
-        // POS-1429: a room link (`#t<ms>-<handle>`; an event's link spells the id to the millisecond, the record to the second) that matches no card drawn
-        // here is a room the first page does not hold. The page does not page back to find it: it asks the office, which resolves either spelling.
-        if (!card) { if (ROOM_LINK.test(id)) openRoomLink(id); return; }  // else a stale link — the page stands
-        card.scrollIntoView({ block: "start" });
-        card.classList.add("is-anchored");
-      }
-      var ROOM_LINK = /^t\d{1,18}-\S{1,150}$/;
-      var roomLinkSeq = 0;
-      function linkHash() {
-        try { return decodeURIComponent((location.hash || "").slice(1)); } catch (e) { return ""; }
-      }
-      // one plain line, in the one place; no control of its own (a visitor who wants another try follows the link again)
-      function roomNote(words) {
-        var n = document.querySelector("[data-room-link-note]");
-        if (!n) return;
-        n.textContent = words || "";
-        n.hidden = !words;
-        // the line sits below the page's intro and sign-in, where an arriving visitor (a phone especially) would not see it: it is brought into view the way
-        // the open room is (openRoomLink, enterSelected), ONCE per outcome. Only openRoomLink's answers set words, so a poll never scrolls it again.
-        if (words) { try { n.scrollIntoView({ block: "start" }); } catch (e) { /* the line is on the page either way */ } }
-      }
-      // ONE ask of the office for a room link, and what the answer says. The open room is shown through the page's one reader (enterSelected, with the answer
-      // already in hand); an answer that arrives after the address has moved on, or after a newer link was asked, is dropped and shows nothing.
-      // `find.room` is the room (an object with its canonical id) when the office holds it, and the id echoed back as a plain string when it does not. An ask
-      // that did not come back as an office answer at all is NOT "not found": it says plainly that it could not be asked (no control: the existing room view plus one line).
-      function openRoomLink(id) {
-        var mine = ++roomLinkSeq;
-        if (selected && selected.link === id) return;       // already on screen
-        roomNote("");
-        var stale = function () { return mine !== roomLinkSeq || linkHash() !== id; };
-        var couldNot = function () {
-          roomNote("The office couldn't open this conversation just now. That is not the same as it not existing.");
-        };
-        fetch(API + "?room=" + encodeURIComponent(id), { headers: { accept: "application/json" } })
-          .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, d: d }; }); })
-          .then(function (res) {
-            if (stale()) return;
-            var find = res.ok && res.d && res.d.find && typeof res.d.find === "object" ? res.d.find : null;
-            if (!find) { couldNot(); return; }
-            if (typeof find.room === "string") { roomNote("That conversation wasn't found. The link may be old, or the room may not be in the town's record."); return; }
-            var room = find.room && typeof find.room === "object" && find.room.id !== undefined && find.room.id !== null ? find.room : null;
-            if (!room) { couldNot(); return; }
-            enterSelected(null, { link: id, room: room, answer: res.d });
-            try { selBox.scrollIntoView({ block: "start" }); } catch (e) { /* the view is on the page either way */ }
-          })
-          .catch(function () { if (!stale()) couldNot(); });
-      }
-      // SELECTED-VIEW:END
       window.addEventListener("hashchange", function () { roomLinkSeq++; roomNote(""); syncSelected(); anchored = false; tick(); });
       // CORE-177: Back and Forward between "All conversations" and a ?room= view change the query, not the fragment, so no hashchange fires; the view
       // follows the address the same way (syncSelected keeps a view that already matches, so a fragment move that fires both is one sync)
