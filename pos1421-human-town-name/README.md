@@ -26,4 +26,4 @@ Measured on every frame (`*/facts/`):
 - the whole greeting line is inside the viewport (390×844 and 1440×900), with no clipping and no sideways scroll;
 - the "Your Household →" button goes to the household.
 
-`before/`, `after/` and `facts-firstpass/` are the first shoot. Its signed-in frames ended after a sign-out followed by a lens-only sign-in (header "Sign in", hero greeting), which is not a real state. That's why the sign-out moved to its own scene. **`before2/` and `after2/` are the deciding frames.**
+A first shoot (not in this commit; kept in the lane's scratch) was taken first. Its signed-in frames ended after a sign-out followed by a lens-only sign-in (header "Sign in", hero greeting), which is not a real state. That's why the sign-out moved to its own scene. **`before2/` and `after2/` are the deciding frames.**
