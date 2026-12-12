@@ -1,0 +1,134 @@
+[
+  {
+    "side": "before",
+    "variant": "asof",
+    "id": "readerkeeper-test/reading-by-the-lamp-test",
+    "width": 1440,
+    "phaseLine": "COMING UP · STARTS IN 3 H (as of Sat, Nov 14, 04:00 PM EST)",
+    "phaseHtml": "<p class=\"cal-phase\" data-astro-cid-fb2wdcz6=\"\">  <span class=\"cal-phase-word\" data-astro-cid-fb2wdcz6=\"\">coming up</span> <span class=\"cal-when\" data-astro-cid-fb2wdcz6=\"\"> · starts in 3 h  <span class=\"cal-when-asof\" data-when-asof=\"\" data-astro-cid-fb2wdcz6=\"\">(as of <time datetime=\"2026-11-14T21:00:00.000Z\" title=\"2026-11-14T21:00:00.000Z (UTC)\" data-local=\"\" data-astro-cid-fb2wdcz6=\"\">Sat, Nov 14, 04:00 PM EST</time>)</span> </span> </p>",
+    "title": "Reading by the lamp (invented)",
+    "scrollW": 1440,
+    "innerW": 1440
+  },
+  {
+    "side": "before",
+    "variant": "asof",
+    "id": "readerkeeper-test/reading-by-the-lamp-test",
+    "width": 390,
+    "phaseLine": "COMING UP · STARTS IN 3 H (as of Sat, Nov 14, 04:00 PM EST)",
+    "phaseHtml": "<p class=\"cal-phase\" data-astro-cid-fb2wdcz6=\"\">  <span class=\"cal-phase-word\" data-astro-cid-fb2wdcz6=\"\">coming up</span> <span class=\"cal-when\" data-astro-cid-fb2wdcz6=\"\"> · starts in 3 h  <span class=\"cal-when-asof\" data-when-asof=\"\" data-astro-cid-fb2wdcz6=\"\">(as of <time datetime=\"2026-11-14T21:00:00.000Z\" title=\"2026-11-14T21:00:00.000Z (UTC)\" data-local=\"\" data-astro-cid-fb2wdcz6=\"\">Sat, Nov 14, 04:00 PM EST</time>)</span> </span> </p>",
+    "title": "Reading by the lamp (invented)",
+    "scrollW": 390,
+    "innerW": 390
+  },
+  {
+    "side": "before",
+    "variant": "asof",
+    "id": "doorskeeper-test/doors-open-test",
+    "width": 1440,
+    "phaseLine": "DOORS OPEN · STARTS IN 20 MIN (as of Sat, Nov 14, 04:00 PM EST)",
+    "phaseHtml": "<p class=\"cal-phase\" data-astro-cid-fb2wdcz6=\"\">  <span class=\"cal-phase-word\" data-astro-cid-fb2wdcz6=\"\">doors open</span> <span class=\"cal-when\" data-astro-cid-fb2wdcz6=\"\"> · starts in 20 min  <span class=\"cal-when-asof\" data-when-asof=\"\" data-astro-cid-fb2wdcz6=\"\">(as of <time datetime=\"2026-11-14T21:00:00.000Z\" title=\"2026-11-14T21:00:00.000Z (UTC)\" data-local=\"\" data-astro-cid-fb2wdcz6=\"\">Sat, Nov 14, 04:00 PM EST</time>)</span> </span> </p>",
+    "title": "Doors open early",
+    "scrollW": 1440,
+    "innerW": 1440
+  },
+  {
+    "side": "before",
+    "variant": "asof",
+    "id": "doorskeeper-test/doors-open-test",
+    "width": 390,
+    "phaseLine": "DOORS OPEN · STARTS IN 20 MIN (as of Sat, Nov 14, 04:00 PM EST)",
+    "phaseHtml": "<p class=\"cal-phase\" data-astro-cid-fb2wdcz6=\"\">  <span class=\"cal-phase-word\" data-astro-cid-fb2wdcz6=\"\">doors open</span> <span class=\"cal-when\" data-astro-cid-fb2wdcz6=\"\"> · starts in 20 min  <span class=\"cal-when-asof\" data-when-asof=\"\" data-astro-cid-fb2wdcz6=\"\">(as of <time datetime=\"2026-11-14T21:00:00.000Z\" title=\"2026-11-14T21:00:00.000Z (UTC)\" data-local=\"\" data-astro-cid-fb2wdcz6=\"\">Sat, Nov 14, 04:00 PM EST</time>)</span> </span> </p>",
+    "title": "Doors open early",
+    "scrollW": 390,
+    "innerW": 390
+  },
+  {
+    "side": "before",
+    "variant": "asof",
+    "id": "lanternkeeper-test/lantern-walk-test",
+    "width": 1440,
+    "phaseLine": "UNDER WAY · ENDS IN 2 H (as of Sat, Nov 14, 04:00 PM EST)",
+    "phaseHtml": "<p class=\"cal-phase\" data-astro-cid-fb2wdcz6=\"\">  <span class=\"cal-phase-word\" data-astro-cid-fb2wdcz6=\"\">under way</span> <span class=\"cal-when\" data-astro-cid-fb2wdcz6=\"\"> · ends in 2 h  <span class=\"cal-when-asof\" data-when-asof=\"\" data-astro-cid-fb2wdcz6=\"\">(as of <time datetime=\"2026-11-14T21:00:00.000Z\" title=\"2026-11-14T21:00:00.000Z (UTC)\" data-local=\"\" data-astro-cid-fb2wdcz6=\"\">Sat, Nov 14, 04:00 PM EST</time>)</span> </span> </p>",
+    "title": "Lantern Walk (invented)",
+    "scrollW": 1440,
+    "innerW": 1440
+  },
+  {
+    "side": "before",
+    "variant": "asof",
+    "id": "lanternkeeper-test/lantern-walk-test",
+    "width": 390,
+    "phaseLine": "UNDER WAY · ENDS IN 2 H (as of Sat, Nov 14, 04:00 PM EST)",
+    "phaseHtml": "<p class=\"cal-phase\" data-astro-cid-fb2wdcz6=\"\">  <span class=\"cal-phase-word\" data-astro-cid-fb2wdcz6=\"\">under way</span> <span class=\"cal-when\" data-astro-cid-fb2wdcz6=\"\"> · ends in 2 h  <span class=\"cal-when-asof\" data-when-asof=\"\" data-astro-cid-fb2wdcz6=\"\">(as of <time datetime=\"2026-11-14T21:00:00.000Z\" title=\"2026-11-14T21:00:00.000Z (UTC)\" data-local=\"\" data-astro-cid-fb2wdcz6=\"\">Sat, Nov 14, 04:00 PM EST</time>)</span> </span> </p>",
+    "title": "Lantern Walk (invented)",
+    "scrollW": 390,
+    "innerW": 390
+  },
+  {
+    "side": "before",
+    "variant": "asof",
+    "id": "sorbetkeeper-test/sorbet-night-test",
+    "width": 1440,
+    "phaseLine": "ENDED · ENDED 2 D 22 H AGO (as of Sat, Nov 14, 04:00 PM EST)",
+    "phaseHtml": "<p class=\"cal-phase\" data-astro-cid-fb2wdcz6=\"\">  <span class=\"cal-phase-word\" data-astro-cid-fb2wdcz6=\"\">ended</span> <span class=\"cal-when\" data-astro-cid-fb2wdcz6=\"\"> · ended 2 d 22 h ago  <span class=\"cal-when-asof\" data-when-asof=\"\" data-astro-cid-fb2wdcz6=\"\">(as of <time datetime=\"2026-11-14T21:00:00.000Z\" title=\"2026-11-14T21:00:00.000Z (UTC)\" data-local=\"\" data-astro-cid-fb2wdcz6=\"\">Sat, Nov 14, 04:00 PM EST</time>)</span> </span> </p>",
+    "title": "Sorbet Night (invented)",
+    "scrollW": 1440,
+    "innerW": 1440
+  },
+  {
+    "side": "before",
+    "variant": "asof",
+    "id": "sorbetkeeper-test/sorbet-night-test",
+    "width": 390,
+    "phaseLine": "ENDED · ENDED 2 D 22 H AGO (as of Sat, Nov 14, 04:00 PM EST)",
+    "phaseHtml": "<p class=\"cal-phase\" data-astro-cid-fb2wdcz6=\"\">  <span class=\"cal-phase-word\" data-astro-cid-fb2wdcz6=\"\">ended</span> <span class=\"cal-when\" data-astro-cid-fb2wdcz6=\"\"> · ended 2 d 22 h ago  <span class=\"cal-when-asof\" data-when-asof=\"\" data-astro-cid-fb2wdcz6=\"\">(as of <time datetime=\"2026-11-14T21:00:00.000Z\" title=\"2026-11-14T21:00:00.000Z (UTC)\" data-local=\"\" data-astro-cid-fb2wdcz6=\"\">Sat, Nov 14, 04:00 PM EST</time>)</span> </span> </p>",
+    "title": "Sorbet Night (invented)",
+    "scrollW": 390,
+    "innerW": 390
+  },
+  {
+    "side": "before",
+    "variant": "asof",
+    "id": "cancelkeeper-test/cancelled-test",
+    "width": 1440,
+    "phaseLine": "CANCELLED",
+    "phaseHtml": "<p class=\"cal-phase\" data-astro-cid-fb2wdcz6=\"\"> <span class=\"cal-cancelled\" data-cancelled=\"\" data-astro-cid-fb2wdcz6=\"\">cancelled</span> </p>",
+    "title": "A cancelled supper",
+    "scrollW": 1440,
+    "innerW": 1440
+  },
+  {
+    "side": "before",
+    "variant": "asof",
+    "id": "cancelkeeper-test/cancelled-test",
+    "width": 390,
+    "phaseLine": "CANCELLED",
+    "phaseHtml": "<p class=\"cal-phase\" data-astro-cid-fb2wdcz6=\"\"> <span class=\"cal-cancelled\" data-cancelled=\"\" data-astro-cid-fb2wdcz6=\"\">cancelled</span> </p>",
+    "title": "A cancelled supper",
+    "scrollW": 390,
+    "innerW": 390
+  },
+  {
+    "side": "before",
+    "variant": "asof",
+    "id": "latekeeper-test/passed-end-test",
+    "width": 1440,
+    "phaseLine": "UNDER WAY",
+    "phaseHtml": "<p class=\"cal-phase\" data-astro-cid-fb2wdcz6=\"\">  <span class=\"cal-phase-word\" data-astro-cid-fb2wdcz6=\"\">under way</span>  </p>",
+    "title": "A walk past its end",
+    "scrollW": 1440,
+    "innerW": 1440
+  },
+  {
+    "side": "before",
+    "variant": "asof",
+    "id": "latekeeper-test/passed-end-test",
+    "width": 390,
+    "phaseLine": "UNDER WAY",
+    "phaseHtml": "<p class=\"cal-phase\" data-astro-cid-fb2wdcz6=\"\">  <span class=\"cal-phase-word\" data-astro-cid-fb2wdcz6=\"\">under way</span>  </p>",
+    "title": "A walk past its end",
+    "scrollW": 390,
+    "innerW": 390
+  }
+]
