@@ -1,0 +1,57 @@
+{
+  "scene": "named",
+  "trans": null,
+  "width": 1440,
+  "path": "/?pos1421=named",
+  "held": [
+    "fixture-ash",
+    "fixture-birch"
+  ],
+  "at": {
+    "title": "Welcome back,",
+    "under": "Marigold Vane",
+    "underHtml": "Marigold Vane",
+    "human": "Marigold Vane",
+    "links": [],
+    "cta": {
+      "text": "Your Household →",
+      "href": "/households/pos1421-fixture-named/"
+    },
+    "box": {
+      "top": 584,
+      "bottom": 631,
+      "left": 218,
+      "right": 1222
+    },
+    "inFrame": true,
+    "clipped": false,
+    "sideways": false,
+    "reducedMotion": false
+  },
+  "afterCycle": {
+    "title": "Welcome back,",
+    "under": "Marigold Vane",
+    "underHtml": "Marigold Vane",
+    "human": "Marigold Vane",
+    "links": [],
+    "cta": {
+      "text": "Your Household →",
+      "href": "/households/pos1421-fixture-named/"
+    },
+    "box": {
+      "top": 584,
+      "bottom": 631,
+      "left": 218,
+      "right": 1222
+    },
+    "inFrame": true,
+    "clipped": false,
+    "sideways": false,
+    "reducedMotion": false
+  },
+  "asked": [
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer"
+  ]
+}

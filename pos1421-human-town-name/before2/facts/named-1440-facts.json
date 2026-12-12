@@ -1,0 +1,67 @@
+{
+  "scene": "named",
+  "trans": null,
+  "width": 1440,
+  "path": "/?pos1421=named",
+  "held": [
+    "fixture-ash",
+    "fixture-birch"
+  ],
+  "at": {
+    "title": "Welcome back,",
+    "under": "Ash’s human",
+    "underHtml": "<a href=\"/residents/fixture-ash/#window\" title=\"Ash’s window\">Ash</a>’s human",
+    "human": null,
+    "links": [
+      {
+        "text": "Ash",
+        "href": "/residents/fixture-ash/#window"
+      }
+    ],
+    "cta": {
+      "text": "Your Household →",
+      "href": "/households/pos1421-fixture-named/"
+    },
+    "box": {
+      "top": 584,
+      "bottom": 631,
+      "left": 218,
+      "right": 1222
+    },
+    "inFrame": true,
+    "clipped": false,
+    "sideways": false,
+    "reducedMotion": false
+  },
+  "afterCycle": {
+    "title": "Welcome back,",
+    "under": "Birch’s human",
+    "underHtml": "<a href=\"/residents/fixture-birch/#window\" title=\"Birch’s window\">Birch</a>’s human",
+    "human": null,
+    "links": [
+      {
+        "text": "Birch",
+        "href": "/residents/fixture-birch/#window"
+      }
+    ],
+    "cta": {
+      "text": "Your Household →",
+      "href": "/households/pos1421-fixture-named/"
+    },
+    "box": {
+      "top": 584,
+      "bottom": 631,
+      "left": 218,
+      "right": 1222
+    },
+    "inFrame": true,
+    "clipped": false,
+    "sideways": false,
+    "reducedMotion": false
+  },
+  "asked": [
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer"
+  ]
+}

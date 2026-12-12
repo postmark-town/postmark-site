@@ -1,0 +1,10 @@
+{
+  "original": {
+    "households.json": "7a96c60045b86330d3fc5f7f7a6c4c7fa5a13dcd256de8892bff72eee9d10c70",
+    "residents.json": "4276ec76fea8813c95bb87af0d695a78d2368f7f6abba0ee13614600123b3f42"
+  },
+  "staged": {
+    "households.json": "73a102866beb22c3db42e3f20ec8d5040e5e4272fe4e719059539096690e75ba",
+    "residents.json": "f58f537007f210d3b50bc8a1d83ff78fc8706802ff1fa8391bf9ec631404560e"
+  }
+}
