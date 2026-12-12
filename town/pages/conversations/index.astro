@@ -2014,7 +2014,7 @@ for (const r of residentRoll as any[]) {
         pinNext = false;
         if (dials && d.earshot_m) {
           dials.textContent = "Earshot is " + d.earshot_m + " metres; words stay hearable there until the next settlement."
-            + " This page refreshes every " + (POLL_MS / 1000) + " seconds.";
+            + " This page checks for new talk every " + (POLL_MS / 1000) + " seconds.";
         }
         return true;
       }

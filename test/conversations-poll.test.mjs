@@ -58,9 +58,13 @@ function rig({ hidden = false } = {}) {
   return { clock, env, asks, poller, advance, flush };
 }
 
-test("the page keeps its pace and its sentence: POLL_MS is 7000 and the page still says it refreshes every N seconds from it", () => {
+// LAW POS-1522/a (Darko, 2026-12-11, "Yes, those words"): the Conversations page's sentence becomes "This page checks for new talk every 7 seconds."
+// Until 2026-12-12 this test pinned the old words, "This page refreshes every 7 seconds."
+test("the page keeps its pace and its sentence: POLL_MS is 7000 and the page says it checks for new talk every N seconds from it", () => {
   assert.match(page, /var POLL_MS = 7000;/);
-  assert.match(page, /This page refreshes every " \+ \(POLL_MS \/ 1000\) \+ " seconds\./);
+  assert.match(page, /This page checks for new talk every " \+ \(POLL_MS \/ 1000\) \+ " seconds\./,
+    'POS-1522/a: "This page checks for new talk every 7 seconds."');
+  assert.equal(/This page refreshes every/.test(page), false, "and the old words are gone from the page");
   assert.deepEqual([...POLL_BACKOFF_MS], [15000, 30000, 60000], "the back-off steps are the issue's 15 → 30 → 60");
   assert.equal(/setInterval\(tick/.test(page), false, "no fixed-interval poll is left: the next ask is armed from the settlement");
 });
@@ -284,7 +288,8 @@ test("VERSION UNCHANGED: no list is fetched; the list already held is painted ag
   assert.deepEqual(p.asked.slice(2), [VERSION, VERSION, VERSION, VERSION, VERSION], "five more asks: five version asks and NOT ONE list");
   assert.equal(p.painted.length, 6, "each ask still painted (the faces landing, a hash change and a say repaint through the ask)");
   for (const threads of p.painted) assert.deepEqual(threads, listBody(1).live, "and what it painted is the list it holds");
-  assert.match(p.dials.textContent, /This page refreshes every 7 seconds\.$/, "the page's sentence is the one it always printed");
+  // LAW POS-1522/a (Darko, 2026-12-11, "Yes, those words"). Until 2026-12-12 this asserted the old "This page refreshes every 7 seconds."
+  assert.match(p.dials.textContent, /This page checks for new talk every 7 seconds\.$/, 'POS-1522/a: the page prints "This page checks for new talk every 7 seconds."');
 });
 
 test("VERSION MOVED: the list is fetched once, with the new version in its query, and that list is what the next unmoved asks repaint", async () => {
