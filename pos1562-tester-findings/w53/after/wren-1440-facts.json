@@ -1,0 +1,631 @@
+{
+  "scene": "wren",
+  "width": 1440,
+  "path": "/residents/fixture-wren/?p1562=wren",
+  "held": [],
+  "measured": {
+    "chipFaces": [
+      {
+        "cls": "pm-chip-face",
+        "w": 32,
+        "h": 32,
+        "img": false,
+        "glyph": "⌂",
+        "font": "\"Iowan Old Style\"",
+        "size": "17.304px",
+        "lineHeight": "17.304px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": -0.2,
+        "dy": 0.34,
+        "textBoxDx": -0.01,
+        "textBoxDy": -0.16
+      },
+      {
+        "cls": "pm-chip-face",
+        "w": 32,
+        "h": 32,
+        "img": false,
+        "glyph": "A",
+        "font": "\"Iowan Old Style\"",
+        "size": "15.656px",
+        "lineHeight": "15.656px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.34,
+        "dy": -0.33,
+        "textBoxDx": -0.01,
+        "textBoxDy": -0.33
+      },
+      {
+        "cls": "pm-chip-face",
+        "w": 32,
+        "h": 32,
+        "img": false,
+        "glyph": "W",
+        "font": "\"Iowan Old Style\"",
+        "size": "15.656px",
+        "lineHeight": "15.656px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.17,
+        "dy": -0.33,
+        "textBoxDx": -0.01,
+        "textBoxDy": -0.33
+      }
+    ],
+    "rmFaces": [],
+    "bigFaces": [
+      {
+        "cls": "pm-chip-face",
+        "w": 32,
+        "h": 32,
+        "img": false,
+        "glyph": "⌂",
+        "font": "\"Iowan Old Style\"",
+        "size": "17.304px",
+        "lineHeight": "17.304px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": -0.2,
+        "dy": 0.34,
+        "textBoxDx": -0.01,
+        "textBoxDy": -0.16
+      },
+      {
+        "cls": "pm-chip-face",
+        "w": 32,
+        "h": 32,
+        "img": false,
+        "glyph": "A",
+        "font": "\"Iowan Old Style\"",
+        "size": "15.656px",
+        "lineHeight": "15.656px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.34,
+        "dy": -0.33,
+        "textBoxDx": -0.01,
+        "textBoxDy": -0.33
+      }
+    ],
+    "rmSizes": [
+      {
+        "cls": "rm-face",
+        "w": 15.56,
+        "h": 15.56,
+        "img": false,
+        "glyph": "W",
+        "font": "ui-monospace",
+        "size": "12.4589px",
+        "lineHeight": "12.4589px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.25,
+        "dy": -0.73,
+        "textBoxDx": 0,
+        "textBoxDy": -0.73
+      },
+      {
+        "cls": "rm-face",
+        "w": 9.8,
+        "h": 9.8,
+        "img": false,
+        "glyph": "W",
+        "font": "ui-monospace",
+        "size": "7.84448px",
+        "lineHeight": "7.84448px",
+        "letterSpacing": "2.24128px",
+        "textIndent": "0px",
+        "dx": -0.99,
+        "dy": -0.93,
+        "textBoxDx": -0.01,
+        "textBoxDy": -0.43
+      },
+      {
+        "cls": "rm-face",
+        "w": 15.75,
+        "h": 15.75,
+        "img": false,
+        "glyph": "W",
+        "font": "ui-monospace",
+        "size": "12.6px",
+        "lineHeight": "12.6px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.2,
+        "dy": -0.8,
+        "textBoxDx": 0,
+        "textBoxDy": -0.8
+      },
+      {
+        "cls": "rm-face",
+        "w": 14.13,
+        "h": 14.13,
+        "img": false,
+        "glyph": "W",
+        "font": "ui-monospace",
+        "size": "11.3053px",
+        "lineHeight": "11.3053px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.09,
+        "dy": -0.66,
+        "textBoxDx": 0,
+        "textBoxDy": -0.16
+      }
+    ],
+    "humanFaces": [],
+    "neutral": [
+      {
+        "text": "WWren",
+        "paper": true,
+        "ground": "corr-empty pm-paper",
+        "groundRgb": {
+          "r": 247,
+          "g": 239,
+          "b": 220,
+          "a": 1
+        },
+        "name": {
+          "r": 46,
+          "g": 36,
+          "b": 23,
+          "a": 1
+        },
+        "nameContrast": 13.28,
+        "underline": {
+          "r": 46,
+          "g": 36,
+          "b": 24,
+          "a": 0.502
+        },
+        "underlineContrast": 3.01,
+        "ring": {
+          "r": 47,
+          "g": 35,
+          "b": 22,
+          "a": 0.451
+        },
+        "ringContrast": 2.65
+      },
+      {
+        "text": "Wren",
+        "paper": false,
+        "ground": "pm-chip",
+        "groundRgb": {
+          "r": 28,
+          "g": 45,
+          "b": 78,
+          "a": 0.651
+        },
+        "name": {
+          "r": 255,
+          "g": 244,
+          "b": 215,
+          "a": 1
+        },
+        "nameContrast": 12.49,
+        "underline": {
+          "r": 204,
+          "g": 193,
+          "b": 171,
+          "a": 0.451
+        },
+        "underlineContrast": 2.74,
+        "ring": null,
+        "ringContrast": null
+      },
+      {
+        "text": "Wren",
+        "paper": false,
+        "ground": "profile-bubble",
+        "groundRgb": {
+          "r": 10,
+          "g": 17,
+          "b": 33,
+          "a": 0.78
+        },
+        "name": {
+          "r": 246,
+          "g": 220,
+          "b": 174,
+          "a": 1
+        },
+        "nameContrast": 14.14,
+        "underline": {
+          "r": 204,
+          "g": 193,
+          "b": 171,
+          "a": 0.451
+        },
+        "underlineContrast": 3.02,
+        "ring": null,
+        "ringContrast": null
+      },
+      {
+        "text": "WWren",
+        "paper": false,
+        "ground": "bcard",
+        "groundRgb": {
+          "r": 12,
+          "g": 19,
+          "b": 37,
+          "a": 0.722
+        },
+        "name": {
+          "r": 246,
+          "g": 220,
+          "b": 174,
+          "a": 1
+        },
+        "nameContrast": 13.89,
+        "underline": {
+          "r": 204,
+          "g": 193,
+          "b": 171,
+          "a": 0.451
+        },
+        "underlineContrast": 3.02,
+        "ring": {
+          "r": 206,
+          "g": 195,
+          "b": 172,
+          "a": 0.349
+        },
+        "ringContrast": 2.31
+      }
+    ],
+    "edit": {
+      "shown": false,
+      "text": "edit your town name, pronouns and a short line",
+      "label": "edit the household human's profile",
+      "title": "set your human profile: your town name, pronouns and a short line, on the office's own page (a browser sign-in)",
+      "w": 0,
+      "right": 0,
+      "hoverNone": false
+    },
+    "happened": [],
+    "humanLines": [],
+    "sideways": false
+  },
+  "ink": {
+    "rmFaces": {
+      "glyph": "W",
+      "size": "12.4589px",
+      "lh": "12.4589px",
+      "w": 15.56,
+      "inkPx": 1625,
+      "ground": [
+        40,
+        44,
+        53
+      ],
+      "box": [
+        15,
+        15
+      ],
+      "dx": 0.25,
+      "dy": -0.38,
+      "inkBox": [
+        4,
+        3,
+        11.5,
+        11.25
+      ]
+    },
+    "houseChip": {
+      "glyph": "⌂",
+      "size": "17.304px",
+      "lh": "17.304px",
+      "w": 32,
+      "inkPx": 1169,
+      "ground": [
+        48,
+        52,
+        62
+      ],
+      "box": [
+        32,
+        32
+      ],
+      "dx": 0,
+      "dy": 0.75,
+      "inkBox": [
+        12.13,
+        11.88,
+        19.88,
+        21.63
+      ]
+    },
+    "residentChip": {
+      "glyph": "A",
+      "size": "15.656px",
+      "lh": "15.656px",
+      "w": 32,
+      "inkPx": 2573,
+      "ground": [
+        26,
+        47,
+        60
+      ],
+      "box": [
+        32,
+        32
+      ],
+      "dx": 0,
+      "dy": 0.5,
+      "inkBox": [
+        10.5,
+        11.38,
+        21.5,
+        21.63
+      ]
+    },
+    "humanFace": null
+  },
+  "geo": {
+    "before": [
+      {
+        "ctx": "bcard-title@16",
+        "glyph": "W",
+        "H": 15.56,
+        "faceFont": "12.4589px",
+        "faceLh": "15.5736px",
+        "va": "-2.49178px",
+        "nameFont": "17.7984px",
+        "letterTop": -7.52,
+        "letterBottom": 8.05,
+        "picTop": -13.08,
+        "picBottom": 2.48,
+        "letterBelowPic": 5.56,
+        "inkDy": -1.38,
+        "inkBox": [
+          4.13,
+          2,
+          11.38,
+          10.25
+        ]
+      },
+      {
+        "ctx": "pm-rule@10",
+        "glyph": "W",
+        "H": 9.8,
+        "faceFont": "7.84448px",
+        "faceLh": "13.1787px",
+        "va": "-1.5689px",
+        "nameFont": "11.2064px",
+        "letterTop": -7.44,
+        "letterBottom": 2.36,
+        "picTop": -8.23,
+        "picBottom": 1.56,
+        "letterBelowPic": 0.8,
+        "inkDy": 1.5,
+        "inkBox": [
+          1.38,
+          3.75,
+          6.13,
+          8.25
+        ]
+      },
+      {
+        "ctx": "made-line@16",
+        "glyph": "W",
+        "H": 15.75,
+        "faceFont": "12.6px",
+        "faceLh": "21.168px",
+        "va": "-2.52px",
+        "nameFont": "18px",
+        "letterTop": -10.48,
+        "letterBottom": 5.27,
+        "picTop": -13.23,
+        "picBottom": 2.52,
+        "letterBelowPic": 2.75,
+        "inkDy": 1.63,
+        "inkBox": [
+          4.13,
+          5,
+          11.63,
+          13.25
+        ]
+      },
+      {
+        "ctx": "corr-empty@14",
+        "glyph": "W",
+        "H": 14.13,
+        "faceFont": "11.3053px",
+        "faceLh": "18.0884px",
+        "va": "-2.26106px",
+        "nameFont": "16.1504px",
+        "letterTop": -9.75,
+        "letterBottom": 4.38,
+        "picTop": -11.88,
+        "picBottom": 2.25,
+        "letterBelowPic": 2.13,
+        "inkDy": 0.75,
+        "inkBox": [
+          3.75,
+          4,
+          10.5,
+          11.5
+        ]
+      }
+    ],
+    "at21d2e6e1": [
+      {
+        "ctx": "bcard-title@16",
+        "glyph": "W",
+        "H": 15.56,
+        "faceFont": "12.4589px",
+        "faceLh": "12.4589px",
+        "va": "-2.49178px",
+        "nameFont": "17.7984px",
+        "letterTop": -8.06,
+        "letterBottom": 7.5,
+        "picTop": -13.08,
+        "picBottom": 2.48,
+        "letterBelowPic": 5.02,
+        "inkDy": -0.88,
+        "inkBox": [
+          4,
+          2.5,
+          11.38,
+          10.75
+        ]
+      },
+      {
+        "ctx": "pm-rule@10",
+        "glyph": "W",
+        "H": 9.8,
+        "faceFont": "7.84448px",
+        "faceLh": "7.84448px",
+        "va": "-1.5689px",
+        "nameFont": "11.2064px",
+        "letterTop": -5.41,
+        "letterBottom": 4.39,
+        "picTop": -8.23,
+        "picBottom": 1.56,
+        "letterBelowPic": 2.83,
+        "inkDy": -0.63,
+        "inkBox": [
+          1.63,
+          1.25,
+          6.13,
+          6.5
+        ]
+      },
+      {
+        "ctx": "made-line@16",
+        "glyph": "W",
+        "H": 15.75,
+        "faceFont": "12.6px",
+        "faceLh": "12.6px",
+        "va": "-2.52px",
+        "nameFont": "18px",
+        "letterTop": -8.06,
+        "letterBottom": 7.69,
+        "picTop": -13.23,
+        "picBottom": 2.52,
+        "letterBelowPic": 5.17,
+        "inkDy": -1.25,
+        "inkBox": [
+          4.25,
+          2.13,
+          11.5,
+          10.38
+        ]
+      },
+      {
+        "ctx": "corr-empty@14",
+        "glyph": "W",
+        "H": 14.13,
+        "faceFont": "11.3053px",
+        "faceLh": "11.3053px",
+        "va": "-2.26106px",
+        "nameFont": "16.1504px",
+        "letterTop": -7.16,
+        "letterBottom": 6.97,
+        "picTop": -11.88,
+        "picBottom": 2.25,
+        "letterBelowPic": 4.72,
+        "inkDy": -1.25,
+        "inkBox": [
+          3.75,
+          2,
+          10.38,
+          9.5
+        ]
+      }
+    ],
+    "asBuilt": [
+      {
+        "ctx": "bcard-title@16",
+        "glyph": "W",
+        "H": 15.56,
+        "faceFont": "12.4589px",
+        "faceLh": "12.4589px",
+        "va": "baseline",
+        "nameFont": "17.7984px",
+        "letterTop": -10.55,
+        "letterBottom": 5.02,
+        "picTop": -13.08,
+        "picBottom": 2.48,
+        "letterBelowPic": 2.53,
+        "inkDy": -1.38,
+        "inkBox": [
+          4.13,
+          2,
+          11.38,
+          10.25
+        ]
+      },
+      {
+        "ctx": "pm-rule@10",
+        "glyph": "W",
+        "H": 9.8,
+        "faceFont": "7.84448px",
+        "faceLh": "7.84448px",
+        "va": "baseline",
+        "nameFont": "11.2064px",
+        "letterTop": -6.97,
+        "letterBottom": 2.83,
+        "picTop": -8.23,
+        "picBottom": 1.56,
+        "letterBelowPic": 1.27,
+        "inkDy": 0.25,
+        "inkBox": [
+          1.5,
+          2.13,
+          6.13,
+          7.38
+        ]
+      },
+      {
+        "ctx": "made-line@16",
+        "glyph": "W",
+        "H": 15.75,
+        "faceFont": "12.6px",
+        "faceLh": "12.6px",
+        "va": "baseline",
+        "nameFont": "18px",
+        "letterTop": -10.58,
+        "letterBottom": 5.17,
+        "picTop": -13.23,
+        "picBottom": 2.52,
+        "letterBelowPic": 2.66,
+        "inkDy": -1.44,
+        "inkBox": [
+          4.25,
+          2,
+          11.5,
+          10.13
+        ]
+      },
+      {
+        "ctx": "corr-empty@14",
+        "glyph": "W",
+        "H": 14.13,
+        "faceFont": "11.3053px",
+        "faceLh": "11.3053px",
+        "va": "baseline",
+        "nameFont": "16.1504px",
+        "letterTop": -9.41,
+        "letterBottom": 4.72,
+        "picTop": -11.88,
+        "picBottom": 2.25,
+        "letterBelowPic": 2.47,
+        "inkDy": -1.56,
+        "inkBox": [
+          3.88,
+          1.88,
+          10.25,
+          9
+        ]
+      }
+    ]
+  },
+  "asked": [
+    "GET /stamps/fixture-wren",
+    "GET /"
+  ]
+}

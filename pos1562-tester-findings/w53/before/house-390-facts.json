@@ -1,0 +1,699 @@
+{
+  "scene": "house",
+  "width": 390,
+  "path": "/households/pos1562-fixture/?entry=default&p1562=house",
+  "held": [
+    "fixture-ash",
+    "fixture-wren"
+  ],
+  "measured": {
+    "chipFaces": [
+      {
+        "cls": "pm-chip-face",
+        "w": 32,
+        "h": 32,
+        "img": false,
+        "glyph": "⌂",
+        "font": "\"Iowan Old Style\"",
+        "size": "17.304px",
+        "lineHeight": "17.304px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": -0.2,
+        "dy": 0.34,
+        "textBoxDx": -0.01,
+        "textBoxDy": -0.16
+      },
+      {
+        "cls": "pm-chip-face",
+        "w": 32,
+        "h": 32,
+        "img": false,
+        "glyph": "A",
+        "font": "\"Iowan Old Style\"",
+        "size": "15.656px",
+        "lineHeight": "15.656px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.34,
+        "dy": -0.33,
+        "textBoxDx": -0.01,
+        "textBoxDy": -0.33
+      },
+      {
+        "cls": "pm-chip-face",
+        "w": 32,
+        "h": 32,
+        "img": false,
+        "glyph": "W",
+        "font": "\"Iowan Old Style\"",
+        "size": "15.656px",
+        "lineHeight": "15.656px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.17,
+        "dy": -0.33,
+        "textBoxDx": -0.01,
+        "textBoxDy": -0.33
+      }
+    ],
+    "rmFaces": [
+      {
+        "cls": "rm-face",
+        "w": 13.69,
+        "h": 13.69,
+        "img": false,
+        "glyph": "A",
+        "font": "ui-monospace",
+        "size": "10.9592px",
+        "lineHeight": "18.4115px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.2,
+        "dy": 1.16,
+        "textBoxDx": 0,
+        "textBoxDy": 1.66
+      },
+      {
+        "cls": "rm-face",
+        "w": 13.69,
+        "h": 13.69,
+        "img": false,
+        "glyph": "A",
+        "font": "ui-monospace",
+        "size": "10.9592px",
+        "lineHeight": "18.4115px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.2,
+        "dy": 1.16,
+        "textBoxDx": 0,
+        "textBoxDy": 1.66
+      },
+      {
+        "cls": "rm-face",
+        "w": 13.69,
+        "h": 13.69,
+        "img": false,
+        "glyph": "F",
+        "font": "ui-monospace",
+        "size": "10.9592px",
+        "lineHeight": "18.4115px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.2,
+        "dy": 1.16,
+        "textBoxDx": 0,
+        "textBoxDy": 1.66
+      },
+      {
+        "cls": "rm-face",
+        "w": 13.69,
+        "h": 13.69,
+        "img": false,
+        "glyph": "A",
+        "font": "ui-monospace",
+        "size": "10.9592px",
+        "lineHeight": "18.4115px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.2,
+        "dy": 1.16,
+        "textBoxDx": 0,
+        "textBoxDy": 1.66
+      }
+    ],
+    "bigFaces": [
+      {
+        "cls": "pm-chip-face",
+        "w": 32,
+        "h": 32,
+        "img": false,
+        "glyph": "⌂",
+        "font": "\"Iowan Old Style\"",
+        "size": "17.304px",
+        "lineHeight": "17.304px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": -0.2,
+        "dy": 0.34,
+        "textBoxDx": -0.01,
+        "textBoxDy": -0.16
+      },
+      {
+        "cls": "pm-chip-face",
+        "w": 32,
+        "h": 32,
+        "img": false,
+        "glyph": "A",
+        "font": "\"Iowan Old Style\"",
+        "size": "15.656px",
+        "lineHeight": "15.656px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.34,
+        "dy": -0.33,
+        "textBoxDx": -0.01,
+        "textBoxDy": -0.33
+      }
+    ],
+    "rmSizes": [
+      {
+        "cls": "rm-face",
+        "w": 13.69,
+        "h": 13.69,
+        "img": false,
+        "glyph": "A",
+        "font": "ui-monospace",
+        "size": "10.9592px",
+        "lineHeight": "18.4115px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.2,
+        "dy": 1.16,
+        "textBoxDx": 0,
+        "textBoxDy": 1.66
+      }
+    ],
+    "humanFaces": [],
+    "neutral": [
+      {
+        "text": "Wren",
+        "paper": false,
+        "ground": "pm-chip",
+        "groundRgb": {
+          "r": 13,
+          "g": 20,
+          "b": 38,
+          "a": 0.6
+        },
+        "name": {
+          "r": 255,
+          "g": 244,
+          "b": 215,
+          "a": 1
+        },
+        "nameContrast": 16.74,
+        "underline": {
+          "r": 204,
+          "g": 193,
+          "b": 171,
+          "a": 0.451
+        },
+        "underlineContrast": 3.02,
+        "ring": null,
+        "ringContrast": null
+      },
+      {
+        "text": "Ffixture-wren",
+        "paper": false,
+        "ground": "hx hx-happened hd-panel hd-feed-panel",
+        "groundRgb": {
+          "r": 13,
+          "g": 19,
+          "b": 39,
+          "a": 0.62
+        },
+        "name": {
+          "r": 244,
+          "g": 233,
+          "b": 215,
+          "a": 1
+        },
+        "nameContrast": 15.34,
+        "underline": {
+          "r": 204,
+          "g": 193,
+          "b": 171,
+          "a": 0.451
+        },
+        "underlineContrast": 3.02,
+        "ring": {
+          "r": 206,
+          "g": 195,
+          "b": 172,
+          "a": 0.349
+        },
+        "ringContrast": 2.31
+      },
+      {
+        "text": "Llanternkeeper-test",
+        "paper": false,
+        "ground": "hx hx-happened hd-panel hd-feed-panel",
+        "groundRgb": {
+          "r": 13,
+          "g": 19,
+          "b": 39,
+          "a": 0.62
+        },
+        "name": {
+          "r": 244,
+          "g": 233,
+          "b": 215,
+          "a": 1
+        },
+        "nameContrast": 15.34,
+        "underline": {
+          "r": 204,
+          "g": 193,
+          "b": 171,
+          "a": 0.451
+        },
+        "underlineContrast": 3.02,
+        "ring": {
+          "r": 206,
+          "g": 195,
+          "b": 172,
+          "a": 0.349
+        },
+        "ringContrast": 2.31
+      },
+      {
+        "text": "Wren",
+        "paper": false,
+        "ground": "hd-card is-neutral is-compact",
+        "groundRgb": {
+          "r": 13,
+          "g": 19,
+          "b": 39,
+          "a": 0.62
+        },
+        "name": {
+          "r": 244,
+          "g": 233,
+          "b": 215,
+          "a": 1
+        },
+        "nameContrast": 15.34,
+        "underline": {
+          "r": 204,
+          "g": 193,
+          "b": 171,
+          "a": 0.451
+        },
+        "underlineContrast": 3.02,
+        "ring": null,
+        "ringContrast": null
+      }
+    ],
+    "edit": {
+      "shown": true,
+      "text": "edit",
+      "label": "edit the household human's profile",
+      "title": "set your human profile: your town name, pronouns and a short line, on the office's own page (a browser sign-in)",
+      "w": 61,
+      "right": 294,
+      "hoverNone": true
+    },
+    "happened": [
+      "2:50 PM❝AAsh said, in the Quay Steps“They do. Wren lit the last one.”",
+      "1:51 PM✉AAsh wrote to Ffixture-wren“Wren, the lanterns are up on the quay.”",
+      "12:51 PM✉AAsh wrote to Llanternkeeper-test“Thank you for the walk.”"
+    ],
+    "humanLines": [],
+    "sideways": false
+  },
+  "ink": {
+    "rmFaces": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "18.4115px",
+      "w": 13.69,
+      "inkPx": 840,
+      "ground": [
+        39,
+        42,
+        52
+      ],
+      "box": [
+        13,
+        13
+      ],
+      "dx": 0.56,
+      "dy": 1.88,
+      "inkBox": [
+        4.25,
+        5.13,
+        9.88,
+        11.63
+      ]
+    },
+    "houseChip": {
+      "glyph": "⌂",
+      "size": "17.304px",
+      "lh": "17.304px",
+      "w": 32,
+      "inkPx": 1169,
+      "ground": [
+        48,
+        52,
+        62
+      ],
+      "box": [
+        32,
+        32
+      ],
+      "dx": 0,
+      "dy": 0.25,
+      "inkBox": [
+        12.13,
+        11.38,
+        19.88,
+        21.13
+      ]
+    },
+    "residentChip": {
+      "glyph": "A",
+      "size": "15.656px",
+      "lh": "15.656px",
+      "w": 32,
+      "inkPx": 2573,
+      "ground": [
+        26,
+        47,
+        60
+      ],
+      "box": [
+        32,
+        32
+      ],
+      "dx": 0,
+      "dy": 0,
+      "inkBox": [
+        10.5,
+        10.88,
+        21.5,
+        21.13
+      ]
+    },
+    "humanFace": null
+  },
+  "supports": {
+    "textBox": true,
+    "cap": true
+  },
+  "candidates": {
+    "small:asIs": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "18.4115px",
+      "w": 13.69,
+      "inkPx": 840,
+      "ground": [
+        39,
+        42,
+        52
+      ],
+      "box": [
+        13,
+        13
+      ],
+      "dx": 0.56,
+      "dy": 1.88,
+      "inkBox": [
+        4.25,
+        5.13,
+        9.88,
+        11.63
+      ]
+    },
+    "large:asIs": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "18.4115px",
+      "w": 24.11,
+      "inkPx": 977,
+      "ground": [
+        40,
+        43,
+        53
+      ],
+      "box": [
+        24,
+        24
+      ],
+      "dx": 0.38,
+      "dy": -0.56,
+      "inkBox": [
+        9.13,
+        7.88,
+        15.63,
+        15
+      ]
+    },
+    "small:lh1": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "10.9592px",
+      "w": 13.69,
+      "inkPx": 973,
+      "ground": [
+        40,
+        44,
+        54
+      ],
+      "box": [
+        13,
+        13
+      ],
+      "dx": 0.69,
+      "dy": -0.56,
+      "inkBox": [
+        4,
+        2.38,
+        10.38,
+        9.5
+      ]
+    },
+    "large:lh1": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "10.9592px",
+      "w": 24.11,
+      "inkPx": 975,
+      "ground": [
+        41,
+        44,
+        54
+      ],
+      "box": [
+        24,
+        24
+      ],
+      "dx": 0.38,
+      "dy": -0.81,
+      "inkBox": [
+        9.13,
+        7.63,
+        15.63,
+        14.75
+      ]
+    },
+    "small:lh1Trim": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "10.9592px",
+      "w": 13.69,
+      "inkPx": 973,
+      "ground": [
+        40,
+        44,
+        54
+      ],
+      "box": [
+        13,
+        13
+      ],
+      "dx": 0.69,
+      "dy": -0.56,
+      "inkBox": [
+        4,
+        2.38,
+        10.38,
+        9.5
+      ]
+    },
+    "large:lh1Trim": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "10.9592px",
+      "w": 24.11,
+      "inkPx": 975,
+      "ground": [
+        41,
+        44,
+        54
+      ],
+      "box": [
+        24,
+        24
+      ],
+      "dx": 0.38,
+      "dy": -0.81,
+      "inkBox": [
+        9.13,
+        7.63,
+        15.63,
+        14.75
+      ]
+    },
+    "small:flexTrim": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "10.9592px",
+      "w": 13.69,
+      "inkPx": 973,
+      "ground": [
+        40,
+        44,
+        54
+      ],
+      "box": [
+        13,
+        13
+      ],
+      "dx": 0.69,
+      "dy": -0.56,
+      "inkBox": [
+        4,
+        2.38,
+        10.38,
+        9.5
+      ]
+    },
+    "large:flexTrim": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "10.9592px",
+      "w": 24.11,
+      "inkPx": 975,
+      "ground": [
+        41,
+        44,
+        54
+      ],
+      "box": [
+        24,
+        24
+      ],
+      "dx": 0.38,
+      "dy": -0.81,
+      "inkBox": [
+        9.13,
+        7.63,
+        15.63,
+        14.75
+      ]
+    },
+    "small:blockLh": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "13.699px",
+      "w": 13.69,
+      "inkPx": 973,
+      "ground": [
+        41,
+        44,
+        54
+      ],
+      "box": [
+        13,
+        13
+      ],
+      "dx": 0.69,
+      "dy": -1.19,
+      "inkBox": [
+        4,
+        1.75,
+        10.38,
+        8.88
+      ]
+    },
+    "large:blockLh": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "24.1102px",
+      "w": 24.11,
+      "inkPx": 976,
+      "ground": [
+        40,
+        44,
+        54
+      ],
+      "box": [
+        24,
+        24
+      ],
+      "dx": 0.38,
+      "dy": -0.19,
+      "inkBox": [
+        9.13,
+        8.25,
+        15.63,
+        15.38
+      ]
+    },
+    "small:blockCap": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "10.9592px",
+      "w": 13.69,
+      "inkPx": 959,
+      "ground": [
+        41,
+        44,
+        54
+      ],
+      "box": [
+        13,
+        13
+      ],
+      "dx": 0.63,
+      "dy": 0.81,
+      "inkBox": [
+        4,
+        3.75,
+        10.25,
+        10.88
+      ]
+    },
+    "large:blockCap": {
+      "glyph": "A",
+      "size": "10.9592px",
+      "lh": "10.9592px",
+      "w": 24.11,
+      "inkPx": 976,
+      "ground": [
+        40,
+        44,
+        54
+      ],
+      "box": [
+        24,
+        24
+      ],
+      "dx": 0.38,
+      "dy": 0.81,
+      "inkBox": [
+        9.13,
+        9.25,
+        15.63,
+        16.38
+      ]
+    }
+  },
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /household?read=house&household=pos1562-fixture&full=true +bearer",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=pos1562-fixture",
+    "GET /households?h=fixture-ash",
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer"
+  ]
+}

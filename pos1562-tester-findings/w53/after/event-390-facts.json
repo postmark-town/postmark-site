@@ -1,0 +1,284 @@
+{
+  "scene": "event",
+  "width": 390,
+  "path": "/events/lanternkeeper-test/lantern-walk-test/?p1562=event",
+  "held": [],
+  "measured": {
+    "chipFaces": [],
+    "rmFaces": [],
+    "bigFaces": [],
+    "rmSizes": [
+      {
+        "cls": "rm-face",
+        "w": 13.41,
+        "h": 13.41,
+        "img": false,
+        "glyph": "L",
+        "font": "ui-monospace",
+        "size": "10.7285px",
+        "lineHeight": "10.7285px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.27,
+        "dy": -1.38,
+        "textBoxDx": 0,
+        "textBoxDy": -0.88
+      },
+      {
+        "cls": "rm-face",
+        "w": 15.75,
+        "h": 15.75,
+        "img": false,
+        "glyph": "L",
+        "font": "ui-monospace",
+        "size": "12.6px",
+        "lineHeight": "12.6px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.2,
+        "dy": -0.8,
+        "textBoxDx": 0,
+        "textBoxDy": -0.8
+      }
+    ],
+    "humanFaces": [],
+    "neutral": [
+      {
+        "text": "LLantern Keeper",
+        "paper": true,
+        "ground": "cal-card pm-paper",
+        "groundRgb": {
+          "r": 247,
+          "g": 239,
+          "b": 220,
+          "a": 1
+        },
+        "name": {
+          "r": 46,
+          "g": 36,
+          "b": 23,
+          "a": 1
+        },
+        "nameContrast": 13.28,
+        "underline": {
+          "r": 46,
+          "g": 36,
+          "b": 24,
+          "a": 0.502
+        },
+        "underlineContrast": 3.01,
+        "ring": {
+          "r": 47,
+          "g": 35,
+          "b": 22,
+          "a": 0.451
+        },
+        "ringContrast": 2.65
+      },
+      {
+        "text": "LLantern Keeper",
+        "paper": true,
+        "ground": "cal-card pm-paper",
+        "groundRgb": {
+          "r": 247,
+          "g": 239,
+          "b": 220,
+          "a": 1
+        },
+        "name": {
+          "r": 46,
+          "g": 36,
+          "b": 23,
+          "a": 1
+        },
+        "nameContrast": 13.28,
+        "underline": {
+          "r": 46,
+          "g": 36,
+          "b": 24,
+          "a": 0.502
+        },
+        "underlineContrast": 3.01,
+        "ring": {
+          "r": 47,
+          "g": 35,
+          "b": 22,
+          "a": 0.451
+        },
+        "ringContrast": 2.65
+      }
+    ],
+    "edit": null,
+    "happened": [],
+    "humanLines": [],
+    "sideways": false
+  },
+  "ink": {
+    "rmFaces": {
+      "glyph": "L",
+      "size": "10.7285px",
+      "lh": "10.7285px",
+      "w": 13.41,
+      "inkPx": 616,
+      "ground": [
+        241,
+        232,
+        212
+      ],
+      "box": [
+        13,
+        13
+      ],
+      "dx": 0.5,
+      "dy": -0.63,
+      "inkBox": [
+        4.75,
+        2.38,
+        9.25,
+        9.38
+      ]
+    },
+    "houseChip": null,
+    "residentChip": null,
+    "humanFace": null
+  },
+  "geo": {
+    "before": [
+      {
+        "ctx": "cal-facts@13",
+        "glyph": "L",
+        "H": 13.41,
+        "faceFont": "10.7285px",
+        "faceLh": "18.0238px",
+        "va": "-2.1457px",
+        "nameFont": "15.3264px",
+        "letterTop": -9.86,
+        "letterBottom": 3.55,
+        "picTop": -11.27,
+        "picBottom": 2.14,
+        "letterBelowPic": 1.41,
+        "inkDy": 1.88,
+        "inkBox": [
+          4.75,
+          4.88,
+          9.13,
+          11.88
+        ]
+      },
+      {
+        "ctx": "cal-rsvp-list@16",
+        "glyph": "L",
+        "H": 15.75,
+        "faceFont": "12.6px",
+        "faceLh": "21.168px",
+        "va": "-2.52px",
+        "nameFont": "18px",
+        "letterTop": -10.48,
+        "letterBottom": 5.27,
+        "picTop": -13.23,
+        "picBottom": 2.52,
+        "letterBelowPic": 2.75,
+        "inkDy": 1.25,
+        "inkBox": [
+          5.63,
+          4.63,
+          10.88,
+          12.88
+        ]
+      }
+    ],
+    "at21d2e6e1": [
+      {
+        "ctx": "cal-facts@13",
+        "glyph": "L",
+        "H": 13.41,
+        "faceFont": "10.7285px",
+        "faceLh": "10.7285px",
+        "va": "-2.1457px",
+        "nameFont": "15.3264px",
+        "letterTop": -7.19,
+        "letterBottom": 6.22,
+        "picTop": -11.27,
+        "picBottom": 2.14,
+        "letterBelowPic": 4.08,
+        "inkDy": -0.88,
+        "inkBox": [
+          4.75,
+          2.13,
+          9.25,
+          9.13
+        ]
+      },
+      {
+        "ctx": "cal-rsvp-list@16",
+        "glyph": "L",
+        "H": 15.75,
+        "faceFont": "12.6px",
+        "faceLh": "12.6px",
+        "va": "-2.52px",
+        "nameFont": "18px",
+        "letterTop": -8.06,
+        "letterBottom": 7.69,
+        "picTop": -13.23,
+        "picBottom": 2.52,
+        "letterBelowPic": 5.17,
+        "inkDy": -1.25,
+        "inkBox": [
+          5.63,
+          2.13,
+          10.88,
+          10.38
+        ]
+      }
+    ],
+    "asBuilt": [
+      {
+        "ctx": "cal-facts@13",
+        "glyph": "L",
+        "H": 13.41,
+        "faceFont": "10.7285px",
+        "faceLh": "10.7285px",
+        "va": "baseline",
+        "nameFont": "15.3264px",
+        "letterTop": -9.33,
+        "letterBottom": 4.08,
+        "picTop": -11.27,
+        "picBottom": 2.14,
+        "letterBelowPic": 1.94,
+        "inkDy": -0.63,
+        "inkBox": [
+          4.75,
+          2.38,
+          9.25,
+          9.38
+        ]
+      },
+      {
+        "ctx": "cal-rsvp-list@16",
+        "glyph": "L",
+        "H": 15.75,
+        "faceFont": "12.6px",
+        "faceLh": "12.6px",
+        "va": "baseline",
+        "nameFont": "18px",
+        "letterTop": -10.58,
+        "letterBottom": 5.17,
+        "picTop": -13.23,
+        "picBottom": 2.52,
+        "letterBelowPic": 2.66,
+        "inkDy": -0.75,
+        "inkBox": [
+          5.63,
+          2.63,
+          10.88,
+          10.88
+        ]
+      }
+    ]
+  },
+  "asked": [
+    "GET /",
+    "GET /calendar/lanternkeeper-test/lantern-walk-test",
+    "GET /calendar/lanternkeeper-test/lantern-walk-test"
+  ]
+}

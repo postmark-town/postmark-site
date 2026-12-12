@@ -1,0 +1,50 @@
+{
+  "label": "after-21d2e6e1",
+  "dist": "/home/seat/trees-interfaces/pool/site-3/dist-town",
+  "frames": [
+    {
+      "width": 390,
+      "touch": true,
+      "hoverNone": true,
+      "shown": true,
+      "visibleText": "edit your town name, pronouns and a short line",
+      "label": "edit the household human's profile",
+      "box": [
+        30,
+        413,
+        331,
+        50
+      ],
+      "rail": [
+        30,
+        302,
+        331,
+        266
+      ],
+      "sideways": false,
+      "hoverNoneAtCapture": true
+    },
+    {
+      "width": 1440,
+      "touch": false,
+      "hoverNone": true,
+      "shown": true,
+      "visibleText": "edit your town name, pronouns and a short line",
+      "label": "edit the household human's profile",
+      "box": [
+        671,
+        137,
+        415,
+        34
+      ],
+      "rail": [
+        147,
+        131,
+        1146,
+        85
+      ],
+      "sideways": false,
+      "hoverNoneAtCapture": true
+    }
+  ]
+}

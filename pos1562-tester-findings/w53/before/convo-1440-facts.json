@@ -1,0 +1,87 @@
+{
+  "scene": "convo",
+  "width": 1440,
+  "path": "/conversations/?p1562=convo",
+  "held": [],
+  "measured": {
+    "chipFaces": [],
+    "rmFaces": [],
+    "bigFaces": [],
+    "rmSizes": [],
+    "humanFaces": [
+      {
+        "cls": "c-face is-human",
+        "w": 20,
+        "h": 20,
+        "img": false,
+        "glyph": "[",
+        "font": "ui-monospace",
+        "size": "10.2176px",
+        "lineHeight": "10.2176px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.42,
+        "dy": -0.11,
+        "textBoxDx": 0,
+        "textBoxDy": -0.61
+      },
+      {
+        "cls": "c-face is-human",
+        "w": 22,
+        "h": 22,
+        "img": false,
+        "glyph": "[",
+        "font": "ui-monospace",
+        "size": "11.536px",
+        "lineHeight": "11.536px",
+        "letterSpacing": "normal",
+        "textIndent": "0px",
+        "dx": 0.53,
+        "dy": 0.23,
+        "textBoxDx": 0,
+        "textBoxDy": -0.77
+      }
+    ],
+    "neutral": [],
+    "edit": null,
+    "happened": [],
+    "humanLines": [
+      "[Ember], of Fixture Hearth (invented)",
+      "[Ember], of Fixture Hearth (invented)"
+    ],
+    "sideways": false
+  },
+  "ink": {
+    "rmFaces": null,
+    "houseChip": null,
+    "residentChip": null,
+    "humanFace": {
+      "glyph": "[",
+      "size": "10.2176px",
+      "lh": "10.2176px",
+      "w": 20,
+      "inkPx": 956,
+      "ground": [
+        12,
+        18,
+        35
+      ],
+      "box": [
+        20,
+        20
+      ],
+      "dx": 0.25,
+      "dy": 0.5,
+      "inkBox": [
+        8.75,
+        5.75,
+        11.75,
+        15.25
+      ]
+    }
+  },
+  "asked": [
+    "GET /world/conversations?closed=40",
+    "GET /world/conversations?closed=40"
+  ]
+}
