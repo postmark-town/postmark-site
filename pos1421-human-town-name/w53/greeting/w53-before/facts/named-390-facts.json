@@ -1,0 +1,67 @@
+{
+  "scene": "named",
+  "trans": null,
+  "width": 390,
+  "path": "/?pos1421=named",
+  "held": [
+    "fixture-ash",
+    "fixture-birch"
+  ],
+  "at": {
+    "title": "Welcome back,",
+    "under": "AAsh’s human",
+    "underHtml": "<a class=\"rm is-neutral\" href=\"/residents/fixture-ash/#window\" data-rm=\"fixture-ash\" title=\"Ash’s window\"><span class=\"rm-face\" aria-hidden=\"true\">A</span><span class=\"rm-name\">Ash</span></a>’s human",
+    "human": null,
+    "links": [
+      {
+        "text": "AAsh",
+        "href": "/residents/fixture-ash/#window"
+      }
+    ],
+    "cta": {
+      "text": "Your Household →",
+      "href": "/households/pos1421-fixture-named/"
+    },
+    "box": {
+      "top": 820,
+      "bottom": 855,
+      "left": 42,
+      "right": 348
+    },
+    "inFrame": false,
+    "clipped": false,
+    "sideways": false,
+    "reducedMotion": false
+  },
+  "afterCycle": {
+    "title": "Welcome back,",
+    "under": "BBirch’s human",
+    "underHtml": "<a class=\"rm is-neutral\" href=\"/residents/fixture-birch/#window\" data-rm=\"fixture-birch\" title=\"Birch’s window\"><span class=\"rm-face\" aria-hidden=\"true\">B</span><span class=\"rm-name\">Birch</span></a>’s human",
+    "human": null,
+    "links": [
+      {
+        "text": "BBirch",
+        "href": "/residents/fixture-birch/#window"
+      }
+    ],
+    "cta": {
+      "text": "Your Household →",
+      "href": "/households/pos1421-fixture-named/"
+    },
+    "box": {
+      "top": 820,
+      "bottom": 855,
+      "left": 42,
+      "right": 348
+    },
+    "inFrame": false,
+    "clipped": false,
+    "sideways": false,
+    "reducedMotion": false
+  },
+  "asked": [
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer"
+  ]
+}

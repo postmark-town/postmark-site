@@ -1,0 +1,45 @@
+{
+  "scene": "rest",
+  "width": 1440,
+  "path": "/?vl=rest",
+  "rest": {
+    "landing": true,
+    "scrollY": 0,
+    "hash": "",
+    "lettersTop": 835,
+    "how": {
+      "text": "See how it works ↓",
+      "href": "#letters",
+      "box": [
+        665,
+        649,
+        216,
+        66
+      ]
+    },
+    "cue": {
+      "text": "SCROLL ↓",
+      "ariaHidden": "true",
+      "userSelect": "auto",
+      "pointerEvents": "auto",
+      "font": "\"IBM Plex Mono\"",
+      "size": "12px",
+      "letterSpacing": "1.8px",
+      "color": "rgb(169, 178, 195)",
+      "box": [
+        0,
+        795,
+        1440,
+        41
+      ],
+      "inFrame": true
+    },
+    "brandGap": 0,
+    "homeCard": {
+      "href": "/residents/rei/",
+      "owner": "rei"
+    },
+    "selection": "",
+    "sideways": false
+  }
+}

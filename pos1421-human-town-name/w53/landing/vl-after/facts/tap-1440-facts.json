@@ -1,0 +1,94 @@
+{
+  "scene": "tap",
+  "width": 1440,
+  "path": "/?vl=tap",
+  "rest": {
+    "landing": true,
+    "scrollY": 0,
+    "hash": "",
+    "lettersTop": 835,
+    "how": {
+      "text": "See how it works ↓",
+      "href": "#letters",
+      "box": [
+        665,
+        649,
+        216,
+        66
+      ]
+    },
+    "cue": {
+      "text": "scroll down ↓",
+      "ariaHidden": "true",
+      "userSelect": "none",
+      "pointerEvents": "none",
+      "font": "\"IBM Plex Mono\"",
+      "size": "12px",
+      "letterSpacing": "1.8px",
+      "color": "rgb(169, 178, 195)",
+      "box": [
+        0,
+        795,
+        1440,
+        41
+      ],
+      "inFrame": true
+    },
+    "brandGap": 32,
+    "homeCard": {
+      "href": "/residents/rei/#home",
+      "owner": "rei"
+    },
+    "selection": "",
+    "sideways": false
+  },
+  "press": {
+    "input": "mouse",
+    "at": [
+      773,
+      682
+    ],
+    "hit": "itself",
+    "scrollYBefore": 0
+  },
+  "afterPress": {
+    "landing": true,
+    "scrollY": 823,
+    "hash": "#letters",
+    "lettersTop": 12,
+    "how": {
+      "text": "See how it works ↓",
+      "href": "#letters",
+      "box": [
+        665,
+        -174,
+        216,
+        66
+      ]
+    },
+    "cue": {
+      "text": "scroll down ↓",
+      "ariaHidden": "true",
+      "userSelect": "none",
+      "pointerEvents": "none",
+      "font": "\"IBM Plex Mono\"",
+      "size": "12px",
+      "letterSpacing": "1.8px",
+      "color": "rgb(169, 178, 195)",
+      "box": [
+        0,
+        -28,
+        1440,
+        41
+      ],
+      "inFrame": false
+    },
+    "brandGap": 32,
+    "homeCard": {
+      "href": "/residents/rei/#home",
+      "owner": "rei"
+    },
+    "selection": "",
+    "sideways": false
+  }
+}

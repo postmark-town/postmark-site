@@ -1,0 +1,40 @@
+{
+  "scene": "plain",
+  "trans": null,
+  "width": 1440,
+  "path": "/?pos1421=plain",
+  "held": [
+    "fixture-wren"
+  ],
+  "at": {
+    "title": "Welcome back,",
+    "under": "WWren’s human",
+    "underHtml": "<a class=\"rm is-neutral\" href=\"/residents/fixture-wren/#window\" data-rm=\"fixture-wren\" title=\"Wren’s window\"><span class=\"rm-face\" aria-hidden=\"true\">W</span><span class=\"rm-name\">Wren</span></a>’s human",
+    "human": null,
+    "links": [
+      {
+        "text": "WWren",
+        "href": "/residents/fixture-wren/#window"
+      }
+    ],
+    "cta": {
+      "text": "Your Household →",
+      "href": "/households/pos1421-fixture-plain/"
+    },
+    "box": {
+      "top": 626,
+      "bottom": 674,
+      "left": 218,
+      "right": 1222
+    },
+    "inFrame": true,
+    "clipped": false,
+    "sideways": false,
+    "reducedMotion": false
+  },
+  "asked": [
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer"
+  ]
+}
