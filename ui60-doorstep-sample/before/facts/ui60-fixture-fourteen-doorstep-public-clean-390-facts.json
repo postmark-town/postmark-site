@@ -1,0 +1,49 @@
+{
+  "view": "public",
+  "entry": "default",
+  "picked": {
+    "value": "default",
+    "text": "Postmark's default"
+  },
+  "pickerButton": "Postmark's default",
+  "designNote": [
+    "No Hearth entry is registered as “doorstep”; showing Postmark's default."
+  ],
+  "stageSlots": [
+    "house",
+    "countdown",
+    "happened",
+    "needs-you",
+    "residents",
+    "posts",
+    "marks",
+    "closer",
+    "around-town",
+    "mail",
+    "stamps"
+  ],
+  "residentsOnPage": 14,
+  "parts": [],
+  "needsYou": {
+    "shown": false,
+    "text": null
+  },
+  "mail": {
+    "shown": false,
+    "text": null
+  },
+  "dupIds": [],
+  "sideways": false,
+  "rows": {},
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /household?read=house&household=ui60-fixture-fourteen&full=true",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=ui60-fixture-fourteen",
+    "GET /households?h=fixture-r01"
+  ]
+}

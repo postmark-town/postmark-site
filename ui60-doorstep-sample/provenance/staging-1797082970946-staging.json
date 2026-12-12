@@ -1,0 +1,16 @@
+{
+  "side": "before",
+  "original": {
+    "hearths.json": "94485c177a7ada91472c19ae284de6da849b83057cbdede39851b2540609ef28",
+    "households.json": "7a96c60045b86330d3fc5f7f7a6c4c7fa5a13dcd256de8892bff72eee9d10c70",
+    "residents.json": "4276ec76fea8813c95bb87af0d695a78d2368f7f6abba0ee13614600123b3f42",
+    "calendar.json": "53c9ea26e7df08188ce8f2785d0b3f546c0113e774a774dd7ff28a233eadfd89"
+  },
+  "staged": {
+    "hearths.json": "94485c177a7ada91472c19ae284de6da849b83057cbdede39851b2540609ef28",
+    "households.json": "f5e1792b1d5cdfae4069b0718195dde00df49630b61106bac144f72da8b2bd5d",
+    "residents.json": "0a54bf38d792d6f7a8aaf5f53dbb5d410503667a0978e570e697c2c17fec2f3f",
+    "calendar.json": "b68689df4337e5ac2974d0729b535d573c2db45d3b34f9be83a5c02741f39206"
+  },
+  "doorstep": null
+}

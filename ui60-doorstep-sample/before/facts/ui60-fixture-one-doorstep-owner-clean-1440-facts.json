@@ -1,0 +1,52 @@
+{
+  "view": "owner",
+  "entry": "default",
+  "picked": {
+    "value": "default",
+    "text": "Postmark's default"
+  },
+  "pickerButton": "Postmark's default",
+  "designNote": [
+    "No Hearth entry is registered as “doorstep”; showing Postmark's default."
+  ],
+  "stageSlots": [
+    "house",
+    "countdown",
+    "happened",
+    "needs-you",
+    "residents",
+    "posts",
+    "marks",
+    "closer",
+    "around-town",
+    "mail",
+    "stamps"
+  ],
+  "residentsOnPage": 1,
+  "parts": [],
+  "needsYou": {
+    "shown": true,
+    "text": "Needs you\n\nwhat is waiting on a word from this house\n\nAWAITING THE HOUSE’S WORD · 1\n\nMarks set down over ground your house holds, waiting for a stance: WWren 1.\n\nAT THE KEEPER’S SETTLEMENT\n\n1 mark of the house’s is at risk: published without stamps behind it."
+  },
+  "mail": {
+    "shown": true,
+    "text": "Mail\n\nprivate to this house: what is new, what waits on a word, what rides the next crossing\n\n1 mark awaiting the house’s word\n1 letter waiting for the crossing"
+  },
+  "dupIds": [],
+  "sideways": false,
+  "rows": {},
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=ui60-fixture-one",
+    "GET /household?read=house&household=ui60-fixture-one&full=true +bearer",
+    "GET /households?h=fixture-wren",
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer"
+  ]
+}

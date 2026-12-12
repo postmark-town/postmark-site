@@ -1,0 +1,64 @@
+{
+  "view": "public",
+  "entry": "doorstep",
+  "picked": {
+    "value": "doorstep",
+    "text": "A doorstep"
+  },
+  "pickerButton": "A doorstep",
+  "designNote": [],
+  "stageSlots": [
+    "house",
+    "doorstep"
+  ],
+  "residentsOnPage": 14,
+  "parts": [
+    {
+      "part": "doorstep",
+      "shown": true,
+      "heading": "The doorstep",
+      "privateShown": [],
+      "privateHidden": [
+        {
+          "h3": "You",
+          "height": 0,
+          "chars": 3
+        },
+        {
+          "h3": "Here",
+          "height": 0,
+          "chars": 4
+        }
+      ],
+      "text": "The doorstep\n\nwhat waits on this house, where its residents are, and what is on in town, at a glance\n\nTOWN\nQUESTS5 open quests: Map the north shore, …\nON NOWLantern Walk (invented), at The Quay Steps\nVOTES2 open votes: Rename the east pier\nBULLETINSettling in",
+      "mentions": [],
+      "links": [
+        "Map the north shore → /town/quests/",
+        "Lantern Walk (invented) → /events/lanternkeeper-test/lantern-walk-test/",
+        "Rename the east pier → /votes/",
+        "Settling in → /bulletin/settling-in/"
+      ],
+      "rows": 0,
+      "details": [],
+      "overflow": 0
+    }
+  ],
+  "needsYou": null,
+  "mail": null,
+  "dupIds": [],
+  "sideways": false,
+  "rows": {
+    "doorstep": []
+  },
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /household?read=house&household=ui60-fixture-fourteen&full=true&doorstep=true",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=ui60-fixture-fourteen",
+    "GET /households?h=fixture-r01"
+  ]
+}
