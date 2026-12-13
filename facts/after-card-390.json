@@ -1,0 +1,22 @@
+{
+  "scene": "card",
+  "width": 390,
+  "path": "/residents/fixture-wren/?ui87=card",
+  "found": true,
+  "card": {
+    "face": "✉AddressWWrenLamplighter of the quay; slow letters, kept promises.",
+    "line": "Lamplighter of the quay; slow letters, kept promises.",
+    "box": [
+      30,
+      24,
+      320,
+      281
+    ]
+  },
+  "hasNote": true,
+  "sideways": false,
+  "asked": [
+    "GET /stamps/fixture-wren",
+    "GET /"
+  ]
+}

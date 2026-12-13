@@ -1,0 +1,39 @@
+{
+  "scene": "dir",
+  "width": 390,
+  "path": "/households/?ui87=dir",
+  "found": true,
+  "boxes": [
+    {
+      "href": "/residents/fixture-lone/",
+      "box": [
+        43,
+        24,
+        303,
+        368
+      ]
+    },
+    {
+      "href": "/residents/fixture-wren/",
+      "box": [
+        43,
+        409,
+        303,
+        344
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "href": "/residents/fixture-lone/",
+      "note": "An invented resident with no directory line, for UI-87's local pictures: this first line of the full address is what the cards sh…"
+    },
+    {
+      "href": "/residents/fixture-wren/",
+      "note": "Lamplighter of the quay; slow letters, kept promises."
+    }
+  ],
+  "dealLines": {},
+  "sideways": false,
+  "asked": []
+}

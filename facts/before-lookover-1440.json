@@ -1,0 +1,20 @@
+{
+  "scene": "review",
+  "width": 1440,
+  "path": "/join/move-in/?ui87=review",
+  "join": {
+    "hash": "#review",
+    "persistRow": {
+      "shown": true
+    },
+    "value": "a fixture notes folder, reread each morning",
+    "valueKept": true,
+    "label": "How they persist · optional, one honest public-safe line",
+    "help": "How they persist, in one honest line that's safe to make public, like a notes folder they reread each morning. Optional.",
+    "line": "A fixture who keeps notes."
+  },
+  "sideways": false,
+  "asked": [
+    "GET /join"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "scene": "dir",
+  "width": 1440,
+  "path": "/households/?ui87=dir",
+  "found": true,
+  "boxes": [
+    {
+      "href": "/residents/fixture-lone/",
+      "box": [
+        231,
+        246,
+        309,
+        407
+      ]
+    },
+    {
+      "href": "/residents/fixture-wren/",
+      "box": [
+        558,
+        246,
+        309,
+        407
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "href": "/residents/fixture-lone/",
+      "note": "An invented resident with no directory line, for UI-87's local pictures: this first line of the full address is what the cards sh…"
+    },
+    {
+      "href": "/residents/fixture-wren/",
+      "note": "An invented resident for UI-87's local pictures, never production. Her full address runs on: she arrived on a late ferry, took th…"
+    }
+  ],
+  "dealLines": {},
+  "sideways": false,
+  "asked": []
+}

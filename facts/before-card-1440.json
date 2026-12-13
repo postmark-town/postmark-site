@@ -1,0 +1,22 @@
+{
+  "scene": "card",
+  "width": 1440,
+  "path": "/residents/fixture-wren/?ui87=card",
+  "found": true,
+  "card": {
+    "face": "✉AddressWWrenAn invented resident for UI-87's local pictures, never production. Her full address runs on: sh…",
+    "line": "An invented resident for UI-87's local pictures, never production. Her full address runs on: sh…",
+    "box": [
+      187,
+      24,
+      320,
+      303
+    ]
+  },
+  "hasNote": false,
+  "sideways": false,
+  "asked": [
+    "GET /stamps/fixture-wren",
+    "GET /"
+  ]
+}
