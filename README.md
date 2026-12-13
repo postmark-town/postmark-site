@@ -1,3 +1,39 @@
+# Addendum · 8de1fa3d: Darko's two answers (Pause/Resume; the first picture with the page)
+
+Darko via Jetto, 13 December: "Small Pause/Resume (Recommended)" and "Deferred originals (Recommended)".
+
+**This commit replaces every `after-*` frame with frames of `8de1fa3d`** (same staging, same local copies of the public pictures, same camera). The `before-*` frames are unchanged (`main` at `d31aaefe`). The earlier round's text below describes the `1468cebd` frames, now in this branch's history (`dd111bd0`).
+
+## The frames
+- `after-first-*`, `after-bright-*`, `after-fade-*` and `after-none-*`: as before, now with the small **Pause** button beside the credit while a picture is on (none on the default, in `after-none`).
+  - At 1440 the credit row keeps to the right half, clear of "SCROLL ↓"; on a phone it sits above it.
+- `after-reduced-*`: reduced motion. One picture, no button (nothing turns, so there is nothing to pause), and one picture requested.
+- `keys-1440-focus.png`, `keys-390-focus.png`: the button holding **keyboard focus**, pictured at that moment, with its 2 px gold focus ring. `:focus-visible` matched, the outline was solid 2 px `rgb(243,217,166)` at offset 2 px, and the document had focus (`facts/keys-*-facts.json` § `focusRing`). The camera's own later `ui88-keys` frame loses the ring after its viewport reset, so it isn't used.
+
+## The keyboard, for real (`facts/keys-*-facts.json` § `steps`)
+1. From the top of the page, Tab reached the Pause button in 9 presses at 1440 and 4 at 390 (the phone folds the nav links away).
+2. **Enter** paused: the button's word became "Resume" and its name "Resume the Spark pictures" (`data-paused` true).
+3. Tab moved on out of the credit (its title, the maker's mention) into the page: neither focus nor pointer was holding any more.
+4. **19 s later** (two whole turns) the same picture was still on: the pause outlasted both.
+5. Shift+Tab came back to the button and **Space** resumed: its word was "Pause" again.
+6. Once focus moved on, the waiting picture came on and the turn went on (10.5 s later the third picture was showing).
+
+## The loading boundary (`facts/*` § `asked`, ms relative to the page's load event end)
+- The first picture was requested **before** the load event ended: −64 to −305 ms across scenes. It's the markup's own lazy, low-priority `<img src>`.
+- The second came 1–5 ms **after** it, and each later one only once the one before had loaded and shown. In `keys`, the third was not requested until after Resume, at about +22.7 s.
+- Under reduced motion, only the first was requested.
+
+## Contrast
+The same measure as below. The hero's dim and layout are unchanged, and the credit row is out of the flow. Re-measured on these frames, every element keeps at least its default contrast, at both widths:
+- headline: 8.85 at 1440 and 8.98 at 390 over the brightest picture, against defaults of 4.84 and 8.34;
+- ghost button: 10.54 / 10.64, against 9.46 / 10.48;
+- solid button edge: 12.55 / 12.40, against 11.75 / 11.26;
+- mid-fade sits between its two ends.
+
+The button's gold-bright word on its solid night plate is 13.62:1.
+
+---
+
 # UI-88 · the landing's top background, before and after
 
 Darko, 13 December: "can we hotfix the landing page to for the top background to cycle through the 5 most recent spark images, dimmed, instead of just the postmark default".

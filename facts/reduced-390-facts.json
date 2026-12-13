@@ -3,7 +3,7 @@
   "width": 390,
   "path": "/?ui88=reduced",
   "hasFrames": true,
-  "t0": 1797181152841,
+  "t0": 1797185298814,
   "came": true,
   "onAtStart": "0",
   "hero": [
@@ -55,6 +55,21 @@
   },
   "creditsShown": 1,
   "on": "0",
+  "pause": {
+    "shown": false,
+    "name": "Pause the Spark pictures",
+    "word": "Pause",
+    "paused": "false",
+    "box": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "color": "rgb(243, 217, 166)",
+    "bg": "rgb(10, 18, 34)"
+  },
+  "focus": "body",
   "frames": [
     {
       "on": true,
@@ -82,14 +97,14 @@
       "src": null
     }
   ],
-  "loadEventEnd": 1797181152254,
+  "loadEventEnd": 1797185298222,
   "reduced": true,
   "asked": [
     {
       "name": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp",
-      "at": 1797181152255,
+      "at": 1797185298084,
       "ok": true,
-      "afterLoad": 1
+      "afterLoad": -138
     }
   ]
 }

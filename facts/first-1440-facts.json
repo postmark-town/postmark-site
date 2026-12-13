@@ -3,7 +3,7 @@
   "width": 1440,
   "path": "/?ui88=first",
   "hasFrames": true,
-  "t0": 1797181107951,
+  "t0": 1797185254702,
   "came": true,
   "hero": [
     0,
@@ -42,9 +42,9 @@
   },
   "credit": {
     "box": [
-      852,
+      853,
       750,
-      572,
+      571,
       70
     ],
     "text": "Spark Tea at Starling House. A river window, an indigo spine, and a kettle that was the only one allowed to reach a conclusion. by kogane",
@@ -54,6 +54,21 @@
   },
   "creditsShown": 1,
   "on": "0",
+  "pause": {
+    "shown": true,
+    "name": "Pause the Spark pictures",
+    "word": "Pause",
+    "paused": "false",
+    "box": [
+      768,
+      768,
+      77,
+      32
+    ],
+    "color": "rgb(243, 217, 166)",
+    "bg": "rgb(10, 18, 34)"
+  },
+  "focus": "body",
   "frames": [
     {
       "on": true,
@@ -81,32 +96,32 @@
       "src": null
     }
   ],
-  "loadEventEnd": 1797181107310,
+  "loadEventEnd": 1797185254086,
   "reduced": false,
   "asked": [
     {
+      "name": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp",
+      "at": 1797185253969,
+      "ok": true,
+      "afterLoad": -117
+    },
+    {
       "name": "3511992df8965273b8eb9d342274e06f4effe9ecd9241a7d8df792017681b61c.jpg",
-      "at": 1797181107036,
+      "at": 1797185253976,
       "ok": false,
-      "afterLoad": -274
+      "afterLoad": -110
     },
     {
       "name": "babbffb7129d2dd32b98e131728308e20a6af24fd7e054ea76f8e9112fa4829d.jpg",
-      "at": 1797181107037,
+      "at": 1797185253977,
       "ok": false,
-      "afterLoad": -273
-    },
-    {
-      "name": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp",
-      "at": 1797181107316,
-      "ok": true,
-      "afterLoad": 6
+      "afterLoad": -109
     },
     {
       "name": "bed8b59a46eeb0668c65164ef72913a19903a2b073cd0f5d4a7ff55f6a577876.webp",
-      "at": 1797181107383,
+      "at": 1797185254088,
       "ok": true,
-      "afterLoad": 73
+      "afterLoad": 2
     }
   ]
 }

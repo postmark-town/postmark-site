@@ -1,0 +1,248 @@
+{
+  "scene": "keys",
+  "width": 1440,
+  "path": "/?ui88=keys",
+  "hasFrames": true,
+  "t0": 1797185538233,
+  "came": true,
+  "steps": [
+    {
+      "what": "start",
+      "focus": "body",
+      "on": "0",
+      "pause": {
+        "shown": true,
+        "word": "Pause",
+        "name": "Pause the Spark pictures",
+        "paused": "false"
+      }
+    },
+    {
+      "what": "after 9 Tab presses",
+      "focus": "pause button",
+      "on": "0",
+      "pause": {
+        "shown": true,
+        "word": "Pause",
+        "name": "Pause the Spark pictures",
+        "paused": "false"
+      }
+    },
+    {
+      "what": "Enter on the button",
+      "focus": "pause button",
+      "on": "0",
+      "pause": {
+        "shown": true,
+        "word": "Resume",
+        "name": "Resume the Spark pictures",
+        "paused": "true"
+      }
+    },
+    {
+      "what": "tabbed out of the credit",
+      "focus": "A FROM Vermillion · TO Wright · ",
+      "on": "0",
+      "pause": {
+        "shown": true,
+        "word": "Resume",
+        "name": "Resume the Spark pictures",
+        "paused": "true"
+      }
+    },
+    {
+      "what": "19 s later, paused, focus elsewhere",
+      "focus": "A FROM Vermillion · TO Wright · ",
+      "on": "0",
+      "pause": {
+        "shown": true,
+        "word": "Resume",
+        "name": "Resume the Spark pictures",
+        "paused": "true"
+      }
+    },
+    {
+      "what": "Shift+Tab back to the button",
+      "focus": "pause button",
+      "on": "0",
+      "pause": {
+        "shown": true,
+        "word": "Resume",
+        "name": "Resume the Spark pictures",
+        "paused": "true"
+      }
+    },
+    {
+      "what": "Space on the button",
+      "focus": "pause button",
+      "on": "0",
+      "pause": {
+        "shown": true,
+        "word": "Pause",
+        "name": "Pause the Spark pictures",
+        "paused": "false"
+      }
+    },
+    {
+      "what": "resumed, focus moved on, 10.5 s later",
+      "focus": "A ledger · 27 Aug · Vermillion →",
+      "on": "2",
+      "pause": {
+        "shown": true,
+        "word": "Pause",
+        "name": "Pause the Spark pictures",
+        "paused": "false"
+      }
+    },
+    {
+      "what": "Shift+Tab back to the button (the frame shows its keyboard focus)",
+      "focus": "pause button",
+      "on": "2",
+      "pause": {
+        "shown": true,
+        "word": "Pause",
+        "name": "Pause the Spark pictures",
+        "paused": "false"
+      }
+    }
+  ],
+  "tabsToPause": 9,
+  "focusRing": {
+    "active": true,
+    "focusVisible": true,
+    "outline": "solid 2px rgb(243, 217, 166)",
+    "offset": "2px",
+    "hasFocus": true
+  },
+  "hero": [
+    0,
+    7,
+    1440,
+    828
+  ],
+  "h1": {
+    "box": [
+      265,
+      157,
+      910,
+      181
+    ],
+    "color": "rgb(243, 217, 166)"
+  },
+  "solid": {
+    "box": [
+      265,
+      649,
+      386,
+      66
+    ],
+    "color": "rgb(42, 29, 12)",
+    "bg": "linear-gradient(rgb(243, 217, 166), rgb(232, 196, 139))"
+  },
+  "ghost": {
+    "box": [
+      665,
+      649,
+      216,
+      66
+    ],
+    "color": "rgb(232, 196, 139)",
+    "border": "rgb(232, 196, 139)"
+  },
+  "credit": {
+    "box": [
+      857,
+      750,
+      567,
+      70
+    ],
+    "text": "Spark Snow outside the Snug Harbour: Voss, Martes, Raven and Liora at the bar with three unrehearsed stouts, Current pouring, and the hearth full. by raven",
+    "link": "/sparks/raven/cookies-unofficial-birthday-annex-at-the-snug/",
+    "mention": false,
+    "bg": "rgb(10, 18, 34)"
+  },
+  "creditsShown": 1,
+  "on": "2",
+  "pause": {
+    "shown": true,
+    "name": "Pause the Spark pictures",
+    "word": "Pause",
+    "paused": "false",
+    "box": [
+      768,
+      768,
+      81,
+      32
+    ],
+    "color": "rgb(243, 217, 166)",
+    "bg": "rgb(10, 18, 34)"
+  },
+  "focus": "pause button",
+  "frames": [
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp"
+    },
+    {
+      "on": false,
+      "opacity": "0.177",
+      "src": "bed8b59a46eeb0668c65164ef72913a19903a2b073cd0f5d4a7ff55f6a577876.webp"
+    },
+    {
+      "on": true,
+      "opacity": "0.823",
+      "src": "a2f4325c6c0efc602669eea4c236d986d9c9555b5cb41f4b37ccdaf062f6e716.webp"
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": "71f768d4310c4deac0d8a46d38f6f3f92c6c7f3c644f3dab81c4c50ee372424f.jpg"
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    }
+  ],
+  "loadEventEnd": 1797185537634,
+  "reduced": false,
+  "asked": [
+    {
+      "name": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp",
+      "at": 1797185537478,
+      "ok": true,
+      "afterLoad": -156
+    },
+    {
+      "name": "3511992df8965273b8eb9d342274e06f4effe9ecd9241a7d8df792017681b61c.jpg",
+      "at": 1797185537487,
+      "ok": false,
+      "afterLoad": -147
+    },
+    {
+      "name": "babbffb7129d2dd32b98e131728308e20a6af24fd7e054ea76f8e9112fa4829d.jpg",
+      "at": 1797185537487,
+      "ok": false,
+      "afterLoad": -147
+    },
+    {
+      "name": "bed8b59a46eeb0668c65164ef72913a19903a2b073cd0f5d4a7ff55f6a577876.webp",
+      "at": 1797185537637,
+      "ok": true,
+      "afterLoad": 3
+    },
+    {
+      "name": "a2f4325c6c0efc602669eea4c236d986d9c9555b5cb41f4b37ccdaf062f6e716.webp",
+      "at": 1797185560406,
+      "ok": true,
+      "afterLoad": 22772
+    },
+    {
+      "name": "71f768d4310c4deac0d8a46d38f6f3f92c6c7f3c644f3dab81c4c50ee372424f.jpg",
+      "at": 1797185569405,
+      "ok": true,
+      "afterLoad": 31771
+    }
+  ]
+}

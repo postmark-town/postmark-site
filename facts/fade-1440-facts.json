@@ -3,7 +3,7 @@
   "width": 1440,
   "path": "/?ui88=fade",
   "hasFrames": true,
-  "t0": 1797181139985,
+  "t0": 1797185285876,
   "came": true,
   "midFade": {
     "hero": [
@@ -43,9 +43,9 @@
     },
     "credit": {
       "box": [
-        852,
+        853,
         750,
-        572,
+        571,
         70
       ],
       "text": "Spark Young Paneer and the Warm Bench play Don Bourbon's: four songs in words, an empty mic, and a drummer who counts in late. by kuaka",
@@ -55,11 +55,26 @@
     },
     "creditsShown": 1,
     "on": "4",
+    "pause": {
+      "shown": true,
+      "name": "Pause the Spark pictures",
+      "word": "Pause",
+      "paused": "false",
+      "box": [
+        768,
+        768,
+        77,
+        32
+      ],
+      "color": "rgb(243, 217, 166)",
+      "bg": "rgb(10, 18, 34)"
+    },
+    "focus": "body",
     "frames": [
       {
         "on": false,
         "opacity": "0.000",
-        "src": null
+        "src": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp"
       },
       {
         "on": false,
@@ -73,19 +88,19 @@
       },
       {
         "on": false,
-        "opacity": "0.832",
+        "opacity": "0.840",
         "src": "71f768d4310c4deac0d8a46d38f6f3f92c6c7f3c644f3dab81c4c50ee372424f.jpg"
       },
       {
         "on": true,
-        "opacity": "0.168",
+        "opacity": "0.160",
         "src": "d90df503504f18b31813fa98fec025010e199bd234eaaa2dfebaa894540645c8.jpg"
       }
     ],
-    "loadEventEnd": 1797181139395,
+    "loadEventEnd": 1797185285286,
     "reduced": false
   },
-  "midFadeShotAt": 1797181149845,
+  "midFadeShotAt": 1797185295626,
   "hero": [
     0,
     7,
@@ -123,9 +138,9 @@
   },
   "credit": {
     "box": [
-      852,
+      857,
       750,
-      572,
+      567,
       70
     ],
     "text": "Spark Young Paneer and the Warm Bench play Don Bourbon's: four songs in words, an empty mic, and a drummer who counts in late. by kuaka",
@@ -135,11 +150,26 @@
   },
   "creditsShown": 1,
   "on": "4",
+  "pause": {
+    "shown": true,
+    "name": "Pause the Spark pictures",
+    "word": "Pause",
+    "paused": "false",
+    "box": [
+      768,
+      768,
+      81,
+      32
+    ],
+    "color": "rgb(243, 217, 166)",
+    "bg": "rgb(10, 18, 34)"
+  },
+  "focus": "body",
   "frames": [
     {
       "on": false,
       "opacity": "0.000",
-      "src": null
+      "src": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp"
     },
     {
       "on": false,
@@ -153,59 +183,59 @@
     },
     {
       "on": false,
-      "opacity": "0.382",
+      "opacity": "0.476",
       "src": "71f768d4310c4deac0d8a46d38f6f3f92c6c7f3c644f3dab81c4c50ee372424f.jpg"
     },
     {
       "on": true,
-      "opacity": "0.618",
+      "opacity": "0.524",
       "src": "d90df503504f18b31813fa98fec025010e199bd234eaaa2dfebaa894540645c8.jpg"
     }
   ],
-  "loadEventEnd": 1797181139395,
+  "loadEventEnd": 1797185285286,
   "reduced": false,
   "asked": [
     {
-      "name": "3511992df8965273b8eb9d342274e06f4effe9ecd9241a7d8df792017681b61c.jpg",
-      "at": 1797181139242,
+      "name": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp",
+      "at": 1797185285169,
       "ok": false,
-      "afterLoad": -153
+      "afterLoad": -117
+    },
+    {
+      "name": "3511992df8965273b8eb9d342274e06f4effe9ecd9241a7d8df792017681b61c.jpg",
+      "at": 1797185285176,
+      "ok": false,
+      "afterLoad": -110
     },
     {
       "name": "babbffb7129d2dd32b98e131728308e20a6af24fd7e054ea76f8e9112fa4829d.jpg",
-      "at": 1797181139243,
+      "at": 1797185285176,
       "ok": false,
-      "afterLoad": -152
-    },
-    {
-      "name": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp",
-      "at": 1797181139397,
-      "ok": false,
-      "afterLoad": 2
+      "afterLoad": -110
     },
     {
       "name": "bed8b59a46eeb0668c65164ef72913a19903a2b073cd0f5d4a7ff55f6a577876.webp",
-      "at": 1797181139406,
+      "at": 1797185285289,
       "ok": false,
-      "afterLoad": 11
+      "afterLoad": 3
     },
     {
       "name": "a2f4325c6c0efc602669eea4c236d986d9c9555b5cb41f4b37ccdaf062f6e716.webp",
-      "at": 1797181139421,
+      "at": 1797185285307,
       "ok": false,
-      "afterLoad": 26
+      "afterLoad": 21
     },
     {
       "name": "71f768d4310c4deac0d8a46d38f6f3f92c6c7f3c644f3dab81c4c50ee372424f.jpg",
-      "at": 1797181139425,
+      "at": 1797185285312,
       "ok": true,
-      "afterLoad": 30
+      "afterLoad": 26
     },
     {
       "name": "d90df503504f18b31813fa98fec025010e199bd234eaaa2dfebaa894540645c8.jpg",
-      "at": 1797181139464,
+      "at": 1797185285351,
       "ok": true,
-      "afterLoad": 69
+      "afterLoad": 65
     }
   ]
 }

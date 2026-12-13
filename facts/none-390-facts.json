@@ -3,7 +3,7 @@
   "width": 390,
   "path": "/?ui88=none",
   "hasFrames": true,
-  "t0": 1797181184553,
+  "t0": 1797185329173,
   "hero": [
     0,
     7,
@@ -42,11 +42,26 @@
   "credit": null,
   "creditsShown": 0,
   "on": null,
+  "pause": {
+    "shown": false,
+    "name": "Pause the Spark pictures",
+    "word": "Pause",
+    "paused": "false",
+    "box": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "color": "rgb(243, 217, 166)",
+    "bg": "rgb(10, 18, 34)"
+  },
+  "focus": "body",
   "frames": [
     {
       "on": false,
       "opacity": "0.000",
-      "src": null
+      "src": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp"
     },
     {
       "on": false,
@@ -69,38 +84,38 @@
       "src": null
     }
   ],
-  "loadEventEnd": 1797181183971,
+  "loadEventEnd": 1797185328572,
   "reduced": false,
   "asked": [
     {
       "name": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp",
-      "at": 1797181183972,
+      "at": 1797185328460,
       "ok": false,
-      "afterLoad": 1
+      "afterLoad": -112
     },
     {
       "name": "bed8b59a46eeb0668c65164ef72913a19903a2b073cd0f5d4a7ff55f6a577876.webp",
-      "at": 1797181183979,
+      "at": 1797185328575,
       "ok": false,
-      "afterLoad": 8
+      "afterLoad": 3
     },
     {
       "name": "a2f4325c6c0efc602669eea4c236d986d9c9555b5cb41f4b37ccdaf062f6e716.webp",
-      "at": 1797181183986,
+      "at": 1797185328585,
       "ok": false,
-      "afterLoad": 15
+      "afterLoad": 13
     },
     {
       "name": "71f768d4310c4deac0d8a46d38f6f3f92c6c7f3c644f3dab81c4c50ee372424f.jpg",
-      "at": 1797181183993,
+      "at": 1797185328604,
       "ok": false,
-      "afterLoad": 22
+      "afterLoad": 32
     },
     {
       "name": "d90df503504f18b31813fa98fec025010e199bd234eaaa2dfebaa894540645c8.jpg",
-      "at": 1797181183997,
+      "at": 1797185328610,
       "ok": false,
-      "afterLoad": 26
+      "afterLoad": 38
     }
   ]
 }
