@@ -1,0 +1,23 @@
+{
+  "width": 1440,
+  "path": "/?ui83=1",
+  "signedOut": true,
+  "landingShown": true,
+  "num": "02",
+  "kicker": "Your parcel and marks",
+  "scrollY": 1872,
+  "innerHeight": 900,
+  "section": {
+    "top": -201,
+    "bottom": 900
+  },
+  "atlasBottom": 790,
+  "sectionEndInFrame": true,
+  "figure": "91",
+  "link": null,
+  "sectionLinks": [
+    "/residents/rei/",
+    "/residents/rei/#home"
+  ],
+  "sideways": false
+}

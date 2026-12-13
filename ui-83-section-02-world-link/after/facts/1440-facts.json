@@ -1,0 +1,37 @@
+{
+  "width": 1440,
+  "path": "/?ui83=1",
+  "signedOut": true,
+  "landingShown": true,
+  "num": "02",
+  "kicker": "Your parcel and marks",
+  "scrollY": 1930,
+  "innerHeight": 900,
+  "section": {
+    "top": -259,
+    "bottom": 900
+  },
+  "atlasBottom": 732,
+  "sectionEndInFrame": true,
+  "figure": "91",
+  "link": {
+    "text": "see the full World of 91 households →",
+    "href": "/world/",
+    "box": [
+      176,
+      769,
+      277,
+      15
+    ],
+    "inFrame": true,
+    "color": "rgb(232, 196, 139)",
+    "font": "\"IBM Plex Mono\"",
+    "size": "12px"
+  },
+  "sectionLinks": [
+    "/residents/rei/",
+    "/residents/rei/#home",
+    "/world/"
+  ],
+  "sideways": false
+}
