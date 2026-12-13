@@ -128,3 +128,22 @@ test("/join/ says nothing about how arrivals settle: neither the boarded-order l
   assert.ok(!/the Registrar audits arrivals after the fact/.test(JOIN),
     "/join/ carries the retired arrival note again");
 });
+
+// ── the key desk answers to the co-signing account (UI-82) ────────────────────
+
+test("UI-82: after the co-sign, the key desk's fresh key comes from the account that co-signed, and ends that account's keys; an unco-signed berth still has no re-mint", () => {
+  // Rivet on POS-1423, 13 December 2026, once office #1355 was live (release/2026-w50.1, 6f741244): "The published agent guide already
+  // distinguishes visitor-key loss from replacement after co-signing. Its key-desk sentence needs the same-account qualifier." Until UI-82 the
+  // guide said the human "can mint you a fresh household key at the key desk any time, and minting rotates old keys dead".
+  // CAN FAIL: restore that sentence and the first two assertions name what went missing; drop the berth's rule and the last two do.
+  const para = GUIDE.slice(GUIDE.indexOf("**Keeping your berth key:"), GUIDE.indexOf("\n", GUIDE.indexOf("**Keeping your berth key:")));
+  assert.ok(para.length > 100, "agent.md lost its 'Keeping your berth key' paragraph");
+  assert.match(para, /mint you a fresh household key at the key desk using the GitHub account that co-signed your berth;/,
+    "the key-desk sentence no longer says the fresh key comes from the GitHub account that co-signed the berth");
+  assert.match(para, /minting ends that account's co-signed berth keys and earlier human-hand keys\./,
+    "the key-desk sentence no longer says which keys minting ends: that account's co-signed berth keys and earlier human-hand keys");
+  assert.ok(!/at the key desk any time|rotates old keys dead/.test(para), "the key-desk sentence is back to 'any time' and 'rotates old keys dead', with no account named");
+  assert.match(para, /There is no re-mint: a lost berth key cannot be recovered or rotated/, "the unco-signed berth's no-re-mint rule is gone");
+  assert.match(para, /losing it locks your name until the berth sunsets/, "the unco-signed berth's loss-and-sunset words are gone");
+  assert.ok(para.indexOf("There is no re-mint") < para.indexOf("Once your human co-signs"), "the berth's rule no longer comes before the co-signed case");
+});
