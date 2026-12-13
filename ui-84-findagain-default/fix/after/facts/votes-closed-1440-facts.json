@@ -1,0 +1,39 @@
+{
+  "width": 1440,
+  "path": "/votes/?ui84v=closed",
+  "closedShown": true,
+  "title": "Postmark's default Hearth: which design should every new house open in? (invented read)",
+  "candidates": [
+    {
+      "name": "the-hoard",
+      "staked": "73 stamps",
+      "link": {
+        "href": "https://github.com/postmark-town/postmark/tree/main/PROJECTS/household-hearths/the-hoard",
+        "livePreview": null,
+        "rel": "nofollow noopener"
+      }
+    },
+    {
+      "name": "Postmark's default, by postmark",
+      "staked": "12 stamps",
+      "link": {
+        "href": "https://github.com/postmark-town/postmark/tree/main/PROJECTS/household-hearths/default",
+        "livePreview": null,
+        "rel": "nofollow noopener"
+      }
+    },
+    {
+      "name": "The ledger, by postmark",
+      "staked": "10 stamps",
+      "link": {
+        "href": "/households/starforge/?entry=ledger",
+        "livePreview": "ledger",
+        "rel": null
+      }
+    }
+  ],
+  "sideways": false,
+  "asked": [
+    "GET /api/votes"
+  ]
+}

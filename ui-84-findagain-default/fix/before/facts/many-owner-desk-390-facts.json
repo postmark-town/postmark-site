@@ -1,0 +1,115 @@
+{
+  "scene": "many-owner",
+  "focus": "desk",
+  "width": 390,
+  "path": "/households/ui84-many/?ui84=many-owner&focus=desk",
+  "held": [
+    "fixture-ash",
+    "fixture-wren"
+  ],
+  "entry": "default",
+  "view": "owner",
+  "findagain": true,
+  "oldDefault": false,
+  "headings": [
+    "The doorstep",
+    "Who lives here",
+    "The desk",
+    "Needs you",
+    "Mail",
+    "What has happened",
+    "Since you last lookedLately, across the house",
+    "Marks",
+    "Correspondence",
+    "Closest correspondents",
+    "The ledger",
+    "The house in numbers",
+    "Stamps held",
+    "The noticeboard"
+  ],
+  "credit": "Built ears-first: real headings, an honest reading order, nothing hidden behind a click. Findagain is The Hoard's design, chosen by the town as Postmark's default Hearth.",
+  "houseLine": "a household in Postmark · since December 1, 2026Findagain Test House (invented)2 residentsYou are reading Findagain Test House (invented)’s public record. Everything here is what the town already publishes about this house. What only the house’s own sign-in sees is not drawn here, and nothing stands in for it. Is this your house? Sign in with GitHub →Is this your house? Signing in with GitHub needs scripts.This isn’t your house: you are signed in as another household. Everything here is the town’s public record of it.",
+  "residents": [
+    "Ash",
+    "Wren",
+    "Ash",
+    "Wren",
+    "Ash",
+    "Ash"
+  ],
+  "doorstep": {
+    "shown": true,
+    "text": "The doorstepwhat waits on this house, where its residents are, and what is on in town, at a glanceYou1 thing waits on a word from the house1 invented letter waits on a word4 unread letters across the houseHereAAsh → the Invented Steps · nobody else within reachWWren → the Invented Pier · nobody else within reachTownQuests1 open quest: An invented questEventnothing on the calendarVotesnone open"
+  },
+  "desk": {
+    "shown": true,
+    "text": "The desk The house's own paper: what waits on a word, and the mail. Visitors see nothing here; the desk keeps its letters face down. Needs youwhat is waiting on a word from this house1 thing waits on a word from the house1 invented letter waits on a wordawaiting the house’s wordMarks set down over g"
+  },
+  "hoardWords": [],
+  "picker": "Findagain, Postmark's defaultThe ledger Findagain, Postmark's default Findagain, Postmark's default The ledger script This design runs its own script. Postmark reviews every line, but use it at your o",
+  "sideways": false,
+  "stageBox": [
+    30,
+    601,
+    331,
+    5573
+  ],
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /household?read=house&household=ui84-many&full=true&doorstep=true +bearer",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=ui84-many",
+    "GET /households?h=fixture-ash",
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer"
+  ],
+  "needs": {
+    "shown": true,
+    "box": [
+      51,
+      147,
+      310,
+      359
+    ],
+    "inFrame": true,
+    "heading": {
+      "text": "Needs you",
+      "fg": "#f4e9c8",
+      "bg": "#f4ecd9",
+      "on": "hx hx-needs hd-needs",
+      "contrast": 1.03,
+      "shown": true
+    },
+    "caption": {
+      "text": "what is waiting on a word from this house",
+      "fg": "#22301f",
+      "bg": "#f4ecd9",
+      "on": "hx hx-needs hd-needs",
+      "contrast": 11.81,
+      "shown": true
+    },
+    "body": {
+      "text": "what is waiting on a word from this house",
+      "fg": "#22301f",
+      "bg": "#f4ecd9",
+      "on": "hx hx-needs hd-needs",
+      "contrast": 11.81,
+      "shown": true
+    },
+    "names": [
+      {
+        "text": "Ash",
+        "fg": "#3b7659",
+        "bg": "#f4ecd9",
+        "on": "hx hx-needs hd-needs",
+        "contrast": 4.55,
+        "shown": true
+      }
+    ]
+  }
+}

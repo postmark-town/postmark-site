@@ -1,5 +1,7 @@
 # UI-84: Postmark's default Hearth is Findagain (postmark-site #616, `ui-84-findagain-default` → `train/2026-w53`)
 
+> **Addendum: the FIX round, `fix/README.md`.** The closed ballot's old `default` candidate keeps the office's link instead of a live preview of Findagain, and the cream Needs-you heading reads (1.03:1 → 11.81:1), with new frames and facts at `111a11bb` (before) and `27571b41` (after). One sentence below is corrected, marked.
+
 **PREVIEW, INVENTED FIXTURES, NOT PRODUCTION.**
 - **The households.** Two invented households are staged into the build's registry by `provenance/stage84.mjs` and restored byte-exact after each run:
   - `ui84-many`: Ash (an invented colour) and Wren, a house of two;
@@ -35,7 +37,7 @@ The PR's head `3ab447bf` changes only a test after `d2073c4e`, so nothing a page
 - **Headings,** in order: "The doorstep" (the part's own heading, after the porch), "Who lives here", "The desk", then "What has happened" and the rest of Findagain's rooms.
 - **The doorstep:**
   - Owner: the house's You (1 thing waits on a word, 1 invented letter, unread letters) and Here (each resident → an invented place), and the town's open quest, event and votes.
-  - Visitor: the town's half only. The You and Here headings are drawn with no rows, as the part keeps its private half.
+  - Visitor: the town's half only. The You and Here headings are **hidden**, not drawn (*corrected after review: first published at `709cef7f` as "drawn with no rows"; the kit's `doorstep.text` fact reads `textContent`, which includes hidden nodes*).
 - **The desk:** at both lenses, the visitor desk's own words ("Visitors see nothing here …") and the private parts only for the owner.
 - **The credit:** "Findagain is The Hoard's design, chosen by the town as Postmark's default Hearth." The strip's "Designed by the-hoard" was checked in the plain build's household pages (`household-one-page.test.mjs` § "built: the strip …", against every built house), not in these facts, which cut the picker's text short.
 - **No word true only of The Hoard** (Maria, Nyx, Opie, Ember, its parcel, its dragon) is on any page: `hoardWords: []`.
