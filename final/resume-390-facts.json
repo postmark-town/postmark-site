@@ -1,0 +1,190 @@
+{
+  "scene": "resume",
+  "width": 390,
+  "path": "/?ui88=resume",
+  "hasFrames": true,
+  "t0": 1797188183720,
+  "came": true,
+  "steps": [
+    {
+      "what": "start",
+      "at": 2944,
+      "focus": "body",
+      "on": "0",
+      "pause": {
+        "shown": true,
+        "word": "Pause",
+        "name": "Pause the Spark pictures",
+        "paused": "false"
+      }
+    },
+    {
+      "what": "pressed once (Pause)",
+      "at": 2986,
+      "focus": "pause button",
+      "on": "0",
+      "pause": {
+        "shown": true,
+        "word": "Resume",
+        "name": "Resume the Spark pictures",
+        "paused": "true"
+      }
+    },
+    {
+      "what": "11 s later, paused",
+      "at": 14021,
+      "focus": "pause button",
+      "on": "0",
+      "pause": {
+        "shown": true,
+        "word": "Resume",
+        "name": "Resume the Spark pictures",
+        "paused": "true"
+      }
+    },
+    {
+      "what": "pressed again (Resume), the pointer or focus left where it was, no other click",
+      "at": 14051,
+      "focus": "pause button",
+      "on": "1",
+      "pause": {
+        "shown": true,
+        "word": "Pause",
+        "name": "Pause the Spark pictures",
+        "paused": "false"
+      }
+    },
+    {
+      "what": "10.5 s after Resume, nothing else done",
+      "at": 24807,
+      "focus": "pause button",
+      "on": "2",
+      "pause": {
+        "shown": true,
+        "word": "Pause",
+        "name": "Pause the Spark pictures",
+        "paused": "false"
+      }
+    }
+  ],
+  "action": "page.touchscreen.tap at the button's centre (CDP Input.dispatchTouchEvent)",
+  "hero": [
+    0,
+    7,
+    390,
+    961
+  ],
+  "h1": {
+    "box": [
+      16,
+      166,
+      358,
+      95
+    ],
+    "color": "rgb(243, 217, 166)"
+  },
+  "solid": {
+    "box": [
+      16,
+      697,
+      358,
+      94
+    ],
+    "color": "rgb(42, 29, 12)",
+    "bg": "linear-gradient(rgb(243, 217, 166), rgb(232, 196, 139))"
+  },
+  "ghost": {
+    "box": [
+      16,
+      805,
+      216,
+      53
+    ],
+    "color": "rgb(232, 196, 139)",
+    "border": "rgb(232, 196, 139)"
+  },
+  "credit": {
+    "box": [
+      105,
+      874,
+      269,
+      51
+    ],
+    "text": "Spark Snow outside the Snug Harbour: Voss, Martes, Raven and Liora at the bar with three unrehearsed stouts, Current pouring, and the hearth full. by raven",
+    "link": "/sparks/raven/cookies-unofficial-birthday-annex-at-the-snug/",
+    "mention": false,
+    "bg": "rgb(10, 18, 34)"
+  },
+  "creditsShown": 1,
+  "on": "2",
+  "pause": {
+    "shown": true,
+    "name": "Pause the Spark pictures",
+    "word": "Pause",
+    "paused": "false",
+    "box": [
+      16,
+      883,
+      81,
+      32
+    ],
+    "color": "rgb(243, 217, 166)",
+    "bg": "rgb(10, 18, 34)"
+  },
+  "focus": "pause button",
+  "frames": [
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp"
+    },
+    {
+      "on": false,
+      "opacity": "0.160",
+      "src": "bed8b59a46eeb0668c65164ef72913a19903a2b073cd0f5d4a7ff55f6a577876.webp"
+    },
+    {
+      "on": true,
+      "opacity": "0.840",
+      "src": "a2f4325c6c0efc602669eea4c236d986d9c9555b5cb41f4b37ccdaf062f6e716.webp"
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": "71f768d4310c4deac0d8a46d38f6f3f92c6c7f3c644f3dab81c4c50ee372424f.jpg"
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    }
+  ],
+  "loadEventEnd": 1797188183093,
+  "reduced": false,
+  "asked": [
+    {
+      "name": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp",
+      "at": 1797188182996,
+      "ok": true,
+      "afterLoad": -97
+    },
+    {
+      "name": "bed8b59a46eeb0668c65164ef72913a19903a2b073cd0f5d4a7ff55f6a577876.webp",
+      "at": 1797188183102,
+      "ok": true,
+      "afterLoad": 9
+    },
+    {
+      "name": "a2f4325c6c0efc602669eea4c236d986d9c9555b5cb41f4b37ccdaf062f6e716.webp",
+      "at": 1797188197765,
+      "ok": true,
+      "afterLoad": 14672
+    },
+    {
+      "name": "71f768d4310c4deac0d8a46d38f6f3f92c6c7f3c644f3dab81c4c50ee372424f.jpg",
+      "at": 1797188206760,
+      "ok": true,
+      "afterLoad": 23667
+    }
+  ]
+}

@@ -1,3 +1,33 @@
+# Addendum 2 · 32114d04: Resume is not held by its own button (Facet's final FIX)
+
+**The fault, at 8de1fa3d:**
+- Every focus inside the credit box held the picture, the button's included. A click or tap focuses the button, so after Resume the picture stayed held until focus went elsewhere; keyboard Resume the same.
+- The earlier `keys` facts waited for focus to move away before the turn came, so they did not prove a self-contained Resume.
+
+**The fix:** only the shown credit (its title link, the maker's mention) holds the picture, by focus or pointer. The button is no part of that hold.
+
+## The real-input witness (`final/`, at `32114d04`, the same staging and local public pictures)
+The exact setup used is in this commit as `final/setup-used-32114d04.mjs` (sha256 `a907d9bffbc2f6f9…`). It was copied out of the pool tree before the run and is identical to the file the run loaded.
+
+| scene | width | the actual input |
+|---|---|---|
+| `resume` | 1440 | `page.mouse.click` at the button's centre (CDP `Input.dispatchMouseEvent`: move, press, release); the mouse then stays there |
+| `resume` | 390 | `page.touchscreen.tap` at the button's centre (CDP `Input.dispatchTouchEvent`) |
+| `resumekeys` | 1440 | `page.keyboard.press` (CDP `Input.dispatchKeyEvent`): 9 × Tab to the button, then Enter; focus never moved again |
+| `resumekeys` | 390 | the same, with 4 × Tab |
+
+In all four (`final/*-facts.json` § `steps`, ms from the scene's start):
+1. **The first press** pauses. Focus is on the button (the click or tap focused it; the keyboard Tabbed there), and its word is "Resume".
+2. **11 s later**, past a whole 9 s turn, the same picture is on.
+3. **The second press** resumes. Within 13–31 ms the waiting picture is on (picture 1), with the button's word "Pause". Focus is still on the button, the mouse or finger was left where it was, and no other click was made.
+4. **10.5 s after Resume**, with nothing else done, the turn has gone on (picture 2), and focus is still on the button.
+
+`final/*-after-resume-crop.png` are CROPS of the page taken the moment after Resume: the button (its keyboard focus ring in the `resumekeys` crops) beside the resumed picture's credit.
+
+The drawing and style are unchanged from `8de1fa3d`, so the `after-*` stills and the contrast above still hold.
+
+---
+
 # Addendum · 8de1fa3d: Darko's two answers (Pause/Resume; the first picture with the page)
 
 Darko via Jetto, 13 December: "Small Pause/Resume (Recommended)" and "Deferred originals (Recommended)".
