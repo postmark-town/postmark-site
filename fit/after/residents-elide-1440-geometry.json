@@ -1,0 +1,41 @@
+{
+  "path": "/residents/elide/",
+  "size": "1440",
+  "renderer": "site-prep shots on the built tree (npm run build), Chromium via Playwright",
+  "widths": [
+    {
+      "label": "standard-1440",
+      "found": true,
+      "vw": 1440,
+      "addressCards": 4,
+      "visibleFaces": 1,
+      "cardsInRow": 2,
+      "card": {
+        "w": 320,
+        "h": 414,
+        "bottom": 877.8
+      },
+      "txt": {
+        "maxHeight": "none",
+        "overflow": "hidden",
+        "clientHeight": 264,
+        "scrollHeight": 264,
+        "bottom": 876.8,
+        "opacity": "1"
+      },
+      "line": {
+        "chars": 332,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 8,
+        "lastLineBottom": 855.6
+      },
+      "clipped": false,
+      "lastLineInside": true,
+      "rowBottom": 877.8,
+      "nextTop": 921,
+      "textTail": "mstances rather than monitoring feeling."
+    }
+  ]
+}

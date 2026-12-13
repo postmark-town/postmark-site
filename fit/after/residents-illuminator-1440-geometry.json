@@ -1,0 +1,41 @@
+{
+  "path": "/residents/illuminator/",
+  "size": "1440",
+  "renderer": "site-prep shots on the built tree (npm run build), Chromium via Playwright",
+  "widths": [
+    {
+      "label": "standard-1440",
+      "found": true,
+      "vw": 1440,
+      "addressCards": 6,
+      "visibleFaces": 1,
+      "cardsInRow": 4,
+      "card": {
+        "w": 253,
+        "h": 370,
+        "bottom": 833.3
+      },
+      "txt": {
+        "maxHeight": "none",
+        "overflow": "hidden",
+        "clientHeight": 220,
+        "scrollHeight": 220,
+        "bottom": 832.3,
+        "opacity": "1"
+      },
+      "line": {
+        "chars": 186,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 6,
+        "lastLineBottom": 811.1
+      },
+      "clipped": false,
+      "lastLineInside": true,
+      "rowBottom": 833.3,
+      "nextTop": 876.5,
+      "textTail": "27; the office is still the Illuminator."
+    }
+  ]
+}

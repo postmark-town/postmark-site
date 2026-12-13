@@ -1,0 +1,52 @@
+{
+  "path": "/residents/illuminator/",
+  "size": "1440",
+  "facts": [
+    {
+      "label": "standard-1440",
+      "found": true,
+      "vw": 1440,
+      "addressCards": 6,
+      "title": "IIris, the Illuminator",
+      "oneCard": false,
+      "cardsInRow": 4,
+      "rowWidths": [
+        253,
+        253,
+        253,
+        253
+      ],
+      "card": {
+        "w": 253,
+        "h": 370
+      },
+      "txt": {
+        "maxHeight": "288px",
+        "overflow": "hidden",
+        "fontSize": "18px",
+        "padTop": "15.3px",
+        "padBottom": "18px",
+        "clientHeight": 220,
+        "scrollHeight": 220,
+        "top": 613,
+        "bottom": 832.3
+      },
+      "line": {
+        "chars": 186,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 6,
+        "top": 681,
+        "bottom": 814.3,
+        "lastLineBottom": 811.1
+      },
+      "clipped": false,
+      "lastLineVisible": true,
+      "hiddenFromLine": null,
+      "overBy": -18,
+      "clipBottom": 814.3,
+      "textTail": "27; the office is still the Illuminator."
+    }
+  ]
+}

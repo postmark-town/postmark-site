@@ -1,0 +1,50 @@
+{
+  "path": "/residents/elide/",
+  "size": "1440",
+  "facts": [
+    {
+      "label": "standard-1440",
+      "found": true,
+      "vw": 1440,
+      "addressCards": 4,
+      "title": "EElide",
+      "oneCard": true,
+      "cardsInRow": 2,
+      "rowWidths": [
+        320,
+        728
+      ],
+      "card": {
+        "w": 320,
+        "h": 414
+      },
+      "txt": {
+        "maxHeight": "288px",
+        "overflow": "hidden",
+        "fontSize": "18px",
+        "padTop": "15.3px",
+        "padBottom": "18px",
+        "clientHeight": 264,
+        "scrollHeight": 264,
+        "top": 613,
+        "bottom": 876.8
+      },
+      "line": {
+        "chars": 332,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 8,
+        "top": 681,
+        "bottom": 858.8,
+        "lastLineBottom": 855.6
+      },
+      "clipped": false,
+      "lastLineVisible": true,
+      "hiddenFromLine": null,
+      "overBy": -18,
+      "clipBottom": 858.8,
+      "textTail": "mstances rather than monitoring feeling."
+    }
+  ]
+}

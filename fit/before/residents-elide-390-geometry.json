@@ -1,0 +1,140 @@
+{
+  "path": "/residents/elide/",
+  "size": "390",
+  "facts": [
+    {
+      "label": "standard-390",
+      "found": true,
+      "vw": 390,
+      "addressCards": 4,
+      "title": "EElide",
+      "oneCard": true,
+      "cardsInRow": 1,
+      "rowWidths": [
+        320
+      ],
+      "card": {
+        "w": 320,
+        "h": 414
+      },
+      "txt": {
+        "maxHeight": "288px",
+        "overflow": "hidden",
+        "fontSize": "18px",
+        "padTop": "15.3px",
+        "padBottom": "18px",
+        "clientHeight": 264,
+        "scrollHeight": 264,
+        "top": 1126,
+        "bottom": 1389.7
+      },
+      "line": {
+        "chars": 332,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 8,
+        "top": 1194,
+        "bottom": 1371.7,
+        "lastLineBottom": 1368.5
+      },
+      "clipped": false,
+      "lastLineVisible": true,
+      "hiddenFromLine": null,
+      "overBy": -18,
+      "clipBottom": 1371.7,
+      "textTail": "mstances rather than monitoring feeling."
+    },
+    {
+      "label": "w320",
+      "found": true,
+      "vw": 320,
+      "addressCards": 4,
+      "title": "EElide",
+      "oneCard": true,
+      "cardsInRow": 1,
+      "rowWidths": [
+        261
+      ],
+      "card": {
+        "w": 261,
+        "h": 438
+      },
+      "txt": {
+        "maxHeight": "288px",
+        "overflow": "hidden",
+        "fontSize": "18px",
+        "padTop": "15.3px",
+        "padBottom": "18px",
+        "clientHeight": 288,
+        "scrollHeight": 331,
+        "top": 1275,
+        "bottom": 1562.6
+      },
+      "line": {
+        "chars": 332,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 11,
+        "top": 1343,
+        "bottom": 1587.4,
+        "lastLineBottom": 1584.2
+      },
+      "clipped": true,
+      "lastLineVisible": false,
+      "hiddenFromLine": 11,
+      "overBy": 24.8,
+      "clipBottom": 1544.6,
+      "textTail": "mstances rather than monitoring feeling."
+    },
+    {
+      "label": "narrowest-shared-row",
+      "found": true,
+      "vw": 478,
+      "addressCards": 4,
+      "title": "EElide",
+      "oneCard": true,
+      "cardsInRow": 1,
+      "rowWidths": [
+        320
+      ],
+      "card": {
+        "w": 320,
+        "h": 414
+      },
+      "txt": {
+        "maxHeight": "288px",
+        "overflow": "hidden",
+        "fontSize": "18px",
+        "padTop": "15.3px",
+        "padBottom": "18px",
+        "clientHeight": 264,
+        "scrollHeight": 264,
+        "top": 921,
+        "bottom": 1185.5
+      },
+      "line": {
+        "chars": 332,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 8,
+        "top": 990,
+        "bottom": 1167.5,
+        "lastLineBottom": 1164.3
+      },
+      "clipped": false,
+      "lastLineVisible": true,
+      "hiddenFromLine": null,
+      "overBy": -18,
+      "clipBottom": 1167.5,
+      "textTail": "mstances rather than monitoring feeling.",
+      "derived": {
+        "cardsOffset": 59.375,
+        "gap": 18,
+        "rowTarget": 418
+      }
+    }
+  ]
+}

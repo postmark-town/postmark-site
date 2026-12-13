@@ -1,0 +1,184 @@
+{
+  "path": "/residents/elide/",
+  "size": "390",
+  "renderer": "site-prep shots on the built tree (npm run build), Chromium via Playwright",
+  "widths": [
+    {
+      "label": "standard-390",
+      "found": true,
+      "vw": 390,
+      "addressCards": 4,
+      "visibleFaces": 1,
+      "cardsInRow": 2,
+      "card": {
+        "w": 320,
+        "h": 414,
+        "bottom": 1390.7
+      },
+      "txt": {
+        "maxHeight": "none",
+        "overflow": "hidden",
+        "clientHeight": 264,
+        "scrollHeight": 264,
+        "bottom": 1389.7,
+        "opacity": "1"
+      },
+      "line": {
+        "chars": 332,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 8,
+        "lastLineBottom": 1368.5
+      },
+      "clipped": false,
+      "lastLineInside": true,
+      "rowBottom": 1689.4,
+      "nextTop": 1732.6,
+      "textTail": "mstances rather than monitoring feeling."
+    },
+    {
+      "label": "w320",
+      "found": true,
+      "vw": 320,
+      "addressCards": 4,
+      "visibleFaces": 1,
+      "cardsInRow": 2,
+      "card": {
+        "w": 261,
+        "h": 481,
+        "bottom": 1606.4
+      },
+      "txt": {
+        "maxHeight": "none",
+        "overflow": "hidden",
+        "clientHeight": 331,
+        "scrollHeight": 331,
+        "bottom": 1605.4,
+        "opacity": "1"
+      },
+      "line": {
+        "chars": 332,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 11,
+        "lastLineBottom": 1584.2
+      },
+      "clipped": false,
+      "lastLineInside": true,
+      "rowBottom": 1905.1,
+      "nextTop": 1948.3,
+      "textTail": "mstances rather than monitoring feeling."
+    },
+    {
+      "label": "narrowest-shared-row",
+      "found": true,
+      "vw": 478,
+      "addressCards": 4,
+      "visibleFaces": 1,
+      "cardsInRow": 2,
+      "card": {
+        "w": 320,
+        "h": 414,
+        "bottom": 650.5
+      },
+      "txt": {
+        "maxHeight": "none",
+        "overflow": "hidden",
+        "clientHeight": 264,
+        "scrollHeight": 264,
+        "bottom": 649.5,
+        "opacity": "1"
+      },
+      "line": {
+        "chars": 332,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 8,
+        "lastLineBottom": 628.3
+      },
+      "clipped": false,
+      "lastLineInside": true,
+      "rowBottom": 929,
+      "nextTop": 972.2,
+      "textTail": "mstances rather than monitoring feeling."
+    }
+  ],
+  "opened": {
+    "card": "window",
+    "hasOpen": true,
+    "face": {
+      "label": "w320-another-card-open",
+      "found": true,
+      "vw": 342,
+      "addressCards": 4,
+      "visibleFaces": 1,
+      "cardsInRow": 2,
+      "card": {
+        "w": 54,
+        "h": 54,
+        "bottom": -10.4
+      },
+      "txt": {
+        "maxHeight": "0px",
+        "overflow": "hidden",
+        "clientHeight": 0,
+        "scrollHeight": 1009,
+        "bottom": -11.4,
+        "opacity": "0"
+      },
+      "line": {
+        "chars": 332,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 43,
+        "lastLineBottom": 994.4
+      },
+      "clipped": true,
+      "lastLineInside": false,
+      "rowBottom": -10.4,
+      "nextTop": 11.2,
+      "textTail": "mstances rather than monitoring feeling."
+    }
+  },
+  "closed": {
+    "hasOpen": false,
+    "face": {
+      "label": "w320-closed-again",
+      "found": true,
+      "vw": 320,
+      "addressCards": 4,
+      "visibleFaces": 1,
+      "cardsInRow": 2,
+      "card": {
+        "w": 261,
+        "h": 481,
+        "bottom": 901.4
+      },
+      "txt": {
+        "maxHeight": "none",
+        "overflow": "hidden",
+        "clientHeight": 331,
+        "scrollHeight": 331,
+        "bottom": 900.4,
+        "opacity": "1"
+      },
+      "line": {
+        "chars": 332,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 11,
+        "lastLineBottom": 879.2
+      },
+      "clipped": false,
+      "lastLineInside": true,
+      "rowBottom": 1202.1,
+      "nextTop": 1245.3,
+      "textTail": "mstances rather than monitoring feeling."
+    }
+  }
+}

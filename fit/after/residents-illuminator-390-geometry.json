@@ -1,0 +1,184 @@
+{
+  "path": "/residents/illuminator/",
+  "size": "390",
+  "renderer": "site-prep shots on the built tree (npm run build), Chromium via Playwright",
+  "widths": [
+    {
+      "label": "standard-390",
+      "found": true,
+      "vw": 390,
+      "addressCards": 6,
+      "visibleFaces": 1,
+      "cardsInRow": 4,
+      "card": {
+        "w": 331,
+        "h": 325,
+        "bottom": 1412.6
+      },
+      "txt": {
+        "maxHeight": "none",
+        "overflow": "hidden",
+        "clientHeight": 175,
+        "scrollHeight": 175,
+        "bottom": 1411.6,
+        "opacity": "1"
+      },
+      "line": {
+        "chars": 186,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 4,
+        "lastLineBottom": 1390.3
+      },
+      "clipped": false,
+      "lastLineInside": true,
+      "rowBottom": 2353.2,
+      "nextTop": 2396.3,
+      "textTail": "27; the office is still the Illuminator."
+    },
+    {
+      "label": "w320",
+      "found": true,
+      "vw": 320,
+      "addressCards": 6,
+      "visibleFaces": 1,
+      "cardsInRow": 4,
+      "card": {
+        "w": 261,
+        "h": 370,
+        "bottom": 1755.8
+      },
+      "txt": {
+        "maxHeight": "none",
+        "overflow": "hidden",
+        "clientHeight": 220,
+        "scrollHeight": 220,
+        "bottom": 1754.8,
+        "opacity": "1"
+      },
+      "line": {
+        "chars": 186,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 6,
+        "lastLineBottom": 1733.5
+      },
+      "clipped": false,
+      "lastLineInside": true,
+      "rowBottom": 2696.3,
+      "nextTop": 2739.5,
+      "textTail": "27; the office is still the Illuminator."
+    },
+    {
+      "label": "narrowest-shared-row",
+      "found": true,
+      "vw": 478,
+      "addressCards": 6,
+      "visibleFaces": 1,
+      "cardsInRow": 4,
+      "card": {
+        "w": 200,
+        "h": 436,
+        "bottom": 701.8
+      },
+      "txt": {
+        "maxHeight": "none",
+        "overflow": "hidden",
+        "clientHeight": 286,
+        "scrollHeight": 286,
+        "bottom": 700.8,
+        "opacity": "1"
+      },
+      "line": {
+        "chars": 186,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 8,
+        "lastLineBottom": 679.6
+      },
+      "clipped": false,
+      "lastLineInside": true,
+      "rowBottom": 1047,
+      "nextTop": 1090.2,
+      "textTail": "27; the office is still the Illuminator."
+    }
+  ],
+  "opened": {
+    "card": "home",
+    "hasOpen": true,
+    "face": {
+      "label": "w320-another-card-open",
+      "found": true,
+      "vw": 320,
+      "addressCards": 6,
+      "visibleFaces": 1,
+      "cardsInRow": 4,
+      "card": {
+        "w": 54,
+        "h": 54,
+        "bottom": -34.9
+      },
+      "txt": {
+        "maxHeight": "0px",
+        "overflow": "hidden",
+        "clientHeight": 0,
+        "scrollHeight": 720,
+        "bottom": -35.9,
+        "opacity": "0"
+      },
+      "line": {
+        "chars": 186,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 28,
+        "lastLineBottom": 680.8
+      },
+      "clipped": true,
+      "lastLineInside": false,
+      "rowBottom": -34.9,
+      "nextTop": -13.3,
+      "textTail": "27; the office is still the Illuminator."
+    }
+  },
+  "closed": {
+    "hasOpen": false,
+    "face": {
+      "label": "w320-closed-again",
+      "found": true,
+      "vw": 320,
+      "addressCards": 6,
+      "visibleFaces": 1,
+      "cardsInRow": 4,
+      "card": {
+        "w": 261,
+        "h": 370,
+        "bottom": 790.8
+      },
+      "txt": {
+        "maxHeight": "none",
+        "overflow": "hidden",
+        "clientHeight": 220,
+        "scrollHeight": 220,
+        "bottom": 789.8,
+        "opacity": "1"
+      },
+      "line": {
+        "chars": 186,
+        "fontFamily": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, Charter, serif",
+        "fontSize": "14.832px",
+        "lineHeight": "22.248px",
+        "lineBoxes": 6,
+        "lastLineBottom": 768.5
+      },
+      "clipped": false,
+      "lastLineInside": true,
+      "rowBottom": 1733.3,
+      "nextTop": 1776.5,
+      "textTail": "27; the office is still the Illuminator."
+    }
+  }
+}
