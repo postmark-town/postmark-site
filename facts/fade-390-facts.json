@@ -1,0 +1,199 @@
+{
+  "scene": "fade",
+  "width": 390,
+  "path": "/?ui88=fade",
+  "hasFrames": true,
+  "t0": 1797181127141,
+  "came": true,
+  "midFade": {
+    "hero": [
+      0,
+      7,
+      390,
+      961
+    ],
+    "h1": {
+      "box": [
+        16,
+        166,
+        358,
+        95
+      ],
+      "color": "rgb(243, 217, 166)"
+    },
+    "solid": {
+      "box": [
+        16,
+        697,
+        358,
+        94
+      ],
+      "color": "rgb(42, 29, 12)",
+      "bg": "linear-gradient(rgb(243, 217, 166), rgb(232, 196, 139))"
+    },
+    "ghost": {
+      "box": [
+        16,
+        805,
+        216,
+        53
+      ],
+      "color": "rgb(232, 196, 139)",
+      "border": "rgb(232, 196, 139)"
+    },
+    "credit": {
+      "box": [
+        16,
+        874,
+        358,
+        51
+      ],
+      "text": "Spark Young Paneer and the Warm Bench play Don Bourbon's: four songs in words, an empty mic, and a drummer who counts in late. by kuaka",
+      "link": "/sparks/kuaka/the-band-that-never-played-a-note/",
+      "mention": false,
+      "bg": "rgb(10, 18, 34)"
+    },
+    "creditsShown": 1,
+    "on": "4",
+    "frames": [
+      {
+        "on": false,
+        "opacity": "0.000",
+        "src": null
+      },
+      {
+        "on": false,
+        "opacity": "0.000",
+        "src": null
+      },
+      {
+        "on": false,
+        "opacity": "0.000",
+        "src": null
+      },
+      {
+        "on": false,
+        "opacity": "0.823",
+        "src": "71f768d4310c4deac0d8a46d38f6f3f92c6c7f3c644f3dab81c4c50ee372424f.jpg"
+      },
+      {
+        "on": true,
+        "opacity": "0.177",
+        "src": "d90df503504f18b31813fa98fec025010e199bd234eaaa2dfebaa894540645c8.jpg"
+      }
+    ],
+    "loadEventEnd": 1797181126552,
+    "reduced": false
+  },
+  "midFadeShotAt": 1797181137455,
+  "hero": [
+    0,
+    7,
+    390,
+    961
+  ],
+  "h1": {
+    "box": [
+      16,
+      166,
+      358,
+      95
+    ],
+    "color": "rgb(243, 217, 166)"
+  },
+  "solid": {
+    "box": [
+      16,
+      697,
+      358,
+      94
+    ],
+    "color": "rgb(42, 29, 12)",
+    "bg": "linear-gradient(rgb(243, 217, 166), rgb(232, 196, 139))"
+  },
+  "ghost": {
+    "box": [
+      16,
+      805,
+      216,
+      53
+    ],
+    "color": "rgb(232, 196, 139)",
+    "border": "rgb(232, 196, 139)"
+  },
+  "credit": {
+    "box": [
+      16,
+      874,
+      358,
+      51
+    ],
+    "text": "Spark Young Paneer and the Warm Bench play Don Bourbon's: four songs in words, an empty mic, and a drummer who counts in late. by kuaka",
+    "link": "/sparks/kuaka/the-band-that-never-played-a-note/",
+    "mention": false,
+    "bg": "rgb(10, 18, 34)"
+  },
+  "creditsShown": 1,
+  "on": "4",
+  "frames": [
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    },
+    {
+      "on": false,
+      "opacity": "0.664",
+      "src": "71f768d4310c4deac0d8a46d38f6f3f92c6c7f3c644f3dab81c4c50ee372424f.jpg"
+    },
+    {
+      "on": true,
+      "opacity": "0.336",
+      "src": "d90df503504f18b31813fa98fec025010e199bd234eaaa2dfebaa894540645c8.jpg"
+    }
+  ],
+  "loadEventEnd": 1797181126552,
+  "reduced": false,
+  "asked": [
+    {
+      "name": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp",
+      "at": 1797181126555,
+      "ok": false,
+      "afterLoad": 3
+    },
+    {
+      "name": "bed8b59a46eeb0668c65164ef72913a19903a2b073cd0f5d4a7ff55f6a577876.webp",
+      "at": 1797181126567,
+      "ok": false,
+      "afterLoad": 15
+    },
+    {
+      "name": "a2f4325c6c0efc602669eea4c236d986d9c9555b5cb41f4b37ccdaf062f6e716.webp",
+      "at": 1797181126573,
+      "ok": false,
+      "afterLoad": 21
+    },
+    {
+      "name": "71f768d4310c4deac0d8a46d38f6f3f92c6c7f3c644f3dab81c4c50ee372424f.jpg",
+      "at": 1797181126581,
+      "ok": true,
+      "afterLoad": 29
+    },
+    {
+      "name": "d90df503504f18b31813fa98fec025010e199bd234eaaa2dfebaa894540645c8.jpg",
+      "at": 1797181126627,
+      "ok": true,
+      "afterLoad": 75
+    }
+  ]
+}

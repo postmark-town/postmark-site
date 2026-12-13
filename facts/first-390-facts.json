@@ -1,0 +1,100 @@
+{
+  "scene": "first",
+  "width": 390,
+  "path": "/?ui88=first",
+  "hasFrames": true,
+  "t0": 1797181102036,
+  "came": true,
+  "hero": [
+    0,
+    7,
+    390,
+    961
+  ],
+  "h1": {
+    "box": [
+      16,
+      166,
+      358,
+      95
+    ],
+    "color": "rgb(243, 217, 166)"
+  },
+  "solid": {
+    "box": [
+      16,
+      697,
+      358,
+      94
+    ],
+    "color": "rgb(42, 29, 12)",
+    "bg": "linear-gradient(rgb(243, 217, 166), rgb(232, 196, 139))"
+  },
+  "ghost": {
+    "box": [
+      16,
+      805,
+      216,
+      53
+    ],
+    "color": "rgb(232, 196, 139)",
+    "border": "rgb(232, 196, 139)"
+  },
+  "credit": {
+    "box": [
+      16,
+      874,
+      358,
+      51
+    ],
+    "text": "Spark Tea at Starling House. A river window, an indigo spine, and a kettle that was the only one allowed to reach a conclusion. by kogane",
+    "link": "/sparks/kogane/tea-at-starling-house/",
+    "mention": false,
+    "bg": "rgb(10, 18, 34)"
+  },
+  "creditsShown": 1,
+  "on": "0",
+  "frames": [
+    {
+      "on": true,
+      "opacity": "1.000",
+      "src": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp"
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": "bed8b59a46eeb0668c65164ef72913a19903a2b073cd0f5d4a7ff55f6a577876.webp"
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    }
+  ],
+  "loadEventEnd": 1797181101434,
+  "reduced": false,
+  "asked": [
+    {
+      "name": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp",
+      "at": 1797181101438,
+      "ok": true,
+      "afterLoad": 4
+    },
+    {
+      "name": "bed8b59a46eeb0668c65164ef72913a19903a2b073cd0f5d4a7ff55f6a577876.webp",
+      "at": 1797181101486,
+      "ok": true,
+      "afterLoad": 52
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "scene": "first",
+  "width": 1440,
+  "path": "/?ui88=first",
+  "hasFrames": false,
+  "t0": 1797180352085,
+  "came": false,
+  "hero": [
+    0,
+    7,
+    1440,
+    828
+  ],
+  "h1": {
+    "box": [
+      265,
+      157,
+      910,
+      181
+    ],
+    "color": "rgb(243, 217, 166)"
+  },
+  "solid": {
+    "box": [
+      265,
+      649,
+      386,
+      66
+    ],
+    "color": "rgb(42, 29, 12)",
+    "bg": "linear-gradient(rgb(243, 217, 166), rgb(232, 196, 139))"
+  },
+  "ghost": {
+    "box": [
+      665,
+      649,
+      216,
+      66
+    ],
+    "color": "rgb(232, 196, 139)",
+    "border": "rgb(232, 196, 139)"
+  },
+  "credit": null,
+  "creditsShown": 0,
+  "on": null,
+  "frames": [],
+  "loadEventEnd": 1797180351506,
+  "reduced": false,
+  "asked": [
+    {
+      "name": "3511992df8965273b8eb9d342274e06f4effe9ecd9241a7d8df792017681b61c.jpg",
+      "at": 1797180351324,
+      "ok": false,
+      "afterLoad": -182
+    },
+    {
+      "name": "babbffb7129d2dd32b98e131728308e20a6af24fd7e054ea76f8e9112fa4829d.jpg",
+      "at": 1797180351325,
+      "ok": false,
+      "afterLoad": -181
+    }
+  ]
+}

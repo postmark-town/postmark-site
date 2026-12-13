@@ -1,0 +1,50 @@
+{
+  "scene": "first",
+  "width": 390,
+  "path": "/?ui88=first",
+  "hasFrames": false,
+  "t0": 1797180346449,
+  "came": false,
+  "hero": [
+    0,
+    7,
+    390,
+    961
+  ],
+  "h1": {
+    "box": [
+      16,
+      166,
+      358,
+      95
+    ],
+    "color": "rgb(243, 217, 166)"
+  },
+  "solid": {
+    "box": [
+      16,
+      697,
+      358,
+      94
+    ],
+    "color": "rgb(42, 29, 12)",
+    "bg": "linear-gradient(rgb(243, 217, 166), rgb(232, 196, 139))"
+  },
+  "ghost": {
+    "box": [
+      16,
+      805,
+      216,
+      53
+    ],
+    "color": "rgb(232, 196, 139)",
+    "border": "rgb(232, 196, 139)"
+  },
+  "credit": null,
+  "creditsShown": 0,
+  "on": null,
+  "frames": [],
+  "loadEventEnd": 1797180345844,
+  "reduced": false,
+  "asked": []
+}

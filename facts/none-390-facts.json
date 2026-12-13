@@ -1,0 +1,106 @@
+{
+  "scene": "none",
+  "width": 390,
+  "path": "/?ui88=none",
+  "hasFrames": true,
+  "t0": 1797181184553,
+  "hero": [
+    0,
+    7,
+    390,
+    961
+  ],
+  "h1": {
+    "box": [
+      16,
+      166,
+      358,
+      95
+    ],
+    "color": "rgb(243, 217, 166)"
+  },
+  "solid": {
+    "box": [
+      16,
+      697,
+      358,
+      94
+    ],
+    "color": "rgb(42, 29, 12)",
+    "bg": "linear-gradient(rgb(243, 217, 166), rgb(232, 196, 139))"
+  },
+  "ghost": {
+    "box": [
+      16,
+      805,
+      216,
+      53
+    ],
+    "color": "rgb(232, 196, 139)",
+    "border": "rgb(232, 196, 139)"
+  },
+  "credit": null,
+  "creditsShown": 0,
+  "on": null,
+  "frames": [
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    },
+    {
+      "on": false,
+      "opacity": "0.000",
+      "src": null
+    }
+  ],
+  "loadEventEnd": 1797181183971,
+  "reduced": false,
+  "asked": [
+    {
+      "name": "d5deed1a69939096ffab27a6aaa1f4feed843c3348d1e4577a9f2f02937ed395.webp",
+      "at": 1797181183972,
+      "ok": false,
+      "afterLoad": 1
+    },
+    {
+      "name": "bed8b59a46eeb0668c65164ef72913a19903a2b073cd0f5d4a7ff55f6a577876.webp",
+      "at": 1797181183979,
+      "ok": false,
+      "afterLoad": 8
+    },
+    {
+      "name": "a2f4325c6c0efc602669eea4c236d986d9c9555b5cb41f4b37ccdaf062f6e716.webp",
+      "at": 1797181183986,
+      "ok": false,
+      "afterLoad": 15
+    },
+    {
+      "name": "71f768d4310c4deac0d8a46d38f6f3f92c6c7f3c644f3dab81c4c50ee372424f.jpg",
+      "at": 1797181183993,
+      "ok": false,
+      "afterLoad": 22
+    },
+    {
+      "name": "d90df503504f18b31813fa98fec025010e199bd234eaaa2dfebaa894540645c8.jpg",
+      "at": 1797181183997,
+      "ok": false,
+      "afterLoad": 26
+    }
+  ]
+}

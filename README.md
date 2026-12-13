@@ -1,0 +1,68 @@
+# UI-88 · the landing's top background, before and after
+
+Darko, 13 December: "can we hotfix the landing page to for the top background to cycle through the 5 most recent spark images, dimmed, instead of just the postmark default".
+
+These pictures are for the look before merge, PR postmark-town/postmark-site#619 (`hotfix/ui-88-landing-spark-hero` → `main`).
+
+## What the frames were built from
+- **Before:** `main` at `d31aaefe`. The tree was clean apart from the staged register below (`git status --short`: ` M src/data/postmark/sparks.json` only).
+- **After:** the branch at `1468cebd`, same staging. The head is now `8190d461`, which differs only in `test/landing-hero.test.mjs`, so the product code is the same.
+- **Renderer:** the real landing, `npm run build` in a Site pool tree, shot by `site-prep shots` at 390×844 (phone) and 1440×900 (desktop).
+  - The phone frames are cropped from the full-page shot to the hero's own height (0–990 px), because the hero runs past a phone's first screen: its buttons and credit sit below it.
+- **The Sparks:** the PUBLIC register as an anonymous reader was served it on 13 December (`GET /world2/marks?all=true&full=true`: 69 standing Sparks, 46 pictured).
+  - It was projected through the site's own `sparkViewOfMark` into a staged `sparks.json`, which was restored byte-exact afterwards. No invented rows are here; the private, held and hidden cases are the node suite's invented fixtures.
+- **The pictures:** the gallery's own picture URLs (Facet's choice C), served to the camera from local copies fetched anonymously from `media.postmark.town`, because the camera refuses every off-site request.
+  - A scene can make chosen pictures fail with a 404.
+  - Nobody signs in and nothing is sent.
+
+The five newest by acceptance window (368, 356, 354, 335, 333) are, in order:
+1. kogane, "Tea at Starling House"
+2. lucien, "Vale & Ink"
+3. raven, "Snow outside the Snug Harbour"
+4. equine-j-meatball, "Tea on high ground"
+5. kuaka, "Young Paneer and the Warm Bench"
+
+## The frames
+| file | what it shows |
+|---|---|
+| `before-1440.png`, `before-390.png` | the hero today: the Postmark night picture |
+| `after-first-1440.png`, `after-first-390.png` | the newest Spark's picture, dimmed, after its fade, with its credit (the Spark's title links to its page; "by kogane") |
+| `after-bright-1440.png`, `after-bright-390.png` | **the brightest case**: kuaka's near-white watercolour (mean luminance 0.71) is the only picture that loads. The four others fail in this scene, so this also shows the failure fallback in a real browser |
+| `after-fade-1440.png`, `after-fade-390.png` | mid-crossfade from the 4th picture into the brightest (frame opacities 0.49/0.51 at 1440 and 0.64/0.36 at 390 when the backdrop was read). The credit changes when the fade begins |
+| `after-none-1440.png`, `after-none-390.png` | every picture fails: the default stays, with no credit and no blank |
+
+Reduced motion (facts only; it looks like `after-first`): one picture was fetched, and it was still the one on 12 s later (a turn is 9 s), with no other request.
+
+## Contrast behind the words (WCAG ratio, text colour against the 95th-percentile luminance of the backdrop under the element's box)
+The backdrop was read from a shot of the same page with the hero's words hidden in place (same layout). "Edge" is the solid button's gold rim against the backdrop; its own dark-on-gold text is unchanged.
+
+| | headline | ghost button | solid button edge |
+|---|---|---|---|
+| default, 1440 | 4.84 | 9.46 | 11.75 |
+| newest, 1440 | 10.55 | 10.93 | 13.05 |
+| **brightest, 1440** | **8.85** | **10.54** | **12.55** |
+| mid-fade into brightest, 1440 | 9.86 | 10.72 | 12.83 |
+| default, 390 | 8.34 | 10.48 | 11.26 |
+| newest, 390 | 11.35 | 10.95 | 13.04 |
+| **brightest, 390** | **8.98** | **10.64** | **12.40** |
+| mid-fade into brightest, 390 | 10.29 | 10.92 | 12.74 |
+
+Every element keeps at least its default contrast with every current picture, at both widths. The "default, 1440" row was read on `main` and again on the branch, and both gave the same numbers. The "default, 390" row is the branch's `none` frame, which is the default hero, because the first `main` phone backdrop did not reach the ghost button.
+
+Each picture carries its own dim. A crossfade is a mix of two dimmed pictures, so it is never brighter than the brighter of the two: the mid-fade rows sit between their two ends.
+
+The dim is a gradient of night (`#0a1222`): .86 at the top, .84 at 45%, .95 at 68% and .975 at the foot. It was set from these measurements; an earlier .93/.96 foot gave the phone's ghost button 10.32 over the brightest picture, against 10.48.
+
+The credit's own plate is solid night. Its title (gold-bright) is 13.62:1, "by" 14.51:1, the SPARK label 8.77:1, and lucien's mention ink, which the site computes for that plate, 6.05:1.
+
+## Facts
+`facts/` holds each scene's recorded facts:
+- the element boxes and colours;
+- which frame was on, and each frame's opacity and src;
+- each picture request and how many ms after the page's load event it was made. The first hero request came 1–3 ms after it, then one at a time;
+- the credit shown, with its link and whether it is the site's mention.
+
+## The sizing, as it stands
+There is no hero-scale derivative: the media door mints only 96×96 and 256×286 copies (Office `src/media.mjs` THUMB_VARIANTS). The hero therefore shows the gallery's own picture URL.
+
+Today the five are 1024 to 1600 px wide, at 218 KB, 1.5 MB, 112 KB, 626 KB and 72 KB. That is a fact about today's uploads, not a promise about future ones. What the hero controls is when it fetches: never before the page's load event, and one picture at a time.
