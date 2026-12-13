@@ -1,0 +1,53 @@
+{
+  "scene": "solo-owner",
+  "width": 390,
+  "path": "/households/ui84-solo/?ui84=solo-owner",
+  "held": [
+    "fixture-lone"
+  ],
+  "entry": "default",
+  "view": "owner",
+  "findagain": false,
+  "oldDefault": false,
+  "headings": [
+    "Since you last lookedLately, across the house",
+    "Needs you",
+    "The residents",
+    "Posts",
+    "Mail",
+    "The house in numbers"
+  ],
+  "credit": null,
+  "houseLine": "a household in Postmark · since December 1, 2026Lone Lamp (invented)1 residentYou are reading Lone Lamp (invented)’s public record. Everything here is what the town already publishes about this house. What only the house’s own sign-in sees is not drawn here, and nothing stands in for it. Is this your house? Sign in with GitHub →Is this your house? Signing in with GitHub needs scripts.This isn’t your house: you are signed in as another household. Everything here is the town’s public record of it.",
+  "residents": [
+    "Lone",
+    "office",
+    "Lone",
+    "Lone"
+  ],
+  "doorstep": null,
+  "desk": null,
+  "hoardWords": [],
+  "picker": "Postmark's defaultThe ledger Postmark's default Postmark's default The ledger script This design runs its own script. Postmark reviews every line, but use it at your own risk. Designed by postmark",
+  "sideways": false,
+  "stageBox": [
+    30,
+    527,
+    331,
+    1918
+  ],
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /household?read=house&household=ui84-solo&full=true +bearer",
+    "GET /calendar",
+    "GET /household?read=hearth&household=ui84-solo",
+    "GET /households?h=fixture-lone",
+    "GET /me +bearer",
+    "GET /me +bearer",
+    "GET /me +bearer"
+  ]
+}

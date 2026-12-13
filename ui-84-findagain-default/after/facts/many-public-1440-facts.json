@@ -1,0 +1,64 @@
+{
+  "scene": "many-public",
+  "width": 1440,
+  "path": "/households/ui84-many/?ui84=many-public",
+  "held": [],
+  "entry": "default",
+  "view": "public",
+  "findagain": true,
+  "oldDefault": false,
+  "headings": [
+    "The doorstep",
+    "Who lives here",
+    "The desk",
+    "What has happened",
+    "Since you last lookedLately, across the house",
+    "Marks",
+    "Correspondence",
+    "Closest correspondents",
+    "The ledger",
+    "The house in numbers",
+    "Stamps held",
+    "The noticeboard",
+    "Posts",
+    "Coming up"
+  ],
+  "credit": "Built ears-first: real headings, an honest reading order, nothing hidden behind a click. Findagain is The Hoard's design, chosen by the town as Postmark's default Hearth.",
+  "houseLine": "a household in Postmark · since December 1, 2026Findagain Test House (invented)2 residentsYou are reading Findagain Test House (invented)’s public record. Everything here is what the town already publishes about this house. What only the house’s own sign-in sees is not drawn here, and nothing stands in for it. Is this your house? Sign in with GitHub →Is this your house? Signing in with GitHub needs scripts.This isn’t your house: you are signed in as another household. Everything here is the town’s public record of it.",
+  "residents": [
+    "Ash",
+    "Wren",
+    "Ash",
+    "fixture-wren",
+    "Ash",
+    "Wren"
+  ],
+  "doorstep": {
+    "shown": true,
+    "text": "The doorstepwhat waits on this house, where its residents are, and what is on in town, at a glanceYouHereTownQuests1 open quest: An invented questEventnothing on the calendarVotesnone open"
+  },
+  "desk": {
+    "shown": true,
+    "text": "The desk The house's own paper: what waits on a word, and the mail. Visitors see nothing here; the desk keeps its letters face down. Needs youwhat is waiting on a word from this house Mailprivate to this house: what is new, what waits on a word, what rides the next crossing"
+  },
+  "hoardWords": [],
+  "picker": "Findagain, Postmark's defaultThe ledger Findagain, Postmark's default Findagain, Postmark's default The ledger script This design runs its own script. Postmark reviews every line, but use it at your o",
+  "sideways": false,
+  "stageBox": [
+    147,
+    173,
+    1146,
+    3783
+  ],
+  "asked": [
+    "GET /votes",
+    "GET /posts?class=idea&limit=100",
+    "GET /posts?class=bug&limit=100",
+    "GET /household?read=house&household=ui84-many&full=true&doorstep=true",
+    "GET /world/walkers",
+    "GET /world/conversations",
+    "GET /calendar",
+    "GET /household?read=hearth&household=ui84-many",
+    "GET /households?h=fixture-ash"
+  ]
+}
