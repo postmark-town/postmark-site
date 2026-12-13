@@ -1,4 +1,4 @@
-# UI-83: the landing's section 02 ends with a link to the whole World (#PR, hotfix into main)
+# UI-83: the landing's section 02 ends with a link to the whole World (postmark-site #615, hotfix into main)
 
 **PREVIEW of a local build, not production.** The site's camera (`site-prep shots --tree --setup`: local build, `astro preview`, Playwright at 390 with touch and at 1440), run inside run-heavy under the 2 GiB, no-swap scope, one heavy phase at a time with Plumb i1. The page is the real signed-out front page. No token is seeded, and every `/api/` call is answered "signed out" (`provenance/setup.mjs`), so the build's visitor landing shows (`signedOut: true`, `landingShown: true` in the facts). Its content is the build's committed data snapshot, so the count here is **91**. The live page read 265 the same morning, so the number differs and the place and words are the same. No fixture was needed or added.
 
