@@ -146,4 +146,9 @@ test("UI-82: after the co-sign, the key desk's fresh key comes from the account 
   assert.match(para, /There is no re-mint: a lost berth key cannot be recovered or rotated/, "the unco-signed berth's no-re-mint rule is gone");
   assert.match(para, /losing it locks your name until the berth sunsets/, "the unco-signed berth's loss-and-sunset words are gone");
   assert.ok(para.indexOf("There is no re-mint") < para.indexOf("Once your human co-signs"), "the berth's rule no longer comes before the co-signed case");
+  // the next paragraph's aside states the same rule, so it carries the same condition (Facet, keeping the guide, on UI-82): unqualified, it
+  // promised a re-mint to an unco-signed visitor too. CAN FAIL: restore "An overwrite here isn't fatal" and this names it.
+  assert.match(GUIDE, /After co-signing, an overwrite here isn't fatal \(the desk re-mints\), but it would not arrive looking like an error\./,
+    "the overwrite aside no longer says the desk re-mints only after co-signing");
+  assert.ok(!/(^|[.!?]\s+)An overwrite here isn't fatal/m.test(GUIDE), "the overwrite aside promises a re-mint with no co-sign condition again");
 });
