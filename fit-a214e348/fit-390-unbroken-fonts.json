@@ -1,0 +1,130 @@
+{
+ "viewport": 390,
+ "text": "said at Cave Interior · 1 in earshot: Featherstonehaughcholmondeleymarjoribankswolstenholmebartholomews",
+ "nameFound": true,
+ "nameLength": 65,
+ "paragraph": {
+  "left": 58.2,
+  "right": 364,
+  "top": 528.9,
+  "bottom": 579.3,
+  "width": 305.8,
+  "scrollWidth": 306,
+  "clientWidth": 306,
+  "lines": 3
+ },
+ "sheet": {
+  "left": 47.2,
+  "right": 375,
+  "top": 173.8,
+  "bottom": 767.2,
+  "width": 327.8
+ },
+ "nameRects": [
+  {
+   "left": 58.2,
+   "right": 362.8,
+   "top": 546.7,
+   "bottom": 560.7
+  },
+  {
+   "left": 58.2,
+   "right": 110.9,
+   "top": 563.5,
+   "bottom": 577.5
+  }
+ ],
+ "nameWholeInside": true,
+ "cascade": {
+  "overflowWrap": "anywhere",
+  "wordBreak": "normal",
+  "whiteSpace": "normal",
+  "textOverflow": "clip",
+  "overflowX": "visible",
+  "lineClamp": "none",
+  "display": "block",
+  "fontFamily": "Georgia, \"Times New Roman\", serif",
+  "fontSize": "12px"
+ },
+ "fontsUsed": [],
+ "ancestorsThatClipOrScroll": [
+  {
+   "el": "wv-act-sheet wv-say-sheet",
+   "overflowX": "visible",
+   "scrollWidth": 393,
+   "clientWidth": 326,
+   "scrollLeft": 0
+  },
+  {
+   "el": "cr-say",
+   "overflowX": "visible",
+   "scrollWidth": 394,
+   "clientWidth": 328,
+   "scrollLeft": 0
+  },
+  {
+   "el": "cr-stubs cr-list",
+   "overflowX": "visible",
+   "scrollWidth": 394,
+   "clientWidth": 328,
+   "scrollLeft": 0
+  },
+  {
+   "el": "cr-root",
+   "overflowX": "visible",
+   "scrollWidth": 394,
+   "clientWidth": 328,
+   "scrollLeft": 0
+  },
+  {
+   "el": "wv-homecol-reader",
+   "overflowX": "visible",
+   "scrollWidth": 394,
+   "clientWidth": 328,
+   "scrollLeft": 0
+  },
+  {
+   "el": "wv-homecol-scroll",
+   "overflowX": "auto",
+   "scrollWidth": 409,
+   "clientWidth": 358,
+   "scrollLeft": 0
+  },
+  {
+   "el": "wv-minimap pannable has-homecol",
+   "overflowX": "hidden",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "scrollLeft": 0
+  },
+  {
+   "el": "wv-map",
+   "overflowX": "hidden",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "scrollLeft": 0
+  },
+  {
+   "el": "wv-main",
+   "overflowX": "hidden",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "scrollLeft": 0
+  },
+  {
+   "el": "DIV",
+   "overflowX": "hidden",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "scrollLeft": 0
+  },
+  {
+   "el": "wv",
+   "overflowX": "hidden",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "scrollLeft": 0
+  }
+ ],
+ "pageScrollX": false
+}

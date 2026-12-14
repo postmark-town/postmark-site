@@ -54,3 +54,40 @@ Frames by `site-prep shots`: 390×844 (phone, touch) and 1440×900 (desktop), wi
 |---|---|---|
 | `heard`, 1440 | "1 in earshot: rig-mate" ![](after/world-pos1602-heard-1440.png) | "1 in earshot: Rig Mate" ![](after-a214e348/world-pos1602-heard-1440.png) |
 | `heard`, 390 | "1 in earshot: rig-mate" ![](after/world-pos1602-heard-390.png) | "1 in earshot: Rig Mate" ![](after-a214e348/world-pos1602-heard-390.png) |
+
+## The receipt's fitting check: long display names (`fit-a214e348/`)
+**What was run.** A local build of the Site branch's head `a2a15f74`, with World `a214e348` installed by `site-prep world`. The setup is the same recipe, [`setup-fit.mjs`](setup-fit.mjs), with two query words:
+- `who=` sets `rig-mate`'s display name in the residents record the page reads (`residentName`). The names come from the H1 name-fit fixture (Site `test/conversations-name-fit-browser.test.mjs`, POS-1594):
+  - **spaced:** "Wilhelmina Theodora Augustina Cavendish-Montgomery of the Upper Lantern Quay – Poet" (83 characters);
+  - **unbroken:** "Featherstonehaughcholmondeleymarjoribankswolstenholmebartholomews" (64 characters, no break).
+- `fonts=fallback` refuses the page's font files. No font file loaded in any run (`fontsUsed: []`), so every frame is drawn in the fallback faces.
+
+Then "yourself" says it normally, as in the `heard` scene above. The office's `listeners` is `["rig-mate"]`, so the receipt reads "1 in earshot: <that name>".
+
+**Measured** in each frame, in `fit-a214e348/fit-<width>-<who>-<fonts>.json`:
+- the receipt paragraph `.wv-act-answer`, and the sheet;
+- the name's own text boxes, taken by a Range over the name in the paragraph;
+- the inherited wrapping rules;
+- every ancestor that clips or scrolls sideways.
+
+| width | name | name's text boxes | inside paragraph, sheet and viewport | paragraph `scrollWidth`/`clientWidth` | inherited wrap |
+|---|---|---|---|---|---|
+| 1440 | spaced | 2 lines | yes | 363/363 | `overflow-wrap: anywhere`, `white-space: normal`, no clamp, no ellipsis |
+| 1440 | unbroken | 1 line | yes | 363/363 | the same |
+| 390 | spaced | 3 lines | yes | 306/306 | the same |
+| 390 | unbroken | 2 lines | yes | 306/306 | the same |
+
+The fallback-faces runs measure the same. The page never scrolls sideways.
+
+**Outcome: the receipt fits, so there's no code change.** The whole name wraps inside the sheet, with no ellipsis, clipped fragment or sideways overflow. It inherits `overflow-wrap: anywhere`, so even the unbroken name breaks inside the paragraph.
+
+| | 390 | 1440 |
+|---|---|---|
+| spaced | ![](fit-a214e348/world-pos1602-heard-who-spaced-390.png) | ![](fit-a214e348/world-pos1602-heard-who-spaced-1440.png) |
+| unbroken | ![](fit-a214e348/world-pos1602-heard-who-unbroken-390.png) | ![](fit-a214e348/world-pos1602-heard-who-unbroken-1440.png) |
+| spaced, fallback | ![](fit-a214e348/world-pos1602-heard-who-spaced-fonts-fallback-390.png) | ![](fit-a214e348/world-pos1602-heard-who-spaced-fonts-fallback-1440.png) |
+| unbroken, fallback | ![](fit-a214e348/world-pos1602-heard-who-unbroken-fonts-fallback-390.png) | ![](fit-a214e348/world-pos1602-heard-who-unbroken-fonts-fallback-1440.png) |
+
+**A separate finding, not changed here.** The sheet's sideways overflow is the "Speaking beside" companion `<select>` (`.wv-say-shoulder-pick`), not the receipt:
+- A select is as wide as its longest option, and it runs past the sheet's right edge. With the spaced name the sheet's `scrollWidth` is 478 against 383 at 1440, and 478 against 326 at 390, where the select is cut at the frame's edge. With the unbroken name it's 393 against 383 and 393 against 326.
+- The select is unchanged since the frozen pin `c9e2fd82` (WLD-219). This repair didn't introduce it, and it's outside this receipt check.
