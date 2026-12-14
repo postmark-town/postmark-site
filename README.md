@@ -30,3 +30,16 @@ The time of day in a frame is the shooting machine's local time (EST), 25 minute
   - On the landing page the header's pill wraps inside the header row (`59e3504b`). At `f108d597`, before that commit, the same words in one line ran past a phone's edge and squeezed the desktop nav: [phone](f108d597/root-390.png), [desktop](f108d597/root-1440.png).
   - On `/households/` at desktop width, the nav beside the narrower pill wraps into two rows. That is the header's existing wrap, the same as with a wide household corner.
   - Nothing else moves. "Sign in" itself is unchanged.
+
+## Addendum: the correction at `8ea62d5e` (the retry minute)
+
+The review found that a wait ending mid-minute was named by the minute before its end (02:11 AM in the frames above could mean 02:11:40). At `8ea62d5e` a door names the first whole minute **at or after** the end. The frames above stand for the layout and the before state. These four replace the after wording for the two doors, shot from a local build of `8ea62d5e` with [`setup-8ea62d5e.mjs`](setup-8ea62d5e.mjs). That file is the same staging as `setup.mjs`, and it also logs each wait's true end to the second:
+
+| door | the wait ends | the door names | frame |
+|---|---|---|---|
+| `/households/`, phone | 02:47:11 AM EST | 02:48 AM | ![](after-8ea62d5e/households-390.png) |
+| `/households/`, desktop | 02:47:15 AM EST | 02:48 AM | ![](after-8ea62d5e/households-1440.png) |
+| `/world/`, phone | 02:47:19 AM EST | 02:48 AM | ![](after-8ea62d5e/world-390.png) |
+| `/world/`, desktop | 02:47:22 AM EST | 02:48 AM | ![](after-8ea62d5e/world-1440.png) |
+
+The words are as long as before, and the layout is unchanged. The registration gate still opens at the true end, not the named minute.
