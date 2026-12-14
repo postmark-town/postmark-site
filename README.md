@@ -43,3 +43,14 @@ Frames by `site-prep shots`: 390×844 (phone, touch) and 1440×900 (desktop), wi
   The phone runs through the same steps; on a phone, Clear leaves the box in view.
 - **`world-rig/before-c9e2fd82-route/`**, the same route at `c9e2fd82`: it already worked there, so H6's "no Reply" was the heard list, a list of receipts. This run loosens only the reply line's name check, so it reaches every step.
 - **`world-rig/after-a3faeb52/phone-4-lost-line-home.png`**: on a phone, a lost line sends the box home to the rail, which a phone doesn't show. The draft is kept and comes back with the next Reply. This is one open question to the lead.
+
+## Own-review fix: the SAY receipt names who heard it (`after-a214e348/`)
+- **What these frames are.** Refreshed after-SAY frames only, the `heard` scene at 390 and 1440. They come from a local build of the Site branch's head `a2a15f74`, with World `a214e348` (World #501's fix head, still built on `c9e2fd82`) installed by `site-prep world`. The setup, the fixtures and the real-input route are the same as above.
+- **What changed.** The green receipt reads "said at Cave Interior · 1 in earshot: **Rig Mate**", where `a3faeb52`'s said `rig-mate` (`after/world-pos1602-heard-*.png`). The heard lines are unchanged.
+- **What these frames don't show.** The fix's other half is that a human's flat say is answered as an act, once: served creatures and held reads. Nothing here stages a creature, so these frames don't show it. It's proven in World #501's `tools/say-reply-route.test.mjs` test 6.
+- **Unchanged evidence.** The Reply frames and the before frames above are unchanged by the fix, so they weren't retaken.
+
+| frame | `a3faeb52` | `a214e348` |
+|---|---|---|
+| `heard`, 1440 | "1 in earshot: rig-mate" ![](after/world-pos1602-heard-1440.png) | "1 in earshot: Rig Mate" ![](after-a214e348/world-pos1602-heard-1440.png) |
+| `heard`, 390 | "1 in earshot: rig-mate" ![](after/world-pos1602-heard-390.png) | "1 in earshot: Rig Mate" ![](after-a214e348/world-pos1602-heard-390.png) |
