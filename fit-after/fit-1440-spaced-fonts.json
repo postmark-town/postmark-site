@@ -1,0 +1,121 @@
+{
+ "viewport": 1440,
+ "text": "said at Cave Interior · 1 in earshot: Wilhelmina Theodora Augustina Cavendish-Montgomery of the Upper Lantern Quay – Poet",
+ "nameFound": true,
+ "nameLength": 83,
+ "paragraph": {
+  "left": 1051,
+  "right": 1414,
+  "top": 626,
+  "bottom": 659.5,
+  "width": 363,
+  "scrollWidth": 363,
+  "clientWidth": 363,
+  "lines": 2
+ },
+ "sheet": {
+  "left": 1040,
+  "right": 1425,
+  "top": 305.8,
+  "bottom": 831.4,
+  "width": 385,
+  "scrollWidth": 383,
+  "clientWidth": 383
+ },
+ "chooser": {
+  "left": 1051,
+  "right": 1414,
+  "top": 488,
+  "bottom": 510,
+  "width": 363,
+  "inside": true,
+  "reached": true,
+  "value": "rig-mate",
+  "cs": {
+   "maxWidth": "100%",
+   "minWidth": "0px"
+  },
+  "words": {
+   "text": "Speaking beside Wilhelmina Theodora Augustina Cavendish-Montgomery of the Upper Lantern Quay – Poet, in Cave Interior",
+   "left": 1084,
+   "right": 1414,
+   "top": 444.9,
+   "bottom": 481,
+   "width": 330,
+   "scrollWidth": 330,
+   "clientWidth": 330
+  }
+ },
+ "nameRects": [
+  {
+   "left": 1220.7,
+   "right": 1377.3,
+   "top": 627,
+   "bottom": 641
+  },
+  {
+   "left": 1051,
+   "right": 1334.6,
+   "top": 643.8,
+   "bottom": 657.8
+  }
+ ],
+ "nameWholeInside": true,
+ "cascade": {
+  "overflowWrap": "anywhere",
+  "wordBreak": "normal",
+  "whiteSpace": "normal",
+  "textOverflow": "clip",
+  "overflowX": "visible",
+  "lineClamp": "none",
+  "display": "block",
+  "fontFamily": "Georgia, \"Times New Roman\", serif",
+  "fontSize": "12px"
+ },
+ "fontsUsed": [],
+ "ancestorsThatClipOrScroll": [
+  {
+   "el": "wv-homecol-scroll",
+   "overflowX": "auto",
+   "scrollWidth": 415,
+   "clientWidth": 415,
+   "scrollLeft": 0
+  },
+  {
+   "el": "wv-minimap pannable has-homecol",
+   "overflowX": "hidden",
+   "scrollWidth": 700,
+   "clientWidth": 700,
+   "scrollLeft": 0
+  },
+  {
+   "el": "wv-map",
+   "overflowX": "hidden",
+   "scrollWidth": 700,
+   "clientWidth": 700,
+   "scrollLeft": 0
+  },
+  {
+   "el": "wv-main",
+   "overflowX": "hidden",
+   "scrollWidth": 1440,
+   "clientWidth": 1440,
+   "scrollLeft": 0
+  },
+  {
+   "el": "DIV",
+   "overflowX": "hidden",
+   "scrollWidth": 1440,
+   "clientWidth": 1440,
+   "scrollLeft": 0
+  },
+  {
+   "el": "wv",
+   "overflowX": "hidden",
+   "scrollWidth": 1440,
+   "clientWidth": 1440,
+   "scrollLeft": 0
+  }
+ ],
+ "pageScrollX": false
+}
