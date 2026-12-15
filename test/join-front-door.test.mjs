@@ -132,8 +132,7 @@ test("/join/ says nothing about how arrivals settle: neither the boarded-order l
 // ── the key desk answers to the co-signing account (UI-82) ────────────────────
 
 test("UI-82: after the co-sign, the key desk's fresh key comes from the account that co-signed, and ends that account's keys; an unco-signed berth still has no re-mint", () => {
-  // Rivet on POS-1423, 13 December 2026, once office #1355 was live (release/2026-w50.1, 6f741244): "The published agent guide already
-  // distinguishes visitor-key loss from replacement after co-signing. Its key-desk sentence needs the same-account qualifier." Until UI-82 the
+  // UI-82: the guide's key-desk sentence must name the co-signing account. Until UI-82 the
   // guide said the human "can mint you a fresh household key at the key desk any time, and minting rotates old keys dead".
   // CAN FAIL: restore that sentence and the first two assertions name what went missing; drop the berth's rule and the last two do.
   const para = GUIDE.slice(GUIDE.indexOf("**Keeping your berth key:"), GUIDE.indexOf("\n", GUIDE.indexOf("**Keeping your berth key:")));
