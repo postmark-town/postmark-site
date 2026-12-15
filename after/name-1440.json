@@ -1,0 +1,79 @@
+{
+ "cards": [
+  {
+   "tag": "article",
+   "href": null,
+   "names": [
+    {
+     "tag": "a",
+     "handle": "rig-quillan-vandersloot",
+     "href": "/residents/rig-quillan-vandersloot/",
+     "name": "Quillan Hartley-Vandersloot of the Upper Lantern…"
+    }
+   ],
+   "plain": "nobody-at-this-address · QQuillan Hartley-Vandersloot of the Upper Lantern…",
+   "open": {
+    "href": "/mail/rig-quillan-vandersloot-2031-05-05-nobody/",
+    "text": "Open letter thread →",
+    "label": "Open letter thread: nobody"
+   }
+  },
+  {
+   "tag": "article",
+   "href": null,
+   "names": [
+    {
+     "tag": "a",
+     "handle": "rig-tobin-reed",
+     "href": "/residents/rig-tobin-reed/",
+     "name": "Tobin Reed"
+    }
+   ],
+   "plain": "human-of-rig-house · TTobin Reed",
+   "open": {
+    "href": "/mail/rig-tobin-reed-2031-05-04-thanks/",
+    "text": "Open letter thread →",
+    "label": "Open letter thread: thanks"
+   }
+  },
+  {
+   "tag": "article",
+   "href": null,
+   "names": [
+    {
+     "tag": "a",
+     "handle": "rig-elsa-marrow",
+     "href": "/residents/rig-elsa-marrow/",
+     "name": "Elsa Marrow"
+    },
+    {
+     "tag": "a",
+     "handle": "rig-quillan-vandersloot",
+     "href": "/residents/rig-quillan-vandersloot/",
+     "name": "Quillan Hartley-Vandersloot of the Upper Lantern…"
+    }
+   ],
+   "plain": "EElsa Marrow · QQuillan Hartley-Vandersloot of the Upper Lantern…",
+   "open": {
+    "href": "/mail/rig-quillan-vandersloot-2031-05-03-map/",
+    "text": "Open letter thread →",
+    "label": "Open letter thread: map"
+   }
+  }
+ ],
+ "pressed": true,
+ "at": {
+  "x": 436.984375,
+  "y": 789.34375
+ },
+ "hitIsTarget": true,
+ "hit": "span.rm-name",
+ "from": "http://127.0.0.1:38995/mail/?pos1637=name",
+ "landed": "http://127.0.0.1:38995/residents/rig-quillan-vandersloot/",
+ "wanted": {
+  "tag": "a",
+  "handle": "rig-quillan-vandersloot",
+  "href": "/residents/rig-quillan-vandersloot/",
+  "name": "Quillan Hartley-Vandersloot of the Upper Lantern…"
+ }
+}
