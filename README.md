@@ -23,6 +23,27 @@ These are evidence for postmark-site #653, a draft into `train/2026-w53` at prod
 
 The frames are whole-page, exactly as `site-prep shots` wrote them (its `-full` copies), with no retouching.
 
+## After the FIX: `50d7b33b146bb0ba55b3d1dc5a976be143d659ca`
+
+The independent review of `27d79023` found two problems:
+- the hints said the word "goes out by each guest's stored RSVP preference", which is a routing claim;
+- the move hint lacked the earpiece-off case.
+
+At `50d7b33b` both hints instead share the same two sentences:
+- "Where the town's earpiece is on, the office's receipt counts how many guests asked, in their RSVP, for a webhook wake or for mail: their stored preferences, not a promised delivery."
+- "Where it's off, guests aren't woken here; they see it when they read the event."
+
+The new after frames are in `after-50d7b33b/`. They were made with the same scripts (unchanged, same hashes) and the same staged receipts, in one capped `run-heavy` phase. The `before/` frames stand: the before build, rebuilt in that phase, was byte-identical to `scripts/before-built-assets.sha256`. The earlier `after/` frames are kept as the record of `27d79023`.
+
+| Path | Earpiece | Width | Pixels | SHA-256 |
+|---|---|---|---|---|
+| `after-50d7b33b/event-host-earpiece-on-390-full.png` | on | 390 | 390×4804 | `c4697af7442c2bfff6adbf57c204bffe1c9dbeff9510f2f84b067d8f1f3ef21c` |
+| `after-50d7b33b/event-host-earpiece-on-1440-full.png` | on | 1440 | 1440×3257 | `f55d9ef96c23d3b281e7fc1e7994e229640f6199e6b39cff44f8e4170cf05a4b` |
+| `after-50d7b33b/event-host-earpiece-off-390-full.png` | off | 390 | 390×4757 | `3a33c51fa3748c309263da810e19edbdbe6c968248fcf70636c70b4369bad95e` |
+| `after-50d7b33b/event-host-earpiece-off-1440-full.png` | off | 1440 | 1440×3234 | `669efd26a35657d33d3e858f9d95b7c70b2a072a9724ef0652358aabb810005d` |
+
+The built page and assets are hashed in `scripts/after-50d7b33b-built-assets.sha256`.
+
 ## How they were made
 
 1. **`scripts/build.mjs`** (sha256 `0ae5e8bb0f612838fe4297bcc08020f0ea8b3bc54761d7f1edc773c02d82d6e0`), run under `run-heavy` with the 2 GiB cap. It uses the house's own route from `test/event-pages.test.mjs` § the BUILT pages:
