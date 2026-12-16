@@ -1,0 +1,137 @@
+{
+ "scene": "pin",
+ "size": "1440",
+ "tag": "after",
+ "path": "/conversations/?pos1666=pin",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 17,
+   "markers": 12,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    464,
+    495
+   ],
+   "startsBy": [
+    "-@464",
+    "50101@464",
+    "50102@464(reply)",
+    "50103@464(reply)",
+    "50104@464(reply)",
+    "50105@464(reply)",
+    "50106@464(reply)",
+    "50107@464",
+    "50108@464(reply)",
+    "50109@464(reply)",
+    "50110@464(reply)",
+    "50111@464(reply)",
+    "50112@464(reply)",
+    "50113@464(reply)",
+    "50114@464",
+    "50115@495(beside)(reply)",
+    "50116@464"
+   ],
+   "focus": {
+    "tag": "BODY",
+    "cls": "",
+    "text": "// Tutorial event bus — installed during parse so any page i",
+    "focusVisible": false
+   }
+  },
+  {
+   "what": "pinned",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 2,
+   "markers": 1,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    464
+   ],
+   "startsBy": [
+    "51001@464",
+    "51002@464(reply)"
+   ],
+   "focus": {
+    "tag": "BUTTON",
+    "cls": "c-hold",
+    "text": "Unpin",
+    "focusVisible": false
+   }
+  },
+  {
+   "what": "the choice pressed",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "true"
+   },
+   "view": "circles",
+   "rows": 1,
+   "markers": 0,
+   "folds": 1,
+   "kept": "circles",
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    464
+   ],
+   "startsBy": [
+    "51001@464"
+   ],
+   "focus": {
+    "tag": "BUTTON",
+    "cls": "c-pause c-view",
+    "text": "Show circles",
+    "focusVisible": false
+   }
+  }
+ ],
+ "pin": {
+  "pressed": true,
+  "at": {
+   "x": 1106.25,
+   "y": 863.3203125
+  },
+  "onIt": true
+ },
+ "crops": [
+  "/var/tmp/ui55/pos1666/after5-crops/after-conversations-pin-1440-pinned-flat.png",
+  "/var/tmp/ui55/pos1666/after5-crops/after-conversations-pin-1440-pinned-circles.png"
+ ],
+ "toggle": {
+  "pressed": true,
+  "at": {
+   "x": 917.65625,
+   "y": 449.9453125
+  },
+  "onIt": true
+ },
+ "sameData": true
+}

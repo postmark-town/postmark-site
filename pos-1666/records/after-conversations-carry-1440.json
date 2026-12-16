@@ -1,0 +1,174 @@
+{
+ "scene": "carry",
+ "size": "1440",
+ "tag": "after",
+ "path": "/conversations/?pos1666=carry",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 17,
+   "markers": 12,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    464,
+    495
+   ],
+   "startsBy": [
+    "-@464",
+    "50101@464",
+    "50102@464(reply)",
+    "50103@464(reply)",
+    "50104@464(reply)",
+    "50105@464(reply)",
+    "50106@464(reply)",
+    "50107@464",
+    "50108@464(reply)",
+    "50109@464(reply)",
+    "50110@464(reply)",
+    "50111@464(reply)",
+    "50112@464(reply)",
+    "50113@464(reply)",
+    "50114@464",
+    "50115@495(beside)(reply)",
+    "50116@464"
+   ],
+   "focus": {
+    "tag": "BODY",
+    "cls": "",
+    "text": "// Tutorial event bus — installed during parse so any page i",
+    "focusVisible": false
+   }
+  },
+  {
+   "what": "circles chosen here",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "true"
+   },
+   "view": "circles",
+   "rows": 5,
+   "markers": 0,
+   "folds": 2,
+   "kept": "circles",
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    464
+   ],
+   "startsBy": [
+    "-@464",
+    "50101@464",
+    "50107@464",
+    "50114@464",
+    "50116@464"
+   ],
+   "focus": {
+    "tag": "BUTTON",
+    "cls": "c-pause c-view",
+    "text": "Show circles",
+    "focusVisible": false
+   }
+  },
+  {
+   "what": "the event page, same browser",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "true"
+   },
+   "view": "circles",
+   "rows": 3,
+   "markers": 0,
+   "folds": 2,
+   "kept": "circles",
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    542
+   ],
+   "startsBy": [
+    "50101@542",
+    "50107@542",
+    "50114@542"
+   ],
+   "focus": {
+    "tag": "SUMMARY",
+    "cls": "c-thread-head ev-room-h",
+    "text": "The Cave Interior",
+    "focusVisible": false
+   }
+  },
+  {
+   "what": "Conversations reloaded",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "true"
+   },
+   "view": "circles",
+   "rows": 5,
+   "markers": 0,
+   "folds": 2,
+   "kept": "circles",
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    464
+   ],
+   "startsBy": [
+    "-@464",
+    "50101@464",
+    "50107@464",
+    "50114@464",
+    "50116@464"
+   ],
+   "focus": {
+    "tag": "BODY",
+    "cls": "",
+    "text": "// Tutorial event bus — installed during parse so any page i",
+    "focusVisible": false
+   }
+  }
+ ],
+ "toggle": {
+  "pressed": true,
+  "at": {
+   "x": 917.65625,
+   "y": 751.9453125
+  },
+  "onIt": true
+ },
+ "open": {
+  "pressed": true,
+  "at": {
+   "x": 411.125,
+   "y": 602.8125
+  },
+  "onIt": true
+ },
+ "crops": [
+  "/var/tmp/ui55/pos1666/after5-crops/after-conversations-carry-1440-event-carried.png"
+ ]
+}

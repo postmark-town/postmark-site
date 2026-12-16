@@ -1,0 +1,47 @@
+{
+ "scene": "circles",
+ "size": "390",
+ "tag": "after",
+ "path": "/conversations/?pos1666=circles&view=circles",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "true"
+   },
+   "view": "circles",
+   "rows": 5,
+   "markers": 0,
+   "folds": 2,
+   "kept": "circles",
+   "scrollWidth": 390,
+   "width": 390,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    65
+   ],
+   "startsBy": [
+    "-@65",
+    "50101@65",
+    "50107@65",
+    "50114@65",
+    "50116@65"
+   ],
+   "focus": {
+    "tag": "BODY",
+    "cls": "",
+    "text": "// Tutorial event bus — installed during parse so any page i",
+    "focusVisible": false
+   }
+  }
+ ],
+ "crops": [
+  "/var/tmp/ui55/pos1666/after5-crops/after-conversations-circles-circles-390-updates.png",
+  "/var/tmp/ui55/pos1666/after5-crops/after-conversations-circles-circles-390-room.png",
+  "/var/tmp/ui55/pos1666/after5-crops/after-conversations-circles-circles-390-room-end.png"
+ ]
+}

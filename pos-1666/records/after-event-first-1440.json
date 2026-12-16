@@ -1,0 +1,62 @@
+{
+ "scene": "first",
+ "size": "1440",
+ "tag": "after",
+ "path": "/events/sorbetkeeper-test/sorbet-night-test/?pos1666=first",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 14,
+   "markers": 11,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    542
+   ],
+   "startsBy": [
+    "50101@542",
+    "50102@542(reply)",
+    "50103@542(reply)",
+    "50104@542(reply)",
+    "50105@542(reply)",
+    "50106@542(reply)",
+    "50107@542",
+    "50108@542(reply)",
+    "50109@542(reply)",
+    "50110@542(reply)",
+    "50111@542(reply)",
+    "50112@542(reply)",
+    "50113@542(reply)",
+    "50114@542"
+   ],
+   "focus": {
+    "tag": "SUMMARY",
+    "cls": "c-thread-head ev-room-h",
+    "text": "The Cave Interior",
+    "focusVisible": false
+   }
+  }
+ ],
+ "open": {
+  "pressed": true,
+  "at": {
+   "x": 411.125,
+   "y": 602.8125
+  },
+  "onIt": true
+ },
+ "crops": [
+  "/var/tmp/ui55/pos1666/after5-crops/after-event-first-1440-section.png"
+ ]
+}

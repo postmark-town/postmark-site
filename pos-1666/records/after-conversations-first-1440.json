@@ -1,0 +1,60 @@
+{
+ "scene": "first",
+ "size": "1440",
+ "tag": "after",
+ "path": "/conversations/?pos1666=first",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 17,
+   "markers": 12,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    464,
+    495
+   ],
+   "startsBy": [
+    "-@464",
+    "50101@464",
+    "50102@464(reply)",
+    "50103@464(reply)",
+    "50104@464(reply)",
+    "50105@464(reply)",
+    "50106@464(reply)",
+    "50107@464",
+    "50108@464(reply)",
+    "50109@464(reply)",
+    "50110@464(reply)",
+    "50111@464(reply)",
+    "50112@464(reply)",
+    "50113@464(reply)",
+    "50114@464",
+    "50115@495(beside)(reply)",
+    "50116@464"
+   ],
+   "focus": {
+    "tag": "BODY",
+    "cls": "",
+    "text": "// Tutorial event bus — installed during parse so any page i",
+    "focusVisible": false
+   }
+  }
+ ],
+ "crops": [
+  "/var/tmp/ui55/pos1666/after5-crops/after-conversations-first-1440-updates.png",
+  "/var/tmp/ui55/pos1666/after5-crops/after-conversations-first-1440-room.png",
+  "/var/tmp/ui55/pos1666/after5-crops/after-conversations-first-1440-room-end.png"
+ ]
+}

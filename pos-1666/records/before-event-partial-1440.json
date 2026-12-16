@@ -1,0 +1,87 @@
+{
+ "scene": "partial",
+ "size": "1440",
+ "tag": "before",
+ "path": "/events/sorbetkeeper-test/sorbet-night-test/?pos1666=partial",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": null,
+   "view": null,
+   "rows": 4,
+   "markers": 0,
+   "folds": 3,
+   "kept": null,
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    542
+   ],
+   "startsBy": [
+    "50107@542",
+    "50110@542",
+    "50112@542",
+    "50114@542"
+   ],
+   "focus": {
+    "tag": "SUMMARY",
+    "cls": "c-thread-head ev-room-h",
+    "text": "The Cave Interior",
+    "focusVisible": false
+   }
+  },
+  {
+   "what": "Show earlier statements",
+   "toggle": null,
+   "view": null,
+   "rows": 3,
+   "markers": 0,
+   "folds": 2,
+   "kept": null,
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    542
+   ],
+   "startsBy": [
+    "50101@542",
+    "50107@542",
+    "50114@542"
+   ],
+   "focus": {
+    "tag": "BODY",
+    "cls": "",
+    "text": "// Tutorial event bus — installed during parse so any page i",
+    "focusVisible": false
+   }
+  }
+ ],
+ "open": {
+  "pressed": true,
+  "at": {
+   "x": 411.125,
+   "y": 602.640625
+  },
+  "onIt": true
+ },
+ "crops": [
+  "/var/tmp/ui55/pos1666/before-crops/before-event-partial-1440-partial.png",
+  "/var/tmp/ui55/pos1666/before-crops/before-event-partial-1440-earlier.png"
+ ],
+ "more": {
+  "pressed": true,
+  "at": {
+   "x": 411.125,
+   "y": 514.046875
+  },
+  "onIt": true
+ }
+}

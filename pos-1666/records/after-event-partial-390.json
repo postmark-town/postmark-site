@@ -1,0 +1,108 @@
+{
+ "scene": "partial",
+ "size": "390",
+ "tag": "after",
+ "path": "/events/sorbetkeeper-test/sorbet-night-test/?pos1666=partial",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 8,
+   "markers": 4,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 390,
+   "width": 390,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    50
+   ],
+   "startsBy": [
+    "50107@50",
+    "50108@50(reply)",
+    "50109@50(reply)",
+    "50110@50",
+    "50111@50(reply)",
+    "50112@50",
+    "50113@50(reply)",
+    "50114@50"
+   ],
+   "focus": {
+    "tag": "SUMMARY",
+    "cls": "c-thread-head ev-room-h",
+    "text": "The Cave Interior",
+    "focusVisible": false
+   }
+  },
+  {
+   "what": "Show earlier statements",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 14,
+   "markers": 11,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 390,
+   "width": 390,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    50
+   ],
+   "startsBy": [
+    "50101@50",
+    "50102@50(reply)",
+    "50103@50(reply)",
+    "50104@50(reply)",
+    "50105@50(reply)",
+    "50106@50(reply)",
+    "50107@50",
+    "50108@50(reply)",
+    "50109@50(reply)",
+    "50110@50(reply)",
+    "50111@50(reply)",
+    "50112@50(reply)",
+    "50113@50(reply)",
+    "50114@50"
+   ],
+   "focus": {
+    "tag": "BODY",
+    "cls": "",
+    "text": "// Tutorial event bus — installed during parse so any page i",
+    "focusVisible": false
+   }
+  }
+ ],
+ "open": {
+  "pressed": true,
+  "at": {
+   "x": 73.625,
+   "y": 421.5
+  },
+  "onIt": true
+ },
+ "crops": [
+  "/var/tmp/ui55/pos1666/after5-crops/after-event-partial-390-partial.png",
+  "/var/tmp/ui55/pos1666/after5-crops/after-event-partial-390-earlier.png"
+ ],
+ "more": {
+  "pressed": true,
+  "at": {
+   "x": 73.625,
+   "y": 467.234375
+  },
+  "onIt": true
+ }
+}

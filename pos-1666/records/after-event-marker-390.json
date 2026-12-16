@@ -1,0 +1,113 @@
+{
+ "scene": "marker",
+ "size": "390",
+ "tag": "after",
+ "path": "/events/sorbetkeeper-test/sorbet-night-test/?pos1666=marker",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 14,
+   "markers": 11,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 390,
+   "width": 390,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    50
+   ],
+   "startsBy": [
+    "50101@50",
+    "50102@50(reply)",
+    "50103@50(reply)",
+    "50104@50(reply)",
+    "50105@50(reply)",
+    "50106@50(reply)",
+    "50107@50",
+    "50108@50(reply)",
+    "50109@50(reply)",
+    "50110@50(reply)",
+    "50111@50(reply)",
+    "50112@50(reply)",
+    "50113@50(reply)",
+    "50114@50"
+   ],
+   "focus": {
+    "tag": "SUMMARY",
+    "cls": "c-thread-head ev-room-h",
+    "text": "The Cave Interior",
+    "focusVisible": false
+   }
+  },
+  {
+   "what": "pressed 50112's marker",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 14,
+   "markers": 11,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 390,
+   "width": 390,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    50
+   ],
+   "startsBy": [
+    "50101@50",
+    "50102@50(reply)",
+    "50103@50(reply)",
+    "50104@50(reply)",
+    "50105@50(reply)",
+    "50106@50(reply)",
+    "50107@50",
+    "50108@50(reply)",
+    "50109@50(reply)",
+    "50110@50(reply)",
+    "50111@50(reply)",
+    "50112@50(reply)",
+    "50113@50(reply)",
+    "50114@50"
+   ],
+   "focus": {
+    "tag": "BUTTON",
+    "cls": "c-reply-to",
+    "text": "↩ to Pica Marlowe: Welcome, everyone! Sorbet's on the counte",
+    "focusVisible": false
+   }
+  }
+ ],
+ "open": {
+  "pressed": true,
+  "at": {
+   "x": 73.625,
+   "y": 421.5
+  },
+  "onIt": true
+ },
+ "press": {
+  "pressed": true,
+  "at": {
+   "x": 73.625,
+   "y": 535.6875
+  },
+  "onIt": true
+ },
+ "crops": [
+  "/var/tmp/ui55/pos1666/after5-crops/after-event-marker-390-marker.png"
+ ]
+}

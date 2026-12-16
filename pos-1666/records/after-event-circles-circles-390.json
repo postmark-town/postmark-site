@@ -1,0 +1,51 @@
+{
+ "scene": "circles",
+ "size": "390",
+ "tag": "after",
+ "path": "/events/sorbetkeeper-test/sorbet-night-test/?pos1666=circles&view=circles",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "true"
+   },
+   "view": "circles",
+   "rows": 3,
+   "markers": 0,
+   "folds": 2,
+   "kept": "circles",
+   "scrollWidth": 390,
+   "width": 390,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    50
+   ],
+   "startsBy": [
+    "50101@50",
+    "50107@50",
+    "50114@50"
+   ],
+   "focus": {
+    "tag": "SUMMARY",
+    "cls": "c-thread-head ev-room-h",
+    "text": "The Cave Interior",
+    "focusVisible": false
+   }
+  }
+ ],
+ "open": {
+  "pressed": true,
+  "at": {
+   "x": 73.625,
+   "y": 421.5
+  },
+  "onIt": true
+ },
+ "crops": [
+  "/var/tmp/ui55/pos1666/after5-crops/after-event-circles-circles-390-section.png"
+ ]
+}

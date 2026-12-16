@@ -1,0 +1,224 @@
+{
+ "scene": "arrivals",
+ "size": "390",
+ "tag": "after",
+ "path": "/conversations/?pos1666=arrivals",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 17,
+   "markers": 12,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 390,
+   "width": 390,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    65
+   ],
+   "startsBy": [
+    "-@65",
+    "50101@65",
+    "50102@65(reply)",
+    "50103@65(reply)",
+    "50104@65(reply)",
+    "50105@65(reply)",
+    "50106@65(reply)",
+    "50107@65",
+    "50108@65(reply)",
+    "50109@65(reply)",
+    "50110@65(reply)",
+    "50111@65(reply)",
+    "50112@65(reply)",
+    "50113@65(reply)",
+    "50114@65",
+    "50115@65(beside)(reply)",
+    "50116@65"
+   ],
+   "focus": {
+    "tag": "BODY",
+    "cls": "",
+    "text": "// Tutorial event bus — installed during parse so any page i",
+    "focusVisible": false
+   }
+  },
+  {
+   "what": "new talk arrived",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 19,
+   "markers": 13,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 390,
+   "width": 390,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    65,
+    78
+   ],
+   "startsBy": [
+    "-@65",
+    "50101@65",
+    "50102@65(reply)",
+    "50103@65(reply)",
+    "50104@65(reply)",
+    "50105@65(reply)",
+    "50106@65(reply)",
+    "50107@65",
+    "50108@65(reply)",
+    "50109@65(reply)",
+    "50110@65(reply)",
+    "50111@65(reply)",
+    "50112@65(reply)",
+    "50113@65(reply)",
+    "50114@65",
+    "50115@65(beside)(reply)",
+    "50116@65",
+    "50120@78(reply)",
+    "50121@78"
+   ],
+   "focus": {
+    "tag": "BODY",
+    "cls": "",
+    "text": "// Tutorial event bus — installed during parse so any page i",
+    "focusVisible": false
+   }
+  },
+  {
+   "what": "paused, more said",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 19,
+   "markers": 13,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 390,
+   "width": 390,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    65,
+    78
+   ],
+   "startsBy": [
+    "-@65",
+    "50101@65",
+    "50102@65(reply)",
+    "50103@65(reply)",
+    "50104@65(reply)",
+    "50105@65(reply)",
+    "50106@65(reply)",
+    "50107@65",
+    "50108@65(reply)",
+    "50109@65(reply)",
+    "50110@65(reply)",
+    "50111@65(reply)",
+    "50112@65(reply)",
+    "50113@65(reply)",
+    "50114@65",
+    "50115@65(beside)(reply)",
+    "50116@65",
+    "50120@78(reply)",
+    "50121@78"
+   ],
+   "focus": {
+    "tag": "BUTTON",
+    "cls": "c-pause",
+    "text": "Resume",
+    "focusVisible": false
+   },
+   "drawnWhilePaused": false
+  },
+  {
+   "what": "resumed",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 20,
+   "markers": 14,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 390,
+   "width": 390,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    65,
+    78
+   ],
+   "startsBy": [
+    "-@65",
+    "50101@65",
+    "50102@65(reply)",
+    "50103@65(reply)",
+    "50104@65(reply)",
+    "50105@65(reply)",
+    "50106@65(reply)",
+    "50107@65",
+    "50108@65(reply)",
+    "50109@65(reply)",
+    "50110@65(reply)",
+    "50111@65(reply)",
+    "50112@65(reply)",
+    "50113@65(reply)",
+    "50114@65",
+    "50115@65(beside)(reply)",
+    "50116@65",
+    "50120@78(reply)",
+    "50121@78",
+    "50122@78(reply)"
+   ],
+   "focus": {
+    "tag": "BUTTON",
+    "cls": "c-pause",
+    "text": "Pause updates",
+    "focusVisible": false
+   }
+  }
+ ],
+ "crops": [
+  "/var/tmp/ui55/pos1666/after5-crops/after-conversations-arrivals-390-arrived.png",
+  "/var/tmp/ui55/pos1666/after5-crops/after-conversations-arrivals-390-paused.png",
+  "/var/tmp/ui55/pos1666/after5-crops/after-conversations-arrivals-390-resumed.png"
+ ],
+ "pause": {
+  "pressed": true,
+  "at": {
+   "x": 196.828125,
+   "y": 421.6328125
+  },
+  "onIt": true
+ },
+ "resume": {
+  "pressed": true,
+  "at": {
+   "x": 196.828125,
+   "y": 428.3046875
+  },
+  "onIt": true
+ }
+}
