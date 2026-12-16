@@ -34,3 +34,18 @@ So every card on these pages is invented; no real resident's letter is shown. Th
 - The card's title, count, dates and excerpt are unchanged.
 
 **One correction in the method.** In the after pass's first 1440 `name` frame, the press point was taken from the name's bounding box. The name wraps there, so the point fell between its lines, on the meta text (`hit: div.t-meta`), and nothing navigated. The setup now aims at the name's first line box. The `name` frames here, before and after, are both from that corrected setup, in `before/` and `after/`.
+
+## Correction: the 390 focus frames, settled (`after-focus-settled/`)
+**What was wrong.** `after/focus-name-390.png` and `after/focus-thread-390.png` above show the page's header, with the focused name or thread link below the screen. The setup took them right after the Tab, but the page brings a focused element into view with a smooth scroll (`scroll-behavior: smooth`), so they caught the page before it moved. They're kept as they were, with their records. The Tab and Enter traces they came with still stand.
+
+**The corrected frames** come from a build of this PR's head `7c2b2dc7`. Its page source is the same as `c5ec7f5f`'s; it changed only a test. The build had World `a214e348` installed by `site-prep world` and the same invented letters and residents ([`stage.mjs`](stage.mjs)), restored afterwards.
+- **Input:** real Tab presses from the top of the page, as before.
+- **The wait:** after the Tab that focuses each target, the setup ([`setup.mjs`](setup.mjs), `settledFocusShot`) only waits for the page's own scroll to settle (`scrollY` unchanged across five checks 100 ms apart) and then reads. It never scrolls or focuses anything itself.
+- **The record:** for each target, the active element, its box, the viewport and its outline are in `after-focus-settled/keys-390.json` (`focusShots`).
+
+| frame (390 × 844) | active element | its box (top–bottom) | inside the viewport | focus |
+|---|---|---|---|---|
+| ![](after-focus-settled/focus-name-390.png) | `a.rm` → `/residents/rig-quillan-vandersloot/` | 397–446, after the page scrolled to 747 | yes | `:focus-visible`, outline `auto 1px` |
+| ![](after-focus-settled/focus-thread-390.png) | `a.t-open` → `/mail/rig-quillan-vandersloot-2031-05-05-nobody/` | 517–540 | yes | `:focus-visible`, outline `solid 2px` |
+
+So on a phone, real Tab focus does bring each target into view, with a visible outline. The earlier frames were a capture-timing fault, not the product's. The same run's 1440 frames, also kept here, agree with those above. Enter on the thread link landed on the thread at both sizes.

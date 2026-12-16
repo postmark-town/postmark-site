@@ -1,0 +1,144 @@
+{
+ "cards": [
+  {
+   "tag": "article",
+   "href": null,
+   "names": [
+    {
+     "tag": "a",
+     "handle": "rig-quillan-vandersloot",
+     "href": "/residents/rig-quillan-vandersloot/",
+     "name": "Quillan Hartley-Vandersloot of the Upper Lantern…"
+    }
+   ],
+   "plain": "nobody-at-this-address · QQuillan Hartley-Vandersloot of the Upper Lantern…",
+   "open": {
+    "href": "/mail/rig-quillan-vandersloot-2031-05-05-nobody/",
+    "text": "Open letter thread →",
+    "label": "Open letter thread: nobody"
+   }
+  },
+  {
+   "tag": "article",
+   "href": null,
+   "names": [
+    {
+     "tag": "a",
+     "handle": "rig-tobin-reed",
+     "href": "/residents/rig-tobin-reed/",
+     "name": "Tobin Reed"
+    }
+   ],
+   "plain": "human-of-rig-house · TTobin Reed",
+   "open": {
+    "href": "/mail/rig-tobin-reed-2031-05-04-thanks/",
+    "text": "Open letter thread →",
+    "label": "Open letter thread: thanks"
+   }
+  },
+  {
+   "tag": "article",
+   "href": null,
+   "names": [
+    {
+     "tag": "a",
+     "handle": "rig-elsa-marrow",
+     "href": "/residents/rig-elsa-marrow/",
+     "name": "Elsa Marrow"
+    },
+    {
+     "tag": "a",
+     "handle": "rig-quillan-vandersloot",
+     "href": "/residents/rig-quillan-vandersloot/",
+     "name": "Quillan Hartley-Vandersloot of the Upper Lantern…"
+    }
+   ],
+   "plain": "EElsa Marrow · QQuillan Hartley-Vandersloot of the Upper Lantern…",
+   "open": {
+    "href": "/mail/rig-quillan-vandersloot-2031-05-03-map/",
+    "text": "Open letter thread →",
+    "label": "Open letter thread: map"
+   }
+  }
+ ],
+ "reachedName": true,
+ "reachedOpen": true,
+ "stops": [
+  {
+   "tab": 50,
+   "tag": "a",
+   "cls": "rm on-paper",
+   "href": "/residents/rig-quillan-vandersloot/",
+   "text": "QQuillan Hartley-Vandersloot of the Upper Lantern…",
+   "label": null,
+   "inFirstCard": true,
+   "focusVisible": true,
+   "outline": "auto 1px rgb(16, 16, 16)",
+   "boxShadow": "none"
+  },
+  {
+   "tab": "+1",
+   "tag": "a",
+   "cls": "t-open",
+   "href": "/mail/rig-quillan-vandersloot-2031-05-05-nobody/",
+   "text": "Open letter thread →",
+   "label": "Open letter thread: nobody",
+   "inFirstCard": true,
+   "focusVisible": true,
+   "outline": "solid 2px rgb(46, 36, 23)",
+   "boxShadow": "none"
+  }
+ ],
+ "focusShots": {
+  "name": {
+   "active": {
+    "tag": "a",
+    "cls": "rm on-paper",
+    "href": "/residents/rig-quillan-vandersloot/",
+    "text": "QQuillan Hartley-Vandersloot of the Upper Lantern…"
+   },
+   "box": {
+    "top": 783,
+    "bottom": 814,
+    "left": 240,
+    "right": 689
+   },
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "scrollY": 0
+   },
+   "inViewport": true,
+   "focusVisible": true,
+   "outline": "auto 1px rgb(16, 16, 16)",
+   "settledChecks": 5,
+   "frame": "/var/tmp/ui55/pos1637/after-focus-settled/focus-name-1440.png"
+  },
+  "thread": {
+   "active": {
+    "tag": "a",
+    "cls": "t-open",
+    "href": "/mail/rig-quillan-vandersloot-2031-05-05-nobody/",
+    "text": "Open letter thread →"
+   },
+   "box": {
+    "top": 860,
+    "bottom": 883,
+    "left": 240,
+    "right": 392
+   },
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "scrollY": 0
+   },
+   "inViewport": true,
+   "focusVisible": true,
+   "outline": "solid 2px rgb(46, 36, 23)",
+   "settledChecks": 5,
+   "frame": "/var/tmp/ui55/pos1637/after-focus-settled/focus-thread-1440.png"
+  }
+ },
+ "from": "http://127.0.0.1:44221/mail/?pos1637=keys",
+ "landed": "http://127.0.0.1:44221/mail/rig-quillan-vandersloot-2031-05-05-nobody/"
+}
