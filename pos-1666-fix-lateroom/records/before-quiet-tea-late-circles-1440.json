@@ -1,0 +1,50 @@
+{
+ "scene": "late",
+ "size": "1440",
+ "tag": "before",
+ "path": "/events/teakeeper-test/quiet-tea-test/?pos1666=late&view=circles",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": null,
+   "view": "circles",
+   "rows": 3,
+   "markers": 0,
+   "folds": 2,
+   "kept": "circles",
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    542
+   ],
+   "startsBy": [
+    "50101@542",
+    "50107@542",
+    "50114@542"
+   ],
+   "focus": {
+    "tag": "SUMMARY",
+    "cls": "c-thread-head ev-room-h",
+    "text": "t1792000000000-latecomer-test",
+    "focusVisible": false
+   }
+  }
+ ],
+ "open": {
+  "pressed": true,
+  "at": {
+   "x": 411.125,
+   "y": 602.640625
+  },
+  "onIt": true
+ },
+ "lateRoom": true,
+ "toggles": [],
+ "crops": [
+  "/var/tmp/ui55/pos1666/fix2-before-crops/before-quiet-tea-late-circles-1440-late-circles.png"
+ ]
+}

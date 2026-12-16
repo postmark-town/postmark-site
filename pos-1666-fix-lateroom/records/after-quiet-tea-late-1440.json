@@ -1,0 +1,111 @@
+{
+ "scene": "late",
+ "size": "1440",
+ "tag": "after",
+ "path": "/events/teakeeper-test/quiet-tea-test/?pos1666=late",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "false"
+   },
+   "view": "flat",
+   "rows": 14,
+   "markers": 11,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    542
+   ],
+   "startsBy": [
+    "50101@542",
+    "50102@542(reply)",
+    "50103@542(reply)",
+    "50104@542(reply)",
+    "50105@542(reply)",
+    "50106@542(reply)",
+    "50107@542",
+    "50108@542(reply)",
+    "50109@542(reply)",
+    "50110@542(reply)",
+    "50111@542(reply)",
+    "50112@542(reply)",
+    "50113@542(reply)",
+    "50114@542"
+   ],
+   "focus": {
+    "tag": "SUMMARY",
+    "cls": "c-thread-head ev-room-h",
+    "text": "t1792000000000-latecomer-test",
+    "focusVisible": false
+   }
+  },
+  {
+   "what": "the choice pressed on the late room",
+   "toggle": {
+    "text": "Show circles",
+    "pressed": "true"
+   },
+   "view": "circles",
+   "rows": 3,
+   "markers": 0,
+   "folds": 2,
+   "kept": "circles",
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    542
+   ],
+   "startsBy": [
+    "50101@542",
+    "50107@542",
+    "50114@542"
+   ],
+   "focus": {
+    "tag": "BUTTON",
+    "cls": "ev-view",
+    "text": "Show circles",
+    "focusVisible": false
+   }
+  }
+ ],
+ "open": {
+  "pressed": true,
+  "at": {
+   "x": 411.125,
+   "y": 602.8125
+  },
+  "onIt": true
+ },
+ "lateRoom": true,
+ "toggles": [
+  {
+   "hidden": false,
+   "shown": true,
+   "pressed": "false"
+  }
+ ],
+ "crops": [
+  "/var/tmp/ui55/pos1666/fix2-after-crops/after-quiet-tea-late-1440-late-flat.png",
+  "/var/tmp/ui55/pos1666/fix2-after-crops/after-quiet-tea-late-1440-late-circles.png"
+ ],
+ "toggle": {
+  "pressed": true,
+  "at": {
+   "x": 976.390625,
+   "y": 456.6328125
+  },
+  "onIt": true
+ }
+}

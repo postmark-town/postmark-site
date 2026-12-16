@@ -1,0 +1,61 @@
+{
+ "scene": "late",
+ "size": "1440",
+ "tag": "before",
+ "path": "/events/lostkeeper-test/lost-read-test/?pos1666=late",
+ "steps": [
+  {
+   "what": "opened",
+   "toggle": null,
+   "view": "flat",
+   "rows": 14,
+   "markers": 11,
+   "folds": 0,
+   "kept": null,
+   "scrollWidth": 1440,
+   "width": 1440,
+   "spacing": [
+    8
+   ],
+   "markerGrows": [],
+   "starts": [
+    542
+   ],
+   "startsBy": [
+    "50101@542",
+    "50102@542(reply)",
+    "50103@542(reply)",
+    "50104@542(reply)",
+    "50105@542(reply)",
+    "50106@542(reply)",
+    "50107@542",
+    "50108@542(reply)",
+    "50109@542(reply)",
+    "50110@542(reply)",
+    "50111@542(reply)",
+    "50112@542(reply)",
+    "50113@542(reply)",
+    "50114@542"
+   ],
+   "focus": {
+    "tag": "SUMMARY",
+    "cls": "c-thread-head ev-room-h",
+    "text": "t1792000000000-latecomer-test",
+    "focusVisible": false
+   }
+  }
+ ],
+ "open": {
+  "pressed": true,
+  "at": {
+   "x": 411.125,
+   "y": 572.640625
+  },
+  "onIt": true
+ },
+ "lateRoom": true,
+ "toggles": [],
+ "crops": [
+  "/var/tmp/ui55/pos1666/fix2-before-crops/before-lost-read-late-1440-late-flat.png"
+ ]
+}
