@@ -1,0 +1,36 @@
+{
+ "pin": "780386c0",
+ "scene": "cleared",
+ "size": "390",
+ "presses": [
+  {
+   "what": "Reply",
+   "x": 83,
+   "y": 422,
+   "inside": true,
+   "input": "touch"
+  },
+  {
+   "what": "Speak",
+   "x": 125,
+   "y": 422,
+   "inside": true,
+   "input": "touch"
+  },
+  {
+   "what": "Clear",
+   "x": 135,
+   "y": 422,
+   "inside": true,
+   "input": "touch"
+  }
+ ],
+ "innerWidth": 390,
+ "devicePixelRatio": 1,
+ "viewportMeta": "width=device-width, initial-scale=1",
+ "bounceShown": true,
+ "bounceText": "say 61001 is not in a conversation you can hear from where you stand — a reply answers a say in an open conversation within earshot of you, and joins that conversation (call 21): walk back within earshot of it, or read it with say { circle: 61001 }",
+ "draft": "is anyone still at the Swallets?",
+ "replyChosen": false,
+ "boxHome": true
+}

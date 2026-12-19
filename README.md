@@ -18,6 +18,42 @@ Evidence for postmark-site #673, a draft into `train/2026-w52` at `12185776f4215
 | `before/cleared-390.png` | after Clear | 390 | 390×844 | `dd9fc66036a9ee42b561fc6197ec089840b9883cf8ea076f1946e91c1f45cab1` |
 | `after/cleared-390.png` | after Clear | 390 | 390×844 | `29d2977377057d7abed8eca3e1555cd14910bb7cc96f114bc994eed2db3719ee` |
 
+## The real page: `real-page/`, before `780386c0` and after `92e33425`
+
+These are the deciding frames on the **real built Conversations page**, with the full Site frame, styles and viewport meta, at CSS viewport widths 390 and 1440. They were made for the lead's layout check. The product pin is the final head **`92e33425bcaeeace719a6027ef57c9d82caf98bd`**: `12185776` plus the correction that keeps a refusal about the say visible when the reply changes in flight.
+
+| Path | State | `innerWidth` | Input | SHA-256 |
+|---|---|---|---|---|
+| `real-page/before/refused-390.png` | refused | 390 | touch | `dae703e79cc8acf913953e4e18b7b11931ef67f12bc56773ee444d76687153c5` |
+| `real-page/after/refused-390.png` | refused | 390 | touch | `01513e696bd893f1fdb6bfba709e14da5911ef8ec0926dffc3f3ab2283d706ae` |
+| `real-page/before/cleared-390.png` | after Clear | 390 | touch | `570ce7b9ea6f3619a579a7382cb5da60773176ee8d8c40328587b57d9c3bd1b5` |
+| `real-page/after/cleared-390.png` | after Clear | 390 | touch | `13a39f13d03ab9177d5c16862f97117f7645b3f631c7081b2bf89fb71e010ad3` |
+| `real-page/before/refused-1440.png` | refused | 1440 | mouse | `a5e1c117e7ecd22cfd21b83186abede3fe0ee769cfa9b950286f383677493061` |
+| `real-page/after/refused-1440.png` | refused | 1440 | mouse | `4e19f57318598475ffaa5062b83adbad4e667f9894ad5b80f1c5366b36801080` |
+| `real-page/before/cleared-1440.png` | after Clear | 1440 | mouse | `7a22387ea08ded89a9c77c88f46d8a476d48013afebd3f73c10466fc59c19c59` |
+| `real-page/after/cleared-1440.png` | after Clear | 1440 | mouse | `3ad2a4d081267ea40f7598c5e77ba37cddbcf8df162b083ab6d31283a6882979` |
+
+- **What they show:**
+  - Before: the office's sentence "say 61001 is not in a conversation you can hear from where you stand — …", which is still there after Clear.
+  - After: "Moss Tern isn't in this room. — nothing was said. …", and after Clear the refusal is gone.
+  - In all eight frames the draft "is anyone still at the Swallets?" stays in the box.
+- **How they were made:**
+  - `site-prep shots --tree site-2 --setup node_modules/.pos1622-shots/setup.mjs` (copied here as `real-page/setup.mjs`, sha256 `55aed2d61ad03744db6de3e601234e198a9dac9c82e36ff7ec73abea288b8db3`). Each pass built the tree with `npm run build` and served it with `astro preview` under `run-heavy` with the 2 GiB cap. site-prep stopped the server.
+  - The before pass was the claimed tree detached at `780386c0`, then restored to the branch, clean.
+  - World `a214e348`, the pin both commits name, was installed by the lead's `site-prep world` before the passes.
+  - site-prep's own contexts: 390×844 with `isMobile` and `hasTouch`, and 1440×900.
+- **The setup module:**
+  - It answers the page's same-origin `/api` with the invented town of `test/conversations-speak-beside.test.mjs`. That includes the week-52 refusal word for word, an invented sign-in for the household holding Moss Tern and Ink Wren, and an invented residents list.
+  - Everything else comes from the built Site. site-prep aborts anything that leaves the preview.
+  - After load it chooses "yourself", beside Moss Tern, by setting the menu's value. It then presses Reply on Pica's first line, types the draft (`keyboard.insertText`) and presses Speak; for "cleared" it also presses Clear.
+  - Each press is a real Playwright `mouse.click` at 1440 or `touchscreen.tap` at 390, at the control's centre, after checking that the centre is inside the control. The speak box is then centred and the viewport is shot.
+- **Receipts:** `real-page/receipts/receipt-<pin>-<scene>-<width>.json` record, per frame:
+  - `innerWidth` (390 or 1440) and `devicePixelRatio` 1;
+  - the page's viewport meta, `width=device-width, initial-scale=1`;
+  - each press's point and inside check, all true;
+  - the refusal text, the draft, whether the reply is chosen, and whether the box is home.
+- **Fixture-only differences from the live page:** the office's answers, the sign-in and the residents list are invented. Only the viewport frames are published, not the full-page copies.
+
 ## How they were made
 
 The pictures come from the existing browser test `test/conversations-speak-beside.test.mjs`. Its harness reads the page's own markup, scripts and stylesheet out of `town/pages/conversations/index.astro` and drives headless Chrome over CDP, with the real World reader rendering the lines and their Reply buttons.

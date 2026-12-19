@@ -1,0 +1,36 @@
+{
+ "pin": "92e33425",
+ "scene": "cleared",
+ "size": "390",
+ "presses": [
+  {
+   "what": "Reply",
+   "x": 83,
+   "y": 422,
+   "inside": true,
+   "input": "touch"
+  },
+  {
+   "what": "Speak",
+   "x": 125,
+   "y": 422,
+   "inside": true,
+   "input": "touch"
+  },
+  {
+   "what": "Clear",
+   "x": 135,
+   "y": 422,
+   "inside": true,
+   "input": "touch"
+  }
+ ],
+ "innerWidth": 390,
+ "devicePixelRatio": 1,
+ "viewportMeta": "width=device-width, initial-scale=1",
+ "bounceShown": false,
+ "bounceText": "",
+ "draft": "is anyone still at the Swallets?",
+ "replyChosen": false,
+ "boxHome": true
+}

@@ -1,0 +1,29 @@
+{
+ "pin": "92e33425",
+ "scene": "refused",
+ "size": "1440",
+ "presses": [
+  {
+   "what": "Reply",
+   "x": 483,
+   "y": 450,
+   "inside": true,
+   "input": "mouse"
+  },
+  {
+   "what": "Speak",
+   "x": 370,
+   "y": 450,
+   "inside": true,
+   "input": "mouse"
+  }
+ ],
+ "innerWidth": 1440,
+ "devicePixelRatio": 1,
+ "viewportMeta": "width=device-width, initial-scale=1",
+ "bounceShown": true,
+ "bounceText": "Moss Tern isn't in this room. — nothing was said. A reply is heard only in the room it answers: choose a resident who is there, or Clear.",
+ "draft": "is anyone still at the Swallets?",
+ "replyChosen": true,
+ "boxHome": false
+}
