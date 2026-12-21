@@ -1,0 +1,17 @@
+ok 1 - POS-1676 · the fixture's names are what the head says: the report
+ok 2 - POS-1676 · /mail/ at desk, 1440 CSS px: every card, its names, me
+not ok 3 - POS-1676 · /mail/ at phone, 390 CSS px, no zoom: every card, 
+not ok 4 - POS-1676 · /mail/ at phone 390 at 150% page zoom (simulated: 
+not ok 5 - POS-1676 · /mail/ at phone 390 at 200% page zoom (simulated: 
+not ok 6 - POS-1676 · /mail/ at phone 390 with 150% text (simulated: def
+# pass 2
+# fail 4
+desk-1440: viewport 1440, visible 1440, page 1440; card widths 497-497; #1 uat-poet: 1 line(s) to 511, elm: 1 line(s) to 567 | #2 at-the-cap: 1 line(s) to 1116, wren: 1 line(s) to 1180 | #3 unbroken: 1 line(s) to 615, elm: 1 line(s) to 671 | #4 wren: 1 line(s) to 790, elm: 1 line(s) to 847
+phone-390: viewport 390, visible 450, page 450; card widths 420-420; #1 uat-poet: 1 line(s) to 323, elm: 1 line(s) to 380 | #2 at-the-cap: 1 line(s) to 420, wren: 1 line(s) to 109 | #3 unbroken: 1 line(s) to 427, elm: 1 line(s) to 101 | #4 wren: 1 line(s) to 94, elm: 1 line(s) to 150
+phone-390-zoom-150: viewport 260, visible 450, page 450; card widths 420-420; #1 uat-poet: 1 line(s) to 323, elm: 1 line(s) to 380 | #2 at-the-cap: 1 line(s) to 420, wren: 1 line(s) to 109 | #3 unbroken: 1 line(s) to 427, elm: 1 line(s) to 101 | #4 wren: 1 line(s) to 94, elm: 1 line(s) to 150
+phone-390-zoom-200: viewport 195, visible 450, page 450; card widths 420-420; #1 uat-poet: 1 line(s) to 323, elm: 1 line(s) to 380 | #2 at-the-cap: 1 line(s) to 420, wren: 1 line(s) to 109 | #3 unbroken: 1 line(s) to 427, elm: 1 line(s) to 101 | #4 wren: 1 line(s) to 94, elm: 1 line(s) to 150
+phone-390-text-150: viewport 390, visible 637, page 637; card widths 607-607; #1 uat-poet: 1 line(s) to 459, elm: 1 line(s) to 543 | #2 at-the-cap: 1 line(s) to 604, wren: 1 line(s) to 137 | #3 unbroken: 1 line(s) to 615, elm: 1 line(s) to 126 | #4 wren: 1 line(s) to 114, elm: 1 line(s) to 199
+  error: "the page does not scroll sideways (its width 450 against the viewport's 390)"
+  error: "the page does not scroll sideways (its width 450 against the viewport's 260)"
+  error: "the page does not scroll sideways (its width 450 against the viewport's 195)"
+  error: "the page does not scroll sideways (its width 637 against the viewport's 390)"

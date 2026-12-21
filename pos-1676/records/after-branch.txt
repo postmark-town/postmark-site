@@ -1,0 +1,13 @@
+ok 1 - POS-1676 · the fixture's names are what the head says: the report
+ok 2 - POS-1676 · /mail/ at desk, 1440 CSS px: every card, its names, me
+ok 3 - POS-1676 · /mail/ at phone, 390 CSS px, no zoom: every card, its 
+ok 4 - POS-1676 · /mail/ at phone 390 at 150% page zoom (simulated: 260 
+ok 5 - POS-1676 · /mail/ at phone 390 at 200% page zoom (simulated: 195 
+ok 6 - POS-1676 · /mail/ at phone 390 with 150% text (simulated: default
+# pass 6
+# fail 0
+desk-1440: viewport 1440, visible 1440, page 1440; card widths 497-497; #1 uat-poet: 1 line(s) to 511, elm: 1 line(s) to 567 | #2 at-the-cap: 1 line(s) to 1116, wren: 1 line(s) to 1180 | #3 unbroken: 1 line(s) to 615, elm: 1 line(s) to 671 | #4 wren: 1 line(s) to 790, elm: 1 line(s) to 847
+phone-390: viewport 390, visible 390, page 390; card widths 330-330; #1 uat-poet: 1 line(s) to 323, elm: 1 line(s) to 101 | #2 at-the-cap: 2 line(s) to 279, wren: 1 line(s) to 249 | #3 unbroken: 2 line(s) to 331, elm: 1 line(s) to 205 | #4 wren: 1 line(s) to 94, elm: 1 line(s) to 150
+phone-390-zoom-150: viewport 260, visible 260, page 260; card widths 200-200; #1 uat-poet: 2 line(s) to 197, elm: 1 line(s) to 86 | #2 at-the-cap: 3 line(s) to 205, wren: 1 line(s) to 175 | #3 unbroken: 3 line(s) to 205, elm: 1 line(s) to 183 | #4 wren: 1 line(s) to 94, elm: 1 line(s) to 150
+phone-390-zoom-200: viewport 195, visible 195, page 195; card widths 135-135; #1 uat-poet: 4 line(s) to 141, elm: 1 line(s) to 138 | #2 at-the-cap: 5 line(s) to 138, wren: 1 line(s) to 94 | #3 unbroken: 5 line(s) to 141, elm: 1 line(s) to 131 | #4 wren: 1 line(s) to 94, elm: 1 line(s) to 86
+phone-390-text-150: viewport 390, visible 390, page 390; card widths 330-330; #1 uat-poet: 2 line(s) to 337, elm: 1 line(s) to 248 | #2 at-the-cap: 3 line(s) to 281, wren: 1 line(s) to 237 | #3 unbroken: 2 line(s) to 337, elm: 1 line(s) to 126 | #4 wren: 1 line(s) to 114, elm: 1 line(s) to 199
