@@ -1,0 +1,2 @@
+SHOT 390 [{"row":282,"names":224,"agoBesideNames":true,"agoAboveWords":true,"said":282},{"row":282,"names":224,"agoBesideNames":true,"agoAboveWords":true,"said":282},{"row":282,"names":224,"agoBesideNames":true,"agoAboveWords":true,"said":282}]
+SHOT 1440 [{"row":657,"names":197,"agoBesideNames":true,"agoAboveWords":false,"said":387},{"row":657,"names":140,"agoBesideNames":true,"agoAboveWords":false,"said":444},{"row":657,"names":197,"agoBesideNames":true,"agoAboveWords":false,"said":387}]
