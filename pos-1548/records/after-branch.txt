@@ -1,0 +1,34 @@
+ok 1 - POS-1548 · at 390: N3's names read across the line, in nested replies too, never split in
+ok 2 - POS-1548 · at 390, without circles: N3's names read across the line, in nested replies to
+ok 3 - POS-1548 · at 1440: N3's names read across the line, in nested replies too, never split i
+ok 4 - POS-1548 · at 1440, without circles: N3's names read across the line, in nested replies t
+# pass 4
+# fail 0
+390-circles
+  message row 251 names 251 said 251 | Crimson Lace, of The Maddox House UAT Retest: 2 line(s) | beside Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  nested  row 226 names 226 said 226 | Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  nested  row 210 names 210 said 210 | Crimson Lace, of The Maddox House UAT Retest: 3 line(s) | beside Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  nested  row 194 names 194 said 194 | Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  nested  row 178 names 178 said 178 | Crimson Lace, of The Maddox House UAT Retest: 3 line(s) | beside Elijah Rowan Hale-Maddox – UAT Poet: 3 line(s)
+  message row 251 names 135 said 251 | Elm: 1 line(s)
+390-flat
+  message row 251 names 251 said 251 | Crimson Lace, of The Maddox House UAT Retest: 2 line(s) | beside Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  message row 251 names 251 said 251 | Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  message row 251 names 251 said 251 | Crimson Lace, of The Maddox House UAT Retest: 2 line(s) | beside Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  message row 251 names 251 said 251 | Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  message row 251 names 251 said 251 | Crimson Lace, of The Maddox House UAT Retest: 2 line(s) | beside Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  message row 251 names 135 said 251 | Elm: 1 line(s)
+1440-circles
+  message row 811 names 231 said 449 | Crimson Lace, of The Maddox House UAT Retest: 2 line(s) | beside Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  nested  row 781 names 231 said 419 | Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  nested  row 749 names 225 said 393 | Crimson Lace, of The Maddox House UAT Retest: 3 line(s) | beside Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  nested  row 717 names 215 said 371 | Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  nested  row 686 names 206 said 349 | Crimson Lace, of The Maddox House UAT Retest: 3 line(s) | beside Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  message row 811 names 140 said 540 | Elm: 1 line(s)
+1440-flat
+  message row 811 names 231 said 449 | Crimson Lace, of The Maddox House UAT Retest: 2 line(s) | beside Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  message row 811 names 231 said 449 | Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  message row 811 names 231 said 449 | Crimson Lace, of The Maddox House UAT Retest: 2 line(s) | beside Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  message row 811 names 231 said 449 | Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  message row 811 names 231 said 449 | Crimson Lace, of The Maddox House UAT Retest: 2 line(s) | beside Elijah Rowan Hale-Maddox – UAT Poet: 2 line(s)
+  message row 811 names 140 said 540 | Elm: 1 line(s)
