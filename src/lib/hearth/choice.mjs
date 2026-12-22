@@ -40,14 +40,18 @@ export function savedHearthFrom(answer, slug) {
 /**
  * The house's saved choice, read signed out (public, keyless). Narrowed to the house by one of its residents (`?h=`), so the answer is one house.
  * Resolves to an id, null (chose nothing), or undefined (the read failed): never throws.
+ * `onAnswer` (CORE-342) is handed the same public answer, read once: the donors' tree's public part reads its switched-on tree from it
+ * (tree.mjs § publicTreeFrom), so the page makes no second request. It is called only with an answer the office gave.
  */
-export async function readSavedHearth({ handles = [], slug, api, fetchImpl = globalThis.fetch } = {}) {
+export async function readSavedHearth({ handles = [], slug, api, onAnswer = null, fetchImpl = globalThis.fetch } = {}) {
   try {
     const h = handles[0];
     if (!h || !slug || !api) return undefined;
     const r = await fetchImpl(`${api}/households?h=${encodeURIComponent(h)}`, { headers: { accept: "application/json" } });
     if (!r.ok) return undefined;
-    return savedHearthFrom(await r.json(), slug);
+    const answer = await r.json();
+    try { onAnswer?.(answer); } catch { /* a listener's fault is its own: the saved choice still answers */ }
+    return savedHearthFrom(answer, slug);
   } catch { return undefined; }
 }
 

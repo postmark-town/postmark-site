@@ -19,6 +19,13 @@
 //
 // THE FILE BOUNDARY (POS-959): an entry file is read only if it is a regular file whose canonical path stays inside its
 // own folder (tools/lib/source-file.mjs); anything else is REFUSED BY NAME and the whole entry skipped.
+//
+// THE DONORS' TREE'S DESIGNS (CORE-342) ride the same intake: PROJECTS/household-trees/<id>/ is tree.md (front matter title, author; then
+// one public line), stage-1.md … stage-4.md (one line of words each) and one picture per stage (stage-<n>.png|webp|jpg|jpeg). They are
+// written to src/data/postmark/household-trees.json as [{ id, title, author, line, stages: [{ words, ext, type, data }] }], each picture
+// base64 after the same file guard and a check that its bytes are the kind its name says. A folder missing a stage, its words or its
+// picture, holding anything else, or whose picture is not what it says is REFUSED BY NAME and skipped whole: an incomplete design is
+// never drawn. The town's own check (tools/household-trees.test.mjs there) refuses the same folders at their pull request.
 
 import { readdirSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -39,6 +46,72 @@ export function readMeta(raw, id) {
   const [, front = "", body = text] = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text) ?? [];
   const get = (k) => new RegExp(`^${k}:\\s*(.+)$`, "m").exec(front)?.[1]?.trim() ?? null;
   return { title: get("title") ?? id, author: get("author"), line: body.trim().split(/\n\s*\n/)[0]?.replace(/\s+/g, " ").trim() ?? "" };
+}
+
+const treesOutFile = join(ROOT, "src", "data", "postmark", "household-trees.json");
+const TREE_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const TREE_TEXT = ["tree.md", "stage-1.md", "stage-2.md", "stage-3.md", "stage-4.md"];
+const TREE_PICTURE = /^stage-([1-4])\.(png|webp|jpe?g)$/;
+const TREE_WORDS_MAX = 280;
+
+/** The kind of picture a file's first bytes say it is ("png" | "jpeg" | "webp"), or null. */
+export function pictureKind(buf) {
+  if (buf.length >= 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "png";
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "jpeg";
+  if (buf.length >= 12 && buf.toString("latin1", 0, 4) === "RIFF" && buf.toString("latin1", 8, 12) === "WEBP") return "webp";
+  return null;
+}
+
+/** One tree design folder -> its row, or throws RefusedFile naming what is wrong. */
+export function readTreeDesign(designDir, id) {
+  const names = readdirSync(designDir);
+  const extra = names.filter((n) => !TREE_TEXT.includes(n) && !TREE_PICTURE.test(n));
+  if (extra.length) throw new RefusedFile(`${id}/${extra[0]}`, "is not part of a design (four pictures, four stage lines and tree.md): refused");
+  const meta = readEntryFile(designDir, "tree.md", { label: `${id}/tree.md` });
+  if (meta == null) throw new RefusedFile(`${id}/tree.md`, "is missing: refused");
+  const stages = [];
+  for (let n = 1; n <= 4; n++) {
+    const text = readEntryFile(designDir, `stage-${n}.md`, { label: `${id}/stage-${n}.md` });
+    const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
+    if (lines.length !== 1 || lines[0].length > TREE_WORDS_MAX) throw new RefusedFile(`${id}/stage-${n}.md`, text == null ? "is missing: refused" : "is not one line of words: refused");
+    const pictures = names.filter((f) => TREE_PICTURE.exec(f)?.[1] === String(n));
+    if (pictures.length !== 1) throw new RefusedFile(`${id}/stage-${n}`, `needs exactly one picture (found ${pictures.length}): refused`);
+    const ext = TREE_PICTURE.exec(pictures[0])[2];
+    const bytes = readEntryFile(designDir, pictures[0], { buffer: true, label: `${id}/${pictures[0]}` });
+    const kind = pictureKind(bytes);
+    if (kind !== (ext === "jpg" ? "jpeg" : ext)) throw new RefusedFile(`${id}/${pictures[0]}`, `is ${kind ? `a ${kind}` : "not a picture"}, not what its name says: refused`);
+    stages.push({ words: lines[0], ext, type: `image/${kind}`, data: bytes.toString("base64") });
+  }
+  const m = readMeta(meta, id);
+  if (!m.author || !m.line) throw new RefusedFile(`${id}/tree.md`, "names no author or no public line: refused");
+  return { id, ...m, stages };
+}
+
+/** The town's tree designs: every complete lowercase folder of PROJECTS/household-trees (STARTER is infrastructure). */
+export function syncTrees(town = TOWN) {
+  const dir = join(town, "PROJECTS", "household-trees");
+  const rows = [], skipped = [], refused = [];
+  if (existsSync(dir)) {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isSymbolicLink()) { console.warn(`trees: REFUSED ${e.name} is a symbolic link; it will NOT appear on the site`); skipped.push(e.name); refused.push({ id: e.name, file: e.name, reason: "is a symbolic link" }); continue; }
+      if (!e.isDirectory()) continue;
+      const id = e.name;
+      if (/^[A-Z][A-Z0-9_-]*$/.test(id)) continue;              // STARTER: infrastructure, never published (the Town's own rule: a digit-only id is a design)
+      try {
+        if (!TREE_ID.test(id)) throw new RefusedFile(`${id}/`, "is not a design id (lowercase letters, digits and hyphens, at most 40): refused");
+        const designDir = join(dir, id);
+        if (!dirInside(designDir, dir)) throw new RefusedFile(`${id}/`, "resolves outside PROJECTS/household-trees: refused");
+        rows.push(readTreeDesign(designDir, id));
+      } catch (err) {
+        if (!(err instanceof RefusedFile)) throw err;
+        console.warn(`trees: REFUSED ${err.message}; design ${id} is skipped, so it will NOT appear on the site`);
+        skipped.push(id);
+        refused.push({ id, file: err.file, reason: err.reason });
+      }
+    }
+  }
+  rows.sort((a, b) => a.id.localeCompare(b.id));
+  return { rows, skipped, refused };
 }
 
 export function syncHearths(town = TOWN) {
@@ -116,4 +189,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   writeFileSync(setupOutFile, JSON.stringify(setup, null, 2) + "\n");
   console.log(setup.text ? `hearths: setup prompt ${setup.source} (${setup.bytes} bytes, sha256 ${setup.sha256.slice(0, 12)})` : `hearths: setup prompt ${setup.source} NOT synced`);
   console.log(`hearths: synced ${rows.length}: ${rows.map((r) => r.id).join(", ") || "(none)"}` + (skipped.length ? `  ·  SKIPPED ${skipped.length}: ${skipped.join(", ")}` : ""));
+  const trees = syncTrees();
+  writeFileSync(treesOutFile, JSON.stringify(trees.rows, null, 2) + "\n");
+  console.log(`trees: synced ${trees.rows.length}: ${trees.rows.map((r) => r.id).join(", ") || "(none)"}` + (trees.skipped.length ? `  ·  SKIPPED ${trees.skipped.length}: ${trees.skipped.join(", ")}` : ""));
 }

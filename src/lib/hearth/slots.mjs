@@ -51,6 +51,10 @@ export const SLOTS = Object.freeze({
   // "the 100 stamp min and our close manual pr review is the security that precisely lets us AVOID the sandboxing friction of iframes or
   // whatever. DONT do that"). The site draws an empty box here; script.mjs hands it to the entry's script.
   pane:      { label: "the house's own scripted part: an empty box its hearth.js draws into", private: false },
+  // THE DONORS' TREE (CORE-342, the build of the signed CORE-284; tree.mjs). A MIXED part like quests and doorstep: the house's own sign-in sees its
+  // tree, and everyone else sees it only once the house has switched it on; off, nothing of it shows. Its place is the design's: a design that leaves
+  // it out gets it in the site's default place below the design (Hearth.astro), so every house with a tree sees it on any Hearth.
+  tree:      { label: "the donors' tree: the months the house has given to any pot, drawn as a tree in four stages, its stage's words, and a ring per month (the house's own until it switches it on)", private: false, tree: true },
 });
 
 export const SLOT_NAMES = Object.freeze(Object.keys(SLOTS));

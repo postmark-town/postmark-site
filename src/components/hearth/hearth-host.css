@@ -25,6 +25,12 @@
   color: var(--hx-ink); min-width: 0;
 }
 .hearth-stage [hidden] { display: none !important; }
+/* the donors' tree's default place (CORE-342), below the design and outside it, takes the stage's own default theme (its rules are at the end) */
+.hearth-tree-home {
+  --hx-ink: #cdc2ab; --hx-warm: #f4e9d7; --hx-accent: #e8c48b;
+  --hx-glass: rgba(13, 20, 38, 0.62); --hx-hair: rgba(232, 196, 139, 0.22);
+  --hx-paper: #f4ecd9; --hx-radius: 12px;
+}
 .hearth-stage[data-hd-view="public"] [data-private] { display: none !important; }
 .hearth-stage[data-hd-view="owner"] [data-public] { display: none !important; }
 .hearth-stage a { color: var(--hx-accent); }
@@ -360,3 +366,31 @@ button.hearth-script:focus-visible { box-shadow: 0 0 0 1px var(--hx-chrome-link)
 /* on a phone the corner's gaps are a little tighter, so the dropdown, its credit and the owner's settings keep one line (measured at 390 px: 4 px over at the
    wider gaps, with "Postmark's default" and "Designed by postmark"); a longer title or author wraps, as before */
 @media (max-width: 520px) { .hearth-bar { font-size: 0.68rem; } .hearth-pickerband { justify-content: flex-start; column-gap: 0.4em; } .hearth .hearth-bar .pm-subrail-corner { column-gap: 0.6em; } }
+
+/* ── THE DONORS' TREE (CORE-342; lib/hearth/tree.mjs) ── the same part in a design's place (on the stage) or the site's default place below the design
+ * (.hearth-tree-home, outside every design: its theme tokens sit beside the stage's, at the top; no colour literal is written down here). The picture is the design's; the site draws its words beside it
+ * and a small ring per month given, the same for every design. A part that is off is hidden whole. */
+.hearth-tree-home { margin: 1.2em 0 0; color: var(--hx-ink); min-width: 0; }
+.hearth-tree-home:empty { display: none; }
+.hearth-tree-home [hidden] { display: none !important; }
+.hearth-tree-home .hx-tree { background: var(--hx-glass); border: 1px solid var(--hx-hair); border-radius: var(--hx-radius); padding: 1em 1.1em; }
+.hearth-tree-home .hx-tree h2 { margin: 0; font-size: 1.3rem; color: var(--hx-warm); }
+.hearth-tree-home .hd-meta { font-family: var(--pm-mono); font-size: 0.68rem; color: var(--hx-ink); margin: 0.2em 0 0.5em; }
+:is(.hearth-stage, .hearth-tree-home) .hx-tree-body { display: grid; gap: 0.5em; min-width: 0; }
+:is(.hearth-stage, .hearth-tree-home) .hx-tree-status { margin: 0; font-size: 0.93rem; overflow-wrap: anywhere; }
+:is(.hearth-stage, .hearth-tree-home) .hx-tree-figure { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em 1em; min-width: 0; }
+:is(.hearth-stage, .hearth-tree-home) .hx-tree-picture { width: 160px; height: 160px; max-width: 100%; object-fit: contain; border-radius: calc(var(--hx-radius) / 2); background: var(--hx-paper); }
+:is(.hearth-stage, .hearth-tree-home) .hx-tree-words { flex: 1 1 12em; min-width: 0; font-size: 1rem; color: var(--hx-warm); overflow-wrap: anywhere; }
+:is(.hearth-stage, .hearth-tree-home) .hx-tree-months, :is(.hearth-stage, .hearth-tree-home) .hx-tree-credit, :is(.hearth-stage, .hearth-tree-home) .hx-tree-who { margin: 0; font-family: var(--pm-mono); font-size: 0.72rem; overflow-wrap: anywhere; }
+:is(.hearth-stage, .hearth-tree-home) .hx-tree-who { color: var(--hx-accent); }
+:is(.hearth-stage, .hearth-tree-home) .hx-tree-rings { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+:is(.hearth-stage, .hearth-tree-home) .hx-tree-ring { width: 10px; height: 10px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--hx-accent); }
+:is(.hearth-stage, .hearth-tree-home) .hx-tree-ring-more { font-family: var(--pm-mono); font-size: 0.68rem; color: var(--hx-accent); }
+/* the tree's controls in the house's own settings panel */
+.hearth-tree-set { margin: 0.7em 0 0; padding: 0.5em 0 0; border: 0; border-top: 1px solid var(--hx-chrome-line); display: grid; gap: 0.45em; min-width: 0; }
+.hearth-tree-set legend { padding: 0; font-weight: 600; }
+.hearth-tree-field { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; }
+.hearth-tree-field select { font: inherit; max-width: 100%; }
+.hearth-tree-save { justify-self: start; font: inherit; cursor: pointer; }
+.hearth-tree-set[disabled] .hearth-tree-save { cursor: default; }
+.hearth-tree-note { margin: 0; font-size: 0.85em; overflow-wrap: anywhere; }

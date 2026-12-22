@@ -35,7 +35,10 @@ test("PIN the page hands the stage the key beside the path, and the stage keeps 
   assert.match(page, /data-hearth-slug=\{slug\} data-hearth-baked=\{house\.hearth \?\? ""\} data-hearth-key=\{house\.slug \?\? ""\}/);
   const stage = fs.readFileSync(path.join(ROOT, "src/lib/hearth/stage.mjs"), "utf8");
   assert.match(stage, /const key = root\.dataset\.hearthKey \|\| slug;/);
-  assert.match(stage, /readSavedHearth\(\{ handles, slug: key, api \}\)/, "the saved-choice read is under the key");
+  // CORE-342: the same read hands its public answer to the donors' tree (onAnswer), and the tree's public part and own read are under the key too
+  assert.match(stage, /readSavedHearth\(\{ handles, slug: key, api(, onAnswer: \(answer\) => \{ treePub = publicTreeFrom\(answer, key\)[^}]*\})? \}\)/, "the saved-choice read is under the key");
+  assert.match(stage, /readOwnTree\(key, token\(\)\)/, "the tree's own read is checked against the key");
+  assert.match(stage, /saveTree\(\{ key, tree, token: token\(\), api: officeOrigin\(\) \}\)/, "the tree saves to the key");
   assert.match(stage, /entries, slug: key, saved: /, "the picker saves to the key");
   assert.ok(!/mountHearthPicker\(pickerRoot, \{[^}]*\bpath: /.test(stage), "and is handed no path: it says nothing that names the page");
 });
