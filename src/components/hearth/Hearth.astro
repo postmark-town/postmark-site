@@ -62,6 +62,10 @@ import eventsAll from "@/data/postmark/events.json";
 import { allEventViews, eventParams } from "@/lib/calendar.mjs";
 import { noticePages } from "@/lib/bulletin-notice.mjs";
 import { iconPaths, GRID as ICON_GRID, FILL_OPACITY } from "@/lib/pixel-icons.mjs";
+// THE DONORS' TREE'S DESIGNS (CORE-342): the town's complete design folders as the sync copied them, held to their words and picture addresses (the
+// pictures themselves are served by town/pages/household-trees/[id]/[file].js). They ride the faces blob below: no third JSON blob on this page.
+import treeRows from "@/data/postmark/household-trees.json";
+import { treeDesigns } from "@/lib/hearth/tree.mjs";
 // (CORE-178's `mentionAliases`, the build's renames for the stage's outside names, is the same import the doorstep's roll takes above)
 
 interface Props {
@@ -93,6 +97,7 @@ const facesByHandle = Object.fromEntries(faces.map((f) => [f.handle, {
 // the same test that decides whether the page runs it)
 const pickable = entries.map((e) => ({ id: e.id, title: e.title, author: e.author, scripted: isScripted(e) }));
 const likeness = likenessWords(house, faces.length);
+const trees = treeDesigns(treeRows);
 
 // the bulletin's open notices, newest first: public, baked, the same file the bulletin page reads
 const bulletin = (bulletinAll as any[])
@@ -115,7 +120,7 @@ const backingTint = `--hb-vote:${ACCENTS.votes.A};--hb-vote-edge:${vote.edgeOpen
 const stampIcon = iconPaths("stamp");
 ---
 <section class="hearth" data-hearth data-hearth-slug={slug} data-hearth-baked={house.hearth ?? ""} data-hearth-key={house.slug ?? ""} aria-label={`${plate}, the Hearth`}>
-  <script type="application/json" data-hearth-faces set:html={json({ handles: faces.map((f) => f.handle), faces: facesByHandle, people, aliases: mentionAliases, pages })} />
+  <script type="application/json" data-hearth-faces set:html={json({ handles: faces.map((f) => f.handle), faces: facesByHandle, people, aliases: mentionAliases, pages, trees })} />
   <script type="application/json" data-hearth-entries set:html={json(forClient)} />
 
   <header class="hearth-bar" data-hearth-bar>
@@ -149,6 +154,19 @@ const stampIcon = iconPaths("stamp");
               <span class="hearth-likeness" data-hd-likeness={likeness.state} title={likeness.line}>
                 likeness: {likeness.state} · <a data-office-likeness={house.slug} href={likenessLink(house.slug)}>{house.likeness?.answer ? "Change" : "Answer"} the likeness question</a>
               </span>
+              {/* THE DONORS' TREE (CORE-342): asked for, changed, switched on or withdrawn by exactly whoever can save this house's Hearth, through the
+                  office's one settings door (lib/hearth/tree.mjs § saveTree). Picking a design previews it in the tree's place; nothing is saved until Save. */}
+              <fieldset class="hearth-tree-set" data-hearth-tree-set disabled>
+                <legend>The donors’ tree</legend>
+                <label class="hearth-tree-field">Design
+                  <select data-hearth-tree-design>
+                    <option value="">No tree</option>
+                  </select>
+                </label>
+                <label class="hearth-tree-field hearth-tree-check"><input type="checkbox" data-hearth-tree-public /> Show it on our public Hearth</label>
+                <button type="button" class="hearth-tree-save" data-hearth-tree-save>Save</button>
+                <p class="hearth-tree-note" data-hearth-tree-note role="status">{trees.length ? "Reading your tree…" : "No tree design is on the site yet."}</p>
+              </fieldset>
             </div>
           </details>
         )}
@@ -181,6 +199,10 @@ const stampIcon = iconPaths("stamp");
   )}
 <!--/hearth-entry-->
   </div>
+
+  {/* THE DONORS' TREE'S DEFAULT PLACE (CORE-342): the site's, outside every design. A design that places <hearth-tree> draws it where it likes;
+      for one that does not, stage.mjs puts the same part (the slot's template below) here, so a house with a tree sees it on any Hearth. */}
+  <div class="hearth-tree-home" data-hearth-tree-home></div>
 
   {/* the house's holo expansion, once for the page (test/funding.test.mjs); shown when the stamps slot shows a holo count */}
   <p class="hearth-holo-note" data-hearth-holo hidden>✧ holo is {HOLO_NAME_LINE} It is {HOLO_LINE} — and since 2026-09-17 it spends like any stamp: the word names its source and its ink.</p>

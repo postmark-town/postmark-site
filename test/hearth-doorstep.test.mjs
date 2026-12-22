@@ -271,7 +271,8 @@ test("(6) who a person near a resident is: a housemate as the house draws them, 
   // the roll is the build's own (resident-mentions.mjs § mentionOf), only for residents the build made a page for, carried in the page's faces JSON
   const hearth = read("src/components/hearth/Hearth.astro");
   assert.match(hearth, /\.filter\(\(m: any\) => m\?\.kind === "resident" && m\.href\)/);
-  assert.match(hearth, /json\(\{ handles: faces\.map\(\(f\) => f\.handle\), faces: facesByHandle, people, aliases: mentionAliases, pages \}\)/);
+  // (CORE-342: the donors' tree's designs ride the same blob, after the roll)
+  assert.match(hearth, /json\(\{ handles: faces\.map\(\(f\) => f\.handle\), faces: facesByHandle, people, aliases: mentionAliases, pages, trees \}\)/);
   assert.match(read("src/lib/hearth/stage.mjs"), /people: data\.people \?\? \{\}, aliases: data\.aliases \?\? \{\}, pages: data\.pages \?\? null \};/);
 });
 

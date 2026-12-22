@@ -325,6 +325,17 @@ const closer = name === "closer"
   <div class="hx hx-pane" data-hearth-slot="pane"></div>
 )}
 
+{/* THE DONORS' TREE (CORE-342; lib/hearth/tree.mjs paints it). Ships hidden and empty: the house's own sign-in reads its tree with its own bearer, a
+    visitor sees it only once the house has switched it on, and a house whose tree is off shows nothing of it at all. No resident's or office words
+    are baked here: the design's own stage words and the counts are painted in as text. */}
+{name === "tree" && (
+  <section class="hx hx-tree" data-hearth-slot="tree" data-hx-tree hidden aria-labelledby="hx-tree-h">
+    <h2 id="hx-tree-h">The donors’ tree</h2>
+    <p class="hd-meta" data-hearth-part="caption">a thank-you for the months this house has given to any pot: counted by months, never by amount</p>
+    <div class="hx-tree-body" data-hx-tree-body aria-live="polite"></div>
+  </section>
+)}
+
 {name === "countdown" && (
   <section class="hx hx-countdown hd-clocks" data-hearth-slot="countdown" data-hd-clocks hidden aria-label="the next crossing and settlement">
     <div class="hd-clock" data-hd-clock="crossing" hidden><p class="hd-label">the next crossing</p><p class="v"></p><p class="n"></p><p class="hx-left" data-hx-left="crossing"></p></div>

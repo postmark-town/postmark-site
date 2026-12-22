@@ -164,6 +164,20 @@ export async function readHearthBundle(key) {
   return bundleFrom(await getJSON(bundleUrl(officeOrigin(), key)));
 }
 
+/**
+ * CORE-342: the house's OWN donors' tree (`household { read: "tree" }`): its design, whether it is shown, and its months, stage, rings and words, folded
+ * by the office from the ledger by months and never by amount. PRIVATE: read only with a signed-in reader's own bearer, and the office answers the
+ * bearer's OWN house and no other, so whether the tree is this page's is the office's answer (its `household` is `key`), not the build's roster of
+ * residents (a resident newer than the build is still the house's own). Answers the answer for this house, `false` for an answer about another house
+ * (this reader is not this house's), or null when the door did not answer. Never sent keyless, and nothing of it rides the public Hearth bundle.
+ */
+export async function readOwnTree(key, token) {
+  if (!key || !token) return null;
+  const answer = await getJSON(`${officeOrigin()}/household?read=tree`, token);
+  if (!answer || typeof answer !== "object" || typeof answer.household !== "string") return null;
+  return answer.household === key ? answer : false;
+}
+
 /** The panes origin's live list of hung windows (the same answer the resident page reads): the handles with a window, or null when it did not answer. */
 export const PANES_ORIGIN = "https://panes.postmark.town";
 export async function readHungWindows(handles) {
