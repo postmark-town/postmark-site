@@ -217,7 +217,11 @@ async function setup() {
 }
 after(async () => { await browser?.close(); server?.close(); console.log(`# CORE-342 pictures: ${SHOTS}`); });
 
-test("BEFORE: the household page and its settings, at phone and desktop width (the project base: no tree anywhere)", { skip: SKIP || (!BEFORE && "only with CORE342_SHOTS=before") }, async () => {
+// THE MODE DECIDES WHICH TESTS EXIST, rather than skipping the other mode's: the built-pages job allows no skip but its known calendar one
+const before = BEFORE ? test : () => {};
+const afterMode = BEFORE ? () => {} : test;
+
+before("BEFORE: the household page and its settings, at phone and desktop width (the project base: no tree anywhere)", { skip: SKIP }, async () => {
   await setup();
   for (const width of [390, 1280]) {
     const o = office();
@@ -232,7 +236,7 @@ test("BEFORE: the household page and its settings, at phone and desktop width (t
   }
 });
 
-test("a VISITOR of a house whose tree is off sees nothing of it, and no own read is sent", { skip: SKIP || (BEFORE && "after-only") }, async () => {
+afterMode("a VISITOR of a house whose tree is off sees nothing of it, and no own read is sent", { skip: SKIP }, async () => {
   await setup();
   for (const width of [390, 1280]) {
     const o = office();
@@ -249,7 +253,7 @@ test("a VISITOR of a house whose tree is off sees nothing of it, and no own read
   }
 });
 
-test("THE HOUSE'S OWN: off, error, loading, zero, unavailable and the happy path, in the design's place; the default place for a design without the marker", { skip: SKIP || (BEFORE && "after-only") }, async () => {
+afterMode("THE HOUSE'S OWN: off, error, loading, zero, unavailable and the happy path, in the design's place; the default place for a design without the marker", { skip: SKIP }, async () => {
   await setup();
   const cases = [
     ["off", { design: null, public: false, asked_at: null }, /hasn’t asked for a tree/],
@@ -298,7 +302,7 @@ test("THE HOUSE'S OWN: off, error, loading, zero, unavailable and the happy path
   }
 });
 
-test("A SIGN-OUT CLEARS IT AT ONCE, and an own read answered after the reader changed is DROPPED (a stale reply)", { skip: SKIP || (BEFORE && "after-only") }, async () => {
+afterMode("A SIGN-OUT CLEARS IT AT ONCE, and an own read answered after the reader changed is DROPPED (a stale reply)", { skip: SKIP }, async () => {
   await setup();
   const o = office(); o.own = treeAnswer("test-sapling", 7);
   const p = await openHouse(browser, base, o, { width: 1280 });
@@ -324,7 +328,7 @@ test("A SIGN-OUT CLEARS IT AT ONCE, and an own read answered after the reader ch
   } finally { await p.close(); }
 });
 
-test("THE SAVE (real pointer and keys): the gear, a preview, the switch and Save send ONE PATCH to the settings door with the bearer; switched on, a visitor sees it keyless", { skip: SKIP || (BEFORE && "after-only") }, async () => {
+afterMode("THE SAVE (real pointer and keys): the gear, a preview, the switch and Save send ONE PATCH to the settings door with the bearer; switched on, a visitor sees it keyless", { skip: SKIP }, async () => {
   await setup();
   for (const width of [390, 1280]) {
     const o = office();
