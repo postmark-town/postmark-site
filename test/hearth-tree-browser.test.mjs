@@ -51,6 +51,9 @@ const PLACED = prepareEntry({ id: "core342-proof-tree", title: "CORE-342 proof (
   html: "<section><h2>An invented design</h2><p>It places the donors' tree here, and nothing else of the house.</p><hearth-tree></hearth-tree></section>", css: "" });
 const PLAIN = prepareEntry({ id: "core342-proof-plain", title: "CORE-342 proof without the marker (invented)", author: "test", line: "an invented design that leaves the tree out",
   html: "<section><h2>An invented design</h2><p>It leaves the donors' tree out, so the site draws it in its default place.</p></section>", css: "" });
+// (fix) a second invented design, so a change of design can be drawn and saved
+const TREE2 = { id: "test-sapling-two", title: "Test sapling two (invented fixture)", author: "test", line: "an invented fixture, not a town design",
+  stages: [1, 2, 3, 4].map((n) => ({ words: `Invented fixture words, second design, stage ${n}: a plain bar, not a tree.`, href: `/household-trees/test-sapling-two/stage-${n}.png` })) };
 const TREE = { id: "test-sapling", title: "Test sapling (invented fixture)", author: "test", line: "an invented fixture, not a town design",
   stages: [1, 2, 3, 4].map((n) => ({ words: `Invented fixture words for stage ${n}: a plain bar, not a tree.`, href: `/household-trees/test-sapling/stage-${n}.png` })) };
 
@@ -90,7 +93,7 @@ const pictureAsks = [];
 function serveDist() {
   const server = http.createServer((req, res) => {
     const p = decodeURIComponent((req.url || "/").split("?")[0]);
-    const pic = /^\/household-trees\/test-sapling\/stage-([1-4])\.png$/.exec(p);
+    const pic = /^\/household-trees\/test-sapling(?:-two)?\/stage-([1-4])\.png$/.exec(p);
     if (pic) { pictureAsks.push(p); res.writeHead(200, { "content-type": "image/png" }); return res.end(placeholder(Number(pic[1]))); }
     let file = normalize(join(DIST, p));
     if (!file.startsWith(DIST + sep) && file !== DIST) { res.writeHead(403); return res.end(); }
@@ -101,7 +104,8 @@ function serveDist() {
     if (HOUSE && p === `/households/${HOUSE.path}/`) {
       body = body.toString("utf8")
         .replace(ENTRIES, (_, a, b, c) => a + json([...JSON.parse(b), ...[PLACED, PLAIN].map((e) => ({ id: e.id, title: e.id === PLACED.id ? "CORE-342 proof (invented)" : "CORE-342 proof without the marker (invented)", author: "test", line: "invented", css: e.css, html: e.html, script: null }))]) + c)
-        .replace(FACES, (_, a, b, c) => a + json({ ...JSON.parse(b), trees: [TREE] }) + c);
+        // `?c342trees=none`: a page that lists no design at all (the fix's empty-list case); otherwise the two invented designs
+        .replace(FACES, (_, a, b, c) => a + json({ ...JSON.parse(b), trees: /[?&]c342trees=none\b/.test(req.url || "") ? [] : [TREE, TREE2] }) + c);
     }
     res.writeHead(200, { "content-type": MIME[extname(file)] || "application/octet-stream" });
     res.end(body);
@@ -112,12 +116,14 @@ function serveDist() {
 // ── the invented office ──────────────────────────────────────────────────────
 
 /** The office's state for one page: what the own read answers (`own`: a tree answer, "error", or "hold"), whether the tree is switched on, and what was asked. */
-const office = () => ({ own: { design: null, public: false, asked_at: null }, public: null, ownReads: [], held: [], patches: [], keyless: [] });
+// `patch`: how the settings door answers a save ("ok", a refusal { status, hint }, or "unreadable": a success whose body says nothing)
+const office = () => ({ own: { design: null, public: false, asked_at: null }, public: null, ownReads: [], held: [], patches: [], keyless: [], patch: "ok", wrongHouse: [] });
 const treeAnswer = (design, months, extra = {}) => ({ design, public: false, asked_at: "2026-12-01T10:00:00+00:00", available: true, months_given: months,
   stage: months >= 12 ? 4 : months >= 6 ? 3 : months >= 3 ? 2 : months >= 1 ? 1 : 0, rings: months, words: null, ...extra });
 
-async function openHouse(b, base, o, { width, signedIn = true, entry = PLACED.id }) {
-  const { key, path, handles } = HOUSE;
+async function openHouse(b, base, o, { width, signedIn = true, entry = PLACED.id, holds = null, query = "" }) {
+  const { key, path } = HOUSE;
+  const handles = holds ?? HOUSE.handles;   // the sign-in's held handles: the page's own roster, or (fix) a resident newer than the build
   const { targetId } = await b.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await b.send("Target.attachToTarget", { targetId, flatten: true });
   const S = (m, p) => b.send(m, p, sessionId);
@@ -148,8 +154,10 @@ async function openHouse(b, base, o, { width, signedIn = true, entry = PLACED.id
       return said(200, { read: "households", registry: { households: { [key]: { hearth: null, ...(on ? { tree: on.design } : {}) } } }, ...(on ? { trees: { [key]: { months_given: on.months, stage: 0, rings: on.months } } } : {}) });
     }
     if (p === "/household" && u.searchParams.get("read") === "tree") {
-      o.ownReads.push({ bearer: auth });
+      o.ownReads.push({ bearer: auth, household: u.searchParams.get("household") });
       if (!auth) return said(401, { defect: "no key" });
+      if (u.searchParams.get("household") !== key) { o.wrongHouse.push(u.searchParams.get("household")); return said(422, { defect: "invented: which house?" }); }
+      if (o.own === "forbidden") return said(403, { defect: `this key holds no resident of "${key}"` });
       if (o.own === "hold") { o.held.push((answer) => said(200, { household: key, tree: answer })); return; }
       if (o.own === "error") return said(503, { defect: "invented: the store is down" });
       return said(200, { household: key, tree: o.own });
@@ -159,12 +167,16 @@ async function openHouse(b, base, o, { width, signedIn = true, entry = PLACED.id
       const raw = request.postData ?? (request.postDataEntries ?? []).map((e) => Buffer.from(e.bytes ?? "", "base64").toString("utf8")).join("");
       const body = JSON.parse(raw || "{}");
       o.patches.push({ body, bearer: auth });
-      o.own = { ...treeAnswer(body.tree?.design ?? null, 7), public: body.tree?.public === true };
+      if (o.patch?.status) return said(o.patch.status, { defect: "invented refusal", hint: o.patch.hint });
+      if (o.patch === "unreadable") return said(200, { household: key });
+      const held = typeof o.own === "object" && o.own ? o.own : treeAnswer(null, 7);
+      const design = body.tree === null ? null : Object.hasOwn(body.tree ?? {}, "design") ? body.tree.design : held.design;
+      o.own = { ...treeAnswer(design, 7), public: design !== null && (Object.hasOwn(body.tree ?? {}, "public") ? body.tree.public === true : held.public === true) };
       return said(200, { household: key, settings: { tree: { design: o.own.design, public: o.own.public, asked_at: o.own.asked_at } }, changed: ["tree"] });
     }
     return said(404, { defect: "invented: not asked for" });
   });
-  await S("Page.navigate", { url: `${base}/households/${path}/?entry=${entry}` });
+  await S("Page.navigate", { url: `${base}/households/${path}/?entry=${entry}${query}` });
   const evalJs = async (expression) => {
     const r = await S("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
     if (r.exceptionDetails) throw new Error(`page threw: ${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`);
@@ -181,7 +193,15 @@ async function openHouse(b, base, o, { width, signedIn = true, entry = PLACED.id
     assert.ok(pt?.hit, `${selector} can be clicked where it stands`);
     for (const type of ["mousePressed", "mouseReleased"]) await S("Input.dispatchMouseEvent", { type, x: pt.x, y: pt.y, button: "left", clickCount: 1 });
   };
-  const key_ = async (key, code, keyCode) => { for (const type of ["keyDown", "keyUp"]) await S("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: keyCode }); };
+  const key_ = async (key, code, keyCode, modifiers = 0) => { for (const type of ["keyDown", "keyUp"]) await S("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: keyCode, modifiers }); };
+  // REAL Tab / Shift+Tab (fix): press until the focus is on `selector`, at most `max` presses; answers the presses it took
+  const tabTo = async (selector, { shift = false, max = 10 } = {}) => {
+    for (let n = 1; n <= max; n++) {
+      await key_("Tab", "Tab", 9, shift ? 8 : 0);
+      if (await evalJs(`document.activeElement === document.querySelector(${JSON.stringify(selector)})`)) return n;
+    }
+    throw new Error(`${shift ? "Shift+Tab" : "Tab"} never reached ${selector} in ${max} presses (focus on ${await evalJs("document.activeElement?.outerHTML?.slice(0, 80) ?? null")})`);
+  };
   const shot = async (name) => {
     await evalJs("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))");
     const { data } = await S("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
@@ -189,7 +209,7 @@ async function openHouse(b, base, o, { width, signedIn = true, entry = PLACED.id
     writeFileSync(file, Buffer.from(data, "base64"));
     return file;
   };
-  return { evalJs, until, click, key: key_, shot, close: () => S("Target.closeTarget", { targetId }).catch(() => {}) };
+  return { evalJs, until, click, key: key_, tabTo, shot, close: () => S("Target.closeTarget", { targetId }).catch(() => {}) };
 }
 
 // what the tree parts on the page show now: where each one is, whether a reader can see it, its state, its words, its picture, its rings
@@ -275,7 +295,8 @@ afterMode("THE HOUSE'S OWN: off, error, loading, zero, unavailable and the happy
         if (state === "tree") {
           await p.until(`${TREE_NOW}.some((t) => t.picture?.loaded)`, "the stage picture, loaded from the site's route");
           const [h] = (await p.evalJs(TREE_NOW)).filter((x) => x.visible);
-          assert.deepEqual([h.picture.src, h.picture.alt, h.rings], ["/household-trees/test-sapling/stage-3.png", TREE.stages[2].words, 7]);
+          assert.deepEqual([h.picture.src, h.picture.alt, h.rings], ["/household-trees/test-sapling/stage-3.png", "", 7], "the words are the caption, read once (fix S6)");
+          assert.ok(h.text.includes(TREE.stages[2].words), "the stage's own words, once, as the caption");
           assert.match(h.text, /Test sapling \(invented fixture\), by test/);
           assert.match(h.text, /Only your household sees this tree\./);
           assert.doesNotMatch(h.text, /\$|usd|amount|pot:/i);
@@ -338,15 +359,18 @@ afterMode("THE SAVE (real pointer and keys): the gear, a preview, the switch and
       await p.click("[data-hearth-settings] > summary");
       await p.until(`document.querySelector("[data-hearth-settings]")?.open === true && !document.querySelector("[data-hearth-tree-set]").disabled`, "the settings, open and ready");
       await p.shot("after-settings-open");
-      // the design, picked with the keyboard: focus the select by a click, then ArrowDown to the first design
-      await p.click("[data-hearth-tree-design]");
-      await p.key("Escape", "Escape", 27);
-      await p.evalJs(`document.querySelector("[data-hearth-tree-design]").focus()`);
+      // the design, picked with the KEYBOARD (fix: real Tab from the gear, no programmatic focus), then ArrowDown to the first design
+      await p.tabTo("[data-hearth-tree-design]");
       await p.key("ArrowDown", "ArrowDown", 40);
       await p.until(`document.querySelector("[data-hearth-tree-design]").value === "test-sapling"`, "the design picked");
       await p.until(`${TREE_NOW}.some((t) => t.visible && t.state === "sample")`, "the preview of the design, before any save");
       assert.deepEqual(o.patches, [], "a preview sends nothing");
       await p.shot("after-settings-preview");
+      // the switch and Save are reached by real Tab, and Shift+Tab walks back over them (fix: physical reachability of the repaired controls)
+      assert.equal(await p.tabTo("[data-hearth-tree-public]"), 1);
+      assert.equal(await p.tabTo("[data-hearth-tree-save]"), 1);
+      assert.equal(await p.tabTo("[data-hearth-tree-public]", { shift: true }), 1);
+      assert.equal(await p.tabTo("[data-hearth-tree-design]", { shift: true }), 1);
       await p.click("[data-hearth-tree-public]");
       await p.click("[data-hearth-tree-save]");
       try { await p.until(`document.querySelector("[data-hearth-tree-note]")?.textContent === "Saved."`, "the save, confirmed"); }
@@ -373,4 +397,143 @@ afterMode("THE SAVE (real pointer and keys): the gear, a preview, the switch and
     } finally { await q.close(); }
   }
   assert.ok(pictureAsks.every((p) => /^\/household-trees\/test-sapling\/stage-[1-4]\.png$/.test(p)), "every picture came from the site's own route addresses");
+});
+
+// ── THE FIX'S CASES (CORE-342 fix1): the reader's unsaved intent, a kept design this page cannot draw, the empty list, a refusal, an unknown outcome,
+// a newer member, and a house the key does not hold. Each opens the house's own settings by a real click on the gear; a REPAINT is the layout's own
+// `pm:lens` for the same reader (programmatic, labelled), which redraws the tree and its settings without a new read.
+const REPAINT = `document.dispatchEvent(new CustomEvent("pm:lens", { detail: {} }))`;
+const SET_NOW = `(() => { const s = document.querySelector("[data-hearth-tree-set]"); return { disabled: s.disabled, design: s.querySelector("[data-hearth-tree-design]").value,
+  shown: s.querySelector("[data-hearth-tree-public]").checked, note: s.querySelector("[data-hearth-tree-note]").textContent,
+  options: [...s.querySelectorAll("option")].map((o) => [o.value, o.textContent]) }; })()`;
+async function openSettings(p, ready = true) {
+  await p.click("[data-hearth-settings] > summary");
+  await p.until(`document.querySelector("[data-hearth-settings]")?.open === true${ready ? ` && !document.querySelector("[data-hearth-tree-set]").disabled` : ""}`, "the settings, open");
+}
+
+afterMode("THE READER'S INTENT SURVIVES A REPAINT: untick, change the design, repaint, save sends exactly that; \"No tree\", repaint, save withdraws", { skip: SKIP }, async () => {
+  await setup();
+  for (const width of [390, 1440]) {
+    const o = office(); o.own = { ...treeAnswer("test-sapling", 7), public: true };
+    const p = await openHouse(browser, base, o, { width });
+    try {
+      await p.until(`${TREE_NOW}.some((t) => t.visible && t.state === "tree")`, "the house's shown tree");
+      await openSettings(p);
+      await p.tabTo("[data-hearth-tree-public]");
+      await p.key(" ", "Space", 32);                                   // untick, by key
+      await p.tabTo("[data-hearth-tree-design]", { shift: true });
+      await p.key("ArrowDown", "ArrowDown", 40);                       // the second design, by key
+      await p.evalJs(REPAINT);
+      await p.evalJs("new Promise((r) => setTimeout(r, 300))");
+      const kept = await p.evalJs(SET_NOW);
+      assert.deepEqual([kept.design, kept.shown], ["test-sapling-two", false], `after a repaint the reader's choices stand: ${JSON.stringify(kept)}`);
+      await p.shot("fix-settings-draft-kept");
+      await p.click("[data-hearth-tree-save]");
+      await p.until(`document.querySelector("[data-hearth-tree-note]")?.textContent === "Saved."`, "the save");
+      assert.deepEqual(o.patches.map((x) => x.body), [{ tree: { design: "test-sapling-two", public: false } }], "exactly what the reader chose: the box was not put back");
+    } finally { await p.close(); }
+    const w = office(); w.own = { ...treeAnswer("test-sapling", 7), public: true };
+    const q = await openHouse(browser, base, w, { width });
+    try {
+      await q.until(`${TREE_NOW}.some((t) => t.visible && t.state === "tree")`, "the house's tree");
+      await openSettings(q);
+      await q.tabTo("[data-hearth-tree-design]");
+      await q.key("ArrowUp", "ArrowUp", 38);                           // "No tree", by key
+      await q.evalJs(REPAINT);
+      await q.evalJs("new Promise((r) => setTimeout(r, 300))");
+      const now = await q.evalJs(SET_NOW);
+      assert.deepEqual([now.design, now.note], ["", "No tree: saving withdraws your tree."], "a deliberate No tree is kept across the repaint, and says what saving does");
+      await q.shot("fix-settings-no-tree");
+      await q.click("[data-hearth-tree-save]");
+      await q.until(`document.querySelector("[data-hearth-tree-note]")?.textContent === "Your tree is withdrawn."`, "the withdrawal");
+      assert.deepEqual(w.patches.map((x) => x.body), [{ tree: null }], "withdrawn only because the reader chose No tree and saved");
+    } finally { await q.close(); }
+  }
+});
+
+afterMode("A KEPT DESIGN THIS PAGE CANNOT DRAW, AND A PAGE THAT LISTS NO DESIGN: the tree can still be switched off, and Save never withdraws it", { skip: SKIP }, async () => {
+  await setup();
+  for (const width of [390, 1440]) {
+    const o = office(); o.own = { ...treeAnswer("gone-design", 4), public: true, available: false };
+    const p = await openHouse(browser, base, o, { width, query: "&c342trees=none" });
+    try {
+      await p.until(`${TREE_NOW}.some((t) => t.visible && t.state === "unavailable")`, "the unavailable tree");
+      await openSettings(p);
+      const set = await p.evalJs(SET_NOW);
+      assert.equal(set.disabled, false, "the controls stay usable with no design listed: the kept tree can be switched off");
+      assert.deepEqual(set.options, [["", "No tree"], ["gone-design", "gone-design (not on the site yet)"]]);
+      assert.equal(set.design, "gone-design", "the select shows the kept design, never No tree");
+      await p.shot("fix-settings-kept-unlisted");
+      await p.tabTo("[data-hearth-tree-public]");
+      await p.key(" ", "Space", 32);
+      await p.click("[data-hearth-tree-save]");
+      await p.until(`document.querySelector("[data-hearth-tree-note]")?.textContent === "Saved."`, "the switch-off");
+      assert.deepEqual(o.patches.map((x) => x.body), [{ tree: { public: false } }], "only the switch is sent: the kept design is not re-sent and the tree is never withdrawn");
+    } finally { await p.close(); }
+  }
+  // the empty list with no tree: honest words, and nothing to ask
+  const e = office();
+  const q = await openHouse(browser, base, e, { width: 1440, query: "&c342trees=none" });
+  try {
+    await q.until(`${TREE_NOW}.some((t) => t.visible && t.state === "off")`, "the off tree");
+    const [t] = (await q.evalJs(TREE_NOW)).filter((x) => x.visible);
+    assert.match(t.text, /no tree design is on the site yet/);
+    assert.doesNotMatch(t.text, /Ask for one in this page’s settings/);
+    await openSettings(q, false);
+    const set = await q.evalJs(SET_NOW);
+    assert.deepEqual([set.disabled, set.note], [true, "No tree design is on the site yet, so there is none to ask for."]);
+    await q.shot("fix-settings-empty-list");
+  } finally { await q.close(); }
+});
+
+afterMode("A REFUSAL KEEPS THE DRAFT; AN UNKNOWN OUTCOME SENDS NOTHING MORE UNTIL THE TREE IS READ AGAIN", { skip: SKIP }, async () => {
+  await setup();
+  const o = office(); o.own = treeAnswer("test-sapling", 7); o.patch = { status: 422, hint: "invented refusal: choose one of: test-sapling" };
+  const p = await openHouse(browser, base, o, { width: 1440 });
+  try {
+    await p.until(`${TREE_NOW}.some((t) => t.visible && t.state === "tree")`, "the house's tree");
+    await openSettings(p);
+    await p.tabTo("[data-hearth-tree-design]");
+    await p.key("ArrowDown", "ArrowDown", 40);
+    await p.tabTo("[data-hearth-tree-public]");
+    await p.key(" ", "Space", 32);
+    await p.click("[data-hearth-tree-save]");
+    await p.until(`document.querySelector("[data-hearth-tree-note]")?.textContent === "invented refusal: choose one of: test-sapling"`, "the refusal, in the office's words");
+    const after = await p.evalJs(SET_NOW);
+    assert.deepEqual([after.design, after.shown], ["test-sapling-two", true], "the refused draft is still the reader's");
+  } finally { await p.close(); }
+  const u = office(); u.own = treeAnswer("test-sapling", 7); u.patch = "unreadable";
+  const q = await openHouse(browser, base, u, { width: 1440 });
+  try {
+    await q.until(`${TREE_NOW}.some((t) => t.visible && t.state === "tree")`, "the house's tree");
+    await openSettings(q);
+    const reads = u.ownReads.length;
+    await q.tabTo("[data-hearth-tree-public]");
+    await q.key(" ", "Space", 32);
+    await q.click("[data-hearth-tree-save]");
+    await q.until(`/could not be confirmed/.test(document.querySelector("[data-hearth-tree-note]")?.textContent)`, "the unknown outcome, said");
+    await q.until(`!document.querySelector("[data-hearth-tree-set]").disabled`, "the tree read again, and the controls back");
+    assert.ok(u.ownReads.length > reads, "the office was asked again before anything more could be sent");
+    assert.equal(u.patches.length, 1);
+  } finally { await q.close(); }
+});
+
+afterMode("WHOSE TREE: a member newer than the build reads its own house's tree; a key the office says does not hold the house sees the visitor's view", { skip: SKIP }, async () => {
+  await setup();
+  const o = office(); o.own = treeAnswer("test-sapling", 7);
+  const p = await openHouse(browser, base, o, { width: 1440, holds: ["newer-resident-c342"] });
+  try {
+    await p.until(`${TREE_NOW}.some((t) => t.visible && t.state === "tree")`, "the newer member's own tree");
+    assert.ok(o.ownReads.every((r) => r.household === HOUSE.key && r.bearer), "the read named this page's house, with the bearer");
+    assert.deepEqual(o.wrongHouse, []);
+  } finally { await p.close(); }
+  const f = office(); f.own = "forbidden";
+  const q = await openHouse(browser, base, f, { width: 1440 });
+  try {
+    await q.until(`document.querySelector("[data-hearth-stage]")?.dataset.hdView === "owner"`, "the page, signed in");
+    await q.evalJs("new Promise((r) => setTimeout(r, 1500))");
+    assert.ok(f.ownReads.length >= 1);
+    const now = await q.evalJs(TREE_NOW);
+    assert.ok(now.every((t) => !t.visible && t.text === ""), `a house the key does not hold shows its visitor view (off: nothing): ${JSON.stringify(now)}`);
+  } finally { await q.close(); }
 });

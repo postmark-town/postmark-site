@@ -167,15 +167,22 @@ export async function readHearthBundle(key) {
 /**
  * CORE-342: the house's OWN donors' tree (`household { read: "tree" }`): its design, whether it is shown, and its months, stage, rings and words, folded
  * by the office from the ledger by months and never by amount. PRIVATE: read only with a signed-in reader's own bearer, and the office answers the
- * bearer's OWN house and no other, so whether the tree is this page's is the office's answer (its `household` is `key`), not the build's roster of
- * residents (a resident newer than the build is still the house's own). Answers the answer for this house, `false` for an answer about another house
- * (this reader is not this house's), or null when the door did not answer. Never sent keyless, and nothing of it rides the public Hearth bundle.
+ * named house only for a key that holds one of its residents by its current registry, so whether the tree is this page's is the office's answer, not
+ * the build's roster of residents (a resident newer than the build is still the house's own). Answers the answer for this house, `false` when the key
+ * does not hold it (the office's 403, or an answer about another house: this reader's visitor view), or null when the door did not answer. Never sent keyless, and nothing of it rides the public Hearth bundle.
  */
 export async function readOwnTree(key, token) {
   if (!key || !token) return null;
-  const answer = await getJSON(`${officeOrigin()}/household?read=tree`, token);
-  if (!answer || typeof answer !== "object" || typeof answer.household !== "string") return null;
-  return answer.household === key ? answer : false;
+  // CORE-342 fix (S3): the read NAMES this page's house, so a key holding two houses reads each on its own page; the office answers only for a house
+  // the key holds, and refuses another (403), which is this reader's visitor view, not a failure
+  try {
+    const r = await fetch(`${officeOrigin()}/household?read=tree&household=${encodeURIComponent(key)}`, { headers: { accept: "application/json", authorization: "Bearer " + token } });
+    if (r.status === 403) return false;
+    if (!r.ok) return null;
+    const answer = await r.json();
+    if (!answer || typeof answer !== "object" || typeof answer.household !== "string") return null;
+    return answer.household === key ? answer : false;
+  } catch { return null; }
 }
 
 /** The panes origin's live list of hung windows (the same answer the resident page reads): the handles with a window, or null when it did not answer. */

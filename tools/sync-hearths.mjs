@@ -96,7 +96,7 @@ export function syncTrees(town = TOWN) {
       if (e.isSymbolicLink()) { console.warn(`trees: REFUSED ${e.name} is a symbolic link; it will NOT appear on the site`); skipped.push(e.name); refused.push({ id: e.name, file: e.name, reason: "is a symbolic link" }); continue; }
       if (!e.isDirectory()) continue;
       const id = e.name;
-      if (id === id.toUpperCase()) continue;                    // STARTER: infrastructure, never published
+      if (/^[A-Z][A-Z0-9_-]*$/.test(id)) continue;              // STARTER: infrastructure, never published (the Town's own rule: a digit-only id is a design)
       try {
         if (!TREE_ID.test(id)) throw new RefusedFile(`${id}/`, "is not a design id (lowercase letters, digits and hyphens, at most 40): refused");
         const designDir = join(dir, id);

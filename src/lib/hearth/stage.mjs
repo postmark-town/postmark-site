@@ -232,13 +232,21 @@ export function mountHearth(root, { loadScript } = {}) {
   }
 
   // ── THE DONORS' TREE (CORE-342) ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  // `treeOwn` is the house's own read for the scope `treeFor` (undefined: still out; null: failed; false: the bearer's house is another; else
-  // ownTreeFrom's). `treePub` is the public answer's tree (undefined: not read; null: off). `treePreview` is a design the owner is trying in the
-  // settings, never saved. A read whose scope is no longer the reader's, or that a newer read overtook, is dropped (`treeSeq`).
+  // `treeOwn` is the house's own read for the scope `treeFor` (undefined: still out; null: failed; false: the key does not hold this house; else
+  // ownTreeFrom's). `treePub` is the public answer's tree (undefined: not read; null: off). A read whose scope is no longer the reader's, or that a
+  // newer read overtook, is dropped (`treeSeq`).
+  // THE READER'S UNSAVED INTENT (CORE-342 fix, S2) is `treeDraft`: the design picked (`""` is a deliberate "No tree"; undefined, untouched) and the
+  // public box (undefined, untouched). Every repaint draws the draft, never the saved value over it; a preview is the draft's design. It is kept
+  // across a confirmed refusal, and cleared only by a confirmed save or a change of reader. `treeUnsure`: the last save's outcome was not
+  // confirmed, so nothing more is sent until the house's tree has been read again.
   const trees = Array.isArray(data.trees) ? data.trees : [];
   const treeHome = root.querySelector("[data-hearth-tree-home]");
   const treeSet = bar?.querySelector("[data-hearth-tree-set]") ?? null;
-  let treeOwn, treeFor = null, treeSeq = 0, treePub, treePreview = null, treeBusy = false;
+  let treeOwn, treeFor = null, treeWho = null, treeSeq = 0, treePub, treeBusy = false, treeDraft = {}, treeUnsure = false;
+  const heldDesign = () => (treeOwn && typeof treeOwn === "object" ? treeOwn.design : null);
+  const draftDesign = () => (treeDraft.design !== undefined ? treeDraft.design : heldDesign() ?? "");
+  const draftPublic = () => (treeDraft.public !== undefined ? treeDraft.public : treeOwn?.public === true);
+  const treePreview = () => { const d = draftDesign(); return d && d !== heldDesign() ? d : null; };
   function placeTree() {
     if (!treeHome) return;
     if (stage.querySelector('[data-hearth-slot="tree"]')) { treeHome.replaceChildren(); return; }
@@ -250,13 +258,16 @@ export function mountHearth(root, { loadScript } = {}) {
   const treeOwner = () => token() !== null && treeFor === scopeKey() && treeOwn !== false && (treeOwn !== undefined && treeOwn !== null ? true : mine().length > 0);
   function readTree() {
     const who = scopeKey();
-    if (!token() || !who) { treeOwn = undefined; treeFor = null; treePreview = null; ++treeSeq; return; }
+    if (who !== treeWho) { treeWho = who; treeDraft = {}; treeUnsure = false; }   // another reader: no earlier reader's draft survives
+    if (!token() || !who) { treeOwn = undefined; treeFor = null; ++treeSeq; return; }
     if (treeFor === who) return;                 // already read (or asked) for this scope
-    treeFor = who; treeOwn = undefined; treePreview = null;
+    treeFor = who; treeOwn = undefined;
     const seq = ++treeSeq;
+    // S3: the read names THIS page's house (its registry key); the office answers it only for a key that holds one of its residents
     readOwnTree(key, token()).then((a) => {
       if (seq !== treeSeq || treeFor !== scopeKey()) return;   // stale: another sign-in, a sign-out or a newer read has taken over
       treeOwn = a === false ? false : a ? ownTreeFrom(a) : null;
+      treeUnsure = false;                                       // the office's own answer reconciles an unconfirmed save
       drawTree();
     });
   }
@@ -264,24 +275,41 @@ export function mountHearth(root, { loadScript } = {}) {
     placeTree();
     const owner = treeOwner();
     const own = owner ? treeOwn : undefined;
-    paintTree(root, treeView({ owner, own, pub: treePub, preview: owner ? treePreview : null, designs: trees }), ctx);
+    paintTree(root, treeView({ owner, own, pub: treePub, preview: owner ? treePreview() : null, designs: trees }), ctx);
     paintTreeSet(owner);
     inkStage();
+  }
+  // S1: the design the house keeps is always an option, even one this page cannot draw, so the select never reads "No tree" for a kept tree
+  function heldOption(pick) {
+    const held = heldDesign();
+    let o = pick.querySelector("[data-hearth-tree-held]");
+    if (!held || trees.some((t) => t.id === held)) { o?.remove(); return; }
+    if (!o) { o = document.createElement("option"); o.setAttribute("data-hearth-tree-held", ""); pick.appendChild(o); }
+    o.value = held;
+    o.textContent = `${held} (not on the site yet)`;
   }
   function paintTreeSet(owner) {
     if (!treeSet) return;
     const pick = treeSet.querySelector("[data-hearth-tree-design]");
     const shown = treeSet.querySelector("[data-hearth-tree-public]");
     const said = treeSet.querySelector("[data-hearth-tree-note]");
-    const ready = owner && treeOwn && typeof treeOwn === "object";
-    treeSet.disabled = !ready || treeBusy || !trees.length;
+    const ready = owner && treeOwn && typeof treeOwn === "object" && !treeUnsure;
+    const held = heldDesign();
+    if (pick) heldOption(pick);
+    // a kept tree can always be switched off or withdrawn, even when this page lists no design; only a new ask needs a design to offer
+    treeSet.disabled = !ready || treeBusy || (!trees.length && !held);
     if (!ready) {
-      if (said && !treeBusy && !said.dataset.kept) said.textContent = !trees.length ? "No tree design is on the site yet." : treeOwn === null && owner ? "Your tree could not be read just now." : "Reading your tree…";
+      if (said && !treeBusy && !said.dataset.kept)
+        said.textContent = treeUnsure ? "Checking what the office kept…" : treeOwn === null && owner ? "Your tree could not be read just now." : "Reading your tree…";
       return;
     }
-    if (pick && document.activeElement !== pick) pick.value = treePreview ?? treeOwn.design ?? "";
-    if (shown && document.activeElement !== shown) shown.checked = treeOwn.public === true;
-    if (said && !treeBusy && !said.dataset.kept) said.textContent = treePreview ? "A preview: nothing is saved until you save." : treeOwn.design ? (treeOwn.public ? "Your tree is shown on your public Hearth." : "Only your household sees your tree.") : "Your household hasn’t asked for a tree.";
+    if (pick) pick.value = draftDesign();
+    if (shown) shown.checked = draftPublic();
+    if (said && !treeBusy && !said.dataset.kept)
+      said.textContent = treePreview() ? "A preview: nothing is saved until you save."
+        : held && draftDesign() === "" ? "No tree: saving withdraws your tree."
+        : held ? (treeOwn.public ? "Your tree is shown on your public Hearth." : "Only your household sees your tree.")
+        : trees.length ? "Your household hasn’t asked for a tree." : "No tree design is on the site yet, so there is none to ask for.";
   }
   if (treeSet) {
     const pick = treeSet.querySelector("[data-hearth-tree-design]");
@@ -289,18 +317,21 @@ export function mountHearth(root, { loadScript } = {}) {
     const said = treeSet.querySelector("[data-hearth-tree-note]");
     // the designs on offer are the ones this page can draw (the faces JSON's), one option each after "No tree"
     for (const t of trees) { const o = document.createElement("option"); o.value = t.id; o.textContent = t.title; pick?.appendChild(o); }
-    // A PREVIEW: picking a design draws it in the tree's place, for this reader only; nothing is sent
-    pick?.addEventListener("change", () => {
-      const own = treeOwn && typeof treeOwn === "object" ? treeOwn.design : null;
-      treePreview = pick.value && pick.value !== own ? pick.value : null;
-      if (said) { delete said.dataset.kept; said.textContent = treePreview ? "A preview: nothing is saved until you save." : ""; }
-      drawTree();
-    });
+    const touched = () => { if (said) delete said.dataset.kept; drawTree(); };
+    // A PREVIEW: picking a design draws it in the tree's place, for this reader only; nothing is sent. "No tree" is kept as a choice, not a reset.
+    pick?.addEventListener("change", () => { treeDraft.design = pick.value; touched(); });
+    shown?.addEventListener("change", () => { treeDraft.public = shown.checked; touched(); });
     treeSet.querySelector("[data-hearth-tree-save]")?.addEventListener("click", async () => {
-      if (!treeOwner() || !treeOwn || typeof treeOwn !== "object" || treeBusy) return;
-      const design = pick?.value || null;
-      const tree = design === null ? null : { design, public: shown?.checked === true };
-      if (design === null && treeOwn.design === null) { if (said) said.textContent = "Nothing to save: pick a design to ask for a tree."; return; }
+      if (!treeOwner() || !treeOwn || typeof treeOwn !== "object" || treeBusy || treeUnsure) return;
+      const held = heldDesign(), design = draftDesign() || null, pub = draftPublic();
+      let tree;
+      if (design === null) {
+        if (held === null) { if (said) { said.textContent = "Nothing to save: pick a design to ask for a tree."; said.dataset.kept = "1"; } return; }
+        tree = null;                                            // an explicit "No tree": the one way a kept tree is withdrawn
+      } else if (design === held) {
+        if (pub === treeOwn.public) { if (said) { said.textContent = "Nothing to save: this is what your household keeps."; said.dataset.kept = "1"; } return; }
+        tree = { public: pub };                                 // the kept design is not sent again: it stays as kept, on this site's list or not
+      } else tree = { design, public: pub };
       treeBusy = true; treeSet.disabled = true;
       if (said) { delete said.dataset.kept; said.textContent = "Saving…"; }
       const seq = treeSeq, who = treeFor;
@@ -308,8 +339,9 @@ export function mountHearth(root, { loadScript } = {}) {
       treeBusy = false;
       if (seq !== treeSeq || who !== scopeKey()) { drawTree(); return; }   // the reader changed meanwhile: the answer is not this reader's to show
       if (said) { said.textContent = done.ok ? (done.tree.design ? "Saved." : "Your tree is withdrawn.") : done.message; said.dataset.kept = "1"; }
-      treePreview = null;
-      // read the house's tree again, so its months, stage and words are the office's own (an ask, a change or a withdrawal)
+      if (done.ok) treeDraft = {};                              // saved: the draft is what the office now keeps
+      if (done.unconfirmed) treeUnsure = true;                  // not known: keep the draft, and send nothing more until the tree is read again
+      // read the house's tree again after a save or an unknown outcome, so what is drawn is the office's own; a refusal keeps the draft as it was
       if (done.ok || done.unconfirmed) { treeFor = null; readTree(); }
       drawTree();
     });

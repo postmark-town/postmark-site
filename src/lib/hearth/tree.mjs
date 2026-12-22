@@ -107,7 +107,7 @@ export function treeView({ owner = false, own, pub, preview = null, designs = []
   if (owner) {
     if (own === undefined) return { state: "loading" };
     if (own === null) return { state: "error" };
-    if (own.design === null && !preview) return { state: "off" };
+    if (own.design === null && !preview) return { state: "off", canAsk: designs.length > 0 };
     if (own.design === null) {
       const d = known(preview);
       if (!d) return { state: "unavailable", design: null, id: preview, shown: false, mine: true };
@@ -147,7 +147,9 @@ export function treeWords(v) {
   switch (v.state) {
     case "loading": return { status: "Reading your tree…" };
     case "error": return { status: "Your tree could not be read just now." };
-    case "off": return { status: "Your household hasn’t asked for a tree. A tree counts the months the house has given to any pot, never the amounts. Ask for one in this page’s settings." };
+    case "off": return { status: v.canAsk === false
+      ? "Your household hasn’t asked for a tree, and no tree design is on the site yet. A tree counts the months the house has given to any pot, never the amounts."
+      : "Your household hasn’t asked for a tree. A tree counts the months the house has given to any pot, never the amounts. Ask for one in this page’s settings." };
     case "unavailable": return { status: v.mine ? `Your tree’s design, “${String(v.id ?? "").slice(0, 40)}”, isn’t on the site yet.` : "This house’s tree isn’t on the site yet." };
     case "zero": return { status: v.mine ? "No month given yet: your tree begins with the first month the house gives to any pot." : "No month given yet." };
     case "tree": return { status: null };
@@ -174,7 +176,7 @@ function paintOne(box, v, ctx) {
     const fig = el(doc, "figure", "hx-tree-figure");
     const img = el(doc, "img", "hx-tree-picture");
     img.src = v.href;
-    img.alt = v.words;                                  // the stage's own words: the tree for a reader who can't see the picture
+    img.alt = "";                                       // the stage's own words are the caption, read once (S6): the picture adds no second copy
     img.width = 160; img.height = 160;
     img.decoding = "async";
     fig.appendChild(img);
@@ -186,6 +188,8 @@ function paintOne(box, v, ctx) {
     else body.appendChild(el(doc, "p", "hx-tree-months", v.state === "zero" ? "0 months given" : `${months(v.months)} given · stage ${v.stage} of 4`));
     if (v.rings > 0) {
       const ol = el(doc, "ol", "hx-tree-rings");
+      // one image to a reader (S6): its label says the rings, and the drawn rings are not read as empty list items
+      ol.setAttribute("role", "img");
       ol.setAttribute("aria-label", `${v.rings} ${v.rings === 1 ? "ring" : "rings"}, one for each month given`);
       for (let i = 0; i < Math.min(v.rings, RINGS_DRAWN); i++) ol.appendChild(el(doc, "li", "hx-tree-ring"));
       if (v.rings > RINGS_DRAWN) ol.appendChild(el(doc, "li", "hx-tree-ring-more", `+${v.rings - RINGS_DRAWN}`));

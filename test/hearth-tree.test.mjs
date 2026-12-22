@@ -97,6 +97,10 @@ test("§ 2 THE OWNER'S STATES: loading, error, off, zero (and corrected to zero)
   assert.equal(v(undefined).state, "loading");
   assert.equal(v(null).state, "error");
   assert.equal(v({ design: null, public: false }).state, "off");
+  assert.equal(v({ design: null, public: false }).canAsk, true);
+  const none = treeView({ owner: true, own: { design: null, public: false }, designs: [] });
+  assert.match(treeWords({ ...none, mine: true }).status, /no tree design is on the site yet/, "with no design to offer, the off state does not send the reader to settings that cannot ask (fix S5)");
+  assert.doesNotMatch(treeWords({ ...none, mine: true }).status, /Ask for one/);
   assert.deepEqual([v(own("oak", 0)).state, v(own("oak", 0)).months], ["zero", 0], "asked, with no month given (or a correction took the last one away)");
   assert.equal(v(own("gone", 4)).state, "unavailable", "a design this build does not carry");
   assert.equal(v(own("oak", 4, { available: false })).state, "unavailable", "a design the office says the town no longer has complete");
@@ -133,11 +137,12 @@ test("§ 3 THE HAPPY PATH: the picture with its stage's own words as alt and cap
   assert.equal(box.hidden, false);
   const img = box.querySelector(".hx-tree-picture");
   assert.equal(img.src, "/household-trees/oak/stage-4.png");
-  assert.equal(img.alt, "Invented words, stage 4.", "a reader who can't see the picture reads the stage's own words");
+  assert.equal(img.alt, "", "the stage's own words are read once, as the caption (fix S6): the picture adds no second copy");
   assert.equal(box.querySelector(".hx-tree-words").textContent, "Invented words, stage 4.");
   assert.equal(box.querySelector(".hx-tree-months").textContent, "13 months given · stage 4 of 4");
   assert.equal(box.querySelectorAll(".hx-tree-ring").length, 13, "past twelve, still a ring a month");
   assert.equal(box.querySelector(".hx-tree-rings").getAttribute("aria-label"), "13 rings, one for each month given");
+  assert.equal(box.querySelector(".hx-tree-rings").getAttribute("role"), "img", "the rings are one image to a reader, with their count, not a list of empty items (fix S6)");
   const credit = box.querySelector(".hx-tree-credit");
   assert.match(credit.textContent, /^Invented oak, by /);
   assert.ok(credit.querySelector(".hx-who"), "the author is drawn through the site's one resident mention (CORE-178), not as bare text");
@@ -180,16 +185,21 @@ test("§ 4 the public answer carries the tree only while switched on; another ho
   assert.equal(ownTreeFrom({ household: "ember-lane" }), null);
 });
 
-test("§ 4 the own read is sent with the bearer and only answers for THIS house; it is never asked keyless", async () => {
+test("§ 4 the own read NAMES this page's house and is sent with the bearer; the office's 403 (a house the key does not hold) is this reader's visitor view; never keyless", async () => {
   const seen = [];
-  globalThis.fetch = async (url, init) => { seen.push({ url, auth: init?.headers?.authorization ?? null }); return { ok: true, json: async () => ({ household: "frost-hall", tree: { design: "oak" } }) }; };
+  let status = 200;
+  globalThis.fetch = async (url, init) => { seen.push({ url, auth: init?.headers?.authorization ?? null }); return { ok: status < 300, status, json: async () => ({ household: "frost-hall", tree: { design: "oak" } }) }; };
   try {
     const { readOwnTree } = await import("../src/lib/household-dashboard/reads.mjs");
     assert.equal(await readOwnTree("ember-lane", null), null, "no bearer: no read at all");
     assert.equal(seen.length, 0);
     assert.equal(await readOwnTree("ember-lane", "tok"), false, "the bearer's house is another: not this page's tree");
-    assert.match(seen[0].url, /\/household\?read=tree$/); assert.equal(seen[0].auth, "Bearer tok");
+    assert.match(seen[0].url, /\/household\?read=tree&household=ember-lane$/, "the page's own house, by its registry key (fix S3)"); assert.equal(seen[0].auth, "Bearer tok");
     assert.equal((await readOwnTree("frost-hall", "tok")).household, "frost-hall");
+    status = 403;
+    assert.equal(await readOwnTree("frost-hall", "tok"), false, "a house the key does not hold: not this reader's tree, and not a failure");
+    status = 503;
+    assert.equal(await readOwnTree("frost-hall", "tok"), null, "a door that did not answer is a failure");
   } finally { delete globalThis.fetch; }
 });
 
@@ -222,15 +232,15 @@ test("§ 5 THE INTAKE copies complete designs only; STARTER is never published; 
     for (let n = 1; n <= 4; n++) { writeFileSync(join(d, `stage-${n}.md`), `Invented words ${n}.\n`); writeFileSync(join(d, `stage-${n}.png`), PNG); }
     edit(d);
   };
-  make("STARTER"); make("whole"); make("no-stage", (d) => rmSync(join(d, "stage-2.png"))); make("a-script", (d) => writeFileSync(join(d, "grow.js"), "x"));
+  make("STARTER"); make("whole"); make("2027"); make("no-stage", (d) => rmSync(join(d, "stage-2.png"))); make("a-script", (d) => writeFileSync(join(d, "grow.js"), "x"));
   make("lies", (d) => writeFileSync(join(d, "stage-1.png"), "GIF89a")); make("two-lines", (d) => writeFileSync(join(d, "stage-3.md"), "a\nb\n"));
   symlinkSync(join(dir, "whole"), join(dir, "linked"));
   const warn = console.warn; console.warn = () => {};
   let out;
   try { out = syncTrees(town); } finally { console.warn = warn; }
-  assert.deepEqual(out.rows.map((r) => r.id), ["whole"]);
-  assert.deepEqual(out.rows[0].stages.map((s) => [s.words, s.ext, s.type]), [1, 2, 3, 4].map((n) => [`Invented words ${n}.`, "png", "image/png"]));
-  assert.equal(Buffer.from(out.rows[0].stages[0].data, "base64").equals(PNG), true);
+  assert.deepEqual(out.rows.map((r) => r.id), ["2027", "whole"], "a digit-only id is a design, as the Town and the Office take it (fix S4); only a capital-named folder is infrastructure");
+  assert.deepEqual(out.rows[1].stages.map((s) => [s.words, s.ext, s.type]), [1, 2, 3, 4].map((n) => [`Invented words ${n}.`, "png", "image/png"]));
+  assert.equal(Buffer.from(out.rows[1].stages[0].data, "base64").equals(PNG), true);
   assert.deepEqual(Object.fromEntries(out.refused.map((r) => [r.id, r.reason])), {
     "a-script": "is not part of a design (four pictures, four stage lines and tree.md): refused",
     linked: "is a symbolic link",
@@ -238,7 +248,7 @@ test("§ 5 THE INTAKE copies complete designs only; STARTER is never published; 
     "no-stage": "needs exactly one picture (found 0): refused",
     "two-lines": "is not one line of words: refused",
   });
-  assert.deepEqual(treeDesigns(out.rows).map((d) => d.id), ["whole"], "what the intake keeps, the page draws");
+  assert.deepEqual(treeDesigns(out.rows).map((d) => d.id), ["2027", "whole"], "what the intake keeps, the page draws");
   assert.equal(pictureKind(PNG), "png"); assert.equal(pictureKind(Buffer.from("RIFF0000WEBPVP8 ")), "webp"); assert.equal(pictureKind(Buffer.from([0xff, 0xd8, 0xff, 0xe0])), "jpeg");
   assert.deepEqual(syncTrees(join(TMP, "no-town")).rows, [], "a town with no designs folder has none");
 });
@@ -259,7 +269,8 @@ test("§ 6 THE PAGE: one slot list; a default place outside the design; the keyl
   assert.match(stage, /document\.addEventListener\("pm:lens", \(\) => \{ readTree\(\); drawTree\(\);/, "a sign-in change clears the tree at once, before any read");
   assert.match(stage, /if \(seq !== treeSeq \|\| treeFor !== scopeKey\(\)\) return;/, "a stale own read is dropped");
   const reads = read("src/lib/household-dashboard/reads.mjs");
-  assert.match(reads, /if \(!key \|\| !token\) return null;\n  const answer = await getJSON\(`\$\{officeOrigin\(\)\}\/household\?read=tree`, token\);/, "the own read is only ever sent with a bearer");
+  assert.match(reads, /if \(!key \|\| !token\) return null;[\s\S]{0,400}?fetch\(`\$\{officeOrigin\(\)\}\/household\?read=tree&household=\$\{encodeURIComponent\(key\)\}`, \{ headers: \{ accept: "application\/json", authorization: "Bearer " \+ token \} \}\)/,
+    "the own read is only ever sent with a bearer, and names the page's house");
   const route = read("town/pages/household-trees/[id]/[file].js");
   assert.match(route, /treeDesigns\(rows\)/, "the route serves exactly the designs the page draws");
 });
