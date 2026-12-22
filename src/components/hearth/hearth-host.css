@@ -25,6 +25,12 @@
   color: var(--hx-ink); min-width: 0;
 }
 .hearth-stage [hidden] { display: none !important; }
+/* the donors' tree's default place (CORE-342), below the design and outside it, takes the stage's own default theme (its rules are at the end) */
+.hearth-tree-home {
+  --hx-ink: #cdc2ab; --hx-warm: #f4e9d7; --hx-accent: #e8c48b;
+  --hx-glass: rgba(13, 20, 38, 0.62); --hx-hair: rgba(232, 196, 139, 0.22);
+  --hx-paper: #f4ecd9; --hx-radius: 12px;
+}
 .hearth-stage[data-hd-view="public"] [data-private] { display: none !important; }
 .hearth-stage[data-hd-view="owner"] [data-public] { display: none !important; }
 .hearth-stage a { color: var(--hx-accent); }
@@ -362,13 +368,9 @@ button.hearth-script:focus-visible { box-shadow: 0 0 0 1px var(--hx-chrome-link)
 @media (max-width: 520px) { .hearth-bar { font-size: 0.68rem; } .hearth-pickerband { justify-content: flex-start; column-gap: 0.4em; } .hearth .hearth-bar .pm-subrail-corner { column-gap: 0.6em; } }
 
 /* ── THE DONORS' TREE (CORE-342; lib/hearth/tree.mjs) ── the same part in a design's place (on the stage) or the site's default place below the design
- * (.hearth-tree-home, outside every design, so it carries the stage's own default theme). The picture is the design's; the site draws its words beside it
+ * (.hearth-tree-home, outside every design: its theme tokens sit beside the stage's, at the top; no colour literal is written down here). The picture is the design's; the site draws its words beside it
  * and a small ring per month given, the same for every design. A part that is off is hidden whole. */
-.hearth-tree-home {
-  --hx-ink: #cdc2ab; --hx-warm: #f4e9d7; --hx-accent: #e8c48b;
-  --hx-glass: rgba(13, 20, 38, 0.62); --hx-hair: rgba(232, 196, 139, 0.22); --hx-radius: 12px;
-  margin: 1.2em 0 0; color: var(--hx-ink); min-width: 0;
-}
+.hearth-tree-home { margin: 1.2em 0 0; color: var(--hx-ink); min-width: 0; }
 .hearth-tree-home:empty { display: none; }
 .hearth-tree-home [hidden] { display: none !important; }
 .hearth-tree-home .hx-tree { background: var(--hx-glass); border: 1px solid var(--hx-hair); border-radius: var(--hx-radius); padding: 1em 1.1em; }
@@ -377,7 +379,7 @@ button.hearth-script:focus-visible { box-shadow: 0 0 0 1px var(--hx-chrome-link)
 :is(.hearth-stage, .hearth-tree-home) .hx-tree-body { display: grid; gap: 0.5em; min-width: 0; }
 :is(.hearth-stage, .hearth-tree-home) .hx-tree-status { margin: 0; font-size: 0.93rem; overflow-wrap: anywhere; }
 :is(.hearth-stage, .hearth-tree-home) .hx-tree-figure { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em 1em; min-width: 0; }
-:is(.hearth-stage, .hearth-tree-home) .hx-tree-picture { width: 160px; height: 160px; max-width: 100%; object-fit: contain; border-radius: calc(var(--hx-radius) / 2); background: var(--hx-paper, #f4ecd9); }
+:is(.hearth-stage, .hearth-tree-home) .hx-tree-picture { width: 160px; height: 160px; max-width: 100%; object-fit: contain; border-radius: calc(var(--hx-radius) / 2); background: var(--hx-paper); }
 :is(.hearth-stage, .hearth-tree-home) .hx-tree-words { flex: 1 1 12em; min-width: 0; font-size: 1rem; color: var(--hx-warm); overflow-wrap: anywhere; }
 :is(.hearth-stage, .hearth-tree-home) .hx-tree-months, :is(.hearth-stage, .hearth-tree-home) .hx-tree-credit, :is(.hearth-stage, .hearth-tree-home) .hx-tree-who { margin: 0; font-family: var(--pm-mono); font-size: 0.72rem; overflow-wrap: anywhere; }
 :is(.hearth-stage, .hearth-tree-home) .hx-tree-who { color: var(--hx-accent); }

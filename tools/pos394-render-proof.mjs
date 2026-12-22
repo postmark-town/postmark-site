@@ -123,6 +123,8 @@ export const SOURCES = Object.freeze([
   // UI-59: the Hearth's doorstep parts (stage.mjs and paint.mjs import their model and painter); the site's one resident mention and the build's roll
   // that names the people near a resident are CORE-178's entries, listed once (below)
   "src/lib/hearth/doorstep.mjs", "src/lib/hearth/paint-doorstep.mjs", "src/lib/calendar.mjs",
+  // CORE-342: the donors' tree's part (Hearth.astro and stage.mjs import its designs, view and painter)
+  "src/lib/hearth/tree.mjs",
   // UI-59 FIX 2: the event and notice page sets Hearth.astro bakes, so a doorstep link leads only to a page the build made
   "src/lib/bulletin-notice.mjs", "src/lib/bulletin-cards.mjs",
   "town/components/Household.astro", "town/pages/households/[slug].astro", "town/pages/residents/[handle].astro",
@@ -225,6 +227,7 @@ const DATA = {
   // POS-984: the Hearth draws the household page from a registered design and the bulletin; one invented default entry, an empty bulletin
   "hearths.json": [{ id: "default", title: "Invented default", author: "pos394", line: "An invented entry for the POS-394 render proof.", html: "<hearth-house></hearth-house><hearth-residents></hearth-residents>", css: "" }],
   "hearth-setup.json": { source: "HEARTH-SETUP.md", bytes: 0, sha256: null, text: null },   // POS-1021: the setup prompt box draws nothing without the town's doc
+  "household-trees.json": [],   // CORE-342: the donors' tree's designs (none here: the tree part draws nothing without one)
   "bulletin.json": [],
   // UI-59 FIX 2: the calendar and the lasting event list, for the Hearth's event page set; invented, empty, in the office's shapes
   "calendar.json": { as_of: null, now: [], coming: [], ended: [], total: 0 },
