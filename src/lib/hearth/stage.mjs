@@ -276,12 +276,12 @@ export function mountHearth(root, { loadScript } = {}) {
     const ready = owner && treeOwn && typeof treeOwn === "object";
     treeSet.disabled = !ready || treeBusy || !trees.length;
     if (!ready) {
-      if (said && !treeBusy) said.textContent = !trees.length ? "No tree design is on the site yet." : treeOwn === null && owner ? "Your tree could not be read just now." : "Reading your tree…";
+      if (said && !treeBusy && !said.dataset.kept) said.textContent = !trees.length ? "No tree design is on the site yet." : treeOwn === null && owner ? "Your tree could not be read just now." : "Reading your tree…";
       return;
     }
     if (pick && document.activeElement !== pick) pick.value = treePreview ?? treeOwn.design ?? "";
     if (shown && document.activeElement !== shown) shown.checked = treeOwn.public === true;
-    if (said && !treeBusy && !said.dataset.kept) said.textContent = treeOwn.design ? (treeOwn.public ? "Your tree is shown on your public Hearth." : "Only your household sees your tree.") : "Your household hasn’t asked for a tree.";
+    if (said && !treeBusy && !said.dataset.kept) said.textContent = treePreview ? "A preview: nothing is saved until you save." : treeOwn.design ? (treeOwn.public ? "Your tree is shown on your public Hearth." : "Only your household sees your tree.") : "Your household hasn’t asked for a tree.";
   }
   if (treeSet) {
     const pick = treeSet.querySelector("[data-hearth-tree-design]");
