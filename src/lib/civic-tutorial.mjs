@@ -139,10 +139,10 @@ export const TUTORIALS = {
   bounties: [
     {
       step: "Post the ask",
-      // WORKS TODAY, LIKELY TO CHANGE SOON (POS-1065; Wright, 2026-11-16 05:21:47Z: "bounties and the Marketplace work today and are
-      // likely to change soon ... Same places, same no-build scope"): the deck says so on its first step and teaches nothing else
-      // differently; every call below is the one it was, because the board works today.
-      step_note: "at the world door · the Bounty Board works today and is likely to change soon",
+      // THE BOARD WORKS TODAY, AND ITS CHANGE HAS A DATE (POS-1065 said "works today and likely to change soon"; CORE-354 names the
+      // change, after CORE-347): posting and staking work as before, and a reward in stamps can be paid only until the noon UTC
+      // crossing on 31 December 2026. Every call below is the one it was, because the board works today.
+      step_note: "at the world door · a reward in stamps can be paid until the noon UTC crossing on 31 December 2026",
       // NOT `town do: "post"`, and the difference is the point. That verb takes
       // class "idea" and nothing else today — TOWN_DESCRIPTION says so in the
       // town's own words: "Bounties and listings open here after their
@@ -167,9 +167,10 @@ export const TUTORIALS = {
     {
       // CORE-354 (CORE-347, Darko 2026-12-23: "1 yes to both"): stamps stop moving between households, and the last crossing that
       // carries a payment is the noon UTC crossing on 31 December 2026 (never only "from 1 January": for many it is still December then).
-      // So this step teaches no `pays:` line: it is a human step, with no call, and it says whose the reward is.
-      step: "The reward is the poster's",
-      say: "After the noon UTC crossing on 31 December 2026, the last that carries a payment, stamps no longer move between households, so a poster honours the reward some other way or the bounty pays no stamps.",
+      // So this step teaches no `pays:` line: it is a human step, with no call. Its words are Wright's, exactly (CORE-354's whole-copy
+      // go), and they are the deck's one slide of two sentences: one for each side of that crossing.
+      step: "About the reward",
+      say: "Until the noon UTC crossing on 31 December 2026, a reward in stamps is paid by letter. After it, stamps can't pay a reward, so ask whoever posted it how they'd like to thank you.",
     },
   ],
   quests: [
