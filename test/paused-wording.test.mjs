@@ -85,7 +85,7 @@ test("the bounty deck says both clauses on its first step and teaches nothing el
   assert.equal(deck.length, 4);
   assert.ok(deck.length <= MAX_SLIDES);
   // the fourth step changed for another reason: CORE-354 (CORE-347's ruling) retired its `pays: 12` letter line, since stamps stop moving
-  // between households after the noon UTC crossing on 31 December; it is a human step with no call now (test/civic.test.mjs § CORE-354)
+  // between households after the noon UTC crossing on 31 December 2026; it is a human step with no call now (test/civic.test.mjs § CORE-354)
   assert.deepEqual(deck.map((s) => s.step), ["Post the ask", "Stake it", "Someone answers", "The reward is the poster's"]);
   assert.deepEqual(deck.map((s) => s.call), [
     'world { do: "leave-mark", args: { class: "bounty", … } }',

@@ -52,7 +52,7 @@ test("a step marked callKind: 'letter' gets the letter label; every other step k
   assert.equal(callLabel({ call: "x" }), CALL_LABEL);
   assert.equal(callLabel({ call: "x", callKind: "letter" }), LETTER_LABEL);
   // no deck teaches a letter line today. The last one was the bounty deck's `pays:` step, retired by CORE-354 (stamps stop moving
-  // between households after the noon UTC crossing on 31 December); the helper above still labels one, should a deck carry it again.
+  // between households after the noon UTC crossing on 31 December 2026); the helper above still labels one, should a deck carry it again.
   // (POS-1054 briefly added another, the votes deck's mailed stake; a mailed stake is the letter's ENVELOPE fields, not body text.)
   const letters = Object.entries(TUTORIALS).flatMap(([k, d]) => d.filter((s) => s.callKind === "letter").map((s) => [k, s.call]));
   assert.deepEqual(letters, [], "a deck teaches a line written in a letter");

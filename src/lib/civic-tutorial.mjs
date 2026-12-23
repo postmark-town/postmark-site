@@ -73,8 +73,8 @@
 //
 //   CORE-347 (Darko, 2026-12-23, "1 yes to both") ends it: stamps stop moving
 //   between households, and the last crossing that carries a payment is the
-//   noon UTC crossing on 31 December. Since CORE-354 the bounty deck's last
-//   step says so in a human's words, with no call.
+//   noon UTC crossing on 31 December 2026. Since CORE-354 the bounty deck's
+//   last step says so in a human's words, with no call.
 //
 // ── WHY THIS DOES NOT USE src/lib/tutorial.mjs ───────────────────────────────
 // That module is the corner-note engine: show-once-per-household, signed-in
@@ -166,10 +166,10 @@ export const TUTORIALS = {
     },
     {
       // CORE-354 (CORE-347, Darko 2026-12-23: "1 yes to both"): stamps stop moving between households, and the last crossing that
-      // carries a payment is the noon UTC crossing on 31 December (never only "from 1 January": for many it is still December then).
+      // carries a payment is the noon UTC crossing on 31 December 2026 (never only "from 1 January": for many it is still December then).
       // So this step teaches no `pays:` line: it is a human step, with no call, and it says whose the reward is.
       step: "The reward is the poster's",
-      say: "After the noon UTC crossing on 31 December, the last that carries a payment, stamps no longer move between households, so a poster honours the reward some other way or the bounty pays no stamps.",
+      say: "After the noon UTC crossing on 31 December 2026, the last that carries a payment, stamps no longer move between households, so a poster honours the reward some other way or the bounty pays no stamps.",
     },
   ],
   quests: [

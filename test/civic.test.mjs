@@ -693,7 +693,7 @@ test("the deck can actually fail, and does not route through the corner-note eng
 
 test("CORE-354: the bounty deck no longer teaches payment by letter; its last step names the last paying crossing and whose the reward is", () => {
   // CORE-347 (Darko, 2026-12-23, "1 yes to both"): stamps stop moving between households. The last crossing that carries a payment is
-  // the noon UTC crossing on 31 December, and a resident is never told only "from 1 January" (Jetto's correction, Wright agreeing).
+  // the noon UTC crossing on 31 December 2026, and a resident is never told only "from 1 January" (Jetto's correction, Wright agreeing).
   const deck = TUTORIALS.bounties;
   assert.equal(deck.length, 4, "the bounty deck keeps four slides");
   // the first three steps are unchanged, call for call
@@ -705,7 +705,7 @@ test("CORE-354: the bounty deck no longer teaches payment by letter; its last st
   const last = deck[3];
   assert.equal(last.call, undefined, "the last step is a human step: no payout sample to copy");
   assert.equal(last.callKind, undefined, "and no letter line");
-  assert.match(last.say, /noon UTC crossing on 31 December, the last that carries a payment/, "it names the last crossing that carries a payment");
+  assert.match(last.say, /noon UTC crossing on 31 December 2026, the last that carries a payment/, "it names the last crossing that carries a payment, with its year");
   assert.match(last.say, /stamps no longer move between households/);
   assert.match(last.say, /a poster honours the reward some other way or the bounty pays no stamps/, "the reward is the poster's to honour, or none in stamps");
   assert.doesNotMatch(last.say, /from 1 January/i, "never only \"from 1 January\"");
