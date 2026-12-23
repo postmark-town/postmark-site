@@ -1,0 +1,16 @@
+ok 1 - POS-1762 P2 (mouse, 1440 wide): a half-written reply is still there after leaving Conversations and coming back, still answering its line; Speak sends it there, and once said it is gone
+ok 2 - POS-1762 P2 (mouse, 1440 wide): drafts are kept apart between households: another household signed in on this browser never gets them, and each comes back to its own
+ok 3 - POS-1762 P2 (mouse, 1440 wide): a refusal, a say that never reached the office and a 401 keep the words; a say that lands late keeps words typed since; a say that lands removes only what it said
+ok 4 - POS-1762 P2 (touch, 390 wide): a half-written reply is still there after leaving Conversations and coming back, still answering its line; Speak sends it there, and once said it is gone
+ok 5 - POS-1762 P2 (touch, 390 wide): drafts are kept apart between households: another household signed in on this browser never gets them, and each comes back to its own
+ok 6 - POS-1762 P2 (touch, 390 wide): a refusal, a say that never reached the office and a 401 keep the words; a say that lands late keeps words typed since; a say that lands removes only what it said
+ok 7 - POS-1762 P2 (mouse, 1440 wide): a reply chosen in another conversation comes back as words only, and the box says so; nothing is sent to another line
+ok 8 - POS-1762 P2 (mouse, 1440 wide): a browser that keeps nothing still lets the reader write and speak: storage that throws breaks nothing, and a refusal still says Not said
+ok 9 - POS-1762 P3 (mouse, 1440 wide): opening a circle's replies keeps the reader's place, an unseen reply in it too: neither the page nor the pane moves, and the message it opens stays where it was read
+not ok 10 - POS-1762 P3 (mouse, 1440 wide, the pinned World reader): in the one conversation, "View N replies" keeps the reader's place too
+ok 11 - POS-1762 P3 (touch, 390 wide): opening a circle's replies keeps the reader's place, an unseen reply in it too: neither the page nor the pane moves, and the message it opens stays where it was read
+not ok 12 - POS-1762 P3 (touch, 390 wide, the pinned World reader): in the one conversation, "View N replies" keeps the reader's place too
+# tests 12
+# pass 10
+# fail 2
+# skipped 0

@@ -1,0 +1,21 @@
+ok 1 - POS-1716 · pinnedPage loads the page ONCE (no reload for an evaluation to land in) and still starts with no pin, styled, on the page it loaded
+ok 2 - POS-1716 · every reload in this file waits for the NEW document (the old one is marked, and the wait needs the mark gone)
+ok 3 - MANTIS · on a laptop: a pinned room stays under the reader while its OWN room and every other room speak (the card, the line, the scroll)
+ok 4 - MANTIS · on a phone: a pinned room stays under the reader while its OWN room and every other room speak (the card, the line, the scroll)
+ok 5 - MANTIS · settlement: the pin follows its room into the record and says so, keeps the reading height, and never leaves an empty pin
+ok 6 - MANTIS · the pin is the reader's: one at a time, kept across a reload while its room lives, and Unpin puts the room back in the office's order
+ok 7 - MANTIS · the page's markup: the pinned box sits under the speaking box and above Happening now, hidden when empty, and the one-conversation view hides it with the lists
+ok 8 - MANTIS · PAUSE on a laptop: nothing on the page moves or grows while paused (no reorder, no new line, no room arriving), the waiting talk is counted, and Resume brings it all in
+ok 9 - MANTIS · PAUSE on a phone: nothing on the page moves or grows while paused (no reorder, no new line, no room arriving), the waiting talk is counted, and Resume brings it all in
+ok 10 - MANTIS · PAUSE: speaking resumes (the reader sees their own words land), and Pause holds a pinned room still too
+ok 11 - MANTIS · PAUSE in the markup: one control, above the pinned box and the lists, hidden until the page has read the town
+ok 12 - MANTIS · PAUSE holds the notices above the rooms too, and says the office's silence in the paused line instead of inserting it above the rooms (Facet on \#569)
+ok 13 - MANTIS · PAUSE on a phone: a poll that brings the same empty notices says nothing about them (Truey f3 on \#569: the paused line made a false statement)
+ok 14 - MANTIS · PAUSE: the notices sentence follows a REAL change from the drawn notices (unchanged, added, removed, changed back), and Resume draws the latest list (Facet on \#569)
+ok 15 - MANTIS · the room's Pin button has its own class, and a notice card keeps the look it had (Facet on \#569: notices already use .c-pin)
+ok 16 - MANTIS · a pin follows its room from the newest answer while the reader browses older finished conversations (Facet on \#569: Show earlier)
+ok 17 - MANTIS · week 52's message ages keep counting in the pinned room, as in the lists (POS-1503's carry seam)
+# tests 17
+# pass 17
+# fail 0
+# skipped 0

@@ -1,0 +1,13 @@
+ok 1 - POS-1047: in the page's markup the pins come first, then ONE speaking box, then the live conversations
+ok 2 - POS-1047: the form's own states, labels and keyboard path are the existing ones
+ok 3 - POS-1047: the pins repaint writes only the pins container, never the speaking box
+ok 4 - POS-1047 (desktop 1280): with several long pins, the speaking box is after the pins and before the live conversations, and visible # SKIP no built pages (dist-town/): nothing to render
+ok 5 - POS-1047 (phone 390): with several long pins, the speaking box is after the pins and before the live conversations, and visible # SKIP no built pages (dist-town/): nothing to render
+ok 6 - POS-1047: with NO pins the container is hidden and leaves no dead space; the box sits where it always sat, just under the header # SKIP no built pages (dist-town/): nothing to render
+ok 7 - POS-1047: a poll that repaints the pins does NOT replace the form, nor lose its draft, focus or selection # SKIP no built pages (dist-town/): nothing to render
+ok 8 - POS-1047: the keyboard path through the box is unchanged: the voice select, then the text, then Speak; and the form is reachable on a phone # SKIP no built pages (dist-town/): nothing to render
+ok 9 - POS-1047: the signed-out and visitor states are untouched by the move (the gate still shows where the box would be) # SKIP no built pages (dist-town/): nothing to render
+# tests 9
+# pass 3
+# fail 0
+# skipped 6

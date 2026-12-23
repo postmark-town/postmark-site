@@ -1,0 +1,11 @@
+POS-1762 P2/P3 picture set: source and input pins
+head (after): ac83eab239634e8d1019ce4f4e61ac3ceea0cd23 on pos-1762-keep-the-draft-and-the-place
+base (before): 236ee1181391c317de318751bf39e9526a16ee42 (train/2026-w54 at branching)
+town/pages/conversations/index.astro  base bf25324563520428975f2e797e557cb8e9ad5bd0  head 35a4791573892741ae1a81001fc83889b904e2a5
+src/lib/room-drawing.mjs  base 2830df6815a02efd63fe7ff2c3c8d166cb45c23a  head 3f5b22d02005dcdc1777ae0b9acd692dfae6fbbd
+src/lib/conversations-draft.mjs  base (absent at base)  head ba1af4c07f9d56030cc5e10c75758ffcabd8c74b
+test/conversations-speak-beside.test.mjs  base 6d15856ba17b4ab6e31c179a4b66ee886e366025  head c0bb94c911cf42c184e51e4b90c6a614278eb036
+test/helpers/chrome.mjs  base 3bbb4cfafbda080cd5fc591a30ba34e40e37ec47  head 3bbb4cfafbda080cd5fc591a30ba34e40e37ec47
+before = the head test file (blob above) run with UI9_PAGE=<base index.astro> POS1762_DRAWING=<base room-drawing.mjs> (the base blobs above; sha256 efca4795cf15f719…, 7b57240db616a0a6…), POS1762_SHOTS=before/
+after = the same test file at head, POS1762_SHOTS=after/
+World reader (one conversation): node_modules/postmark-world/spectator/circle-reader.mjs at the declared World pin 951392de9a72c4959ca3cc6a3ccdfecb2b01280f, the same file for both

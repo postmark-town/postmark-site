@@ -1,0 +1,5 @@
+not ok 1 - POS-1762 P2 (mouse, 1440 wide): a reply chosen in another conversation comes back as words only, and the box says so; nothing is sent to another line
+# tests 1
+# pass 0
+# fail 1
+# skipped 0

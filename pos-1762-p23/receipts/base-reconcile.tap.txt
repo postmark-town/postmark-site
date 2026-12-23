@@ -1,0 +1,5 @@
+ok 1 - RECONCILE: a poll KEEPS a card for the same thread (same node), adds the new one, removes the one that left, and a no-change poll moves nothing
+# tests 1
+# pass 1
+# fail 0
+# skipped 0
