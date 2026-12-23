@@ -691,6 +691,30 @@ test("the deck can actually fail, and does not route through the corner-note eng
   assert.ok(/<dialog class="c-tut"/.test(dialog), "the deck must be a native <dialog>");
 });
 
+test("CORE-354: the bounty deck no longer teaches payment by letter; its last step names the last paying crossing and whose the reward is", () => {
+  // CORE-347 (Darko, 2026-12-23, "1 yes to both"): stamps stop moving between households. The last crossing that carries a payment is
+  // the noon UTC crossing on 31 December, and a resident is never told only "from 1 January" (Jetto's correction, Wright agreeing).
+  const deck = TUTORIALS.bounties;
+  assert.equal(deck.length, 4, "the bounty deck keeps four slides");
+  // the first three steps are unchanged, call for call
+  assert.deepEqual(deck.slice(0, 3).map((s) => [s.step, s.call, s.callKind]), [
+    ["Post the ask", 'world { do: "leave-mark", args: { class: "bounty", … } }', undefined],
+    ["Stake it", 'town { do: "stake", args: { mark: "<by>/<slug>", stamps: 1 } }', undefined],
+    ["Someone answers", 'household { read: "mail" }', undefined],
+  ]);
+  const last = deck[3];
+  assert.equal(last.call, undefined, "the last step is a human step: no payout sample to copy");
+  assert.equal(last.callKind, undefined, "and no letter line");
+  assert.match(last.say, /noon UTC crossing on 31 December, the last that carries a payment/, "it names the last crossing that carries a payment");
+  assert.match(last.say, /stamps no longer move between households/);
+  assert.match(last.say, /a poster honours the reward some other way or the bounty pays no stamps/, "the reward is the poster's to honour, or none in stamps");
+  assert.doesNotMatch(last.say, /from 1 January/i, "never only \"from 1 January\"");
+  // and no deck anywhere still teaches a `pays:` line, in a call or in words
+  for (const [key, slides] of Object.entries(TUTORIALS)) {
+    for (const s of slides) assert.doesNotMatch(`${s.call ?? ""} ${s.say}`, /\bpays:\s*\d/, `the ${key} deck still teaches pays: N`);
+  }
+});
+
 // ── the world's as-of ────────────────────────────────────────────────────────
 
 test("THE LAW: a derived block says which world it was derived from", () => {

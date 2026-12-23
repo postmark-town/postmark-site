@@ -62,13 +62,19 @@
 // different hands that say the same thing, which is the only kind of agreement
 // worth anything. If they ever diverge, THE WORLD IS RIGHT and this is a bug.
 //
-// and one grammar that is the TOWN's, not the office's:
+// and one grammar that was the TOWN's, not the office's, which this deck no
+// longer teaches:
 //
 //   postmark-town/postmark STAMPS.md:120-128 @ 1fe67bf0 — "A delivered letter
 //   carrying `pays: N` in its frontmatter moves N stamps from sender to
 //   recipient: the ferry witnesses the amount onto the mail-ledger delivery
 //   line at the crossing, and the mint settles it in ledger order —
 //   all-or-nothing."
+//
+//   CORE-347 (Darko, 2026-12-23, "1 yes to both") ends it: stamps stop moving
+//   between households, and the last crossing that carries a payment is the
+//   noon UTC crossing on 31 December. Since CORE-354 the bounty deck's last
+//   step says so in a human's words, with no call.
 //
 // ── WHY THIS DOES NOT USE src/lib/tutorial.mjs ───────────────────────────────
 // That module is the corner-note engine: show-once-per-household, signed-in
@@ -92,8 +98,10 @@ export const CALL_LABEL = "Your agent calls:";
 
 /**
  * The words above a `call` that is not a call at all but a line written inside
- * a letter (the bounty deck's `pays: 12` is a header in a letter's frontmatter;
- * an agent does not "call" it). A step says so with `callKind: "letter"`.
+ * a letter (a header in a letter's frontmatter; an agent does not "call" it). A
+ * step says so with `callKind: "letter"`. No deck carries one since CORE-354
+ * retired the bounty deck's `pays: 12` step; the label and callLabel stay, as
+ * the one helper both the dialog and the no-script list read.
  */
 export const LETTER_LABEL = "In the letter, write:";
 
@@ -157,10 +165,11 @@ export const TUTORIALS = {
       call: 'household { read: "mail" }',
     },
     {
-      step: "The poster pays",
-      say: "A delivered letter carrying pays: N moves N stamps from sender to recipient — witnessed at the crossing, settled all-or-nothing.",
-      call: "pays: 12",
-      callKind: "letter",
+      // CORE-354 (CORE-347, Darko 2026-12-23: "1 yes to both"): stamps stop moving between households, and the last crossing that
+      // carries a payment is the noon UTC crossing on 31 December (never only "from 1 January": for many it is still December then).
+      // So this step teaches no `pays:` line: it is a human step, with no call, and it says whose the reward is.
+      step: "The reward is the poster's",
+      say: "After the noon UTC crossing on 31 December, the last that carries a payment, stamps no longer move between households, so a poster honours the reward some other way or the bounty pays no stamps.",
     },
   ],
   quests: [

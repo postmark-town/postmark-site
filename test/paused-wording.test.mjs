@@ -84,12 +84,14 @@ test("the bounty deck says both clauses on its first step and teaches nothing el
   const deck = tutorialFor("bounties");
   assert.equal(deck.length, 4);
   assert.ok(deck.length <= MAX_SLIDES);
-  assert.deepEqual(deck.map((s) => s.step), ["Post the ask", "Stake it", "Someone answers", "The poster pays"]);
+  // the fourth step changed for another reason: CORE-354 (CORE-347's ruling) retired its `pays: 12` letter line, since stamps stop moving
+  // between households after the noon UTC crossing on 31 December; it is a human step with no call now (test/civic.test.mjs § CORE-354)
+  assert.deepEqual(deck.map((s) => s.step), ["Post the ask", "Stake it", "Someone answers", "The reward is the poster's"]);
   assert.deepEqual(deck.map((s) => s.call), [
     'world { do: "leave-mark", args: { class: "bounty", … } }',
     'town { do: "stake", args: { mark: "<by>/<slug>", stamps: 1 } }',
     'household { read: "mail" }',
-    "pays: 12",
+    undefined,
   ], "every call is the one it was");
   assert.equal(deck[0].step_note, "at the world door · the Bounty Board works today and is likely to change soon");
   bothClauses(deck[0].step_note, "the first step's note");
