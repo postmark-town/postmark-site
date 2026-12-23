@@ -1,0 +1,13 @@
+{
+ "size": "390",
+ "path": "/town/?core354=noscript#help-bounties",
+ "innerWidth": 390,
+ "scripts": false,
+ "dialogOpen": false,
+ "listShown": true,
+ "slides": 4,
+ "step": "The poster pays",
+ "say": "A delivered letter carrying pays: N moves N stamps from sender to recipient — witnessed at the crossing, settled all-or-nothing.",
+ "label": "In the letter, write:",
+ "code": "pays: 12"
+}
