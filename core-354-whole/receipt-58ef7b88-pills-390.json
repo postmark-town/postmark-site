@@ -1,0 +1,18 @@
+{
+ "size": "390",
+ "path": "/town/?core354=pills",
+ "view": "pills",
+ "innerWidth": 390,
+ "chips": [
+  {
+   "lane": "bounties",
+   "text": "works today · likely to change soon",
+   "clipped": false
+  },
+  {
+   "lane": "listings",
+   "text": "works today · likely to change soon",
+   "clipped": false
+  }
+ ]
+}

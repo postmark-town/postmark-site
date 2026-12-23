@@ -1,0 +1,18 @@
+{
+ "size": "390",
+ "path": "/town/?core354=pills",
+ "view": "pills",
+ "innerWidth": 390,
+ "chips": [
+  {
+   "lane": "bounties",
+   "text": "stamp payments end · noon UTC, 31 Dec 2026",
+   "clipped": false
+  },
+  {
+   "lane": "listings",
+   "text": "stamp payments end · noon UTC, 31 Dec 2026",
+   "clipped": false
+  }
+ ]
+}

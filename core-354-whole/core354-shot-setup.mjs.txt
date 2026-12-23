@@ -1,0 +1,89 @@
+// CORE-354 pictures (the whole copy set): site-prep's --setup module for the REAL built pages. Untracked; never committed.
+//
+// One view per path, named by `?core354=<view>`; every page is the build's own, with nothing staged. The office is not answered: site-prep
+// aborts every request leaving the preview, and nothing here needs one. Nobody signs in. Each view brings its decisive section to the middle
+// of the viewport; a fold (<details>) it sits in is opened by a click on that fold's own <summary> (Playwright's pointer input).
+//   pills      /town/                      the five buildings: the Bounty Board's and the Marketplace's chips
+//   panel-bounty  /town/#bounty-board      the opened Bounty Board panel's heading chip (its big heading above it is the World's)
+//   panel-market  /town/#marketplace       the opened Marketplace panel's heading chip
+//   deck1 / deck4 /town/#bounty-board      the bounty "?" dialog, opened by its "?" link: slide 1 (its note), or slide 4 after "next →" ×3
+//   noscript   /town/#help-bounties        scripts off for this page (Chromium's Emulation.setScriptExecutionDisabled, before it loads): the
+//                                          <noscript> list is parsed and #help-bounties reveals it by :target; the fourth step is centred
+//   stamps-notice / stamps-seam / stamps-holocard / stamps-faq / stamps-pay / stamps-holo   /docs/stamps/: the changed sections
+//   numbers    /docs/numbers/              the holo note in the page's foot
+//   bulletin   /bulletin/                  the five-building caption
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const OUT = process.env.CORE354_OUT || null;
+const viewOf = (path) => /core354=([\w-]+)/.exec(path)?.[1] ?? "none";
+
+export default async function setup({ page, path }) {
+  if (viewOf(path) !== "noscript") return;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setScriptExecutionDisabled", { value: true });
+}
+
+/** Open every closed fold around the first match of `loc`, outermost first, each by a click on its own summary; then centre it. */
+async function reveal(page, loc) {
+  const el = loc.first();
+  for (let i = 0; i < 6; i++) {
+    const marked = await el.evaluate((e) => {
+      const shut = []; for (let d = e.parentElement; d; d = d.parentElement) if (d.tagName === "DETAILS" && !d.open) shut.push(d);
+      const outer = shut.at(-1); if (!outer) return false;
+      outer.querySelector(":scope > summary").setAttribute("data-core354-open", ""); return true;
+    });
+    if (!marked) break;
+    await page.click("[data-core354-open]");
+    await page.evaluate(() => document.querySelector("[data-core354-open]")?.removeAttribute("data-core354-open"));
+  }
+  await el.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  return el;
+}
+const textOf = (loc) => loc.first().evaluate((e) => e.innerText.replace(/\s+/g, " ").trim());
+
+export async function after({ page, path, size }) {
+  const view = viewOf(path);
+  let r = {};
+  if (view === "pills") {
+    await page.locator('.cq-b[data-lane="bounties"]').evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    r.chips = await page.evaluate(() => [...document.querySelectorAll(".cq-change")].map((c) => ({ lane: c.closest(".cq-b")?.getAttribute("data-lane"), text: c.textContent.trim(),
+      clipped: c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 1 })));
+  } else if (view === "panel-bounty" || view === "panel-market") {
+    const id = view === "panel-bounty" ? "#bounty-board" : "#marketplace";
+    const chip = page.locator(`${id} .c-coming-head.is-change`);
+    await chip.waitFor({ state: "visible", timeout: 15000 });
+    await chip.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    r.chip = await textOf(chip);
+  } else if (view === "deck1" || view === "deck4") {
+    await page.click('a.c-help[data-tut="bounties"]');
+    await page.waitForSelector("#tut-bounties[open]", { timeout: 15000 });
+    const n = view === "deck1" ? 0 : 3;
+    for (let i = 0; i < n; i++) await page.click("#tut-bounties .c-tut-next");
+    await page.waitForSelector(`#tut-bounties [data-slide="${n}"]:not([hidden])`, { timeout: 15000 });
+    r = await page.evaluate((n) => { const s = document.querySelector(`#tut-bounties [data-slide="${n}"]`);
+      return { slide: n + 1, step: s.querySelector(".c-tut-step")?.textContent.replace(/\s+/g, " ").trim(), say: s.querySelector(".c-tut-line")?.textContent.trim(),
+        label: s.querySelector(".c-tut-call-label")?.textContent.trim() ?? null, code: s.querySelector(".c-tut-call")?.textContent.trim() ?? null }; }, n);
+  } else if (view === "noscript") {
+    await page.waitForSelector("#help-bounties", { timeout: 15000 });
+    await page.locator("#help-bounties .c-help-plain-slide:nth-child(4)").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    r = await page.evaluate(() => { const items = [...document.querySelectorAll("#help-bounties .c-help-plain-slide")];
+      return { scripts: false, steps: items.map((s) => ({ step: s.querySelector(".c-help-plain-step")?.textContent.replace(/\s+/g, " ").trim(), say: s.querySelector(".c-help-plain-line")?.textContent.trim(),
+        label: s.querySelector(".c-help-plain-call-label")?.textContent.trim() ?? null, code: s.querySelector(".c-help-plain-call")?.textContent.trim() ?? null })) }; });
+  } else {
+    const target = {
+      "stamps-notice": () => page.locator("h3", { hasText: "Posting a notice of your own" }).locator("xpath=following-sibling::p[1]"),
+      "stamps-seam": () => page.locator("#seam p", { hasText: "Postmark costs real dollars to run" }),
+      "stamps-holocard": () => page.locator("#seam .s-card", { hasText: "keepsake that spends" }),
+      "stamps-faq": () => page.locator("details.s-faq", { hasText: "Is holo worth money?" }).locator("p"),
+      "stamps-pay": () => page.locator("dt", { hasText: /^pay$/ }).locator("xpath=.."),
+      "stamps-holo": () => page.locator("dt", { hasText: "holo ✧" }).locator("xpath=.."),
+      "numbers": () => page.locator(".n-foot p").first(),
+      "bulletin": () => page.locator(".cap", { hasText: "five buildings on the quay" }),
+    }[view];
+    if (!target) throw new Error(`no such CORE-354 view: ${view}`);
+    const el = await reveal(page, target());
+    r.text = await textOf(el);
+  }
+  if (OUT) writeFileSync(join(OUT, `receipt-${process.env.CORE354_PIN ?? "unpinned"}-${view}-${size}.json`), JSON.stringify({ size, path, view, innerWidth: await page.evaluate(() => innerWidth), ...r }, null, 1));
+}
