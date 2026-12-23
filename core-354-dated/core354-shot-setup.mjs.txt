@@ -1,0 +1,51 @@
+// CORE-354 pictures: site-prep's --setup module for the REAL built town hub (/town/), the Bounty Board's "?" deck. Untracked; never committed.
+//
+// Two paths, both the build's own page with nothing staged:
+//   /town/?core354=deck#bounty-board    the "?" dialog: the hub shows one lane at a time by fragment, and #bounty-board is the Bounty
+//                                       Board's own (its building's link); `after` follows that lane's "?" link (Playwright's own pointer
+//                                       input on a.c-help[data-tut="bounties"]) and presses "next →" three times, to the fourth slide
+//   /town/?core354=noscript#help-bounties  the no-script list: `default` turns script execution off for this page through Chromium's
+//                                       own DevTools switch (Emulation.setScriptExecutionDisabled) before it loads, so its <noscript>
+//                                       is parsed as markup, and the #help-bounties fragment reveals the list by :target, as a reader
+//                                       with scripts off reaches it from the "?" link
+// The office is not answered: site-prep aborts every request leaving the preview, and nothing here needs one. Nobody signs in.
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const OUT = process.env.CORE354_OUT || null;
+const kind = (path) => (/core354=noscript/.test(path) ? "noscript" : "deck");
+
+export default async function setup({ page, path }) {
+  if (kind(path) !== "noscript") return;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setScriptExecutionDisabled", { value: true });
+}
+
+export async function after({ page, path, size }) {
+  let r;
+  if (kind(path) === "deck") {
+    await page.click('a.c-help[data-tut="bounties"]');
+    await page.waitForSelector("#tut-bounties[open]", { timeout: 15000 });
+    for (let i = 0; i < 3; i++) await page.click("#tut-bounties .c-tut-next");
+    await page.waitForSelector('#tut-bounties [data-slide="3"]:not([hidden])', { timeout: 15000 });
+    r = await page.evaluate(() => {
+      const s = document.querySelector('#tut-bounties [data-slide="3"]');
+      return { scripts: true, open: document.querySelector("#tut-bounties").open, slides: document.querySelectorAll("#tut-bounties .c-tut-slide").length,
+        step: s.querySelector(".c-tut-step")?.textContent.trim(), say: s.querySelector(".c-tut-line")?.textContent.trim(),
+        label: s.querySelector(".c-tut-call-label")?.textContent.trim() ?? null, code: s.querySelector(".c-tut-call")?.textContent.trim() ?? null };
+    });
+  } else {
+    await page.waitForSelector("#help-bounties", { timeout: 15000 });
+    // (the dated after-pass, CORE-354's second round: the FOURTH step is brought to the middle of the view, not the list's top, so the
+    // phone frame reaches it; the first round's frames scrolled to the list's start)
+    await page.locator("#help-bounties .c-help-plain-slide:nth-child(4)").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    r = await page.evaluate(() => {
+      const box = document.querySelector("#help-bounties"), items = [...box.querySelectorAll(".c-help-plain-slide")], s = items[3];
+      const b = box.getBoundingClientRect();
+      return { scripts: false, dialogOpen: !!document.querySelector("#tut-bounties[open]"), listShown: b.height > 0 && getComputedStyle(box).display !== "none",
+        slides: items.length, step: s?.querySelector(".c-help-plain-step")?.textContent.trim(), say: s?.querySelector(".c-help-plain-line")?.textContent.trim(),
+        label: s?.querySelector(".c-help-plain-call-label")?.textContent.trim() ?? null, code: s?.querySelector(".c-help-plain-call")?.textContent.trim() ?? null };
+    });
+  }
+  if (OUT) writeFileSync(join(OUT, `receipt-${process.env.CORE354_PIN ?? "unpinned"}-${kind(path)}-${size}.json`), JSON.stringify({ size, path, innerWidth: await page.evaluate(() => innerWidth), ...r }, null, 1));
+}
