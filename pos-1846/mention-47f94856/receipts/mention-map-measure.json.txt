@@ -1,0 +1,17 @@
+{
+ "shown": 311,
+ "mentions": 132,
+ "bytes": 15252,
+ "whole_model_bytes": 28821,
+ "ms_per_build_call": 5.266,
+ "drift": [],
+ "wright": {
+  "face": {
+   "name": "Wright",
+   "monogram": "W",
+   "accent": "#a8874c",
+   "avatar": "/media/wright-avatar-card.jpg"
+  },
+  "href": "/residents/wright/"
+ }
+}

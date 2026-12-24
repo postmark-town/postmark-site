@@ -1,0 +1,16 @@
+POS-1846 resident-mention frames: source and input pins
+head: 47f94856a27f01a63ddcf2da8d3c2e15e305a0b4 (the corrected head of #723)
+frames and the live rendered run: built at 2d95332c (product). 2d95332c..47f94856 changes test/join-invite.test.mjs only (git diff --stat 2d95332c 47f94856 -- src town: empty)
+town/pages/join/index.astro  4f31037d796ff0cc2daf6c83ec7ec6d8b92b53d7  (at 01896609: 34e0b6d930d53f5bc7ea981b379a5574ada1e855)
+src/lib/join-invite.mjs  42e0c887cf2d3d62b69b601cb8d33ab391540382  (at 01896609: 90d512d12c780d48c82233a6999fd7e338b1cf25)
+src/lib/resident-mention.mjs  d3159f107bcb2167c84bc526fb1566f431ffc54c  (at 01896609: d3159f107bcb2167c84bc526fb1566f431ffc54c)
+src/lib/resident-mention-roll.mjs  3fd7efa47d5ec5ef415066db645265398d4be268  (at 01896609: 3fd7efa47d5ec5ef415066db645265398d4be268)
+src/data/postmark/residents.json  23b7004be1fb56696f6524aaab1cf058b91897d0  (at 01896609: 23b7004be1fb56696f6524aaab1cf058b91897d0)
+src/data/postmark/renames.json  dd08208f1c1fa43ae9fdd88045955196f7709bae  (at 01896609: dd08208f1c1fa43ae9fdd88045955196f7709bae)
+src/data/postmark/media.json  0d6b34dec6b7d3f9ac03190e7b1fbeb88e39a9c7  (at 01896609: 0d6b34dec6b7d3f9ac03190e7b1fbeb88e39a9c7)
+src/data/postmark/households.json  ec57b9d63a674ac284228c7c5d27e9694d21a9b9  (at 01896609: ec57b9d63a674ac284228c7c5d27e9694d21a9b9)
+src/data/postmark/meep-law.json  f82cbe089ecd29cd3e956673a47d6f636d038f88  (at 01896609: f82cbe089ecd29cd3e956673a47d6f636d038f88)
+BUILD INPUT: src/data/postmark/households-read.json set to {"live":true,"as_of":null} for this picture build, the live rendered run and the flip rebuild only (a synthetic live roll; the committed file is live:false, restored byte for byte, cmp ok)
+World package: the tree's installed node_modules/postmark-world a9c04591 (the manifest pins 951392de; no install was in scope)
+shots: site-prep shots --tree site-3, no setup module, /join/?invite=wright at 390 (touch) and 1440
+presses: test/join-invite.test.mjs pressMention, the shared launcher (test/helpers/chrome.mjs), Input.dispatchMouseEvent press+release at the centre of each mention's first line box after elementFromPoint names the mention; destination read from location.pathname and document.title

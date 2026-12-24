@@ -1,5 +1,38 @@
 # POS-1846 · the founders' invitation on /join/, and meeps kept out
 
+## The inviter's name as the site's mention, at `47f94856` (24 December 2026, after the lead's second FIX)
+
+The line names its inviter twice. At `01896609` both were plain words: "Invited by wright. … credits wright …". At `47f94856`, each place that names a resident the build has a page for uses the site's one resident mention (CORE-178): the resident's picture, then their current name in their own colour, underlined and linked to their page. A household's line stays words.
+
+| name | at `01896609` | at `47f94856` |
+|---|---|---|
+| `wright` | `fix-01896609/after/join-invite-wright-{390,1440}.png`: "wright", plain, twice | `mention-47f94856/after/join-invite-wright-{390,1440}.png`: Wright's picture and "Wright" in his ink, underlined, linked to `/residents/wright/`, twice |
+
+**What carries over:**
+- The `hh:starforge` frames (`fix-01896609/after/`), the no-line frames (`hh:the-town`, `illuminator`) and every before frame still stand. A household's line, and a line that isn't shown, draw no mention, and their words are unchanged.
+- The frames were built at `2d95332c`. From there to `47f94856` only `test/join-invite.test.mjs` changes (`sources.txt`).
+
+**Presses** (`receipts/join-invite-rendered-live.tap.txt`, the `slot` lines): both mentions were pressed at 1440 and at 390, for `wright` (picture) and `jetto-of-starforge` (initial), 8 presses in all.
+- Each press is the real mouse (`Input.dispatchMouseEvent`) at the centre of the mention's first line box, after `elementFromPoint` names the mention there.
+- Each landed on the resident's page: `/residents/wright/` ("Wright — resident of Postmark"), and `/residents/jetto-of-starforge/` ("Jetto — resident of Postmark").
+
+**Receipts:**
+- `join-invite-committed.tap.txt`: a build of the committed state (`live: false`), 17/17. The line shows for no name, and the page carries `data-invite-mentions="{}"`. This run used the test file at `2d95332c`; the presses and the pictured-founder case were added at `47f94856`.
+- `join-invite-rendered-live.tap.txt`: the synthetic-live build. On both rendered widths, for both founders:
+  - two mentions: link, current name, face, readable ink on the paper, underlined in that ink;
+  - the words unchanged;
+  - the raw name kept in storage and carried in the copyable message.
+  Test 11 is red on purpose, because it pins the committed `live: false`.
+- `flip.tap.txt`: with `line.textContent = inviteLine(name)` put back and the site rebuilt, the wiring test and both rendered widths go red.
+- `mention-map-measure.json.txt`: on the live-sized roll (311 shown names), `data-invite-mentions` holds 132 residents in 15,252 bytes. Whole models would be 28,821. The page's rebuilt model matches the build's `mentionOf` for all 132, with no drift.
+
+**Same limits as below:**
+- The frames use a synthetic `live: true` roll for this build only, restored byte for byte.
+- The installed World is `a9c04591`, not the pin `951392de`.
+- The frames show no payment and no Office judgment.
+
+---
+
 ## Correction at `01896609` (24 December 2026, after the lead's FIX)
 
 At `c9c66cfe` the invitation line used the colour `#e9dcc0`, a pale cream meant for the night page, on its own cream card. The after frames below show it: about 1.19:1 contrast, measured. The corrected head gives the line the card's own ink (`var(--pm-ink)`). The words, font and layout are unchanged.
