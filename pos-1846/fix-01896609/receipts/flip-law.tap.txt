@@ -1,0 +1,38 @@
+ok 1 - an epoch is a month, and the next one rolls the year
+ok 2 - the open epoch is the first month the pot has not already closed
+ok 3 - every emitted pot row parses under funding.mjs's own reader
+ok 4 - a pot file's fields arrive verbatim, and a renamed field is caught
+ok 5 - a draft pot is emitted and marked draft — never dropped
+ok 6 - the donation box's targetless shape reads — and only because it is uncapped
+ok 7 - a pot nobody has fed shows zero, and an empty roll — not an absence
+ok 8 - the pot file's own received_usd never overrides the ledger's
+ok 9 - the LIVE ledger's receipts show in the open row — exactly the ledger's own sum, never a number written on the day the test was
+ok 10 - a closed epoch's roll is the receipts the close answered for, with the holo the close minted — a zero-holo receipt counts whole
+ok 11 - a closed epoch's row is folded from the close, and the roll is its receipts
+ok 12 - treasury dollars fund nothing, so they never fill a pot's bar
+ok 13 - the economy emission is a whole set readEconomy will take
+ok 14 - THE GUARD: primary_mint_earned excludes holo when the checkout has foldPrimaryMint
+ok 15 - no dial, no economy emission — the page says not-yet rather than half
+ok 16 - the committed emissions are the ones the site reads
+ok 17 - R12: the holo cap base is primary mint PLUS keeping mint — "keeping-mint is treated like anything else" (Keemin, 2026-08-21)
+ok 18 - the emitter carries the pot file's close word and its floor
+ok 19 - the emitter's allowlist names close and min_close_usd
+ok 20 - an early-posted pot's epoch rounds FORWARD to its own first close
+ok 21 - first_close is a FLOOR, never an override — it can only round forward
+ok 22 - the fold is as of its own day: a ledger line dated after asOf has not happened yet
+ok 23 - the emitter's allowlist names first_close
+ok 24 - POS-184 — the emitted stakers are the netted positions, and they sum to `staked`
+ok 25 - POS-184 — a pot nobody has staked emits an EMPTY list; an older emission emits none, and the two must not read alike
+ok 26 - POS-664 — a once pot filled and not yet kept emits ONE closed row: its roll, its standing stakes
+ok 27 - POS-664 — after the keeping close only the closed-epoch row stands, never two
+ok 28 - POS-664 — a closed MONTHLY pot still gets no row beyond its closed months
+ok 29 - POS-1846 — an unreadable meep law is null, never a ready empty list
+ok 30 - POS-1846 — the meep law is the town's law line in force on the day, the whole of it
+ok 31 - POS-1846 — emitSeam writes meep-law.json beside the funding seam, and the committed copy is a law line the town's ledger holds
+ok 32 - POS-1846 — the page's own guard, the control: it builds on the committed law and not on an unread one
+not ok 33 - POS-1846 — a town with no mint or ledger: the CLI exits 1, and the valid old meep-law.json is replaced by one the page won't build on
+not ok 34 - POS-1846 — the town's parser refuses its law: emitSeam replaces the valid old file, keeps the rest of the seam, and the CLI exits 1; the readable town is the control
+# tests 34
+# pass 32
+# fail 2
+# skipped 0

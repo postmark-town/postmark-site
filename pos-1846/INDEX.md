@@ -1,5 +1,34 @@
 # POS-1846 · the founders' invitation on /join/, and meeps kept out
 
+## Correction at `01896609` (24 December 2026, after the lead's FIX)
+
+At `c9c66cfe` the invitation line used the colour `#e9dcc0`, a pale cream meant for the night page, on its own cream card. The after frames below show it: about 1.19:1 contrast, measured. The corrected head gives the line the card's own ink (`var(--pm-ink)`). The words, font and layout are unchanged.
+
+| name | at `c9c66cfe` (below) | at `01896609` |
+|---|---|---|
+| `hh:starforge` | `after/join-invite-hh-starforge-{390,1440}.png`: pale text on cream | `fix-01896609/after/join-invite-hh-starforge-{390,1440}.png`: dark ink on cream |
+| `wright` | `after/join-invite-wright-{390,1440}.png`: pale text on cream | `fix-01896609/after/join-invite-wright-{390,1440}.png`: dark ink on cream |
+
+**What carries over:**
+- The before frames and the no-line after frames (`hh:the-town`, `illuminator`) still stand. They show no line, and this correction only changes the line's colour.
+- `join-invite.mjs`, `meep-law.json`, `households.json` and `residents.json` are byte-identical between the two pins (`fix-01896609/sources.txt`).
+
+**Same limits as below:**
+- These frames use a synthetic `live: true` roll for this build only, restored byte for byte. The committed file is `live: false`.
+- The installed World is `a9c04591`, not the manifest pin `951392de`.
+- The frames show no payment and no Office judgment.
+
+**Receipts** (`fix-01896609/receipts/`):
+- `join-invite-committed.tap.txt`: a build of the committed state, 15/15. CI runs the same thing: only the no-line branch, plus the ink check, which runs on the hidden line too.
+- `join-invite-rendered-live.tap.txt`: the synthetic-live build. Both rendered tests are green at 1440 and 390, including the ink check. Test 9 is red on purpose, because it pins the committed `live: false`.
+- `flip-ink.tap.txt`: with `#e9dcc0` put back and the site rebuilt, the two rendered tests go red, measuring `rgb(233, 220, 192) on rgb(247, 239, 220) is 1.19:1`.
+- `extract-seam.tap.txt`: 34/34 against a public town clone (`d95434464ea9`). The new tests start from a valid old `meep-law.json` and feed the seam a law it can't read. In each case the CLI exits 1, the file is replaced by one with `meeps: null`, and the page's own build guard refuses that file. The readable town is the control.
+- `flip-law.tap.txt`: with "leave the file as it was" put back, those two runs go red.
+
+---
+
+## The original set (`c9c66cfe`)
+
 These are actual-page frames of the built site, made with `site-prep shots --tree`: an Astro build served by `astro preview`, with Playwright at 390 (touch) and 1440. Each frame opens `/join/?invite=<name>` the way an invitation link does. Nothing was signed up or sent, and no setup module or office stub was used.
 
 ## The two pins
