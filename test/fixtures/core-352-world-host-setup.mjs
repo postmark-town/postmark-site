@@ -18,14 +18,24 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
+// Nothing runs on import: `node --test` loads every module under test/, this one included, and finds no test in it. The settings and
+// the saved reads are read when site-prep calls a hook.
 const env = (k) => { const v = process.env[k]; if (!v) throw new Error(`core-352 setup: ${k} is not set`); return v; };
-const MODE = env("CORE352_MODE");
-if (MODE !== "before" && MODE !== "after") throw new Error(`core-352 setup: CORE352_MODE is "${MODE}", not before or after`);
-const INPUT = env("CORE352_INPUT");
-const STATE = readFileSync(join(INPUT, "state.json"));
-const SKELETON = readFileSync(join(INPUT, "skeleton.json"));
-const AS_OF = existsSync(join(INPUT, "state.as-of")) ? readFileSync(join(INPUT, "state.as-of"), "utf8").trim() : "";
 const JSON_TYPE = "application/json; charset=utf-8";
+let held = null;
+function settings() {
+  if (held) return held;
+  const MODE = env("CORE352_MODE");
+  if (MODE !== "before" && MODE !== "after") throw new Error(`core-352 setup: CORE352_MODE is "${MODE}", not before or after`);
+  const INPUT = env("CORE352_INPUT");
+  held = {
+    MODE,
+    STATE: readFileSync(join(INPUT, "state.json")),
+    SKELETON: readFileSync(join(INPUT, "skeleton.json")),
+    AS_OF: existsSync(join(INPUT, "state.as-of")) ? readFileSync(join(INPUT, "state.as-of"), "utf8").trim() : "",
+  };
+  return held;
+}
 
 function earlierWorldFile(pathname) {
   const rel = pathname.replace(/^\/world-engine\//, "");
@@ -34,6 +44,7 @@ function earlierWorldFile(pathname) {
 }
 
 export default async function setup({ page, context }) {
+  const { MODE, STATE, SKELETON, AS_OF } = settings();
   await page.route((url) => url.pathname === "/api/world/state", (route) =>
     route.fulfill({ status: 200, contentType: JSON_TYPE, headers: AS_OF ? { "x-postmark-as-of": AS_OF } : {}, body: STATE }));
   await page.route((url) => url.pathname === "/api/world/skeleton", (route) => route.fulfill({ status: 200, contentType: JSON_TYPE, body: SKELETON }));
@@ -54,6 +65,7 @@ export default async function setup({ page, context }) {
 }
 
 export async function after({ page, size }) {
+  const { MODE, STATE, AS_OF } = settings();
   await page.waitForFunction(() => globalThis.__core352?.mapShownAt != null, null, { timeout: 120_000 });
   const read = await page.evaluate(() => ({
     map_shown_ms: Math.round(globalThis.__core352.mapShownAt),
