@@ -13,6 +13,8 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { worldPin, shaFromSpec, shaFromResolved } from "../tools/lib/world-pin-publish.mjs";
 
 const SHA = "ecc63613a063ca2e3da262c6306c34b72ae3b9f8";
@@ -182,4 +184,39 @@ test("THE CHANNEL SAYS WHETHER THE PIN IS A BLESSING, because a sha alone cannot
     assert.equal(p.channel, null, JSON.stringify(env));
     assert.match(p.notes.join(" "), /whether the pin is a blessing or a branch build/);
   }
+});
+
+// ── THIS SITE'S OWN PIN, read from its own files (CORE-352) ─────────────────
+//
+// Every test above reads a fixture. These two read the repo's real package.json, package-lock.json and the package the lock
+// installed (`npm ci` on the deploy and test lanes), so a pin edited in one file and not the other, or moved back to a World
+// without the owner-aware viewer, fails here rather than at a reader's page.
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const own = (rel) => JSON.parse(readFileSync(new URL(`../${rel}`, import.meta.url), "utf8"));
+
+test("CORE-352 · this site's spec, lockfile and installed package name ONE World commit", () => {
+  const spec = own("package.json").dependencies["postmark-world"];
+  const locked = own("package-lock.json").packages["node_modules/postmark-world"]?.resolved;
+  const installed = own("node_modules/.package-lock.json").packages["node_modules/postmark-world"]?.resolved;
+  const pin = shaFromSpec(spec);
+  assert.match(pin ?? "", /^[0-9a-f]{40}$/, `the spec pins a whole commit (${spec})`);
+  assert.equal(shaFromResolved(locked), pin, `the lockfile resolves the commit the spec asks for (${locked})`);
+  assert.equal(shaFromResolved(own("package-lock.json").packages[""].dependencies["postmark-world"]), pin, "and its own copy of the spec agrees");
+  assert.equal(shaFromResolved(installed), pin, `and the installed package is that commit (${installed})`);
+  // the record the site publishes about itself (data/pin.json on the deploy lane) says the same, with nothing to disclose
+  const p = worldPin({ root: ROOT });
+  assert.deepEqual([p.world_pin, p.world_installed, p.world_installed_from], [pin, pin, "package-lock.json"]);
+  assert.doesNotMatch((p.notes ?? []).join(" "), /the spec asks for/);
+});
+
+test("CORE-352 · the pinned World viewer is the owner-aware one: a thing the household was given is its own, beside what it made", async () => {
+  // POS-1783, Darko, 22 December: option 1, "one pass". The Project's World viewer (CORE-351, World #563) counts the office's `owned`
+  // shelf among the household's marks; the site serves that viewer as the package ships it, with no owner filter of its own.
+  const viewer = await import("postmark-world/spectator/viewer.mjs");
+  assert.equal(typeof viewer.portfolioIdSets, "function", "the viewer says which marks are the household's");
+  const sets = viewer.portfolioIdSets({ drafts: [{ id: 101 }], published: [{ id: 102 }], owned: [{ id: 201, by: "invented-maker" }] });
+  assert.equal(sets.ownIds.has(201), true, "a received thing wears \"yours\"");
+  assert.equal(sets.mineIds.has(201), true, "and is drawn as the household's");
+  assert.equal(sets.ownIds.has(101) && sets.ownIds.has(102), true, "beside what the household made");
+  assert.equal(typeof viewer.OWNED_UNREAD_NOTE, "string", "and an unread owner record is said, not shown as an empty shelf");
 });
