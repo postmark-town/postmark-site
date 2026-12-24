@@ -1,0 +1,9 @@
+{"which":"base","roll":314,"shown":306,"inviteNames_ms":0.0238,"invitePage_ms":0.00203,"starforge":false,"wright":false,"illuminator":false,"the_town":false}
+{"which":"head","roll":314,"shown":311,"inviteNames_ms":0.0232,"invitePage_ms":0.00169,"starforge":true,"wright":true,"illuminator":false,"the_town":false}
+{"which":"base","roll":314,"shown":306,"inviteNames_ms":0.0255,"invitePage_ms":0.00217,"starforge":false,"wright":false,"illuminator":false,"the_town":false}
+{"which":"head","roll":314,"shown":311,"inviteNames_ms":0.0245,"invitePage_ms":0.00136,"starforge":true,"wright":true,"illuminator":false,"the_town":false}
+{"which":"base","roll":314,"shown":306,"inviteNames_ms":0.0249,"invitePage_ms":0.00188,"starforge":false,"wright":false,"illuminator":false,"the_town":false}
+{"which":"head","roll":314,"shown":311,"inviteNames_ms":0.0284,"invitePage_ms":0.00187,"starforge":true,"wright":true,"illuminator":false,"the_town":false}
+base data-invite-names bytes 4736 data-invite-roll bytes 4840
+head data-invite-names bytes 4799 data-invite-roll bytes 4840
+added: hh:starforge, jetto-of-starforge, rei, starforge, wright | removed: none

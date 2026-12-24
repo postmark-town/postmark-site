@@ -1,0 +1,20 @@
+ok 1 - the link's name: normalised, a handle, a slug (dots and all) or hh:<slug>, and nothing else
+ok 2 - kept in this browser, forgotten after 30 days, a keep dated in the future is no keep, and a blocked store never throws
+ok 3 - the roll at build time: every handle, every slug and its hh:<slug>
+ok 4 - the line never promises what the office refuses: the town's own names and the meeps are not in the shown set; the founders' household is
+ok 5 - POS-1846 — on the build's own data: the founders' household and a founder who is no meep are promised; the town's own household and a meep are not
+ok 6 - the meep arm is the meep law's, not a reserved name's: without the law's list, a meep that is no reserved name would be promised
+ok 7 - S1: only the LINK's name is kept, so the 30 days never slide; a name is carried only when the roll holds it
+ok 8 - THE COPIED MESSAGE IS GATED (third review): a well-formed name the roll does not hold is not carried or kept, and no live roll carries nothing
+ok 9 - the build's roll is the office's registry: fetch-town bakes households.json from GET /households, the read that bakes the renames
+ok 10 - the one message carries the invite: agent.md's link names it, and one sentence names the field
+ok 11 - the pages are wired: /join/ carries the roll and keeps only the link's name; move-in fills the door's box from the keep
+ok 12 - the agent's guide says how to name an inviter, that it is public, what pays, and that a bad name refuses nothing
+ok 13 - POS-1846 (1440 wide): the built /join/ shows "Invited by" for the founders' household and a founder who is no meep, and for neither the town's own household nor a meep
+# this build's roll was not live (households-read.json live:false): the line shows for no name, and the promise arms are not exercised
+ok 14 - POS-1846 (390 wide): the built /join/ shows "Invited by" for the founders' household and a founder who is no meep, and for neither the town's own household nor a meep
+# this build's roll was not live (households-read.json live:false): the line shows for no name, and the promise arms are not exercised
+# tests 14
+# pass 14
+# fail 0
+# skipped 0
