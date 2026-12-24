@@ -1,0 +1,43 @@
+// CORE-354 pictures, the World carry's other consumer: site-prep's --setup module for the REAL built /world/ page, signed out. Untracked;
+// never committed. Nothing is staged and nobody signs in; site-prep aborts every request that leaves the local preview.
+//
+// A signed-out arrival is greeted by the viewer's tour every visit (viewer.mjs: "Spectators are greeted EVERY visit"), and it covers the
+// page. It is dismissed the normal way, by its own "skip" button (Playwright's pointer input), and the receipt says so. Then the viewer is
+// left to settle: its handle (window.__pmViewer) is up, a drawn surface is on the page, and the tour is gone.
+//
+// Provenance, read in the page itself: every /world-engine/ module the browser loaded (its resource timing entries), and the SHA-256 of
+// the viewer.mjs it loaded, fetched again from the same origin and hashed by the browser, so the hand-in can compare it with the
+// installed postmark-world package's spectator/viewer.mjs.
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const OUT = process.env.CORE354_OUT || null;
+const errors = [];
+
+export default async function setup({ page }) {
+  errors.length = 0;
+  page.on("pageerror", (e) => errors.push(String(e.message).slice(0, 200)));
+}
+
+export async function after({ page, size, path }) {
+  // the tour opens a moment after load; wait for it, then skip it the way a visitor does
+  let tour = "not shown within 15 s";
+  try {
+    await page.waitForSelector(".wv-tour:not([hidden]) .wv-tour-skip", { state: "visible", timeout: 15000 });
+    await page.click(".wv-tour .wv-tour-skip");
+    await page.waitForSelector(".wv-tour", { state: "hidden", timeout: 10000 });
+    tour = "shown, skipped by its own 'skip' button";
+  } catch { /* recorded as not shown */ }
+  await page.waitForFunction(() => !!window.__pmViewer && !!document.querySelector("canvas, svg"), null, { timeout: 30000 });
+  await page.waitForTimeout(1500);
+  const r = await page.evaluate(async () => {
+    const mods = performance.getEntriesByType("resource").map((e) => new URL(e.name).pathname).filter((p) => p.startsWith("/world-engine/"));
+    const buf = await (await fetch("/world-engine/spectator/viewer.mjs")).arrayBuffer();
+    const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const tourEl = document.querySelector(".wv-tour");
+    const surface = [...document.querySelectorAll("canvas, svg")].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 0 && b.height > 0).length;
+    return { title: document.title, viewerHandle: !!window.__pmViewer, tourHidden: !tourEl || tourEl.hidden, drawnSurfaces: surface,
+      engineModules: [...new Set(mods)].sort(), viewerSha256: sha, viewerBytes: buf.byteLength, innerWidth, innerHeight };
+  });
+  if (OUT) writeFileSync(join(OUT, `receipt-${process.env.CORE354_PIN ?? "unpinned"}-world-${size}.json`), JSON.stringify({ size, path, tour, pageErrors: errors, ...r }, null, 1));
+}
