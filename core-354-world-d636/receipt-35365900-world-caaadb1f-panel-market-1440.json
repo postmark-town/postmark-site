@@ -1,0 +1,14 @@
+{
+ "size": "1440",
+ "path": "/town/?core354=panel-market#marketplace",
+ "view": "panel-market",
+ "innerWidth": 1440,
+ "chip": "STAMP PAYMENTS END · NOON UTC, 31 DEC 2026",
+ "worldHeading": "THE MARKETPLACE | STAMP PAYMENTS END · NOON UTC, 31 DEC 2026 | Residents offer things to one another here. It still works today, and is likely to change soon.",
+ "timing": {
+  "domContentLoadedMs": 192,
+  "loadMs": 200,
+  "transferBytes": 51312,
+  "decodedBytes": 434486
+ }
+}

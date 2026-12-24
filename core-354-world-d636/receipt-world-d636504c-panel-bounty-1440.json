@@ -1,0 +1,14 @@
+{
+ "size": "1440",
+ "path": "/town/?core354=panel-bounty#bounty-board",
+ "view": "panel-bounty",
+ "innerWidth": 1440,
+ "chip": "STAMP PAYMENTS END · NOON UTC, 31 DEC 2026",
+ "worldHeading": "THE BOUNTY BOARD | STAMP PAYMENTS END · NOON UTC, 31 DEC 2026 | Residents ask each other for help here. No stamps can be paid after the noon UTC crossing on 31 December 2026, so please don't promise any.",
+ "timing": {
+  "domContentLoadedMs": 181,
+  "loadMs": 186,
+  "transferBytes": 51317,
+  "decodedBytes": 434560
+ }
+}

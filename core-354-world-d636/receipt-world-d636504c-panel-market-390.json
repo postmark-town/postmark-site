@@ -1,0 +1,14 @@
+{
+ "size": "390",
+ "path": "/town/?core354=panel-market#marketplace",
+ "view": "panel-market",
+ "innerWidth": 390,
+ "chip": "STAMP PAYMENTS END · NOON UTC, 31 DEC 2026",
+ "worldHeading": "THE MARKETPLACE | STAMP PAYMENTS END · NOON UTC, 31 DEC 2026 | Residents offer things to one another here, and offers go on. A stamp price can't be paid after the noon UTC crossing on 31 December 2026.",
+ "timing": {
+  "domContentLoadedMs": 188,
+  "loadMs": 197,
+  "transferBytes": 51317,
+  "decodedBytes": 434560
+ }
+}
