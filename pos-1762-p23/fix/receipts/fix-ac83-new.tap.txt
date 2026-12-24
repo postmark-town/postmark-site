@@ -1,0 +1,14 @@
+ok 1 - POS-1762 P2 (mouse, 1440 wide): a reply chosen in another conversation comes back as words only, and the box says so; nothing is sent to another line
+ok 2 - POS-1762 P2 (touch, 390 wide): a reply chosen in another conversation comes back as words only, and the box says so; nothing is sent to another line
+not ok 3 - POS-1762 FIX (mouse, 1440 wide, the pinned World reader): a reply in the one conversation comes back to it and stays, whichever arrives first, the box's sign-in or the reader
+not ok 4 - POS-1762 FIX (mouse, 1440 wide, the pinned World reader): two room links are two views: a reply comes back to its own room link, and in another it is words only, with the note
+not ok 5 - POS-1762 FIX (mouse, 1440 wide): a say that lands late keeps the newer draft: another reply chosen meanwhile, with the same words or more, stays that reply
+not ok 6 - POS-1762 FIX (touch, 390 wide, the pinned World reader): a reply in the one conversation comes back to it and stays, whichever arrives first, the box's sign-in or the reader
+not ok 7 - POS-1762 FIX (touch, 390 wide, the pinned World reader): two room links are two views: a reply comes back to its own room link, and in another it is words only, with the note
+not ok 8 - POS-1762 FIX (touch, 390 wide): a say that lands late keeps the newer draft: another reply chosen meanwhile, with the same words or more, stays that reply
+ok 9 - POS-1762 FIX (mouse, 1440 wide, the pinned World reader): opening a thread keeps the place when another of the reader's controls held the focus from before
+ok 10 - POS-1762 FIX (touch, 390 wide, the pinned World reader): opening a thread keeps the place when another of the reader's controls held the focus from before
+# tests 10
+# pass 4
+# fail 6
+# skipped 0

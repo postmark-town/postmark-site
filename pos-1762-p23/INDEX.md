@@ -61,3 +61,15 @@ The frames are saved before the test judges them. Each test's result at each pin
 `after/new-draft-{1440,390}.png`: new words clear the last "Said.".
 
 Both come from the existing P1 tests, green at head in `receipts/head-speak-beside` (49/49).
+
+## Added for the own-review FIX (26e01bbe)
+
+Everything above is kept as it was taken, at `ac83eab2` against base `236ee118`.
+
+The FIX's own before/after frames (`ac83` against `26e01bbe`) are in `fix/`, with their index, pins and receipts:
+- a restored reply staying in its own view: the one conversation in either arrival order, and room links kept apart;
+- a late success keeping the newer draft;
+- a thread opening in place when another reader control held the focus;
+- the missing 390 frame of a reply chosen in another view.
+
+The frames above show behaviour the FIX does not change.

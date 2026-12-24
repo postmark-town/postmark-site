@@ -1,0 +1,12 @@
+POS-1762 own-review FIX picture set: source and input pins
+after: 26e01bbe6dc7b798c11f405fb1a8a53ce9e934b8 (pos-1762-keep-the-draft-and-the-place)
+before: ac83eab239634e8d1019ce4f4e61ac3ceea0cd23 (the reviewed pin)
+town/pages/conversations/index.astro  ac83 35a4791573892741ae1a81001fc83889b904e2a5  head ee48d65fed182f35523541072b10c6e2d889961e
+src/lib/conversations-draft.mjs  ac83 ba1af4c07f9d56030cc5e10c75758ffcabd8c74b  head 4a5dad895e6d2e01969c95c13a4020eab965273f
+src/lib/room-drawing.mjs  ac83 3f5b22d02005dcdc1777ae0b9acd692dfae6fbbd  head 3f5b22d02005dcdc1777ae0b9acd692dfae6fbbd
+test/conversations-speak-beside.test.mjs  ac83 c0bb94c911cf42c184e51e4b90c6a614278eb036  head 6663432eff3589754589a909900465e556055708
+test/conversations-draft.test.mjs  ac83 3a5508953665857a4fcba854e5ba9f9e6d946158  head bd9cab9f087e03ca35fd7eec296230a2cf31d3c3
+test/helpers/chrome.mjs  ac83 3bbb4cfafbda080cd5fc591a30ba34e40e37ec47  head 3bbb4cfafbda080cd5fc591a30ba34e40e37ec47
+before = the head test file run with UI9_PAGE=<ac83 index.astro> POS1762_LIB=<dir: ac83 conversations-draft.mjs, room-drawing.mjs> (the ac83 blobs above), POS1762_SHOTS=before/
+after = the same test file at head, POS1762_SHOTS=after/
+World reader: node_modules/postmark-world/spectator/circle-reader.mjs at the declared World pin 951392de9a72c4959ca3cc6a3ccdfecb2b01280f, the same file for both

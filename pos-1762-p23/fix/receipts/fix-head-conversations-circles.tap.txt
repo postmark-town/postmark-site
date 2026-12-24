@@ -1,0 +1,49 @@
+ok 1 - B · WHOLE: an opening message is drawn WHOLE (every word to its last, its line breaks kept, nothing clipped at phone width), as face and name, the words, the time; a hostile line is text
+ok 2 - UI-42 · AGO: each message says how long ago it was said (its exact UTC time in datetime and the title), the room's own dates keep their clock, and the age is reworded in place without a redraw
+ok 3 - \#5058: public human names render as text in the statement and speaker list
+ok 4 - \#5058: a late caption re-letters the human's roster chip to match its lines, without rebuilding the list
+ok 5 - B · COUNT: the one button under a message says how many replies its WHOLE circle holds (every level), and a message with no replies has no button
+ok 6 - B · OPEN AND FOLD: ONE press opens the whole circle in place, every level at once, each reply whole and under the message it answers; a second press folds it; the office is asked nothing
+ok 7 - B · N NEW: a reply that lands in a folded circle is counted and offered as '1 new' on that circle; pressing it opens the circle with the new reply ON SCREEN, marked; an open circle takes a new reply at once
+ok 8 - B · READS: a page of rooms asks the office for the LIST and nothing else: no read per room on load, and none for opening or folding any circle (until CORE-156 every card read its own ?room=); Open is another view, and is the one ask the control at the end sees
+ok 9 - B · REPLY AND OPEN stay: a signed-in reader has Reply on every message (it names the say the office served); a visitor has none; Open is a link to the circle on its own, on opening messages
+ok 10 - B · THE POLL DOES NOT DISTURB A READER: a poll that moved nothing redraws nothing; a reply that lands ABOVE the line they are on does not move it; their own reply lands in view
+ok 11 - B · A ROOM LONGER THAN ITS READ: the card says in one plain sentence how many statements the room holds and how many are here, with the earlier messages' one button; no reader in the card, nothing read on any poll; a room of older talk says there is nothing to open
+ok 12 - B · A CROWDED ROOM'S SPEAKERS ARE CAPPED: a first run of names and 'and N more', which opens the rest in place and folds them again; no ask; a poll keeps what the reader opened
+ok 13 - ONE CONVERSATION · ASKS (the real reader (the pinned World)): arriving asks the office for the circle ONCE; no poll asks for it again, moved or unmoved; new lines are offered from the list the page already holds; one press is one ask, and none while the office is not answering
+ok 14 - RECONCILE: a poll KEEPS a card for the same thread (same node), adds the new one, removes the one that left, and a no-change poll moves nothing
+ok 15 - OFFICE DOWN: an unanswered poll keeps the cards and says the office is silent; it is not 'nobody is talking'
+ok 16 - READER (the real reader (the pinned World)): a room that fits its read never mounts the World's reader in its card, on load or on any poll; the order is the order the messages were said, with no invented 'your circle'
+ok 17 - FALSIFIER (the real reader (the pinned World)): a forked room with paged history is a comment thread (each say inside the say it replied to), not one flattened transcript, and no statement is lost at the page fold
+ok 18 - REPLY: a chosen target shows 'replying to …' with Clear; reply_to rides the say only while chosen; the receipt's note is shown as served; the target clears on success
+ok 19 - REPLY: the office's refusal (422) is shown verbatim and the target is kept; a long said is cut for the row and shown as text
+ok 20 - REPLY (the real reader (the pinned World)): a Reply button on a circle's own line sets the target; a visitor who is not signed in has no Reply buttons at all
+ok 21 - \#circle-<id> (the real reader (the pinned World)): the office says which room the circle is in; the page scrolls to that card and opens THAT circle; an unheld room or an unavailable reader is said plainly
+ok 22 - ONE CONVERSATION (the real reader (the pinned World)): another room's new talk and the poll never replace the view, and folds, focus and the draft stay; Back returns the lists and the speaking area home
+ok 23 - ONE CONVERSATION (the real reader (the pinned World)): a card's Open goes to that conversation's own view; choosing another conversation clears a stale reply target
+ok 24 - ONE CONVERSATION (the real reader (the pinned World)): the reader's own Back to the room and Open FOLLOW in the one view: the address and the selected conversation move with what is on screen, a stale reply target is dropped, the draft, actor and form stay, the room step shows ONE metadata group, and a say carries only the target chosen THERE
+ok 25 - ONE CONVERSATION (the real reader (the pinned World)): the visible "← All conversations" leaves IN PLACE on an ordinary press (no reload; the form, draft and actor stay) and keeps ordinary link semantics for a modified press and the browser's Back
+ok 26 - CORE-117: an event page's circle links to the Conversations page's one-conversation view (a source pin on the event page's mount)
+ok 27 - CORE-128: a card's metadata is ONE group above the talk (counts, began, latest; no relative 'last … ago' narration), and each speaker is a face and a name, the faces arriving in place
+ok 28 - CORE-128 (the real reader (the pinned World)): the host owns the room's header (none repeated inside the reader, no 'now' row) and every byline the reader draws, a room's circle list and an opened circle alike, carries its face inline
+ok 29 - the header no longer says a conversation closes after five quiet minutes, and the page's own wording keeps 'letter threads' and 'circles' apart
+ok 30 - POS-1666 · WITHOUT CIRCLES FIRST, and a REAL KEYBOARD turns the circles on and off: the same card, the same data, nothing read
+ok 31 - POS-1726 · A ROOM'S TAB carries the page's own 'Show circles': the one choice, the room's card redrawn from the lines the page holds, nothing read
+ok 32 - POS-1666 · A MARKER NEVER WIDENS ITS NAMES' CELL: a longer name widens its own row's column, as ever; the marker under it takes the width it finds
+ok 33 - POS-1666 · THE MARKER: Tab reaches it from the reply's name; Enter shows the line it answers IN THIS PANE (the page does not move), marked; at 390 it stays inside its row
+ok 34 - POS-1666 · THE PINNED CARD changes with the same data; without circles new talk lands at the end, marked, and Pause holds it; the choice carries to the next page; a browser that keeps nothing still has it
+ok 35 - POS-1666 · WITHOUT CIRCLES a room longer than its read still says so, in the same plain sentence (POS-1726: no button, no reader in the card)
+ok 36 - POS-1726 · EARLIER MESSAGES: nothing read on first paint; one press, ONE read of the served cursor (one in flight); the lines go in front, not 'new', the reader's place held; then the next cursor, until the start
+ok 37 - POS-1726 · EARLIER MESSAGES survive the poll: a poll that slides the list's window keeps every loaded line, each once, none dropped at the seam
+ok 38 - POS-1726 · EARLIER MESSAGES by scroll: only the reader's own scroll near the top loads (never a paint); a failed read says so, keeps the button and never retries by itself
+ok 39 - POS-1726 · EARLIER MESSAGES, THE READER MOVES ON: after earlier lines load and the reader scrolls on, a quiet poll leaves them where they are
+ok 40 - POS-1726 · EARLIER MESSAGES OUTLIVE THE SETTLING: a room that moves from live to Gone quiet keeps the earlier lines the reader loaded, and its button's count
+ok 41 - POS-1726 · EARLIER MESSAGES, ONLY THE READER'S SCROLLING: a key typed in a field is no act, and a scroll event long after the reader's own input reads nothing
+ok 42 - POS-1726 · EARLIER MESSAGES HOLD THE PLACE ON ANY LINE: the reader's line is found by its key as an attribute, so a line with no id whose handle carries a quote is held too
+ok 43 - POS-1726 · EARLIER MESSAGES, ONE READ PER ACT: one fling of many wheel events makes exactly one read; a second, separate scroll makes the next; a 429 is said in the room's words, keeps the button, and is not retried by itself
+ok 44 - POS-1726 · EVERY ROOM OPENS AT ITS NEWEST LINE (Darko: "and start every scroll at the bottom"): a finished room's pane too, where until 2026-12-19 it opened at its first line
+ok 45 - CORE-144: a Chrome that never reports a DevTools URL fails the launch with its real error and leaves no child or pipe behind
+# tests 45
+# pass 45
+# fail 0
+# skipped 0

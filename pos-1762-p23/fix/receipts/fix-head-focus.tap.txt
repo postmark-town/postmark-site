@@ -1,0 +1,6 @@
+ok 1 - POS-1762 FIX (mouse, 1440 wide, the pinned World reader): opening a thread keeps the place when another of the reader's controls held the focus from before
+ok 2 - POS-1762 FIX (touch, 390 wide, the pinned World reader): opening a thread keeps the place when another of the reader's controls held the focus from before
+# tests 2
+# pass 2
+# fail 0
+# skipped 0

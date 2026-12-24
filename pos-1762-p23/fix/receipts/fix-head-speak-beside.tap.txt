@@ -1,0 +1,64 @@
+ok 1 - UI-9 point 3: the World page's Act As choice is the default, with its face and the place the apex reads; switching changes what is shown AND what is sent; `with` always rides
+ok 2 - UI-9 point 3, Jetto's call (no presence-free disclosure of the office's pick): with no Act As choice the menu opens on 'choose a resident' and Speak waits; another household's resident in Act As is no choice
+ok 3 - UI-9 point 7: a resident the apex stands at {0,0} is said to stand at the Origin; a resident the office cannot read is said in the office's words
+ok 4 - UI-9 points 1, 2, 4 and 6 on the page's own room lines: the chosen name, pronouns on hover or tap (never on the line), and '· beside' with the resident's face only where the record kept one
+ok 5 - UI-9 point 5: Reply moves the ONE box under the pressed line, carrying the draft and the shoulder; a poll's redraw keeps it there with the caret; the reply sends `reply_to` with `with`; the box goes home after
+ok 6 - UI-9 point 8, Jetto's call: the office's refusal of a reply outside the room is said as 'Moss Tern isn't in this room.', the reply stays chosen; nothing is asked before the say
+ok 7 - the review's F2 and F3: an empty Speak sends nothing at all (no say, no listen); a reply refused for another reason keeps the office's own words, never 'isn't in this room'
+ok 8 - UI-9 point 3, Facet's fix round: the 'where' is never silently blank — a place read still out says it is finding where, one that fails or answers nothing says it couldn't be read
+ok 9 - UI-9 point 2, Facet's fix round: a TOUCH tap on a resident's name shows her pronouns in place and does not leave the conversation; a second tap follows the link to her profile
+ok 10 - UI-9 point 2, the review's note: a MOUSE click on a resident's name follows her link at once, as before (only a touch tap opens the pronouns first)
+ok 11 - UI-9 point 5, CORE-117's single view (the pinned World reader): Reply in the one conversation moves the same box under that line, and leaving the view takes it home
+ok 12 - POS-1595 at 1440: a chosen voice survives a reload: the human, and a resident who is not first; with no choice the menu still opens on the first
+ok 13 - POS-1595 at 390: a chosen voice survives a reload: the human, and a resident who is not first; with no choice the menu still opens on the first
+ok 14 - POS-1595: Reply and Clear keep the chosen voice and the draft within the page, and a reload keeps the voice
+ok 15 - POS-1595: another login, a resident who has left, an unreadable value or a browser that keeps nothing restores no voice, and the first voice stands
+ok 16 - POS-1726: the four sign-in states still render (signed out, nobody at home, one resident, two), each with the room, and the box's one sentence where there is a box
+ok 17 - POS-1726 rows 3 and 4: speaking as yourself with nobody chosen, Speak can't be pressed and says why; choosing a resident opens it, and the sentence says beside whom and where
+ok 18 - POS-1726 row 5: a refused say says 'Not said.' and keeps the draft in the box; a say that lands says 'Said.', empties the box, and marks your own line in the room
+ok 19 - POS-1726, Darko: 'Open Room and Open … open in a new tab': on the main page 'Open room' opens the room's tab, and a line's Open opens that room's tab on its circle
+ok 20 - POS-1726 · ICONS (Darko: "can we use icons for Open Room, Pin, and Open?"): each control an icon, its words its name and the head of its title; Pin outline, then filled and pressed; a new tab's shape only where one opens; a finger's size on a phone
+ok 21 - POS-1726 · A ROOM'S TAB, ITS WAYS BACK are a finger's target: at least 24px tall at a desk, 44px on a phone
+ok 22 - POS-1726 · A ROOM'S TAB ON A ROOM THE LIST HOLDS: the page itself, scoped to that room: its card alone, the bar and the box, updated from the poll, and no ?room= read
+ok 23 - POS-1726 · A ROOM'S TAB ON ONE CIRCLE: that room's lines of that circle in the same card; 'The whole room' goes back in the tab; nothing more is read
+ok 24 - POS-1726 · A ROOM'S TAB ON A ROOM THE LIST DOES NOT HOLD (cold): the ONE ?room= read, through the one-conversation view, said to be as it was, and never again
+ok 25 - POS-1726 · A ROOM'S TAB, EARLIER MESSAGES: the line and its one button above the room's lines; a press makes ONE read of the served cursor, its lines go in front and the page holds the reader's place
+ok 26 - POS-1726 · A ROOM'S TAB OPENS AT ITS NEWEST LINE (Darko: "and start every scroll at the bottom"), the earlier-messages line above, reached by scrolling up
+ok 27 - POS-1726 · A ROOM'S TAB, EARLIER MESSAGES TOWARD THE TOP ONLY: the reader's scroll down near the top reads nothing; their scroll up reads once
+ok 28 - POS-1726 · A ROOM'S TAB, SIGNED OUT: its words say signing in is on the main Conversations page, with a plain link there; the main page's words are as they were
+ok 29 - POS-1726 row 2 (Fork A's default): each pinned notice folds to its title line; a press opens it; a poll keeps it open and redraws nothing
+ok 30 - POS-1622 (mouse, 1440 wide): a reply the office refuses as out of earshot says 'Moss Tern isn't in this room.', and Clear takes the refusal with the reply, keeping the draft
+ok 31 - POS-1622 (touch, 390 wide): a reply the office refuses as out of earshot says 'Moss Tern isn't in this room.', and Clear takes the refusal with the reply, keeping the draft
+ok 32 - POS-1622: a refusal never lands on a reply it wasn't about (cleared or replaced while the say was out); a closed conversation keeps the office's words, and Clear takes it too
+ok 33 - POS-1622: a refusal about the SAY, not the reply, still shows after Clear or another Reply in flight, and Clear doesn't take it
+ok 34 - POS-1762 (mouse, 1440 wide): Show my line opens the folded circle that holds your reply three levels down, lands on it and marks it
+ok 35 - POS-1762 (mouse, 1440 wide): a new draft does not keep the last "Said."; Stop replying keeps the draft; a new say says "Said." again, and a Reply lets the last one go
+ok 36 - POS-1762 (touch, 390 wide): Show my line opens the folded circle that holds your reply three levels down, lands on it and marks it
+ok 37 - POS-1762 (touch, 390 wide): a new draft does not keep the last "Said."; Stop replying keeps the draft; a new say says "Said." again, and a Reply lets the last one go
+ok 38 - POS-1762 P2 (mouse, 1440 wide): a half-written reply is still there after leaving Conversations and coming back, still answering its line; Speak sends it there, and once said it is gone
+ok 39 - POS-1762 P2 (mouse, 1440 wide): drafts are kept apart between households: another household signed in on this browser never gets them, and each comes back to its own
+ok 40 - POS-1762 P2 (mouse, 1440 wide): a refusal, a say that never reached the office and a 401 keep the words; a say that lands late keeps words typed since; a say that lands removes only what it said
+ok 41 - POS-1762 P2 (touch, 390 wide): a half-written reply is still there after leaving Conversations and coming back, still answering its line; Speak sends it there, and once said it is gone
+ok 42 - POS-1762 P2 (touch, 390 wide): drafts are kept apart between households: another household signed in on this browser never gets them, and each comes back to its own
+ok 43 - POS-1762 P2 (touch, 390 wide): a refusal, a say that never reached the office and a 401 keep the words; a say that lands late keeps words typed since; a say that lands removes only what it said
+ok 44 - POS-1762 P2 (mouse, 1440 wide): a reply chosen in another conversation comes back as words only, and the box says so; nothing is sent to another line
+ok 45 - POS-1762 P2 (touch, 390 wide): a reply chosen in another conversation comes back as words only, and the box says so; nothing is sent to another line
+ok 46 - POS-1762 FIX (mouse, 1440 wide, the pinned World reader): a reply in the one conversation comes back to it and stays, whichever arrives first, the box's sign-in or the reader
+ok 47 - POS-1762 FIX (mouse, 1440 wide, the pinned World reader): a real move inside the one conversation (its Back to the room) still lets the reply go, and keeps the words
+ok 48 - POS-1762 FIX (mouse, 1440 wide, the pinned World reader): two room links are two views: a reply comes back to its own room link, and in another it is words only, with the note
+ok 49 - POS-1762 FIX (mouse, 1440 wide): a say that lands late keeps the newer draft: another reply chosen meanwhile, with the same words or more, stays that reply
+ok 50 - POS-1762 FIX (touch, 390 wide, the pinned World reader): a reply in the one conversation comes back to it and stays, whichever arrives first, the box's sign-in or the reader
+ok 51 - POS-1762 FIX (touch, 390 wide, the pinned World reader): a real move inside the one conversation (its Back to the room) still lets the reply go, and keeps the words
+ok 52 - POS-1762 FIX (touch, 390 wide, the pinned World reader): two room links are two views: a reply comes back to its own room link, and in another it is words only, with the note
+ok 53 - POS-1762 FIX (touch, 390 wide): a say that lands late keeps the newer draft: another reply chosen meanwhile, with the same words or more, stays that reply
+ok 54 - POS-1762 P2 (mouse, 1440 wide): a browser that keeps nothing still lets the reader write and speak: storage that throws breaks nothing, and a refusal still says Not said
+ok 55 - POS-1762 P3 (mouse, 1440 wide): opening a circle's replies keeps the reader's place, an unseen reply in it too: neither the page nor the pane moves, and the message it opens stays where it was read
+ok 56 - POS-1762 P3 (mouse, 1440 wide, the pinned World reader): in the one conversation, "View N replies" keeps the reader's place too
+ok 57 - POS-1762 FIX (mouse, 1440 wide, the pinned World reader): opening a thread keeps the place when another of the reader's controls held the focus from before
+ok 58 - POS-1762 P3 (touch, 390 wide): opening a circle's replies keeps the reader's place, an unseen reply in it too: neither the page nor the pane moves, and the message it opens stays where it was read
+ok 59 - POS-1762 P3 (touch, 390 wide, the pinned World reader): in the one conversation, "View N replies" keeps the reader's place too
+ok 60 - POS-1762 FIX (touch, 390 wide, the pinned World reader): opening a thread keeps the place when another of the reader's controls held the focus from before
+# tests 60
+# pass 60
+# fail 0
+# skipped 0

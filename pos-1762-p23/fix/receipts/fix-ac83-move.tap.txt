@@ -1,0 +1,6 @@
+ok 1 - POS-1762 FIX (mouse, 1440 wide, the pinned World reader): a real move inside the one conversation (its Back to the room) still lets the reply go, and keeps the words
+ok 2 - POS-1762 FIX (touch, 390 wide, the pinned World reader): a real move inside the one conversation (its Back to the room) still lets the reply go, and keeps the words
+# tests 2
+# pass 2
+# fail 0
+# skipped 0
