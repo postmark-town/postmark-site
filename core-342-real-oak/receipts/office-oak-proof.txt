@@ -1,0 +1,34 @@
+{
+ "registered": [
+  "oak"
+ ],
+ "designComplete_oak": true,
+ "default": "oak",
+ "ask_no_design": {
+  "design": "oak",
+  "shown": false
+ },
+ "ask_oak_public": {
+  "design": "oak",
+  "shown": true
+ },
+ "unknown": {
+  "code": 422,
+  "defect": "\"test-sapling\" is not a registered tree design",
+  "hint": "choose one of: oak"
+ },
+ "stageWords": [
+  "An acorn has split where it fell, and one green shoot is up.",
+  "A seedling oak, ankle-high, with a handful of lobed leaves.",
+  "A sapling oak, taller than the gate now, its branches still thin.",
+  "A young oak with a crown of its own, wide enough to sit under."
+ ],
+ "STAGE_AT": [
+  1,
+  3,
+  6,
+  12
+ ]
+}
+(node:198076) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

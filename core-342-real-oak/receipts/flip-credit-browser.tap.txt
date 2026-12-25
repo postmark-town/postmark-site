@@ -1,0 +1,7 @@
+not ok 1 - THE REAL OAK: Shard House's design at each stage's threshold, in the chooser and its preview, and switched on for a visitor; its credit is the household, linked
+  error: |-
+    the credit names the household in its form, never a raw slug or a person
+# tests 1
+# pass 0
+# fail 1
+# skipped 0

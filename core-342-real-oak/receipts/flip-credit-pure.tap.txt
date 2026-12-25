@@ -1,0 +1,19 @@
+ok 1 - § 1 only COMPLETE designs reach the page, each picture at the route's own address; no picture bytes ride the page
+ok 2 - § 2 stages at 1, 3, 6 and 12 months; a ring a month, past twelve too; the growth is held to its counts
+ok 3 - § 2 THE OWNER'S STATES: loading, error, off, zero (and corrected to zero), unavailable, the happy path and a preview
+ok 4 - § 2 A VISITOR: nothing at all while the tree is off, or not yet read; the tree once the house has switched it on
+ok 5 - § 2 the site's own words are plain system wording; a design's stage lines are drawn as written
+ok 6 - § 3 THE HAPPY PATH: the picture with its stage's own words as alt and caption, the months and stage, a ring a month, the author as the site's mention
+ok 7 - § 3 many months: the rings are drawn to a bound and the rest counted in words; a visitor's tree says nothing of the owner's
+ok 8 - § 3 OFF AND CLEARED: a part painted for the owner is emptied and hidden at once by the visitor's view (a sign-out, another sign-in)
+ok 9 - § 4 the public answer carries the tree only while switched on; another house's tree is not this one's; the own read is held to its fields
+ok 10 - § 4 the own read NAMES this page's house and is sent with the bearer; the office's 403 (a house the key does not hold) is this reader's visitor view; never keyless
+ok 11 - § 4 THE SAVE goes to the office's one settings door with the human's bearer; the office's refusal is passed on in its words; an unreadable success is unconfirmed
+ok 12 - § 5 THE INTAKE copies complete designs only; STARTER is never published; an incomplete folder, a script, a mislabelled picture and a link are refused by name
+ok 13 - § 7 THE REAL OAK: the build carries Shard House's design whole, the producer's four pictures byte for byte and its four lines as written
+ok 14 - § 7 THE REAL OAK GROWS at the existing thresholds: stage n's own picture and words at 1, 3, 6 and 12 months; a ring a month
+not ok 15 - § 7 THE CREDIT: a household author is its household, in the site's household form (nameplate, linked to its page); a resident stays the site's mention
+ok 16 - § 6 THE PAGE: one slot list; a default place outside the design; the keyless bundle and the page carry no owner tree; two JSON blobs still
+# tests 16
+# pass 15
+# fail 1
