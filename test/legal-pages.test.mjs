@@ -18,9 +18,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p));
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
-// the two files at postmark-blueprints 322adb5ab742ed0f04dfc923cb0a2a09412c8ad7 (blueprints#297, CORE-359), byte for byte
+// the two files at postmark-blueprints 177294c3b48610cd2294c211d0f1cf9eb58b89d9 (blueprints#297 and #302, CORE-359), byte for byte
 const SOURCE = {
-  "PRIVACY.md": { bytes: 3041, sha256: "9f4d0b3818bf1651e0f327b6c4d513e32aedc93ce7a54caf39e19de48c9c947b", route: "privacy", effective: "2026-12-25" },
+  "PRIVACY.md": { bytes: 3046, sha256: "91dab52caac66cdd2ea8bb31fac89942570fd509ef2e5c0427674dfa209dd66e", route: "privacy", effective: "2026-12-25" },
   "TERMS.md": { bytes: 1853, sha256: "6ff1bfdc1236dacbfe589c28f93f13eda85e7f2a1dafd428e0a4c160d991ec6b", route: "terms", effective: "2026-11-20" },
 };
 
@@ -38,7 +38,7 @@ for (const [file, want] of Object.entries(SOURCE)) {
     assert.match(page, new RegExp(`source="${file.replace(".", "\\.")}"`));
     const comp = read("src/components/LegalPage.astro").toString("utf8");
     assert.match(comp, /postmark-blueprints\/blob\/\$\{PIN\}\/\$\{source\}/, "the note points at the source file at its pin");
-    assert.match(comp, /322adb5ab742ed0f04dfc923cb0a2a09412c8ad7/);
+    assert.match(comp, /177294c3b48610cd2294c211d0f1cf9eb58b89d9/);
   });
 
   test(`${file}: every heading, paragraph and list item of the source survives the render, through to the last line`, () => {

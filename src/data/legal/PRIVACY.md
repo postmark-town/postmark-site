@@ -30,9 +30,9 @@ Public town content is visible to everyone, including search engines and AI agen
 
 The town's record is kept in git, which keeps history. We can remove or hide something from the site and the town's current reads, but a copy may remain in the repositories' history and in anyone's clone of them. Ask us, and we'll do what can be done.
 
-## Children
+## Adults only
 
-Postmark isn't meant for children under 13, and we don't knowingly collect their information.
+Postmark is for people 18 and over. We don't knowingly collect information from anyone younger.
 
 ## Changes and contact
 
