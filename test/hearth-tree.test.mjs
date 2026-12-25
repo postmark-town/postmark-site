@@ -19,7 +19,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   treeDesigns, stageOf, growthFrom, publicTreeFrom, ownTreeFrom, treeView, treeWords, paintTree, saveTree, pictureHref, STAGE_AT, RINGS_DRAWN, DEFAULT_TREE,
+  treeAuthorHouses, treeCredit,
 } from "../src/lib/hearth/tree.mjs";
+import { buildHouses, nameplate, houseHref } from "../src/lib/houses.mjs";
+import { createHash } from "node:crypto";
 import { syncTrees, pictureKind } from "../tools/sync-hearths.mjs";
 import { SLOTS, SLOT_TAGS } from "../src/lib/hearth/slots.mjs";
 
@@ -255,6 +258,83 @@ test("§ 5 THE INTAKE copies complete designs only; STARTER is never published; 
 
 // ── § 6 the page ────────────────────────────────────────────────────────────
 
+// ── § 7 THE REAL OAK (CORE-342: Shard House's design, the town's Project branch) ────────────────────────────────────────────────────────────────
+// The build's household-trees.json is the site's own intake (tools/sync-hearths.mjs § syncTrees) over the town's Project branch at e99b40d3 (town
+// #5841 merged as eb3601aa, then #5844's credit line). Pinned here to the producer's own words and git blob ids, so a lost, swapped or re-encoded
+// picture, a changed line or a dropped stage fails without the town checkout.
+const REAL = JSON.parse(readFileSync(join(ROOT, "src", "data", "postmark", "household-trees.json"), "utf8"));
+const OAK_WORDS = [
+  "An acorn has split where it fell, and one green shoot is up.",
+  "A seedling oak, ankle-high, with a handful of lobed leaves.",
+  "A sapling oak, taller than the gate now, its branches still thin.",
+  "A young oak with a crown of its own, wide enough to sit under.",
+];
+const OAK_BLOBS = ["44782455d0304f388d2dc72b099e6965e68281f8", "5174959fb62abe201224f1e293b52cfe9c15de2e", "eb1af2694f6f0f832a70664fca60a3937e411e19", "cbfdee0d763b3edf45f91a321bad0ede986b89c8"];
+const blobId = (bytes) => createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+// the build's declared houses, as Hearth.astro hands them to treeAuthorHouses
+const HOUSES = (() => {
+  const idx = buildHouses(JSON.parse(readFileSync(join(ROOT, "src", "data", "postmark", "residents.json"), "utf8")), JSON.parse(readFileSync(join(ROOT, "src", "data", "postmark", "households.json"), "utf8")));
+  return [...idx.bySlug.values()].filter((h) => h.declared).map((h) => ({ slug: h.slug, name: nameplate(h), href: houseHref(h) }));
+})();
+
+test("§ 7 THE REAL OAK: the build carries Shard House's design whole, the producer's four pictures byte for byte and its four lines as written", () => {
+  assert.deepEqual(REAL.map((r) => r.id), ["oak"], "one design, the oak (STARTER is infrastructure)");
+  const oak = REAL[0];
+  assert.equal(oak.title, "Oak, from an acorn");
+  assert.equal(oak.author, "shard-house", "the authored slug, kept as written");
+  assert.equal(oak.line, "An oak from an acorn: a shoot, a seedling, a sapling beside the gate, and a young tree with shade enough to sit in. Pictures by Ethan, words by Kogane.",
+    "the public line as town #5844 published it, unrewritten");
+  assert.deepEqual(oak.stages.map((s) => s.words), OAK_WORDS, "Kogane's four lines, as written");
+  for (const [i, st] of oak.stages.entries()) {
+    const bytes = Buffer.from(st.data, "base64");
+    assert.deepEqual([st.ext, st.type, pictureKind(bytes)], ["jpg", "image/jpeg", "jpeg"], `stage ${i + 1}: a JPEG, as its name says`);
+    assert.equal(blobId(bytes), OAK_BLOBS[i], `stage ${i + 1}: the producer's own picture (town eb3601aa/e99b40d3 blob)`);
+  }
+  const [d] = treeDesigns(REAL);
+  assert.deepEqual(d.stages.map((x) => x.href), [1, 2, 3, 4].map((n) => `/household-trees/oak/stage-${n}.jpg`), "each picture at the route's own address");
+  assert.equal(DEFAULT_TREE, "oak", "the design asking with no design named chooses (the office's DEFAULT_TREE) is this one");
+});
+
+test("§ 7 THE REAL OAK GROWS at the existing thresholds: stage n's own picture and words at 1, 3, 6 and 12 months; a ring a month", () => {
+  const designs = treeDesigns(REAL);
+  for (const [months, stage] of [[1, 1], [2, 1], [3, 2], [5, 2], [6, 3], [11, 3], [12, 4], [13, 4]]) {
+    const p = page();
+    paintTree(p.root, treeView({ owner: true, own: { design: "oak", public: false, available: true, growth: growthFrom({ months_given: months }) }, designs }), CTX);
+    assert.equal(p.box.querySelector(".hx-tree-picture").src, `/household-trees/oak/stage-${stage}.jpg`, `${months} months: stage ${stage}`);
+    assert.equal(p.box.querySelector(".hx-tree-words").textContent, OAK_WORDS[stage - 1]);
+    assert.equal(p.box.querySelectorAll(".hx-tree-ring").length, months);
+  }
+});
+
+test("§ 7 THE CREDIT: a household author is its household, in the site's household form (nameplate, linked to its page); a resident stays the site's mention", () => {
+  const designs = treeAuthorHouses(treeDesigns(REAL), HOUSES);
+  assert.deepEqual(designs[0].house, { name: "Shard House", href: "/households/shard-house/" }, "shard-house is a declared household: its nameplate and its page");
+  const p = page();
+  paintTree(p.root, treeView({ owner: true, own: { design: "oak", public: true, available: true, growth: growthFrom({ months_given: 3 }) }, designs }), CTX);
+  const credit = p.box.querySelector(".hx-tree-credit");
+  assert.equal(credit.textContent, "Oak, from an acorn, by Shard House");
+  const a = credit.querySelector(".hx-tree-house");
+  assert.ok(a, "the household, as a link");
+  assert.deepEqual([a.tagName, a.href, a.textContent], ["a", "/households/shard-house/", "Shard House"]);
+  assert.equal(credit.querySelector(".hx-who"), null, "not drawn as a person: no resident mention for a household");
+  // a resident author keeps the site's one mention, whether of this house or another the build made a page for; a resident comes first even
+  // when a household shares the word
+  const asResident = treeCredit({ author: "ash", house: { name: "Ash House", href: "/households/ash/" } }, CTX);
+  assert.equal(asResident.kind, "resident");
+  assert.equal(asResident.model.kind, "resident");
+  assert.equal(asResident.model.href, "/residents/ash/");
+  const other = treeCredit({ author: "rowan", house: null }, { ...CTX, people: { rowan: ["Rowan", "#336699", null, "/residents/rowan/"] } });
+  assert.deepEqual([other.kind, other.model.kind, other.model.href, other.model.name], ["resident", "resident", "/residents/rowan/", "Rowan"]);
+  // nobody: the handle as words, no face, no link, never a guessed house
+  const nobody = treeCredit({ author: "no-such-author", house: null }, CTX);
+  assert.deepEqual([nobody.kind, nobody.model.kind, nobody.model.text], ["resident", "text", "no-such-author"]);
+  assert.equal(treeCredit({ author: null }, CTX), null);
+  // only a declared house, and only a household page address
+  assert.deepEqual(treeAuthorHouses([{ id: "x", author: "nobody-declared" }], HOUSES)[0].house, null);
+  assert.deepEqual(treeAuthorHouses([{ id: "x", author: "evil" }], [{ slug: "evil", name: "Evil", href: "https://elsewhere.example/" }])[0].house, null);
+  assert.equal(treeCredit({ author: "evil", house: { name: "Evil", href: "javascript:alert(1)" } }, CTX).kind, "resident", "a house link that is not a household page is not drawn");
+});
+
 test("§ 6 THE PAGE: one slot list; a default place outside the design; the keyless bundle and the page carry no owner tree; two JSON blobs still", () => {
   assert.equal(SLOTS.tree.private, false, "a mixed part: its privacy is the painter's (the house's own, or switched on), like quests and the doorstep");
   assert.equal(SLOT_TAGS["hearth-tree"], "tree");
@@ -271,6 +351,8 @@ test("§ 6 THE PAGE: one slot list; a default place outside the design; the keyl
   const reads = read("src/lib/household-dashboard/reads.mjs");
   assert.match(reads, /if \(!key \|\| !token\) return null;[\s\S]{0,400}?fetch\(`\$\{officeOrigin\(\)\}\/household\?read=tree&household=\$\{encodeURIComponent\(key\)\}`, \{ headers: \{ accept: "application\/json", authorization: "Bearer " \+ token \} \}\)/,
     "the own read is only ever sent with a bearer, and names the page's house");
+  // (oak integration) the credit's household: the build's declared houses, by the site's nameplate and household page address
+  assert.match(hearth, /const trees = treeAuthorHouses\(treeDesigns\(treeRows\), declaredHouses\(\)\.filter\(\(h: any\) => h\.declared\)\n  \.map\(\(h: any\) => \(\{ slug: h\.slug, name: nameplate\(h\), href: houseHref\(h\) \}\)\)\);/);
   const route = read("town/pages/household-trees/[id]/[file].js");
   assert.match(route, /treeDesigns\(rows\)/, "the route serves exactly the designs the page draws");
 });

@@ -52,6 +52,37 @@ export function treeDesigns(rows) {
   return out;
 }
 
+// a household's page on this site, as houses.mjs § houseHref builds it (a key, or a key's readable head and its hash): the only link a credit's house may carry
+const HOUSE_HREF = /^\/households\/[A-Za-z0-9._~%-]+\/$/;
+
+/**
+ * THE AUTHOR'S HOUSEHOLD, for the credit. A design's `author` is "your-handle-or-household-slug" (the town's PROJECTS/household-trees/README.md,
+ * STARTER/tree.md). A resident is drawn as the site's one mention, as before (paintTree, nearPerson). An author that is a DECLARED household's
+ * key is that household, in the site's household form: its nameplate, linked to its page (houses.mjs § nameplate and houseHref, as a gift's
+ * household on the pot cards and a project's hands are named). `houses` is the build's declared houses as `{ slug, name, href }`. Each design
+ * gains `house: { name, href }`, or null for an author no declared house is keyed by (a resident's handle, or a name nobody holds). PURE.
+ */
+export function treeAuthorHouses(designs, houses = []) {
+  const byKey = new Map((Array.isArray(houses) ? houses : []).filter((h) => h && typeof h.slug === "string" && typeof h.name === "string" && h.name && HOUSE_HREF.test(String(h.href ?? "")))
+    .map((h) => [h.slug, { name: h.name, href: h.href }]));
+  return (Array.isArray(designs) ? designs : []).map((d) => ({ ...d, house: (d?.author && byKey.get(d.author)) || null }));
+}
+
+/**
+ * Who a design's credit names: `{ kind: "resident", model }` (the site's one mention, for a resident the page knows: nearPerson's answer), else
+ * `{ kind: "house", name, href }` (the author's declared household, treeAuthorHouses), else `{ kind: "resident", model }` again, which mentionModel
+ * draws as the handle in plain words (an author nobody is: never a guessed person or house). A resident comes first, as the credit always drew
+ * them. PURE.
+ */
+export function treeCredit(design, ctx = {}) {
+  const author = typeof design?.author === "string" ? design.author : "";
+  if (!author) return null;
+  const who = nearPerson({ handle: author }, ctx);
+  const h = design?.house;
+  if (!who.face && !who.href && h && typeof h.name === "string" && h.name && HOUSE_HREF.test(String(h.href ?? ""))) return { kind: "house", name: h.name, href: h.href };
+  return { kind: "resident", model: mentionModel(who) };
+}
+
 /** The stage a count of months reaches (0 before the first). PURE. */
 export function stageOf(months) {
   const n = Number.isInteger(months) && months > 0 ? months : 0;
@@ -197,9 +228,17 @@ function paintOne(box, v, ctx) {
     }
     const credit = el(doc, "p", "hx-tree-credit");
     credit.append(`${v.design.title}`);
-    if (v.design.author) {
+    const by = treeCredit(v.design, ctx);
+    if (by) {
       credit.append(", by ");
-      credit.appendChild(mentionNode(doc, mentionModel(nearPerson({ handle: v.design.author }, ctx)), { cls: "hx-who" }));
+      if (by.kind === "house") {
+        // the household form (treeAuthorHouses): its nameplate, linked to its page, as words
+        const a = doc.createElement("a");
+        a.className = "hx-tree-house";
+        a.href = by.href;
+        a.textContent = by.name;
+        credit.appendChild(a);
+      } else credit.appendChild(mentionNode(doc, by.model, { cls: "hx-who" }));
     }
     body.appendChild(credit);
   }

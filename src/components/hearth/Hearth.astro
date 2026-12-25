@@ -65,7 +65,11 @@ import { iconPaths, GRID as ICON_GRID, FILL_OPACITY } from "@/lib/pixel-icons.mj
 // THE DONORS' TREE'S DESIGNS (CORE-342): the town's complete design folders as the sync copied them, held to their words and picture addresses (the
 // pictures themselves are served by town/pages/household-trees/[id]/[file].js). They ride the faces blob below: no third JSON blob on this page.
 import treeRows from "@/data/postmark/household-trees.json";
-import { treeDesigns } from "@/lib/hearth/tree.mjs";
+import { treeDesigns, treeAuthorHouses } from "@/lib/hearth/tree.mjs";
+// A DESIGN'S AUTHOR may be a household's slug (the town's README: "your-handle-or-household-slug"): the credit names that household in the site's
+// household form, its nameplate linked to its page (tree.mjs § treeAuthorHouses), from the build's declared houses
+import { declaredHouses, nameplate } from "@/lib/household.mjs";
+import { houseHref } from "@/lib/houses.mjs";
 // (CORE-178's `mentionAliases`, the build's renames for the stage's outside names, is the same import the doorstep's roll takes above)
 
 interface Props {
@@ -97,7 +101,8 @@ const facesByHandle = Object.fromEntries(faces.map((f) => [f.handle, {
 // the same test that decides whether the page runs it)
 const pickable = entries.map((e) => ({ id: e.id, title: e.title, author: e.author, scripted: isScripted(e) }));
 const likeness = likenessWords(house, faces.length);
-const trees = treeDesigns(treeRows);
+const trees = treeAuthorHouses(treeDesigns(treeRows), declaredHouses().filter((h: any) => h.declared)
+  .map((h: any) => ({ slug: h.slug, name: nameplate(h), href: houseHref(h) })));
 
 // the bulletin's open notices, newest first: public, baked, the same file the bulletin page reads
 const bulletin = (bulletinAll as any[])

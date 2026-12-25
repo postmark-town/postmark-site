@@ -19,6 +19,10 @@
 //   · a sign-out clears it in the same task, and an own read answered after the reader changed is dropped (a stale reply);
 //   · the save: the gear, a preview, the switch and Save send ONE PATCH to the settings door with the human's bearer, and the tree is read again;
 //   · switched on, a visitor sees the tree from the public households read, keyless.
+// THE REAL OAK (the oak integration): `?c342trees=real` keeps the build's OWN designs in the faces JSON, the town's oak as the site's intake copied it
+// from the Project branch, and its pictures are the build's own route files (no stand-in is served for them). Only the office's answers and the
+// sign-in are invented. It proves the oak at each stage's threshold, its place in the chooser and the preview, the visitor's view once switched on,
+// and the credit: Shard House in the site's household form, its nameplate linked to its page, pressed with the real mouse.
 // CORE342_SHOTS=before only takes the "before" pictures (run on the project base's build, where none of this exists); the pictures go to
 // CORE342_SHOT_DIR (default: a temp dir, named in the log).
 //
@@ -90,6 +94,8 @@ const HOUSE = SKIP ? null : (() => {
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2" };
 const pictureAsks = [];
+// (oak integration) every oak picture the browser asked for, with the bytes the build's route file held: the route's own, never a stand-in
+const oakServed = [];
 function serveDist() {
   const server = http.createServer((req, res) => {
     const p = decodeURIComponent((req.url || "/").split("?")[0]);
@@ -100,12 +106,15 @@ function serveDist() {
     try { if (statSync(file).isDirectory()) file = join(file, "index.html"); } catch { /* maybe a file */ }
     if (!existsSync(file)) { res.writeHead(404, { "content-type": "text/plain" }); return res.end("not found"); }
     let body = readFileSync(file);
+    if (/^\/household-trees\/oak\/stage-[1-4]\.jpg$/.test(p)) oakServed.push({ path: p, bytes: body });
     // THE ADDITIONS: the two invented designs in the entries JSON, and the invented tree design in the faces JSON (the build's own kept, in order)
     if (HOUSE && p === `/households/${HOUSE.path}/`) {
       body = body.toString("utf8")
         .replace(ENTRIES, (_, a, b, c) => a + json([...JSON.parse(b), ...[PLACED, PLAIN].map((e) => ({ id: e.id, title: e.id === PLACED.id ? "CORE-342 proof (invented)" : "CORE-342 proof without the marker (invented)", author: "test", line: "invented", css: e.css, html: e.html, script: null }))]) + c)
-        // `?c342trees=none`: a page that lists no design at all (the fix's empty-list case); otherwise the two invented designs
-        .replace(FACES, (_, a, b, c) => a + json({ ...JSON.parse(b), trees: /[?&]c342trees=none\b/.test(req.url || "") ? [] : [TREE, TREE2] }) + c);
+        // `?c342trees=none`: a page that lists no design at all (the fix's empty-list case); `?c342trees=real`: the build's own designs (the oak),
+        // untouched; otherwise the two invented designs
+        .replace(FACES, (_, a, b, c) => /[?&]c342trees=real\b/.test(req.url || "") ? a + b + c
+          : a + json({ ...JSON.parse(b), trees: /[?&]c342trees=none\b/.test(req.url || "") ? [] : [TREE, TREE2] }) + c);
     }
     res.writeHead(200, { "content-type": MIME[extname(file)] || "application/octet-stream" });
     res.end(body);
@@ -536,4 +545,81 @@ afterMode("WHOSE TREE: a member newer than the build reads its own house's tree;
     const now = await q.evalJs(TREE_NOW);
     assert.ok(now.every((t) => !t.visible && t.text === ""), `a house the key does not hold shows its visitor view (off: nothing): ${JSON.stringify(now)}`);
   } finally { await q.close(); }
+});
+
+// ── THE REAL OAK (the oak integration) ───────────────────────────────────────
+
+const OAK = JSON.parse(readFileSync(join(ROOT, "src", "data", "postmark", "household-trees.json"), "utf8")).find((r) => r.id === "oak") ?? null;
+const REAL = "&c342trees=real";
+// the visible tree part's credit: its words, the household link (if any) and how many resident mentions it holds
+const CREDIT_NOW = `(() => { const b = [...document.querySelectorAll("[data-hx-tree]")].find((e) => e.getClientRects().length > 0); const c = b?.querySelector(".hx-tree-credit");
+  if (!c) return null; const a = c.querySelector(".hx-tree-house");
+  return { text: c.textContent.replace(/\\s+/g, " ").trim(), house: a ? { href: a.getAttribute("href"), text: a.textContent } : null, mentions: c.querySelectorAll(".rm").length }; })()`;
+const OAK_CREDIT = { text: "Oak, from an acorn, by Shard House", house: { href: "/households/shard-house/", text: "Shard House" }, mentions: 0 };
+
+afterMode("THE REAL OAK: Shard House's design at each stage's threshold, in the chooser and its preview, and switched on for a visitor; its credit is the household, linked", { skip: SKIP }, async () => {
+  await setup();
+  assert.ok(OAK && OAK.author === "shard-house" && OAK.stages.length === 4, "the build carries the town's oak, authored by a household");
+  for (const width of [390, 1280]) {
+    // THE HOUSE'S OWN at 1, 3, 6 and 12 months: stage n's own picture, from the build's route, and its own words; a ring a month
+    for (const [months, stage] of [[1, 1], [3, 2], [6, 3], [12, 4]]) {
+      const o = office(); o.own = treeAnswer("oak", months);
+      const p = await openHouse(browser, base, o, { width, query: REAL });
+      try {
+        await p.until(`${TREE_NOW}.some((t) => t.visible && t.state === "tree" && t.picture?.loaded)`, `the oak at stage ${stage}, its picture loaded from the build's route`);
+        const [t] = (await p.evalJs(TREE_NOW)).filter((x) => x.visible);
+        assert.deepEqual([t.where, t.picture.src, t.picture.alt, t.rings], ["design", `/household-trees/oak/stage-${stage}.jpg`, "", months], `${months} months: stage ${stage}`);
+        assert.ok(t.text.includes(OAK.stages[stage - 1].words), `stage ${stage}'s own words, as written`);
+        assert.match(t.text, new RegExp(`${months} months? given · stage ${stage} of 4`));
+        assert.deepEqual(await p.evalJs(CREDIT_NOW), OAK_CREDIT, "the credit names the household in its form, never a raw slug or a person");
+        if (stage === 4) await p.shot("oak-owner-stage-4");
+      } finally { await p.close(); }
+    }
+    // THE CHOOSER lists it by its title, and picking it (real keys) previews its first stage with the same credit; nothing is sent
+    const o = office();
+    const p = await openHouse(browser, base, o, { width, query: REAL });
+    try {
+      await p.until(`${TREE_NOW}.some((t) => t.visible && t.state === "off")`, "the house's tree, not asked");
+      await p.click("[data-hearth-settings] > summary");
+      await p.until(`document.querySelector("[data-hearth-settings]")?.open === true && !document.querySelector("[data-hearth-tree-set]").disabled`, "the settings, open and ready");
+      const options = await p.evalJs(`[...document.querySelector("[data-hearth-tree-design]").options].map((x) => [x.value, x.textContent])`);
+      assert.deepEqual(options, [["", "No tree"], ["oak", "Oak, from an acorn"]], "the chooser offers the oak, by its title");
+      await p.tabTo("[data-hearth-tree-design]");
+      await p.key("ArrowDown", "ArrowDown", 40);
+      await p.until(`document.querySelector("[data-hearth-tree-design]").value === "oak"`, "the oak picked");
+      await p.until(`${TREE_NOW}.some((t) => t.visible && t.state === "sample" && t.picture?.loaded)`, "the oak's preview");
+      const [t] = (await p.evalJs(TREE_NOW)).filter((x) => x.visible);
+      assert.equal(t.picture.src, "/household-trees/oak/stage-1.jpg", "the preview is its first stage");
+      assert.ok(t.text.includes(OAK.stages[0].words));
+      assert.deepEqual(await p.evalJs(CREDIT_NOW), OAK_CREDIT);
+      assert.deepEqual(o.patches, [], "a preview sends nothing");
+      await p.shot("oak-settings-preview");
+    } finally { await p.close(); }
+    // SWITCHED ON, to a visitor, keyless: stage 3 at 6 months; the household link, pressed with the real mouse, opens the household's page
+    const v = office(); v.public = { design: "oak", months: 6 };
+    const q = await openHouse(browser, base, v, { width, signedIn: false, query: REAL });
+    try {
+      await q.until(`${TREE_NOW}.some((t) => t.visible && t.state === "tree" && t.picture?.loaded)`, "the public oak");
+      const [t] = (await q.evalJs(TREE_NOW)).filter((x) => x.visible);
+      assert.deepEqual([t.picture.src, t.rings], ["/household-trees/oak/stage-3.jpg", 6]);
+      assert.match(t.text, /6 months given · stage 3 of 4/);
+      assert.doesNotMatch(t.text, /Only your household|Shown on your public/, "a visitor is told nothing of the house's own");
+      assert.deepEqual(await q.evalJs(CREDIT_NOW), OAK_CREDIT);
+      assert.deepEqual([v.ownReads, v.keyless], [[], []]);
+      await q.shot("oak-visitor-on");
+      await q.click(".hx-tree-house");
+      await q.until(`location.pathname === "/households/shard-house/" && document.readyState === "complete"`, "the household's own page");
+      const landed = await q.evalJs(`({ path: location.pathname, title: document.title, missing: document.body?.textContent?.trim() === "not found" })`);
+      assert.equal(landed.missing, false, `a page the build made: ${JSON.stringify(landed)}`);
+      console.log(`# oak credit pressed at ${width}: landed on ${landed.path} ("${landed.title}")`);
+    } finally { await q.close(); }
+  }
+  // THE ROUTE SERVED THEM: each of the four stage pictures was asked for and answered from the build's own file, byte for byte the intake's picture
+  const served = new Map(oakServed.map((x) => [x.path, x.bytes]));
+  for (const [i, st] of OAK.stages.entries()) {
+    const path = `/household-trees/oak/stage-${i + 1}.jpg`;
+    assert.ok(served.has(path), `${path} was asked for and served by the build's route`);
+    assert.ok(served.get(path).equals(Buffer.from(st.data, "base64")), `${path}: the route's bytes are the producer's picture`);
+  }
+  assert.ok(pictureAsks.every((p) => !p.includes("/oak/")), "no stand-in was served for the oak");
 });
