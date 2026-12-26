@@ -1,0 +1,97 @@
+{
+ "build": "head 0f733b4d (read 3)",
+ "resident": "illuminator",
+ "page_bytes": 451957,
+ "results": {
+  "own bare": {
+   "url": "/residents/illuminator/",
+   "runs": 7,
+   "median_dcl_ms": 361,
+   "median_load_ms": 382,
+   "dcl": [
+    397,
+    404,
+    389,
+    325,
+    361,
+    357,
+    312
+   ],
+   "load": [
+    478,
+    409,
+    404,
+    330,
+    375,
+    374,
+    382
+   ],
+   "scrollY": [
+    0
+   ],
+   "windowOpen": [
+    true
+   ]
+  },
+  "own #window": {
+   "url": "/residents/illuminator/#window",
+   "runs": 7,
+   "median_dcl_ms": 401,
+   "median_load_ms": 434,
+   "dcl": [
+    394,
+    329,
+    349,
+    457,
+    618,
+    415,
+    401
+   ],
+   "load": [
+    425,
+    344,
+    434,
+    497,
+    625,
+    524,
+    418
+   ],
+   "scrollY": [
+    464
+   ],
+   "windowOpen": [
+    true
+   ]
+  },
+  "signed-out bare": {
+   "url": "/residents/illuminator/",
+   "runs": 7,
+   "median_dcl_ms": 254,
+   "median_load_ms": 325,
+   "dcl": [
+    266,
+    252,
+    264,
+    228,
+    252,
+    285,
+    254
+   ],
+   "load": [
+    365,
+    330,
+    325,
+    294,
+    301,
+    337,
+    278
+   ],
+   "scrollY": [
+    0
+   ],
+   "windowOpen": [
+    false
+   ]
+  }
+ }
+}

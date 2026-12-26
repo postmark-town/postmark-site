@@ -1,0 +1,5 @@
+resident-opening scene /residents/illuminator/ at 390: {"y":0,"tab":"illuminator","open":["window"]}
+resident-opening scene /residents/illuminator/ at 1440: {"y":0,"tab":"illuminator","open":["window"]}
+resident-opening scene /residents/illuminator/#window at 390: {"y":1035,"tab":"illuminator","open":["window"]}
+resident-opening scene /residents/illuminator/#window at 1440: {"y":464,"tab":"illuminator","open":["window"]}
+site-prep shots: 8 pictures of 2 path(s) from http://127.0.0.1:43037

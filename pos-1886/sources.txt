@@ -1,0 +1,9 @@
+POS-1886 picture set: pins
+after: d9cc9691369f8cde61bfe9edfca8e8a5ce887f5d (#739 head; product commit 0f733b4d, the later commit is test-only)
+before: 8403d90dcd39041735254e8d2f5bae22a9467648 (train/2026-w54), its town/components/Household.astro put into the same tree for the before build
+town/components/Household.astro  before 763683434afd91d60a54476e00b9eefcfeae04c6  after 6a1fff861b37344caa4d1dbc351173268ca91317
+src/data/postmark/residents.json  before 23b7004be1fb56696f6524aaab1cf058b91897d0  after 23b7004be1fb56696f6524aaab1cf058b91897d0
+src/data/postmark/households.json  before ec57b9d63a674ac284228c7c5d27e9694d21a9b9  after ec57b9d63a674ac284228c7c5d27e9694d21a9b9
+renderer: town/components/Household.astro (town/pages/residents/[handle].astro), built with astro build --config astro.config.town.mjs by site-prep shots --tree site-3, served by astro preview
+scene: test/fixtures/resident-opening-setup.mjs (invented owner sign-in: sessionStorage pm.oauth.handles = [illuminator], no token; office /api/ refused)
+World package: the tree's installed copy, the same for both builds; no install

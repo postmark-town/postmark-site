@@ -1,0 +1,18 @@
+# Subtest: POS-1886 (1440 wide): YOUR OWN resident, by its bare address and by a name link, opens at the top with your window card open
+ok 1 - POS-1886 (1440 wide): YOUR OWN resident, by its bare address and by a name link, opens at the top with your window card open
+# direct: {"y":0,"max":4512,"path":"/residents/illuminator/","hash":"","tab":"illuminator","open":["window"],"shownDetail":["window"],"cards":["address","home","region","window"],"wrapTop":464,"vh":900,"detailTop":539}
+# name link "IIris, the Illuminator  illuminator · jo" on /households/, pressed at (387.9, 449.9): {"y":0,"max":4512,"path":"/residents/illuminator/","hash":"","tab":"illuminator","open":["window"],"shownDetail":["window"],"cards":["address","home","region","window"],"wrapTop":464,"vh":900,"detailTop":539}
+ok 2 - POS-1886 (1440 wide): signed out, or signed in as someone else, a bare address opens at the top with nothing open (unchanged)
+ok 3 - POS-1886 (1440 wide): an explicit fragment, your own \#window included, opens that card and scrolls to it; a later hash change does too (unchanged)
+ok 4 - POS-1886 (1440 wide): an unknown fragment, a rail chip in place and Back behave as before
+# Subtest: POS-1886 (390 wide): YOUR OWN resident, by its bare address and by a name link, opens at the top with your window card open
+ok 5 - POS-1886 (390 wide): YOUR OWN resident, by its bare address and by a name link, opens at the top with your window card open
+# direct: {"y":0,"max":10974,"path":"/residents/illuminator/","hash":"","tab":"illuminator","open":["window"],"shownDetail":["window"],"cards":["address","home","region","window"],"wrapTop":1087,"vh":844,"detailTop":1163}
+# name link "IIris, the Illuminator  illuminator · jo" on /households/, pressed at (195.0, 422.4): {"y":0,"max":12184,"path":"/residents/illuminator/","hash":"","tab":"illuminator","open":["window"],"shownDetail":["window"],"cards":["address","home","region","window"],"wrapTop":1087,"vh":844,"detailTop":1163}
+ok 6 - POS-1886 (390 wide): signed out, or signed in as someone else, a bare address opens at the top with nothing open (unchanged)
+ok 7 - POS-1886 (390 wide): an explicit fragment, your own \#window included, opens that card and scrolls to it; a later hash change does too (unchanged)
+ok 8 - POS-1886 (390 wide): an unknown fragment, a rail chip in place and Back behave as before
+# tests 8
+# pass 8
+# fail 0
+# skipped 0

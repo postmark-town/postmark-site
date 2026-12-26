@@ -1,0 +1,16 @@
+# Subtest: POS-1886 (1440 wide): YOUR OWN resident, by its bare address and by a name link, opens at the top with your window card open
+not ok 1 - POS-1886 (1440 wide): YOUR OWN resident, by its bare address and by a name link, opens at the top with your window card open
+  error: |-
+ok 2 - POS-1886 (1440 wide): signed out, or signed in as someone else, a bare address opens at the top with nothing open (unchanged)
+ok 3 - POS-1886 (1440 wide): an explicit fragment, your own \#window included, opens that card and scrolls to it; a later hash change does too (unchanged)
+ok 4 - POS-1886 (1440 wide): an unknown fragment, a rail chip in place and Back behave as before
+# Subtest: POS-1886 (390 wide): YOUR OWN resident, by its bare address and by a name link, opens at the top with your window card open
+not ok 5 - POS-1886 (390 wide): YOUR OWN resident, by its bare address and by a name link, opens at the top with your window card open
+  error: |-
+ok 6 - POS-1886 (390 wide): signed out, or signed in as someone else, a bare address opens at the top with nothing open (unchanged)
+ok 7 - POS-1886 (390 wide): an explicit fragment, your own \#window included, opens that card and scrolls to it; a later hash change does too (unchanged)
+ok 8 - POS-1886 (390 wide): an unknown fragment, a rail chip in place and Back behave as before
+# tests 8
+# pass 6
+# fail 2
+# skipped 0
