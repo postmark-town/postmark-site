@@ -270,23 +270,31 @@ export function createAnswerer({ root, scenario, now = () => Date.now() }) {
       if (t) busyLine(t, busyState.said % 3 === 2);
     }
   }
+  // a press: a JSON body (a script's: answered in JSON) or the helper page's form (answered by going back to the helper page)
   function busyPress(path, bodyText) {
     if (!busyState) return fail(404, "fixture: only the busy scenario talks by itself", { hint: "npm run dev:conversations -- busy" });
-    let body = null;
+    let body = null, form = false;
     try { body = JSON.parse(bodyText || "{}"); } catch { body = null; }
+    if (body === null && /=/.test(String(bodyText || ""))) {
+      const q = new URLSearchParams(String(bodyText));
+      form = true;
+      body = { room: q.get("room"), reply: q.get("reply") === "1", auto: q.has("auto") ? q.get("auto") === "1" : undefined };
+    }
     if (!body || typeof body !== "object") return fail(400, "fixture: a JSON body, please");
     const order = () => (list.live || []).map((t) => t.id);
+    const back = { status: 200, html: `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/__fixtures/"><title>done</title><a href="/__fixtures/">back</a>` };
     if (path === "/__fixtures/busy") {
       if (typeof body.auto !== "boolean") return fail(400, "fixture: say { auto: true } or { auto: false }");
       busyState.auto = body.auto;
       // starting again counts from now: no burst of the lines a stopped clock would have owed
       busyState.since = now(); busyState.made = 0;
-      return ok({ auto: busyState.auto, every_ms: BUSY_EVERY_MS, order: order() });
+      return form ? back : ok({ auto: busyState.auto, every_ms: BUSY_EVERY_MS, order: order() });
     }
     const t = (list.live || []).find((x) => String(x.id) === String(body.room));
     if (!t) return fail(404, "fixture: no live room with that id", { rooms: order() });
     const v = busyLine(t, body.reply === true);
-    return ok({ said: v, room: t.id, order: order() });
+    busyState.last = `${v.said} in ${t.place || t.id}`;
+    return form ? back : ok({ said: v, room: t.id, order: order() });
   }
 
   return {
@@ -297,7 +305,7 @@ export function createAnswerer({ root, scenario, now = () => Date.now() }) {
       busyCatchUp();
       if ((path === "/__fixtures/busy" || path === "/__fixtures/speak") && method === "POST") return busyPress(path, bodyText);
       if (path === "/world-engine/residents-meta.json" && method === "GET") return ok(meta);
-      if (path === "/__fixtures") return { status: 200, html: indexPage(scenario, busyState ? { auto: busyState.auto, every: BUSY_EVERY_MS, rooms: (list.live || []).map((t) => ({ id: String(t.id), place: String(t.place || t.id) })) } : null) };
+      if (path === "/__fixtures") return { status: 200, html: indexPage(scenario, busyState ? { auto: busyState.auto, every: BUSY_EVERY_MS, last: busyState.last || null, rooms: (list.live || []).map((t) => ({ id: String(t.id), place: String(t.place || t.id) })) } : null) };
       if (path === "/__fixtures/signin") return { status: 200, html: signInPage(u.searchParams.get("as") || "out", u.searchParams.get("act")) };
       if (!path.startsWith("/api/")) return null;
       const route = path.slice("/api".length);
@@ -321,22 +329,16 @@ const ACT_AS_KEY = "pm.world.act_as"; // ACT_AS_KEY in src/lib/speak-beside.mjs
 
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 
-// POS-1889: the busy scenario's own controls, pressed from this page while the Conversations page is open in another tab. Each press is one POST to this
-// dev server's /__fixtures/ (never the office, never the Conversations page's own asks); the page sees what it said at its next ordinary poll.
+// POS-1889: the busy scenario's own controls, pressed from this page while the Conversations page is open in another tab. Each press is a plain form post
+// to this dev server's /__fixtures/ (never the office, never the Conversations page's own asks), which answers by coming back here; the Conversations page
+// sees what was said at its next ordinary poll. No script: a form is the whole control.
 function busyControls(b) {
   if (!b) return "";
-  const rows = b.rooms.map((r) => `<li>${esc(r.place)} <button data-room="${esc(r.id)}">a line</button> <button data-room="${esc(r.id)}" data-reply="1">a reply</button> `
-    + `<a href="/conversations/?room=${encodeURIComponent(r.id)}&amp;full=1" target="_blank" rel="noopener">its own tab</a></li>`).join("");
-  return `<h2>Busy</h2><p>The rooms are being spoken in by themselves, one invented line every ${Math.round(b.every / 1000)} seconds, each room in turn: <b data-auto>${b.auto ? "on" : "off"}</b>.
-<button data-toggle>${b.auto ? "Stop" : "Start"} the automatic talk</button></p><p>Or say one line now, in the room you choose (the page shows it at its next poll, within seven seconds):</p><ul>${rows}</ul><p data-out></p>
-<script>
-const out = document.querySelector("[data-out]");
-const post = (path, body) => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
-document.querySelectorAll("button[data-room]").forEach((b) => b.addEventListener("click", () => post("/__fixtures/speak", { room: b.dataset.room, reply: b.dataset.reply === "1" })
-  .then((j) => { out.textContent = j.said ? "Said: " + j.said.said + " Order now: " + j.order.join(", ") : JSON.stringify(j); })));
-document.querySelector("[data-toggle]").addEventListener("click", (e) => post("/__fixtures/busy", { auto: document.querySelector("[data-auto]").textContent !== "on" })
-  .then((j) => { document.querySelector("[data-auto]").textContent = j.auto ? "on" : "off"; e.target.textContent = (j.auto ? "Stop" : "Start") + " the automatic talk"; }));
-</script>`;
+  const rows = b.rooms.map((r) => `<li><form method="post" action="/__fixtures/speak" style="display:inline"><input type="hidden" name="room" value="${esc(r.id)}">${esc(r.place)} `
+    + `<button>a line</button> <button name="reply" value="1">a reply</button></form> <a href="/conversations/?room=${encodeURIComponent(r.id)}&amp;full=1" target="_blank" rel="noopener">its own tab</a></li>`).join("");
+  return `<h2>Busy</h2><form method="post" action="/__fixtures/busy"><p>The rooms are being spoken in by themselves, one invented line every ${Math.round(b.every / 1000)} seconds, each room in turn: <b>${b.auto ? "on" : "off"}</b>.
+<input type="hidden" name="auto" value="${b.auto ? "0" : "1"}"><button>${b.auto ? "Stop" : "Start"} the automatic talk</button></p></form>
+<p>Or say one line now, in the room you choose (the page shows it at its next poll, within seven seconds):</p><ul>${rows}</ul>${b.last ? `<p>Last said: ${esc(b.last)}</p>` : ""}`;
 }
 
 function indexPage(scenario, busy = null) {

@@ -1268,7 +1268,8 @@ for (const r of residentRoll as any[]) {
         ["wheel", "touchstart", "touchmove", "keydown", "pointerdown"].forEach(function (e) {
           window.addEventListener(e, function (ev) { pageArmed = true; if (ev.type !== "touchstart" && ev.type !== "pointerdown" && upward(ev)) pageNear(); }, { passive: true });
         });
-        window.addEventListener("scroll", function () { var y = window.scrollY, fell = y < lastY; lastY = y; if (fell && handRecent()) pageNear(); }, { passive: true });
+        // (POS-1887: the same listener tells "New talk" the reader may have reached the newest statement, once a frame: jumpSoon, JUMP below; it asks nothing)
+        window.addEventListener("scroll", function () { var y = window.scrollY, fell = y < lastY; lastY = y; if (fell && handRecent()) pageNear(); jumpSoon(); }, { passive: true });
       }
 
       // A kept card moves only its numbers: place, live chip, counts, last, people. Nothing a reader is standing on is rebuilt.
@@ -1443,8 +1444,10 @@ for (const r of residentRoll as any[]) {
             for (var i = 0; i < pieces.length; i++) {
               var p = pieces[i];
               if (!p.n.isConnected || !p.n.getClientRects().length) continue;
-              var moved = Math.round(p.n.getBoundingClientRect().top - p.top);
-              if (moved) window.scrollBy({ top: moved, behavior: "instant" });   // the site's smooth scrolling is for the reader's own moves, not this one
+              // by the exact distance, fractions included: a rounded one leaves the piece up to half a pixel off, and the browser's own scroll anchoring,
+              // which this replaces for the paint (a scroll made here clears its anchor), is exact
+              var moved = p.n.getBoundingClientRect().top - p.top;
+              if (Math.abs(moved) > 0.01) window.scrollBy({ top: moved, behavior: "instant" });   // the site's smooth scrolling is for the reader's own moves
               break;
             }
           }
@@ -2301,8 +2304,13 @@ for (const r of residentRoll as any[]) {
         newest.addEventListener("click", goNewest);
         bar.appendChild(fresh); bar.appendChild(top); bar.appendChild(newest);
         main.appendChild(bar);
-        var queued = false;
-        window.addEventListener("scroll", function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; syncJump(); }); }, { passive: true });
+      }
+      // the tab's one scroll listener (EARLIER's, above) calls this: "New talk" is read again at most once a frame
+      var jumpQueued = false;
+      function jumpSoon() {
+        if (jumpQueued) return;
+        jumpQueued = true;
+        requestAnimationFrame(function () { jumpQueued = false; syncJump(); });
       }
       function fullCard() { return document.querySelector("[data-live] > .c-thread, [data-closed] > .c-thread"); }
       // the newest statement the page knows of in the room shown: by when it was said, then by the office's id; from the lines the card was drawn from

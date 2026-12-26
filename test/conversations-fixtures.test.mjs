@@ -127,6 +127,17 @@ test("busy: a press says one line in the chosen room, the automatic talk stops a
   t += 4000;
   assert.equal(live().flatMap((r) => r.voices).filter((v) => /busy scenario/.test(v.said)).length, 2, "and talks again");
   assert.match(ask(a, "GET", "/__fixtures/").html, /Stop the automatic talk/, "the helper page carries the controls");
+  // the helper page's own presses are plain forms (no script, no fetch): answered by going back to the helper page, which says what was said
+  const top = live()[0].id, other = live().at(-1).id;
+  const formPress = ask(a, "POST", "/__fixtures/speak", { "content-type": "application/x-www-form-urlencoded" }, `room=${encodeURIComponent(other)}&reply=1`);
+  assert.equal(formPress.status, 200);
+  assert.match(formPress.html, /url=\/__fixtures\//, "a form press goes back to the helper page");
+  assert.equal(live()[0].id, other, "and the room it named was spoken in (it is on top now)");
+  assert.notEqual(other, top);
+  assert.match(ask(a, "GET", "/__fixtures/").html, /Last said: \(fixture: an invented line/, "the helper page says what was said");
+  assert.match(ask(a, "POST", "/__fixtures/busy", {}, "auto=0").html, /url=\/__fixtures\//);
+  assert.match(ask(a, "GET", "/__fixtures/").html, /Start the automatic talk/, "and the form stopped the talk");
+  assert.equal(ask(a, "POST", "/__fixtures/busy", {}, JSON.stringify({ auto: true })).json.auto, true);
   const m = mixed();
   assert.equal(ask(m, "POST", "/__fixtures/speak", {}, JSON.stringify({ room: bottom })).status, 404, "mixed never talks by itself");
   assert.doesNotMatch(ask(m, "GET", "/__fixtures/").html, /automatic talk/, "nor offers to");
