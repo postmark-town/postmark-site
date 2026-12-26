@@ -1268,7 +1268,8 @@ for (const r of residentRoll as any[]) {
         ["wheel", "touchstart", "touchmove", "keydown", "pointerdown"].forEach(function (e) {
           window.addEventListener(e, function (ev) { pageArmed = true; if (ev.type !== "touchstart" && ev.type !== "pointerdown" && upward(ev)) pageNear(); }, { passive: true });
         });
-        window.addEventListener("scroll", function () { var y = window.scrollY, fell = y < lastY; lastY = y; if (fell && handRecent()) pageNear(); }, { passive: true });
+        // (POS-1887: the same listener tells "New talk" the reader may have reached the newest statement, once a frame: jumpSoon, JUMP below; it asks nothing)
+        window.addEventListener("scroll", function () { var y = window.scrollY, fell = y < lastY; lastY = y; if (fell && handRecent()) pageNear(); jumpSoon(); }, { passive: true });
       }
 
       // A kept card moves only its numbers: place, live chip, counts, last, people. Nothing a reader is standing on is rebuilt.
@@ -1392,6 +1393,69 @@ for (const r of residentRoll as any[]) {
           if (at) list.scrollTop += (at.getBoundingClientRect().top - list.getBoundingClientRect().top) - land.anchor.off;
         });
       }
+
+      // ── THE READER'S PLACE HOLDS (POS-1889, PROTOTYPE) ──────────────────────────────────────────────────────────────────────────────────────────
+      // A tester at the Christmas gatherings (CrimsonLace, 26 December): "new statements arriving while the human was reading earlier content caused the page
+      // to move and the reader to lose their position". Facet's choice, the same day (a recommendation, not yet Darko's): "updates and live ordering continue,
+      // but the same visible message stays at the same screen position as cards move. Use that hold for Pin, Unpin and manual Resume too; no automatic Pause."
+      // So every paint that can move the cards (the poll's answer, Pin, Unpin, Resume) runs inside holdView: before it, the piece of the page under the
+      // reader's eye is noted with its height on the screen; after it, the page is scrolled by however far that piece moved. The pieces: a card's pane
+      // (its place INSIDE is restoreScroll's, as before) and the card itself; in a room's own tab, where the page itself scrolls, each message. The eye is a
+      // line EYE_AT down the window; the piece across it wins, then the nearest, the smaller first. If that piece has gone (a room settled, a line was
+      // removed), the next nearest is held instead. A reader looking at what is above every card (the intro, the speaking box) is not moved: nothing above
+      // the cards moves when they change places. A paint that moves the page ON PURPOSE (a tab's first scroll to its newest line, a link to a card) sets
+      // placeMoved, and is not undone. The keyboard's focus, dropped when a card it was in is moved, is put back where it was, without scrolling.
+      // It asks the office nothing. Your own say still lands as it does today (show() does not hold a paint that carries it: pinNext).
+      // HOLD:BEGIN
+      var EYE_AT = 0.4;
+      var holding = 0;
+      var placeMoved = false;
+      function eyePieces(prefer) {
+        var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+        if (!vh) return [];
+        var eye = vh * EYE_AT, tab = document.documentElement.classList.contains("c-full"), out = [], above = true;
+        var add = function (n, own) {
+          var r = n.getBoundingClientRect();
+          if (!r.height || r.bottom <= 0 || r.top >= vh) return;
+          if (r.top <= eye) above = false;
+          out.push({ n: n, top: r.top, h: r.height, own: !!own, d: r.top <= eye && r.bottom >= eye ? 0 : Math.min(Math.abs(r.top - eye), Math.abs(r.bottom - eye)) });
+        };
+        Array.prototype.forEach.call(document.querySelectorAll("[data-held] > .c-thread, [data-live] > .c-thread, [data-closed] > .c-thread"), function (card) {
+          var pane = card.querySelector(".c-voices"), own = card === prefer;
+          if (tab && pane) Array.prototype.forEach.call(pane.querySelectorAll(".c-voice"), function (row) { add(row, own); });
+          else if (pane) add(pane, own);
+          add(card, own);
+        });
+        // every card begins below the eye: the reader is looking at what is above them, which no change of order moves (a press is the reader's own card)
+        if (above && !prefer) return [];
+        out.sort(function (a, b) { return (b.own - a.own) || (a.d - b.d) || (a.h - b.h); });
+        return out.slice(0, 8);
+      }
+      function holdView(fn, prefer) {
+        if (holding) return fn();
+        holding++;
+        var pieces = [], focus = document.activeElement;
+        try { pieces = eyePieces(prefer || null); } catch (e) { pieces = []; }
+        placeMoved = false;
+        try { return fn(); }
+        finally {
+          holding--;
+          if (!placeMoved) {
+            for (var i = 0; i < pieces.length; i++) {
+              var p = pieces[i];
+              if (!p.n.isConnected || !p.n.getClientRects().length) continue;
+              // measured after the paint's layout, so whatever the browser's own scroll anchoring already put back is not put back twice; the page scrolls
+              // in whole pixels (a fractional scrollBy is dropped), so the distance is rounded: the piece ends within half a pixel of where it was
+              var moved = Math.round(p.n.getBoundingClientRect().top - p.top);
+              if (moved) window.scrollBy({ top: moved, behavior: "instant" });   // the site's smooth scrolling is for the reader's own moves, not this one
+              break;
+            }
+          }
+          var now = document.activeElement;
+          if (focus && focus !== document.body && focus.isConnected && now !== focus && (!now || now === document.body)) { try { focus.focus({ preventScroll: true }); } catch (e) { /* the place stands */ } }
+        }
+      }
+      // HOLD:END
 
       // ── SHOW EARLIER (POS-779) ────────────────────────────────────────────
       //
@@ -1668,7 +1732,9 @@ for (const r of residentRoll as any[]) {
         }
         syncUpdates();
       }
-      if (pauseBtn) pauseBtn.addEventListener("click", function () { setPaused(!paused); });
+      // POS-1889 (Facet: "Use that hold for Pin, Unpin and manual Resume too"): Resume holds the reader's place while what waited comes in. Pause moves no
+      // card (only the paused line takes its band, which the browser's own scroll anchoring already answers, as it always has), so it is left as it was.
+      if (pauseBtn) pauseBtn.addEventListener("click", function () { if (paused) holdView(function () { setPaused(false); }); else setPaused(true); });
       // speaking resumes: a reader who has just spoken wants to see their words land
       document.addEventListener("pm:spoke", function () { if (paused) setPaused(false); });
       function saveHeld(id, t) {
@@ -1814,7 +1880,10 @@ for (const r of residentRoll as any[]) {
         box.appendChild(card);
         if (list) list.scrollTop = top;
       }
-      function pressPin(card) {
+      // POS-1887 (Facet, 26 December: "keep the same message at the same screen position and retain focus on both Pin and Unpin"; "its extra card-top jump
+      // is separate"): the press runs inside the hold, with the pressed card's own message preferred, and the page no longer scrolls to the card's top.
+      function pressPin(card) { holdView(function () { pressPinNow(card); }, card); }
+      function pressPinNow(card) {
         var key = card.getAttribute("data-thread");
         var t = card.__t;
         if (heldBox.contains(card)) {
@@ -1833,7 +1902,6 @@ for (const r of residentRoll as any[]) {
           heldSection.hidden = false;      // first: a hidden box cannot hold the reader's place
           moveCard(card, heldBox);
           if (!paused) { paintLive(); redraw(); paintHeld(false); } else syncPinButtons();      // paused: the pin is the reader's own move, nothing else changes
-          try { card.scrollIntoView({ block: "start" }); } catch (e) { /* the page stands */ }
         }
         var b = card.querySelector("[data-pin]");
         if (b) { try { b.focus({ preventScroll: true }); } catch (e) { /* the page stands */ } }
@@ -2109,6 +2177,7 @@ for (const r of residentRoll as any[]) {
         var last = rows.length ? rows[rows.length - 1] : null;
         if (!last || typeof last.scrollIntoView !== "function") return;
         fullStarted = true;
+        placeMoved = true;                // a move on purpose: the hold around this paint (HOLD) does not undo it
         try { last.scrollIntoView({ block: "end" }); } catch (e) { /* the page stands */ }
       }
       function fullTarget() {
@@ -2190,7 +2259,119 @@ for (const r of residentRoll as any[]) {
           });
           nav.appendChild(up);
         }
+        fullFoot();
       }
+      // ── A LONG ROOM'S WAYS ABOUT (POS-1887, PROTOTYPE) ─────────────────────────────────────────────────────────────────────────────────────────
+      // CrimsonLace, 26 December: "In a long conversation with many speakers, returning to the list requires extensive upward scrolling." Facet's shape, the
+      // same day (a recommendation, not yet Darko's): "An 'All conversations' link at the bottom as well as the top. Two controls, Top and Newest. Top goes to
+      // the first message loaded so far; earlier messages keep loading in place, and pressing Top never fetches them all." And her correction: "Newest targets
+      // the newest known statement, including a reply higher in a circle—not just the page bottom." POS-1889: "Show 'New talk' while the reader is away, with
+      // the shared Newest control." So in a room's own tab: the way back again at the foot of the page, and a small bar fixed at the window's corner (where the
+      // site's back-to-top arrow sits on other pages; it is hidden here) with Top and Newest, and "New talk" beside Newest while the reader is away from the
+      // newest statement and something has been said since they last had it on screen. "New talk" is a sign, never a move. None of it asks the office.
+      // JUMP:BEGIN
+      var TOP_GAP = 16;                 // Top leaves the room's "earlier messages" line (and its button) in view above the first message
+      var seenNewest = null;            // the instant of the newest statement the reader has had on screen (null: none drawn yet)
+      function fullFoot() {
+        var main = document.querySelector("main.convo");
+        if (!main) return;
+        if (!main.querySelector(":scope > [data-full-foot]")) {
+          var foot = el("nav", "c-full-nav c-full-foot");
+          foot.setAttribute("data-full-foot", "");
+          foot.setAttribute("aria-label", "Back, at the foot of the room");
+          var all = el("a", "c-full-back", "← All conversations");
+          all.href = "/conversations/";
+          foot.appendChild(all);
+          main.appendChild(foot);
+        }
+        if (main.querySelector(":scope > [data-full-jump]")) return;
+        var bar = el("div", "c-jump");
+        bar.setAttribute("data-full-jump", "");
+        bar.setAttribute("role", "group");
+        bar.setAttribute("aria-label", "Move in this room");
+        var fresh = el("span", "c-jump-new", "New talk");
+        fresh.setAttribute("data-full-new", "");
+        fresh.setAttribute("role", "status");
+        fresh.hidden = true;
+        var top = el("button", "c-jump-btn", "↑ Top");
+        top.type = "button";
+        top.setAttribute("data-full-top", "");
+        top.title = "Top: the first message loaded so far (earlier ones still load when you scroll up past it)";
+        top.addEventListener("click", goTop);
+        var newest = el("button", "c-jump-btn", "↓ Newest");
+        newest.type = "button";
+        newest.setAttribute("data-full-newest", "");
+        newest.title = "Newest: the newest message in this room, wherever it sits (a reply opens its circle)";
+        newest.addEventListener("click", goNewest);
+        bar.appendChild(fresh); bar.appendChild(top); bar.appendChild(newest);
+        main.appendChild(bar);
+      }
+      // the tab's one scroll listener (EARLIER's, above) calls this: "New talk" is read again at most once a frame
+      var jumpQueued = false;
+      function jumpSoon() {
+        if (jumpQueued) return;
+        jumpQueued = true;
+        requestAnimationFrame(function () { jumpQueued = false; syncJump(); });
+      }
+      function fullCard() { return document.querySelector("[data-live] > .c-thread, [data-closed] > .c-thread"); }
+      // the newest statement the page knows of in the room shown: by when it was said, then by the office's id; from the lines the card was drawn from
+      function newestNode(card) {
+        var shape = card && card.__room && card.__room.shape;
+        if (!shape || !shape.nodes || !shape.nodes.length) return null;
+        var best = null;
+        shape.nodes.forEach(function (n) {
+          var ms = lineMs(n.v), id = Number(n.id || 0);
+          if (!best || ms > best.ms || (ms === best.ms && id > best.id)) best = { n: n, ms: ms, id: id };
+        });
+        return best;
+      }
+      function onScreen(row) {
+        if (!row || !row.isConnected || !row.getClientRects().length) return false;
+        var r = row.getBoundingClientRect();
+        return r.bottom > 0 && r.top < (window.innerHeight || 0);
+      }
+      function syncJump() {
+        if (!document.documentElement.classList.contains("c-full")) return;
+        var fresh = document.querySelector("[data-full-new]");
+        if (!fresh) return;
+        var card = fullCard(), best = newestNode(card);
+        if (!best) { fresh.hidden = true; return; }
+        var row = keyed(card.querySelector(".c-voices"), best.n.key);
+        if (onScreen(row) || seenNewest === null) seenNewest = Math.max(seenNewest === null ? -Infinity : seenNewest, best.ms);
+        var show = best.ms > seenNewest && !onScreen(row);
+        if (fresh.hidden === show) fresh.hidden = !show;
+      }
+      // Top: the first message the room has loaded, never an ask for earlier ones (the press spends the reader's act, so the scroll it makes reads nothing:
+      // EARLIER's ONE READ PER ACT); their own upward scroll from there still loads earlier messages in place, as before
+      function goTop() {
+        var card = fullCard(), row = card && card.querySelector(".c-voices .c-voice");
+        if (!row) return;
+        var above = card.querySelector("[data-room-earlier]");
+        var to = above && above.getClientRects().length ? above : row;
+        HAND.last = 0;
+        window.scrollTo({ top: Math.max(0, to.getBoundingClientRect().top + window.scrollY - TOP_GAP), behavior: "instant" });
+        HAND.last = 0;
+        syncJump();
+      }
+      // Newest: the newest statement, wherever it sits; a reply in a folded circle has its circle opened (the shared drawing's revealLine, as "Show my line"
+      // does), and it is brought to the middle of the window and marked as the one shown
+      function goNewest() {
+        var card = fullCard(), best = newestNode(card);
+        if (!best) return;
+        var r = roomDrawing(), pane = card.querySelector(".c-voices");
+        var row = r && typeof r.revealLine === "function" ? r.revealLine(card, best.n.key) : keyed(pane, best.n.key);
+        if (!row) row = keyed(pane, best.n.key);
+        if (!row) return;
+        Array.prototype.forEach.call(document.querySelectorAll(".c-voice.is-target"), function (x) { x.classList.remove("is-target"); });
+        row.classList.add("is-target");
+        HAND.last = 0;
+        var box = row.getBoundingClientRect(), vh = window.innerHeight || 0;
+        var by = box.height >= vh - 2 * TOP_GAP ? box.top - TOP_GAP : box.top + box.height / 2 - vh / 2;
+        if (Math.round(by)) window.scrollBy({ top: Math.round(by), behavior: "instant" });
+        seenNewest = best.ms;
+        syncJump();
+      }
+      // JUMP:END
       // the figures under the title of a conversation the one read shows (cold), in the card's own words, from that read
       function fullMeta(sel, t) {
         var m = sel.card.querySelector("[data-full-meta]");
@@ -2340,6 +2521,7 @@ for (const r of residentRoll as any[]) {
         // POS-1429: a room link (`#t<ms>-<handle>`; an event's link spells the id to the millisecond, the record to the second) that matches no card drawn
         // here is a room the first page does not hold. The page does not page back to find it: it asks the office, which resolves either spelling.
         if (!card) { if (ROOM_LINK.test(id)) openRoomLink(id); return; }  // else a stale link — the page stands
+        placeMoved = true;                // the link's card, brought into view on purpose: the hold (HOLD) does not undo it
         card.scrollIntoView({ block: "start" });
         card.classList.add("is-anchored");
       }
@@ -2356,7 +2538,7 @@ for (const r of residentRoll as any[]) {
         n.hidden = !words;
         // the line sits below the page's intro and sign-in, where an arriving visitor (a phone especially) would not see it: it is brought into view the way
         // the open room is (openRoomLink, enterSelected), ONCE per outcome. Only openRoomLink's answers set words, so a poll never scrolls it again.
-        if (words) { try { n.scrollIntoView({ block: "start" }); } catch (e) { /* the line is on the page either way */ } }
+        if (words) { placeMoved = true; try { n.scrollIntoView({ block: "start" }); } catch (e) { /* the line is on the page either way */ } }
       }
       // ONE ask of the office for a room link, and what the answer says. The open room is shown through the page's one reader (enterSelected, with the answer
       // already in hand); an answer that arrives after the address has moved on, or after a newer link was asked, is dropped and shows nothing.
@@ -2761,7 +2943,14 @@ for (const r of residentRoll as any[]) {
           })
           .catch(function () { return officeSilent(); });
       }
+      // POS-1889: an answer's paint holds the reader's place (holdView, HOLD above), except the paint that carries the reader's own say, which lands as it
+      // always has (pinNext: restoreScroll and holdLine place it)
       function show(d) {
+        var shown = typeof holdView === "function" && !pinNext ? holdView(function () { return showNow(d); }) : showNow(d);
+        if (typeof syncJump === "function") syncJump();               // POS-1887: then a room's tab says "New talk" when there is some the reader is away from
+        return shown;
+      }
+      function showNow(d) {
         paintPinned(d.pinned);
         // live threads follow the newest voice (every room opens at its newest line: restoreScroll)
         paint(liveBox, d.live, "The town is quiet. Nobody is within earshot of anybody, or nobody has anything to say.", true);
@@ -3740,6 +3929,26 @@ for (const r of residentRoll as any[]) {
     @media (max-width: 34rem) { html.c-full .convo .c-full-back, html.c-full .convo .c-full-up { min-height: 2.75rem; } }
     html.c-full .convo .c-full-up { color: rgba(232, 196, 139, 0.9); }
     html.c-full .convo .c-full-back:hover, html.c-full .convo .c-full-up:hover { color: var(--pm-gold-bright); }
+    /* POS-1887 (prototype): the way back again at the foot of a room's own tab, after the speaking box; and Top / Newest, with "New talk" beside Newest,
+       fixed at the window's corner where the site's back-to-top arrow sits on other pages (it is hidden in the tab). Only in the tab, and not over a
+       conversation the tab shows from its one read (that view has its own way back and is not updated). */
+    html.c-full main.convo > [data-full-foot] { order: 6; margin: 2.6rem 0 0; }
+    .convo .c-jump { display: none; }
+    html.c-full main.convo > .c-jump { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; align-items: center; gap: 0.5rem; width: auto; max-width: calc(100vw - 36px); }
+    html.c-full.c-selecting main.convo > .c-jump { display: none; }
+    html.c-full .convo .c-jump-btn {
+      font: 0.72rem/1.4 var(--pm-mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgba(232, 196, 139, 0.9); cursor: pointer;
+      background: rgba(13, 19, 33, 0.94); border: 1px solid rgba(232, 196, 139, 0.4); border-radius: 999px; padding: 0.35em 0.95em; min-height: 2.25rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    html.c-full .convo .c-jump-btn:hover { color: var(--pm-gold-bright); border-color: rgba(232, 196, 139, 0.75); }
+    html.c-full .convo .c-jump-btn:focus-visible { outline: 2px solid var(--pm-gold-bright); outline-offset: 2px; }
+    html.c-full .convo .c-jump-new {
+      font: 0.72rem/1.4 var(--pm-mono); letter-spacing: 0.06em; color: #14110d; background: #e8c48b; border-radius: 999px; padding: 0.4em 0.85em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    html.c-full .convo .c-jump-new[hidden] { display: none; }
+    @media (max-width: 34rem) { html.c-full main.convo > .c-jump { right: 12px; bottom: 12px; } html.c-full .convo .c-jump-btn { min-height: 2.75rem; } }
     /* a conversation the lists do not hold, shown by the one-conversation view's one read: the same title and figures, the page's own way back above it */
     html.c-full.c-selecting main.convo > [data-full-nav] { display: flex !important; }
     html.c-full .convo .c-selected { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; }
