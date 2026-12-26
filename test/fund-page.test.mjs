@@ -108,9 +108,11 @@ test("every disclosure the money moment owes is on the page, verbatim", () => {
   // patron cannot be left to infer
   assert.match(PAGE, /money's share of your household is capped/);
   // the folk-law bullet, changed with it (POS-1001): no verb for what money
-  // buys, and the bound named with NOMOS's own ceiling. Until 2026-11-11 this
-  // asserted the bullet's earlier wording.
-  assert.match(PAGE, /Stamps minted to a giver work like any stamp, and a household's holo may never pass ρ × everything it has minted \(never more than half, NOMOS II\.4\.5\.1\)\./);
+  // buys, and the bound named. Until 2026-11-11 this asserted the bullet's
+  // earlier wording; until 26 December 2026 it also cited NOMOS II.4.5.1 for the
+  // bound (CORE-375: from 1 January NOMOS is the short page, and the cap is
+  // simply named).
+  assert.match(PAGE, /Stamps minted to a giver work like any stamp, and a household's holo may never pass ρ × everything it has minted \(never more than half\)\./);
   // the retired wording, inverted rather than dropped (POS-1001). Read off the
   // TEMPLATE, the part a reader sees.
   const TEMPLATE = PAGE.slice(PAGE.indexOf("---", 3) + 3);
@@ -179,7 +181,9 @@ test("the consent line sits ABOVE the address, and the full terms below it", () 
   // <em>stake, vote and pay</em>." and this asserted only "stake, vote and
   // pay". A gift mints stamps only if the town staked on the pot, so the line
   // now says "any stamps the close mints", and this asserts the whole sentence.)
-  assert.ok(consent.includes("Any stamps the close mints for it <em>stake, vote and pay</em>."),
+  // (CORE-354, after CORE-347: stamps stop moving between households after the noon UTC crossing on 31 December 2026, so "and pay" is
+  // dated: the line says they stake and vote, and can pay another household until that crossing.)
+  assert.ok(consent.includes("Any stamps the close mints for it <em>stake and vote</em>, and can pay another household until the noon UTC crossing on 31 December 2026."),
     "the consent line says what any stamps the close mints actually do");
   assert.equal(consent.includes("The stamps it mints"), false,
     "and no longer says every gift mints stamps");

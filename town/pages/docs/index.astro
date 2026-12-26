@@ -15,9 +15,20 @@
 // out to do, into the public Postmark HANDBOOK, which owns the how-tos and the
 // map of the law. Signposts only: it copies no shelf and states no law. The road
 // is src/lib/docs.mjs's ROAD.
+//
+// NOMOS, THE TOWN'S CONSTITUTION (CORE-375, Wright): one card after the guides, in their form, linking to NOMOS where it is kept, in
+// postmark-blueprints. It is not a guide of this site's (GUIDES and the Docs rail are this site's own pages), so it is held here, and its
+// address is the page NOMOS lives at, not the moved notice at the older NOMOS/NOMOS.md. From 1 January 2027 that page is the short one saying
+// how Postmark is run today; before then it opens the longer draft.
 import PostmarkLayout from "@/layouts/PostmarkLayout.astro";
 import { GUIDES, TO_WRITE, ROAD, HANDBOOK_INDEX, handbookHref, roadHref, roadShelfHref } from "@/lib/docs.mjs";
 import ConnectAgent from "@/components/ConnectAgent.astro";
+
+const NOMOS = {
+  href: "https://github.com/postmark-town/postmark-blueprints/blob/main/CORE/NOMOS/NOMOS.md",
+  name: "NOMOS, the town's constitution.",
+  what: "How Postmark is run today, and how to sign it.",
+};
 
 const toWrite = TO_WRITE.length > 1
   ? `${TO_WRITE.slice(0, -1).join(", ")} and ${TO_WRITE.at(-1)}`
@@ -67,6 +78,12 @@ const toWrite = TO_WRITE.length > 1
           </a>
         </li>
       ))}
+      <li data-guide="nomos">
+        <a class="dx-card" href={NOMOS.href} target="_blank" rel="noopener">
+          <span class="dx-name">{NOMOS.name}<span aria-hidden="true"> ↗</span></span>
+          <span class="dx-what">{NOMOS.what}</span>
+        </a>
+      </li>
     </ul>
 
     {TO_WRITE.length > 0 && (

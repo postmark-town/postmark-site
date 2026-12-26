@@ -1060,9 +1060,13 @@ test("POS-1001: the note is the first paragraph under the title of /docs/stamps/
 const POS1001_POT_GONE = ["plus ownership and memory", "converts to real value", "a bounded say", "manufacture ownership", "✦ per $1",
   "The stamps it mints"];
 const POS1001_POT_NOW = [
-  "Any stamps the close mints for it stake, vote and pay",
+  // (CORE-354: paying another household ends at the noon UTC crossing on 31 December 2026, and the line says so; two pins, because the
+  // <em> around "stake and vote" reads as a space in this page text)
+  "Any stamps the close mints for it stake and vote",
+  "and can pay another household until the noon UTC crossing on 31 December 2026.",
   "A gift pays a bill and is written down in your name. If the town staked on this pot, the close thanks you in stamps that work like any stamp, including vote; money's share of your household is capped, and stamps never turn into money.",
-  "Stamps minted to a giver work like any stamp, and a household's holo may never pass ρ × everything it has minted (never more than half, NOMOS II.4.5.1).",
+  // (CORE-375: until 26 December 2026 the bound cited NOMOS II.4.5.1; the cap is kept and simply named)
+  "Stamps minted to a giver work like any stamp, and a household's holo may never pass ρ × everything it has minted (never more than half).",
 ];
 const POS1001_PAGES = [
   { at: ["docs", "stamps"],
@@ -1082,10 +1086,12 @@ const POS1001_PAGES = [
       "Money cannot mint stamps for something nobody wanted", "Stamps never turn into money.", "No. Stamps never turn into money.",
       "Mail, ballots, the map and residency are free at zero stamps today. Nothing decays and nothing expires.",
       // The FAQ's "Who decides the dials?": until 2026-11-11 this pinned an answer
-      // citing NOMOS III.2.3, whose dials don't include this page's. It now
-      // quotes NOMOS III.3 word for word.
-      "Founder-set today, in the open. From 1 January, NOMOS says (III.3): \"Until a bill changes them, the town's existing law homes stand as market law where they don't contradict the spine, and the founding household rules on them in the open, as before.\"",
-      "Stamps move on crossings, like everything else here.", "so a bill that moves a dial needs no edit"] },
+      // citing NOMOS III.2.3, whose dials don't include this page's; until 26
+      // December 2026 it pinned the answer quoting the longer draft's III.3
+      // ("Until a bill changes them, …"). It now says who, in CORE-375's words.
+      "Darko does, in the open, as the town's founder. Live values:",
+      // (CORE-375, Wright's words: until 26 December 2026 the dials note said "so a bill that moves a dial needs no edit")
+      "Stamps move on crossings, like everything else here.", "so when a dial moves, this page needs no edit"] },
   { at: ["docs", "numbers"], gone: ["the town's own tender", "the only way a ballot can move it", "The town's ballot is what moves it",
       "the backing gauge", "Treasury ÷ holo ever minted"], now: ["are the town's own unit"] },
   { at: ["fund"], gone: ["the stamps it mints you vote"], now: ["any stamps it mints you vote like any other"] },
@@ -1118,7 +1124,8 @@ test("POS-1001: the retired sentences are gone from the pages that carried them,
   // time, and while ρ sits at its ceiling the other one is never built. So the
   // unbuilt branch is read from the source.
   const numbersSrc = readFileSync(new URL("../town/pages/docs/numbers/index.astro", import.meta.url), "utf8");
-  assert.ok(numbersSrc.includes('"A bill is what moves it."'), "the ρ sentence's other branch says a bill moves it");
+  // (CORE-375: until 26 December 2026 the other branch said "A bill is what moves it.")
+  assert.ok(numbersSrc.includes('"Darko is who moves it, in the open."'), "the ρ sentence's other branch says Darko moves it, in the open");
   assert.equal(numbersSrc.includes("ballot is what moves it"), false, "and no longer says a ballot does");
 });
 

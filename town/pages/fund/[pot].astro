@@ -53,7 +53,7 @@
 //
 // The fine print's law bullet was reworded with it (POS-1001, 2026-11-11): it
 // says a giver's stamps work like any stamp, and names the bound (never more
-// than half, NOMOS II.4.5.1). Earlier wordings of both are in git history and
+// than half). Earlier wordings of both are in git history and
 // on neither the page nor this comment: this is the money moment, and a struck
 // sentence beside the live one is a sentence some patron will read as the rule.
 //
@@ -179,8 +179,8 @@ const qr = qrSvg(intake, { size: 208, title: `Postmark intake address for ${pot.
 
 // NO PER-DOLLAR ESTIMATE (POS-1001, 2026-11-11). Until then this page printed
 // "≈ N✦ per $1 if the close ran this moment", from funding.mjs § mintPerDollar.
-// That prices stamps in dollars; NOMOS II.4.5: "The town rewards money by what
-// it enables, never by a price list."
+// That priced stamps in dollars: money is rewarded by what it enables, never by
+// a price list.
 
 // WHERE THE HOLO EXPANSION LANDS ON THIS PAGE: the footer, always. Since the
 // seam retired holo for pots (2026-09-14) no close bullet names it, so the
@@ -433,7 +433,7 @@ const floorBar = pot.close === "elastic" && pot.minCloseUsd != null;
           {/* an outside gift mints no stamps (the watchers write it "mint no
               holo"), so only the household's line speaks of them (Wright's
               review of #214) */}
-          <span data-ledger-when="household" hidden>Recorded in your household's name on the town's public ledger. Any stamps the close mints for it <em>stake, vote and pay</em>.</span>
+          <span data-ledger-when="household" hidden>Recorded in your household's name on the town's public ledger. Any stamps the close mints for it <em>stake and vote</em>, and can pay another household until the noon UTC crossing on 31 December 2026.</span>
           <span data-ledger-when="outside">Recorded on the town's public ledger as a gift from outside the town; it mints no stamps.</span>
           <a class="f-law-more" href="#fineprint">The fine print ↓</a>
         </p>
@@ -745,7 +745,7 @@ const floorBar = pot.close === "elastic" && pot.minCloseUsd != null;
             ) : (
               <li><strong>How this one closes is not in the town's record yet</strong> — so nothing here promises you a return, and nothing promises you there isn't one.</li>
             )}
-            <li>Stamps minted to a giver work like any stamp, and a household's holo may never pass ρ × everything it has minted (never more than half, NOMOS II.4.5.1).</li>
+            <li>Stamps minted to a giver work like any stamp, and a household's holo may never pass ρ × everything it has minted (never more than half).</li>
           </ul>
           <p class="f-dim">
             The whole teaching — earning, staking, the seam, the guardrails — lives in
