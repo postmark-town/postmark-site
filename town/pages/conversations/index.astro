@@ -1444,10 +1444,10 @@ for (const r of residentRoll as any[]) {
             for (var i = 0; i < pieces.length; i++) {
               var p = pieces[i];
               if (!p.n.isConnected || !p.n.getClientRects().length) continue;
-              // by the exact distance, fractions included: a rounded one leaves the piece up to half a pixel off, and the browser's own scroll anchoring,
-              // which this replaces for the paint (a scroll made here clears its anchor), is exact
-              var moved = p.n.getBoundingClientRect().top - p.top;
-              if (Math.abs(moved) > 0.01) window.scrollBy({ top: moved, behavior: "instant" });   // the site's smooth scrolling is for the reader's own moves
+              // measured after the paint's layout, so whatever the browser's own scroll anchoring already put back is not put back twice; the page scrolls
+              // in whole pixels (a fractional scrollBy is dropped), so the distance is rounded: the piece ends within half a pixel of where it was
+              var moved = Math.round(p.n.getBoundingClientRect().top - p.top);
+              if (moved) window.scrollBy({ top: moved, behavior: "instant" });   // the site's smooth scrolling is for the reader's own moves, not this one
               break;
             }
           }
@@ -1732,8 +1732,9 @@ for (const r of residentRoll as any[]) {
         }
         syncUpdates();
       }
-      // POS-1889 (Facet: "Use that hold for Pin, Unpin and manual Resume too"): the press holds the reader's place while what waited comes in
-      if (pauseBtn) pauseBtn.addEventListener("click", function () { holdView(function () { setPaused(!paused); }); });
+      // POS-1889 (Facet: "Use that hold for Pin, Unpin and manual Resume too"): Resume holds the reader's place while what waited comes in. Pause moves no
+      // card (only the paused line takes its band, which the browser's own scroll anchoring already answers, as it always has), so it is left as it was.
+      if (pauseBtn) pauseBtn.addEventListener("click", function () { if (paused) holdView(function () { setPaused(false); }); else setPaused(true); });
       // speaking resumes: a reader who has just spoken wants to see their words land
       document.addEventListener("pm:spoke", function () { if (paused) setPaused(false); });
       function saveHeld(id, t) {
