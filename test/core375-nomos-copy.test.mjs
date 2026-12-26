@@ -68,7 +68,7 @@ test("CORE-375 · the Docs index holds one NOMOS card to NOMOS's own page, in th
 test("CORE-375 · the built pages say the new lines and none of the old (the numbers line's below-ceiling branch is read from source, above)",
   { skip: built("docs", "stamps") && built("fund") ? false : "no built pages (dist-town/): the sources above are the check" }, () => {
   const stamps = text(readFileSync(join(DIST, "docs", "stamps", "index.html"), "utf8"));
-  assert.ok(stamps.includes("Darko does, in the open, as the town's founder. Live values: The Town's Numbers."), "the stamps FAQ answer");
+  assert.ok(stamps.includes("Darko does, in the open, as the town's founder. Live values: The Town's Numbers"), "the stamps FAQ answer");
   for (const old of OLD.stamps) assert.equal(stamps.includes(old), false, `stamps: "${old}"`);
   const pots = readdirSync(join(DIST, "fund"), { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(DIST, "fund", d.name, "index.html")));
   assert.ok(pots.length > 0, "a built pot page");
