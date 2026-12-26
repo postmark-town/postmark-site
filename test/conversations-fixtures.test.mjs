@@ -75,8 +75,63 @@ test("the config itself builds no fixture plugin when imported as a build (skips
 const mixed = () => createAnswerer({ root: ROOT, scenario: "mixed" });
 
 test("the scenarios exist", () => {
-  assert.deepEqual(scenariosIn(ROOT), ["down", "empty", "mixed"]);
+  assert.deepEqual(scenariosIn(ROOT), ["busy", "down", "empty", "mixed"]);
   assert.throws(() => createAnswerer({ root: ROOT, scenario: "nope" }), /no such scenario/);
+});
+
+// POS-1889: "busy" is the mixed rooms, kept talking. Its clock is the answerer's `now`, so the test moves time by hand.
+test("busy: lines fall due on the clock, each room in turn, every third a reply inside a circle, and the rooms take the office's order (newest voice first)", () => {
+  let t = Date.parse("2026-12-26T12:00:00.000Z");
+  const a = createAnswerer({ root: ROOT, scenario: "busy", now: () => t });
+  const list = () => ask(a, "GET", "/api/world/conversations?closed=40").json.live;
+  const first = list();
+  const mixedFirst = ask(mixed(), "GET", "/api/world/conversations?closed=40").json.live;
+  assert.deepEqual(first.map((r) => r.id), mixedFirst.map((r) => r.id), "at the start it is the mixed rooms, in their order");
+  const newest = (r) => Math.max(...r.voices.map((v) => v.at_ms));
+  t += 4000 * 3;                                       // three lines owed
+  const after = list();
+  const turn = mixedFirst.map((r) => r.id);
+  const said = after.flatMap((r) => r.voices.filter((v) => /busy scenario/.test(v.said)).map((v) => ({ room: r.id, v })));
+  assert.equal(said.length, 3, "three lines, one per four seconds");
+  assert.deepEqual(said.sort((x, y) => x.v.at_ms - y.v.at_ms).map((x) => x.room), turn.slice(0, 3), "each room in turn, from the top of the saved list");
+  const reply = said.find((x) => x.v.reply_to != null);
+  assert.ok(reply, "the third line is a reply");
+  const room = after.find((r) => r.id === reply.room), to = room.voices.find((v) => v.id === reply.v.reply_to);
+  assert.ok(to && to.reply_to == null, "it answers an opening line its room holds");
+  assert.equal(reply.v.circle, to.circle ?? to.id, "and sits in that line's circle");
+  assert.ok(room.voices.indexOf(to) < room.voices.length - 10, "well above the room's newest line");
+  const ms = after.map(newest);
+  assert.deepEqual(ms, [...ms].sort((x, y) => y - x), "the live rooms are in the office's order, newest voice first");
+  assert.equal(after[0].id, reply.room, "the room spoken in last is on top");
+  t += 4000 * 1000;                                    // a tab left alone a long time
+  assert.equal(list().flatMap((r) => r.voices).filter((v) => /busy scenario/.test(v.said)).length, 6, "at most three lines are caught up at once");
+});
+
+test("busy: a press says one line in the chosen room, the automatic talk stops and starts, and only the busy scenario takes either press", () => {
+  let t = Date.parse("2026-12-26T12:00:00.000Z");
+  const a = createAnswerer({ root: ROOT, scenario: "busy", now: () => t });
+  const live = () => ask(a, "GET", "/api/world/conversations?closed=40").json.live;
+  const bottom = live().at(-1).id;
+  assert.deepEqual(ask(a, "POST", "/__fixtures/busy", {}, JSON.stringify({ auto: false })).json.auto, false);
+  t += 4000 * 5;
+  assert.equal(live().flatMap((r) => r.voices).filter((v) => /busy scenario/.test(v.said)).length, 0, "stopped, the clock says nothing");
+  const r = ask(a, "POST", "/__fixtures/speak", {}, JSON.stringify({ room: bottom, reply: true }));
+  assert.equal(r.status, 200);
+  assert.equal(r.json.order[0], bottom, "the bottom room, spoken in, goes to the top");
+  assert.equal(live()[0].id, bottom, "and the list says so");
+  assert.ok(r.json.said.reply_to != null || live()[0].voices.filter((v) => v.reply_to == null && v.id != null).length < 2, "a reply when the room has a line to answer");
+  assert.equal(ask(a, "POST", "/__fixtures/speak", {}, JSON.stringify({ room: "t1-nowhere" })).status, 404);
+  assert.equal(ask(a, "POST", "/__fixtures/busy", {}, "not json").status, 400);
+  assert.equal(ask(a, "POST", "/__fixtures/busy", {}, JSON.stringify({ auto: true })).json.auto, true);
+  assert.equal(live().flatMap((r) => r.voices).filter((v) => /busy scenario/.test(v.said)).length, 1, "starting again owes nothing for the stopped time");
+  t += 4000;
+  assert.equal(live().flatMap((r) => r.voices).filter((v) => /busy scenario/.test(v.said)).length, 2, "and talks again");
+  assert.match(ask(a, "GET", "/__fixtures/").html, /Stop the automatic talk/, "the helper page carries the controls");
+  const m = mixed();
+  assert.equal(ask(m, "POST", "/__fixtures/speak", {}, JSON.stringify({ room: bottom })).status, 404, "mixed never talks by itself");
+  assert.doesNotMatch(ask(m, "GET", "/__fixtures/").html, /automatic talk/, "nor offers to");
+  t += 4000 * 10;
+  assert.equal(ask(m, "GET", "/api/world/conversations?closed=40").json.live.flatMap((x) => x.voices).filter((v) => /busy scenario/.test(v.said)).length, 0);
 });
 
 test("/version is a 404 as the live office answers today, so the page asks for the plain list", () => {

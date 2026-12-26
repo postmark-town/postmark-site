@@ -36,9 +36,11 @@ export function conversationsFixturesFor({ dev, env = process.env, warn = (m) =>
   return asked;
 }
 
+// two scenarios are made from "mixed" rather than kept as files: "down" (the office does not answer) and "busy" (POS-1889: the rooms keep talking)
+const MADE_SCENARIOS = ["busy", "down"];
 export function scenariosIn(root) {
   const dir = join(root, ...FIXTURES_DIR, "scenarios");
-  return existsSync(dir) ? readdirSync(dir).filter((n) => SCENARIO_NAME.test(n)).concat(["down"]).sort() : ["down"];
+  return existsSync(dir) ? readdirSync(dir).filter((n) => SCENARIO_NAME.test(n)).concat(MADE_SCENARIOS).sort() : MADE_SCENARIOS.slice();
 }
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -64,7 +66,8 @@ export const SIGN_INS = Object.keys(ME).map((t) => t.replace("fixture-", ""));
 export function createAnswerer({ root, scenario, now = () => Date.now() }) {
   const base = join(root, ...FIXTURES_DIR);
   const down = scenario === "down";
-  const dir = join(base, "scenarios", down ? "mixed" : scenario);
+  const busy = scenario === "busy";
+  const dir = join(base, "scenarios", down || busy ? "mixed" : scenario);
   if (!existsSync(dir)) throw new Error(`${FIXTURES_ENV}=${scenario}: no such scenario. Available: ${scenariosIn(root).join(", ")}.`);
   const list = clone(readJson(join(dir, "list.json")));
   const pages = readMaybe(join(dir, "earlier-pages.json")) || [];
@@ -219,13 +222,82 @@ export function createAnswerer({ root, scenario, now = () => Date.now() }) {
     return ok({ you: { here: room ? room.place : "the Town Centre", at: room && room.at ? room.at : { x: -54, y: -79.5 } } });
   }
 
+  // ── BUSY (POS-1889, dev only): the rooms keep talking ─────────────────────────────────────────────────────────────────────────────────────────
+  // INVENTED. A still page can't show the page moving under a reader, so in the "busy" scenario the saved rooms (the "mixed" files) keep being spoken in:
+  // one invented line every BUSY_EVERY_MS, in each live room in turn (the room a reader has open included), every third one a reply to an earlier line of
+  // its room, so a new reply lands inside a circle higher up. After each line the live rooms are put in the office's order, newest voice first, so the
+  // cards change places on the page's next ask, exactly as the office's do at a busy gathering. Nothing runs on a timer: the lines that are due are said
+  // when the next request reaches the answerer (the page's own poll, or a press), at most BUSY_CATCH_UP at once. `POST /__fixtures/busy` stops or starts
+  // the automatic talk, and `POST /__fixtures/speak` says one line now, in a room of the press's choosing (the /__fixtures/ page carries both buttons).
+  // The page itself asks nothing new: it reads the list it always reads. A line's words say plainly that it was invented here.
+  const BUSY_EVERY_MS = 4000, BUSY_CATCH_UP = 3;
+  const busyState = busy ? { auto: true, since: now(), made: 0, said: 0, turn: 0 } : null;
+  const msOf = (v) => (v && Number.isFinite(Number(v.at_ms)) ? Number(v.at_ms) : Date.parse(v && v.at) || 0);
+  const newestMs = (t) => (t.voices || []).reduce((m, v) => Math.max(m, msOf(v)), 0);
+  function busyLine(t, wantReply) {
+    const lines = t.voices || [];
+    const who = (t.participants || []).filter((h) => !/^human-of-/.test(h));
+    const n = ++busyState.said;
+    const at_ms = Math.max(now(), newestMs(t) + 1, ...(list.live || []).map(newestMs).map((m) => m + 1));
+    // a reply answers an opening line from the middle of what the read holds, so it lands well above the room's newest line when circles are drawn
+    const tops = lines.filter((v) => v && v.id != null && v.reply_to == null);
+    const to = wantReply && tops.length > 1 ? tops[Math.floor(tops.length / 2)] : null;
+    const id = ++nextSayId;
+    const v = { handle: who.length ? who[n % who.length] : "fixture", standing: "resident",
+      said: `(fixture: an invented line, ${n} of the busy scenario${to ? ", a reply" : ""})`, at: new Date(at_ms).toISOString(), at_ms, id,
+      circle: to ? (to.circle ?? to.id) : id };
+    if (t.at) { v.x = t.at.x; v.y = t.at.y; }
+    if (to) v.reply_to = to.id;
+    if (lines.length && lines[lines.length - 1].place_mark) v.place_mark = lines[lines.length - 1].place_mark;
+    // (the list's 80-line window is not kept here: the room's `voices_earlier` cursor then stays true, and the page draws any number of lines)
+    t.voices = [...lines, v];
+    t.voice_count = (t.voice_count || 0) + 1;
+    t.latest = v.at;
+    if (!(t.participants || []).includes(v.handle)) t.participants = [...(t.participants || []), v.handle];
+    list.live.sort((a, b) => newestMs(b) - newestMs(a));
+    return v;
+  }
+  // the lines the clock owes, said in each room in turn (the rooms' turn order is the saved list's, so every room speaks, the bottom ones too)
+  const busyTurn = busy ? (list.live || []).map((t) => String(t.id)) : [];
+  function busyCatchUp() {
+    if (!busyState || !busyState.auto || !busyTurn.length) return;
+    const due = Math.floor((now() - busyState.since) / BUSY_EVERY_MS);
+    if (due - busyState.made > BUSY_CATCH_UP) busyState.made = due - BUSY_CATCH_UP;     // a tab left alone for an hour gets three lines, not nine hundred
+    while (busyState.made < due) {
+      busyState.made++;
+      const id = busyTurn[busyState.turn++ % busyTurn.length];
+      const t = (list.live || []).find((x) => String(x.id) === id);
+      if (t) busyLine(t, busyState.said % 3 === 2);
+    }
+  }
+  function busyPress(path, bodyText) {
+    if (!busyState) return fail(404, "fixture: only the busy scenario talks by itself", { hint: "npm run dev:conversations -- busy" });
+    let body = null;
+    try { body = JSON.parse(bodyText || "{}"); } catch { body = null; }
+    if (!body || typeof body !== "object") return fail(400, "fixture: a JSON body, please");
+    const order = () => (list.live || []).map((t) => t.id);
+    if (path === "/__fixtures/busy") {
+      if (typeof body.auto !== "boolean") return fail(400, "fixture: say { auto: true } or { auto: false }");
+      busyState.auto = body.auto;
+      // starting again counts from now: no burst of the lines a stopped clock would have owed
+      busyState.since = now(); busyState.made = 0;
+      return ok({ auto: busyState.auto, every_ms: BUSY_EVERY_MS, order: order() });
+    }
+    const t = (list.live || []).find((x) => String(x.id) === String(body.room));
+    if (!t) return fail(404, "fixture: no live room with that id", { rooms: order() });
+    const v = busyLine(t, body.reply === true);
+    return ok({ said: v, room: t.id, order: order() });
+  }
+
   return {
     scenario,
     answer(method, url, headers = {}, bodyText = "") {
       const u = new URL(url, "http://fixture.local");
       const path = u.pathname.replace(/\/+$/, "") || "/";
+      busyCatchUp();
+      if ((path === "/__fixtures/busy" || path === "/__fixtures/speak") && method === "POST") return busyPress(path, bodyText);
       if (path === "/world-engine/residents-meta.json" && method === "GET") return ok(meta);
-      if (path === "/__fixtures") return { status: 200, html: indexPage(scenario) };
+      if (path === "/__fixtures") return { status: 200, html: indexPage(scenario, busyState ? { auto: busyState.auto, every: BUSY_EVERY_MS, rooms: (list.live || []).map((t) => ({ id: String(t.id), place: String(t.place || t.id) })) } : null) };
       if (path === "/__fixtures/signin") return { status: 200, html: signInPage(u.searchParams.get("as") || "out", u.searchParams.get("act")) };
       if (!path.startsWith("/api/")) return null;
       const route = path.slice("/api".length);
@@ -249,7 +321,25 @@ const ACT_AS_KEY = "pm.world.act_as"; // ACT_AS_KEY in src/lib/speak-beside.mjs
 
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 
-function indexPage(scenario) {
+// POS-1889: the busy scenario's own controls, pressed from this page while the Conversations page is open in another tab. Each press is one POST to this
+// dev server's /__fixtures/ (never the office, never the Conversations page's own asks); the page sees what it said at its next ordinary poll.
+function busyControls(b) {
+  if (!b) return "";
+  const rows = b.rooms.map((r) => `<li>${esc(r.place)} <button data-room="${esc(r.id)}">a line</button> <button data-room="${esc(r.id)}" data-reply="1">a reply</button> `
+    + `<a href="/conversations/?room=${encodeURIComponent(r.id)}&amp;full=1" target="_blank" rel="noopener">its own tab</a></li>`).join("");
+  return `<h2>Busy</h2><p>The rooms are being spoken in by themselves, one invented line every ${Math.round(b.every / 1000)} seconds, each room in turn: <b data-auto>${b.auto ? "on" : "off"}</b>.
+<button data-toggle>${b.auto ? "Stop" : "Start"} the automatic talk</button></p><p>Or say one line now, in the room you choose (the page shows it at its next poll, within seven seconds):</p><ul>${rows}</ul><p data-out></p>
+<script>
+const out = document.querySelector("[data-out]");
+const post = (path, body) => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
+document.querySelectorAll("button[data-room]").forEach((b) => b.addEventListener("click", () => post("/__fixtures/speak", { room: b.dataset.room, reply: b.dataset.reply === "1" })
+  .then((j) => { out.textContent = j.said ? "Said: " + j.said.said + " Order now: " + j.order.join(", ") : JSON.stringify(j); })));
+document.querySelector("[data-toggle]").addEventListener("click", (e) => post("/__fixtures/busy", { auto: document.querySelector("[data-auto]").textContent !== "on" })
+  .then((j) => { document.querySelector("[data-auto]").textContent = j.auto ? "on" : "off"; e.target.textContent = (j.auto ? "Stop" : "Start") + " the automatic talk"; }));
+</script>`;
+}
+
+function indexPage(scenario, busy = null) {
   const links = [
     ["out", "signed out: the box shows the sign-in gate"],
     ["visitor", "signed in, nobody at home: the box says nobody lives at this account"],
@@ -260,7 +350,7 @@ function indexPage(scenario) {
 <style>body{font:16px/1.5 system-ui;max-width:42rem;margin:2rem auto;padding:0 16px;background:#14110d;color:#eadfc8}a{color:#e8c48b}code{background:#2a241b;padding:1px 4px}</style>
 <h1>Conversations fixtures</h1><p>Scenario <code>${esc(scenario)}</code>. Nothing here touches the network.</p>
 <p><a href="/conversations/">Open the Conversations page</a>. Choose how you are signed in first:</p><ul>${links}</ul>
-<p>Another with-a-resident choice on the World page (Act As) is set by adding <code>&amp;act=kai</code> to a sign-in link.</p>`;
+<p>Another with-a-resident choice on the World page (Act As) is set by adding <code>&amp;act=kai</code> to a sign-in link.</p>${busyControls(busy)}`;
 }
 
 function signInPage(as, act) {
