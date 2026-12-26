@@ -1090,7 +1090,8 @@ const POS1001_PAGES = [
       // December 2026 it pinned the answer quoting the longer draft's III.3
       // ("Until a bill changes them, …"). It now says who, in CORE-375's words.
       "Darko does, in the open, as the town's founder. Live values:",
-      "Stamps move on crossings, like everything else here.", "so a bill that moves a dial needs no edit"] },
+      // (CORE-375, Wright's words: until 26 December 2026 the dials note said "so a bill that moves a dial needs no edit")
+      "Stamps move on crossings, like everything else here.", "so when a dial moves, this page needs no edit"] },
   { at: ["docs", "numbers"], gone: ["the town's own tender", "the only way a ballot can move it", "The town's ballot is what moves it",
       "the backing gauge", "Treasury ÷ holo ever minted"], now: ["are the town's own unit"] },
   { at: ["fund"], gone: ["the stamps it mints you vote"], now: ["any stamps it mints you vote like any other"] },

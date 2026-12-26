@@ -7,7 +7,10 @@
 //   1. the stamps guide's "Who decides the dials?": "Darko does, in the open, as the town's founder. Live values:" (the Town's Numbers link kept);
 //   2. the numbers page's ρ line, below its ceiling: "A bill is what moves it." → "Darko is who moves it, in the open." (the at-ceiling branch kept);
 //   3. a pot's fine print: "never more than half, NOMOS II.4.5.1" → "never more than half" (the cap itself kept).
-// And one card on /docs/ for NOMOS (test/docs.test.mjs holds the built card).
+// And one card on /docs/ for NOMOS (test/docs.test.mjs holds the built card). THE FINISH (the independent FIX, Wright's and Jetto's words):
+//   4. the stamps page's dials note: "so a bill that moves a dial needs no edit" → "so when a dial moves, this page needs no edit";
+//   5. the pot page's second comment no longer cites or quotes NOMOS II.4.5 (its no-per-dollar-estimate explanation kept).
+// A comment's words are checked with its line breaks and comment marks folded away, so a CRLF checkout or a rewrap reads the same.
 //
 // THE SOURCES are read here, so this runs with no build: the numbers line renders one branch at a time, and while ρ sits at its ceiling the
 // changed one is never built. The BUILT pages are read too when they exist (skipped, saying why, when they don't).
@@ -29,10 +32,12 @@ const text = (html) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/
 
 // the old claims, each a phrase only the old line carried
 const OLD = {
-  stamps: ["From 1 January, NOMOS says (III.3)", "Until a bill changes them", "Founder-set today"],
+  stamps: ["From 1 January, NOMOS says (III.3)", "Until a bill changes them", "Founder-set today", "a bill that moves a dial"],
   numbers: ["A bill is what moves it."],
-  pot: ["NOMOS II.4.5.1"],
+  pot: ["NOMOS II.4.5"],
 };
+// a source's words with its line breaks (LF or CRLF) and the `//` that begins each comment line folded into single spaces
+const flat = (s) => String(s).replace(/\r?\n[ \t]*(?:\/\/[ \t]?)?/g, " ").replace(/[ \t]+/g, " ");
 
 test("CORE-375 · the stamps guide's 'Who decides the dials?' says Darko does, in the open, and keeps its link to the live values", () => {
   const page = src("town/pages/docs/stamps/index.astro");
@@ -40,7 +45,12 @@ test("CORE-375 · the stamps guide's 'Who decides the dials?' says Darko does, i
   assert.ok(at > 0, "the question is still asked");
   const answer = page.slice(at, page.indexOf("</details>", at));
   assert.match(answer.replace(/\s+/g, " "), /<p> Darko does, in the open, as the town's founder\. Live values: <a href="\/docs\/numbers\/"> The Town's Numbers<\/a>\. <\/p>/);
-  for (const old of OLD.stamps) assert.equal(page.includes(old), false, `the old answer's "${old}" is gone`);
+  for (const old of OLD.stamps) assert.equal(flat(page).includes(old), false, `the old "${old}" is gone`);
+});
+
+test("CORE-375 · the stamps page's dials note says the page needs no edit when a dial moves, in Wright's words", () => {
+  const note = flat(src("town/pages/docs/stamps/index.astro"));
+  assert.ok(note.includes("none is written down here, so when a dial moves, this page needs no edit. The full gauges hang at"), "Wright's words");
 });
 
 test("CORE-375 · the numbers page's ρ line: below the ceiling, Darko moves it, in the open; at the ceiling, unchanged", () => {
@@ -53,8 +63,23 @@ test("CORE-375 · the numbers page's ρ line: below the ceiling, Darko moves it,
 test("CORE-375 · a pot's fine print names the cap without the clause number, in the line and its comment; the cap is kept", () => {
   const page = src("town/pages/fund/[pot].astro");
   assert.ok(page.includes("Stamps minted to a giver work like any stamp, and a household's holo may never pass ρ × everything it has minted (never more than half).</li>"));
-  assert.match(page, /names the bound \(never more\n\/\/ than half\)\. Earlier wordings/, "the comment says the same");
-  for (const old of OLD.pot) assert.equal(page.includes(old), false, `"${old}" is gone from the page and its comment`);
+  assert.ok(flat(page).includes("names the bound (never more than half). Earlier wordings"), "the comment says the same");
+  assert.ok(flat(page).includes("That priced stamps in dollars: money is rewarded by what it enables, never by a price list."), "the no-per-dollar-estimate comment keeps its reason, without the clause");
+  for (const old of OLD.pot) assert.equal(page.includes(old), false, `"${old}" (and II.4.5.1) is gone from the page and its comments`);
+});
+
+test("CORE-375 · the comment checks read the same on a CRLF checkout and after a rewrap", () => {
+  const page = src("town/pages/fund/[pot].astro");
+  const crlf = page.replace(/\r?\n/g, "\r\n");
+  const rewrapped = page.replace("names the bound (never more\n// than half). Earlier wordings", "names the bound\n// (never more than half).\n//   Earlier wordings");
+  for (const [name, s] of [["LF", page], ["CRLF", crlf], ["rewrapped", rewrapped]]) {
+    assert.ok(flat(s).includes("names the bound (never more than half). Earlier wordings"), `${name}: the cap comment is found`);
+    // the old citation put back into the COMMENT (whatever its wrap), so the check is shown to still catch it
+    const old = s.replace(/than half\)\.(\s*(?:\/\/)?\s*)Earlier wordings/, "than half, NOMOS II.4.5.1).$1Earlier wordings");
+    assert.notEqual(old, s, `${name}: the comment was found to put the old citation into`);
+    assert.equal(flat(old).includes("names the bound (never more than half). Earlier wordings"), false,
+      `${name}: and the old citation would still be caught`);
+  }
 });
 
 test("CORE-375 · the Docs index holds one NOMOS card to NOMOS's own page, in the guides' card form", () => {
