@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev --config astro.config.town.mjs",
+    "dev:conversations": "node tools/dev-conversations.mjs",
     "fetch:postmark": "node tools/fetch-town.mjs",
     "build": "astro build --config astro.config.town.mjs",
     "clean": "node tools/clean-dist.mjs",
@@ -19,6 +20,6 @@
     "cytoscape": "^3.34.0",
     "js-yaml": "^4.1.1",
     "marked": "^18.0.5",
-    "postmark-world": "github:postmark-town/postmark-world#a214e348c5e51ccc92d43f62b3a159e53bfa6b7b"
+    "postmark-world": "github:postmark-town/postmark-world#951392de9a72c4959ca3cc6a3ccdfecb2b01280f"
   }
 }
