@@ -1,0 +1,11 @@
+ok 1 - every written guide is a page under /docs/, and every guide the Docs seat lists is on the index
+ok 2 - a guide still to write is not a guide yet: it has no row in GUIDES
+ok 3 - the built index: the founder's line, then what the guides are for, then every guide in view
+not ok 4 - CORE-375: the built index's NOMOS card, after the guides, in view, to NOMOS's own page in postmark-blueprints
+ok 5 - the built index names the guides still to write, and links none of them
+ok 6 - each built guide leads back to the index
+ok 7 - the built repos page: what each repo holds and what its maintainers said, in view
+ok 8 - the room's record is named by a repo on this page, and the file is the world's log
+ok 9 - the built repos page names rooms and where they are kept, in view
+# pass 8
+# fail 1

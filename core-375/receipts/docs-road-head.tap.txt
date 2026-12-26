@@ -1,0 +1,8 @@
+ok 1 - the road has a line for every task, each pointing at its HANDBOOK shelf
+ok 2 - the staff line goes to the site's /meeps/ and keeps the HANDBOOK shelf as a second link; no other line moves
+ok 3 - the page source opens with the road, then the guides
+ok 4 - 'still to write' names no task the road already signposts
+ok 5 - the built index: the road leads, every task links its shelf, the three guides follow
+# pass 5
+# fail 0
+# skipped 0

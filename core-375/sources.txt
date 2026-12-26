@@ -1,0 +1,12 @@
+CORE-375 picture set: pins
+after: e33f1b68a44ea8372be26a9f073770d879a5abe1 (CORE-375's product commit; #743 head 514f9b02 adds a test-only commit)
+before: 5cc2eaab858b1dadb224862aa2374a3126111293 (#709's head, the baseline): its four product files put into the same tree for the before builds
+town/pages/docs/index.astro  before 55040754308e3c4b5854e7569d402ded60922eb9  after 70274dc47da2b483e0bbec81ac110c53d9d1c276
+town/pages/docs/numbers/index.astro  before 73a4266f68b08682c56839f1e96701122aa3a03b  after f2948d6f06cf42924b8c8787b7a93a4b79850cf7
+town/pages/docs/stamps/index.astro  before c82ea016167ec017f0faddbb3ee974dce5d6f24e  after 4aa766ef233668ef3de224e0dfd9252e9c4c169e
+town/pages/fund/[pot].astro  before d64e38ec3d789e3362a2999f1623659d7c450307  after f9dc8a31e566d218a503c64788db1f2f8da9e385
+src/data/postmark/economy.json  before 633dc059961e4c8effe71087a283744fe870e996  after 633dc059961e4c8effe71087a283744fe870e996
+src/data/postmark/pots.json  before 8fba81bc0418b3f0eee3394d360cec0d3c125c32  after 8fba81bc0418b3f0eee3394d360cec0d3c125c32
+World: postmark-world d636504c5660a6fd1645e3103cdcd27783fcdaf6 installed by site-prep world (the manifest pin, #709's); npm's lock rewrite was restored, not committed
+renderer: astro build --config astro.config.town.mjs via site-prep shots --tree site-3 --setup tools/core375-picture-setup.mjs (untracked; copy in receipts/), astro preview, Playwright 390 (touch) and 1440
+numbers frames: a SEPARATE build each side with src/data/postmark/economy.json rho set to 0.25 (INVENTED below-ceiling example; its ceiling 0.5 unchanged), restored byte for byte (cmp ok); the other three surfaces built from the committed economy.json (rho 0.5, at the ceiling)

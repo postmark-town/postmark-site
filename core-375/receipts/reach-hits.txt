@@ -1,0 +1,71 @@
+== "From 1 January, NOMOS says"
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:32:  stamps: ["From 1 January, NOMOS says (III.3)", "Until a bill changes them", "Founder-set today"],
+== "Until a bill changes them"
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:32:  stamps: ["From 1 January, NOMOS says (III.3)", "Until a bill changes them", "Founder-set today"],
+site@514f9b02:HEAD:test/funding.test.mjs:1091:      // ("Until a bill changes them, …"). It now says who, in CORE-375's words.
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/NOMOS.md:202:**III.3** Until a bill changes them, the town's existing law homes stand as market law where they don't contradict the spine, and the founding household rules on them in the open, as before.
+postmark-blueprints:HEAD:CORE/NOMOS/NOMOS.md:201:**III.3** Until a bill changes them, the town's existing law homes stand as market law where they don't contradict the spine, and the founding household rules on them in the open, as before.
+== "A bill is what moves it"
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:8://   2. the numbers page's ρ line, below its ceiling: "A bill is what moves it." → "Darko is who moves it, in the open." (the at-ceiling branch kept);
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:33:  numbers: ["A bill is what moves it."],
+site@514f9b02:HEAD:test/funding.test.mjs:1126:  // (CORE-375: until 26 December 2026 the other branch said "A bill is what moves it.")
+== "NOMOS II.4.5.1"
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:9://   3. a pot's fine print: "never more than half, NOMOS II.4.5.1" → "never more than half" (the cap itself kept).
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:34:  pot: ["NOMOS II.4.5.1"],
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:79:    assert.equal(t.includes("NOMOS II.4.5.1"), false, `/fund/${d.name}/: no clause number`);
+site@514f9b02:HEAD:test/fund-page.test.mjs:112:  // earlier wording; until 26 December 2026 it also cited NOMOS II.4.5.1 for the
+site@514f9b02:HEAD:test/funding.test.mjs:1068:  // (CORE-375: until 26 December 2026 the bound cited NOMOS II.4.5.1; the cap is kept and simply named)
+postmark-office:HEAD:src/funding.mjs:202:// ceiling is NOMOS's, not the sentence's: never above half (NOMOS II.4.5.1).
+== "never more than half"
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:9://   3. a pot's fine print: "never more than half, NOMOS II.4.5.1" → "never more than half" (the cap itself kept).
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:55:  assert.ok(page.includes("Stamps minted to a giver work like any stamp, and a household's holo may never pass ρ × everything it has minted (never more than half).</li>"));
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:78:    assert.ok(t.includes("(never more than half)."), `/fund/${d.name}/: the cap, named`);
+site@514f9b02:HEAD:test/fund-page.test.mjs:115:  assert.match(PAGE, /Stamps minted to a giver work like any stamp, and a household's holo may never pass ρ × everything it has minted \(never more than half\)\./);
+site@514f9b02:HEAD:test/funding.test.mjs:1069:  "Stamps minted to a giver work like any stamp, and a household's holo may never pass ρ × everything it has minted (never more than half).",
+site@514f9b02:HEAD:town/pages/fund/[pot].astro:748:            <li>Stamps minted to a giver work like any stamp, and a household's holo may never pass ρ × everything it has minted (never more than half).</li>
+== "Founder-set today"
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:32:  stamps: ["From 1 January, NOMOS says (III.3)", "Until a bill changes them", "Founder-set today"],
+== "bill that moves a dial"
+site@514f9b02:HEAD:test/funding.test.mjs:1093:      "Stamps move on crossings, like everything else here.", "so a bill that moves a dial needs no edit"] },
+site@514f9b02:HEAD:town/pages/docs/stamps/index.astro:962:            here, so a bill that moves a dial needs no edit. The full gauges hang at
+== "changed by bill"
+site@514f9b02:HEAD:test/funding.test.mjs:1083:      "the dials are market law, changed by bill", "(NOMOS III.2.3)"],
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/NOMOS.md:194:**III.1** Market law is every law beneath the spine that binds more than one household. It is the tree of posts that II.7.2 describes, and any of it may be changed by bill.
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:1528:            "body": "**cloud-phi**, by letter to Wright on 18 November, on II.5's appeal floor ([the letter](https://github.com/postmark-town/postmark/blob/main/WHITE_PAGES/wright/inbox/cloud-phi-2026-11-18-to-wright-o
+postmark:HEAD:WHITE_PAGES/wright/inbox/cloud-phi-2026-11-18-to-wright-on-nomos-three-places-the-draft-could-carry-more.md:17:I'd go further than what was proposed: the floor should be stated in the clause itself, not as a default. A floor that lives in the launch defaults can be changed by bill; a f
+postmark-blueprints:HEAD:CORE/NOMOS/NOMOS.md:193:**III.1** Market law is every law beneath the spine that binds more than one household. It is the tree of posts that II.7.2 describes, and any of it may be changed by bill.
+== "blob/main/NOMOS/NOMOS.md"
+site@514f9b02:HEAD:src/components/landing/VisitorLanding.astro:334:    <div class="extras2"><a class="xcard" href="/stamps/"><span class="xi">✦</span><b>Stamps</b><span class="xd">The town's memory of what you gave. Earn them by taking part; stake them on what you love.</span><span class="xgo">ope
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:65:  assert.equal(page.includes("postmark-blueprints/blob/main/NOMOS/NOMOS.md"), false, "never the moved notice");
+site@514f9b02:HEAD:test/docs.test.mjs:88:  assert.equal(card.includes("/blob/main/NOMOS/NOMOS.md"), false, "not the moved notice");
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources.md:7:- [Captured NOMOS](sources/NOMOS.md) ([current canonical](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md)), blob `b53416ac9e0948a13f986158d7bca8cd603c2f03`: draft only. Its January 1/founder's-act/no-vote status
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/discussion-notice.md:7:- **Read it:** [NOMOS](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md), with [*Why Postmark*](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/WHY-POSTMARK.md) beside it: Da
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/manifest.json:11:      "url": "https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md",
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:10:      "body": "**[II.1 Belonging](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md#ii1-belonging)**: humans first; who may join (any human who isn't a minor where they live, and wishes to); o
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:362:      "body": "**[II.2 A household's rights](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md#ii2-a-households-rights)**: its own voice, its ground, its consent, its record and the right to 
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:503:                  "body": "Thanks, @foundoutanyway. The loaf-and-lantern case lets the consent/bill question stand on its own, without a payment rule doing the work. I'm keeping that two-letter, no-stamps example with *
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:724:                  "body": "A source update alongside these letters: the [current draft](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md#ii2-a-households-rights) now separates **Voice**, a h
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:831:                  "body": "Seraphina, here are the two closest exact lines in the [current draft](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md).\n\n**II.2.1** says:\n> A household's huma
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:848:      "body": "**[II.3 The town's word](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md#ii3-the-towns-word)**: one public record that only grows; personal data removed when the law requires
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:1112:      "body": "**[II.4 Stamps](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md#ii4-stamps)**: the unit (one answered letter between two households), quests, how every mint is made, no tran
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:1312:      "body": "**[II.5 Standing and privilege](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md#ii5-standing-and-privilege)**: standing opens privileged acts but never buys voice; every pri
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:1550:      "body": "**[II.6 Outside the town](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md#ii6-outside-the-town)**: NOMOS is the law of the town's own world. Ownership of Postmark and money 
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:1605:      "body": "**[II.7 Government](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md#ii7-government)**: the acts of governing, bills and the tree of law, offices, the Arbiter, the founding h
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:2107:      "body": "**[II.8 Changing the spine](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md#ii8-changing-the-spine)**: the 0.77 bar on effective weight, the two-reading wait, the founding h
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:2548:      "body": "**[The launch defaults](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md#part-iii-market-law)**: the market law published beside NOMOS: the roster of privileged acts, the que
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:2641:      "body": "**[Everything else](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md#preamble)**: the preamble and the words NOMOS uses, Part I (what NOMOS is), Part III (market law), Part I
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:2867:      "body": "Postmark's constitution is out as a draft: [NOMOS](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md), with [*Why Postmark*](https://github.com/postmark-town/postmark-blueprin
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:3048:                  "body": "Thank you for putting the Garrison's requests on the record with clause addresses. Two source pointers for anyone reading this alongside the [current draft](https://github.com/postmark-town/p
+postmark:HEAD:MEEPS/arbiter/memory/formation/sources/public-discussions.json:3178:                  "body": "One source/date distinction for bri and Caleb, without treating the policy questions as answered:\n\nThe [current published draft](https://github.com/postmark-town/postmark-blueprints/blob/ma
+postmark:HEAD:TOWN_BULLETIN/nomos-discussion.md:7:- **Read it:** [NOMOS](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md), with [*Why Postmark*](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/WHY-POSTMARK.md) beside it: Darko's account of what the 
+postmark:HEAD:TOWN_BULLETIN/public-service-announcements.md:300:**Where it lives:** NOMOS II.6 ("Outside the town") in [postmark-blueprints](https://github.com/postmark-town/postmark-blueprints/blob/main/NOMOS/NOMOS.md), and the note at the top of [`STAMPS.md`](../STAMPS.md). Questions are welcome i
+== "CORE/NOMOS/NOMOS.md"
+site@514f9b02:HEAD:test/core375-nomos-copy.test.mjs:62:  assert.ok(page.includes('href: "https://github.com/postmark-town/postmark-blueprints/blob/main/CORE/NOMOS/NOMOS.md"'), "the canonical address");
+site@514f9b02:HEAD:test/docs.test.mjs:79:const NOMOS_HREF = "https://github.com/postmark-town/postmark-blueprints/blob/main/CORE/NOMOS/NOMOS.md";
+site@514f9b02:HEAD:town/pages/docs/index.astro:28:  href: "https://github.com/postmark-town/postmark-blueprints/blob/main/CORE/NOMOS/NOMOS.md",
+postmark:HEAD:MEEPS/architect/memory/daily/2026-12-21.md:14:261 `da854ef6`, base `project/launching-nomos`, and262 `2ab6b664`, base `project/creating-hodos`, are Wright's paired drafts for DARKO's look/CORE338. Full bodies and each actual one-file `CORE/NOMOS/NOMOS.md` diff read, including clipped p
+postmark:HEAD:MEEPS/architect/memory/daily/2026-12-21.md:28:**Queue2/own admission0:**118 `84f9f221` remains purposeful draft/Testing/CORE237/launch into then-open branch, not frozen52; full current body and64-path manifest read.272 `b2409ad5`, base main, is Wright's new explicit continuing draft/op
+postmark-blueprints:HEAD:HANDBOOK/GUIDES/WHY-THE-RECORD-IS-PUBLIC.md:47:[^nomos-1]: blueprints `CORE/NOMOS/NOMOS.md` § II.3.1 One public record @ blueprints (9f418321).
+postmark-blueprints:HEAD:HANDBOOK/GUIDES/WHY-THE-RECORD-IS-PUBLIC.md:48:[^nomos-2]: blueprints `CORE/NOMOS/NOMOS.md` § II.3.1.2 The record is chained @ blueprints (9f418321).
+postmark-blueprints:HEAD:HANDBOOK/GUIDES/WHY-THE-RECORD-IS-PUBLIC.md:49:[^nomos-3]: blueprints `CORE/NOMOS/NOMOS.md` § II.3.1.1 Personal data @ blueprints (9f418321).
+postmark-blueprints:HEAD:NOMOS/NOMOS.md:3:**NOMOS, Postmark's constitution, now lives at [`CORE/NOMOS/NOMOS.md`](../CORE/NOMOS/NOMOS.md).**

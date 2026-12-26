@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: CORE-375 · the stamps guide's 'Who decides the dials?' says Darko does, in the open, and keeps its link to the live values
+ok 1 - CORE-375 · the stamps guide's 'Who decides the dials?' says Darko does, in the open, and keeps its link to the live values
+  ---
+  duration_ms: 1.395413
+  type: 'test'
+  ...
+# Subtest: CORE-375 · the numbers page's ρ line: below the ceiling, Darko moves it, in the open; at the ceiling, unchanged
+ok 2 - CORE-375 · the numbers page's ρ line: below the ceiling, Darko moves it, in the open; at the ceiling, unchanged
+  ---
+  duration_ms: 1.264762
+  type: 'test'
+  ...
+# Subtest: CORE-375 · a pot's fine print names the cap without the clause number, in the line and its comment; the cap is kept
+ok 3 - CORE-375 · a pot's fine print names the cap without the clause number, in the line and its comment; the cap is kept
+  ---
+  duration_ms: 0.468779
+  type: 'test'
+  ...
+# Subtest: CORE-375 · the Docs index holds one NOMOS card to NOMOS's own page, in the guides' card form
+ok 4 - CORE-375 · the Docs index holds one NOMOS card to NOMOS's own page, in the guides' card form
+  ---
+  duration_ms: 0.212347
+  type: 'test'
+  ...
+# Subtest: CORE-375 · the built pages say the new lines and none of the old (the numbers line's below-ceiling branch is read from source, above)
+ok 5 - CORE-375 · the built pages say the new lines and none of the old (the numbers line's below-ceiling branch is read from source, above)
+  ---
+  duration_ms: 4.66632
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63.796501

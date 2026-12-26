@@ -1,0 +1,60 @@
+ok 1 - no emission reads as nothing, not as a build failure
+ok 2 - a deed must name patron, pot, date, epoch and dollars
+ok 3 - holo 0 is a whole deed — grant and treasury dollars mint nothing
+ok 4 - a deed with no joined title still says what was funded
+ok 5 - a shelf is one patron's deeds, newest first, and totals like receipts
+ok 6 - the pot fixture carries the pot file's own field names
+ok 7 - every fixture pot reads — the fixture is the grammar's live check
+ok 8 - a pot is refused for exactly the reasons the law refuses one
+ok 9 - the roll drops a torn line without tearing the pot
+ok 10 - pots sort open first, newest epoch first, and drafts stay off the board
+ok 11 - progress fills the bar but never rewrites the dollars
+ok 12 - the dials read only as a whole set
+ok 13 - a ρ past its constitutional ceiling is not a dial to render
+ok 14 - the holo cap is the law's formula, not a stored number
+ok 15 - holo issued equals the deeds that minted it
+ok 16 - the closed pot's roll is the same holo its patrons' deeds carry
+ok 17 - the σ-split floors, and the seam keeps the change
+ok 18 - no household's holo exceeds its ρ-cap
+ok 19 - the mintbar fixture agrees with the deeds it came from
+ok 20 - holo is a SUBSET of what a household minted, and the tense arithmetic still closes
+ok 21 - the ruling's line is one string, so every surface says it identically
+ok 22 - the elastic pot closes on its own roll — a month's close runs only if the accumulated roll totals at least min_close_usd
+ok 23 - a standing box does not close at all — "nothing here ever burns or mints"
+ok 24 - the explicit word outranks the derivation, in BOTH directions
+ok 25 - an emission with no `close` falls back, because "A pot with no target cannot close"
+ok 26 - every pot in the live emission answers whether it closes
+ok 27 - the founder's account renders as the town, and every other handle as itself
+ok 28 - the label is a display mapping — the routing truth is never rewritten
+ok 29 - the estimate is the staked mass the dollars fund, spread across the roll
+ok 30 - the estimate refuses to exist wherever it would be a fiction
+ok 31 - no dial is in the estimate's path: σ moving moves nothing
+ok 32 - the emission stamps when it was made, and the reader carries it
+ok 33 - the shipped emission carries the DARKO box's own close word
+ok 34 - the fixture carries an elastic roll on BOTH sides of its floor
+ok 35 - "end of September" is said only when the date IS the end of September
+ok 36 - the epoch a reader is shown names its month; the row keeps the stamp
+ok 37 - a pot row carries its first close through the reader
+ok 38 - the household's funding shelf says the record in plain words, with no noun standing in for it
+ok 39 - the holo expansion has one home, and every surface imports it rather than retyping it
+ok 40 - no built page teaches the expansion twice in flowing prose
+ok 41 - NOT ONE built page still teaches the repealed law
+ok 42 - and the ruling's own rule IS on the pages that teach the word
+ok 43 - and the VOICE half is on the pages too, not merely absent
+ok 44 - POS-1001: the note's one copy is the town's STAMPS.md note, word for word
+ok 45 - POS-1001: the note is the first paragraph under the title of /docs/stamps/, /docs/numbers/, /fund/ and every /fund/<pot>/
+ok 46 - POS-1001: the retired sentences are gone from the pages that carried them, and what replaced them is there
+ok 47 - POS-1001/f: /docs/numbers/ says the holo sentence in the 'holo issued' dial's note, and has no backing gauge
+ok 48 - the glossary's holo entry says what the name is short for
+ok 49 - each money surface teaches it exactly once outside the glossary, in both of the household's shapes
+ok 50 - the built hub teaches the expansion ZERO times, and still points at where it lives
+ok 51 - a payer the office could not attach to a hand is told apart BY SHAPE, with no list to consult
+ok 52 - a gift from a two-resident household shows the household's name, and an outside gift stays one
+ok 53 - every pot surface that names a giver routes it through giverLabel (POS-550)
+ok 54 - the fund page reads the roll the seam has always emitted
+ok 55 - an UNCAPPED pot publishes what arrived — no posted need was never a reason to hide the total
+ok 56 - the BUILT fund page carries the outside gift as its own line
+ok 57 - NO pot surface links an unattached gift to a resident page that cannot exist
+# pass 57
+# fail 0
+# skipped 0

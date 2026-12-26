@@ -1,0 +1,16 @@
+ok 1 - every address the site publishes is the office's, character for character
+ok 2 - the QR encodes THIS POT'S address and nothing else
+ok 3 - every disclosure the money moment owes is on the page, verbatim
+ok 4 - POS-1001: the note about anything outside the town sits under the title, ahead of the money
+ok 5 - the consent line sits ABOVE the address, and the full terms below it
+ok 6 - a closed pot gets no page, and one page per pot
+ok 7 - ONLY AN OPEN POT CARRIES THE MONEY MOMENT
+ok 8 - the page shows the refusal verbatim rather than a friendly paraphrase
+ok 9 - the page is quiet-launch: reachable, and not in the nav
+ok 10 - "never closes" is a claim the page may only make when the town said it
+ok 11 - the stake island reads the act's answer inside the household door's envelope (postmark\#2880)
+ok 12 - POS-184 — the fund page renders WHO staked, off the pot's own stakers
+ok 13 - POS-184 — the stakers block is gated on NULL, not on emptiness — the deploy-order case
+# pass 13
+# fail 0
+# skipped 0
