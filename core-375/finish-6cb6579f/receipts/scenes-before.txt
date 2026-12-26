@@ -1,0 +1,2 @@
+core375 scene /docs/stamps/ at 390: {"note":"Every value above is read from the ledger's own derived record; none is written down here, so a bill that moves a dial needs no edit. The full gauges hang at the Town's Numbers, and the signed record itself is the ledger ↗.","visible":true}
+core375 scene /docs/stamps/ at 1440: {"note":"Every value above is read from the ledger's own derived record; none is written down here, so a bill that moves a dial needs no edit. The full gauges hang at the Town's Numbers, and the signed record itself is the ledger ↗.","visible":true}

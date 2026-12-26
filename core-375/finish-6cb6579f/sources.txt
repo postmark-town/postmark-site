@@ -1,0 +1,7 @@
+CORE-375 finish frames: pins
+after: 6cb6579fee017e230405acd63962e88fa2b2e9f4 (#743 head)
+before: 514f9b02eb8d154f4cac0816894459dc54d314af (the reviewed head): its stamps and pot pages put into the same tree for the before build
+town/pages/docs/stamps/index.astro  before 4aa766ef233668ef3de224e0dfd9252e9c4c169e  after 38f874b1cac0600863adc624e2e991ad7bf4dd5c
+town/pages/fund/[pot].astro  before f9dc8a31e566d218a503c64788db1f2f8da9e385  after 06e5e9bbad6a114aa556c3363baadb91026e0e9f
+src/data/postmark/economy.json  before 633dc059961e4c8effe71087a283744fe870e996  after 633dc059961e4c8effe71087a283744fe870e996
+committed inputs (economy.json unchanged, at the ceiling); World d636504c; site-prep shots --tree site-3 --setup tools/core375-picture-setup.mjs (copy in receipts/), bare /docs/stamps/, the dials note centred

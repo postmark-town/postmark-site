@@ -1,5 +1,26 @@
 # CORE-375 · from 1 January the site says Darko moves the dials, and /docs/ leads to NOMOS
 
+## The finish, at `6cb6579f` (the independent FIX)
+
+Wright's words for the stamps page's dials note: "so when a dial moves, this page needs no edit". The frames are of the actual page, built from committed inputs, with the note centred.
+
+| surface | before (`514f9b02`) | after (`6cb6579f`) |
+|---|---|---|
+| `/docs/stamps/`, the dials note under the stamps gauges | `finish-6cb6579f/before/docs-stamps-dials-note-{390,1440}.png`: "…none is written down here, so a bill that moves a dial needs no edit." | `finish-6cb6579f/after/docs-stamps-dials-note-{390,1440}.png`: "…none is written down here, **so when a dial moves, this page needs no edit**." |
+
+- **The pot's second comment** no longer cites or quotes NOMOS II.4.5. It's a source comment, so there's no picture.
+- **The sixteen frames below still stand:** their surfaces are unchanged since `e33f1b68`.
+
+**Receipts** (`finish-6cb6579f/receipts/`):
+- the scenes;
+- the touched tests at the head build: `core375-nomos-copy` 7/7, `funding` 57/57, `fund-page` 13/13, `docs` 9/9;
+- `core375-on-514f9b02.tap.txt`: with the old stamps and pot files, three red;
+- `core375-crlf.tap.txt`: the source tests on CRLF copies of both pages, 6/6.
+
+---
+
+## The first set (`5cc2eaab` against `e33f1b68`)
+
 There are sixteen deciding whole-frame pictures: four surfaces, at a phone's width (390, with touch) and a desktop's (1440), before and after. They come from `site-prep shots --tree` (an Astro build served by `astro preview`, Playwright). Each frame opens the disclosure a reader opens, then centres the sentence or card that changes.
 
 - **before:** #709's head `5cc2eaab`, the exact unpublished baseline. Its four product files were put into the same tree for the before builds.

@@ -1,0 +1,10 @@
+ok 1 - CORE-375 · the stamps guide's 'Who decides the dials?' says Darko does, in the open, and keeps its link to the live values
+ok 2 - CORE-375 · the stamps page's dials note says the page needs no edit when a dial moves, in Wright's words
+ok 3 - CORE-375 · the numbers page's ρ line: below the ceiling, Darko moves it, in the open; at the ceiling, unchanged
+ok 4 - CORE-375 · a pot's fine print names the cap without the clause number, in the line and its comment; the cap is kept
+ok 5 - CORE-375 · the comment checks read the same on a CRLF checkout and after a rewrap
+ok 6 - CORE-375 · the Docs index holds one NOMOS card to NOMOS's own page, in the guides' card form
+ok 7 - CORE-375 · the built pages say the new lines and none of the old (the numbers line's below-ceiling branch is read from source, above)
+# pass 7
+# fail 0
+# skipped 0
