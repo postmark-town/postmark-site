@@ -49,8 +49,8 @@ const DEC9 = ev("lantern-mending", "Lantern mending", "2026-12-09T19:00:00.000Z"
 const DEC11 = ev("quiet-reading", "A quiet reading", "2026-12-11T19:00:00.000Z", "ended");
 // under way since the 14th (Los Angeles), its served end at 18:00 UTC on the 15th
 const GOING = ev("long-market", "The long market", "2026-12-14T22:00:00.000Z", "underway", 20);
-// POS-1913: a month-long album, under way since the 6th, its served end on 5 January
-const ALBUM = ev("winter-album", "The winter album (a month long)", "2026-12-06T18:00:00.000Z", "underway", 24 * 30);
+// POS-1913: a month-long album, under way since the 6th, its served end on 5 January (21 days 6 hours after the office's read, as its card says)
+const ALBUM = ev("winter-album", "The winter album (a month long)", "2026-12-06T18:00:00.000Z", "underway", 24 * 30, { ends_in_s: (21 * 24 + 6) * 3600 });
 // 02:30 UTC on the 15th: the evening of the 14th in Los Angeles
 const LATE14 = ev("late-supper", "A late supper", "2026-12-15T02:30:00.000Z", "ended");
 const TODAY = ev("afternoon-tea", "Afternoon tea on the green", "2026-12-15T21:00:00.000Z", "announced");
@@ -170,9 +170,10 @@ for (const path of ["/calendar/", "/calendar/2026-12/"]) {
   });
 }
 
-test("POS-1620 · an earlier event still going on (the office says under way, its served end still ahead) is what the list opens at", async () => {
+// (POS-1913: until 27 December 2026 this said "an earlier event still going on"; the long market always began yesterday, and keeps its coverage)
+test("POS-1620 · an event that began yesterday and is still going on (the office says under way, its served end still ahead) is what the list opens at", async () => {
   await setup();
-  // 09:00 on the 15th in Los Angeles: the long market began on the 14th and ends at 18:00 UTC, still ahead
+  // 09:00 on the 15th in Los Angeles: the long market began on the 14th, yesterday, and ends at 18:00 UTC, still ahead
   const p = await open("/calendar/", { now: "2026-12-15T17:00:00.000Z" });
   try {
     assert.equal(await firstSeen(p), GOING.id);
@@ -202,19 +203,20 @@ test("POS-1620 · a day with nothing on it opens at the next line (nothing made 
 test("POS-1913 · a long event under way since the 6th keeps its own line, where it began, and does not decide where the phone's list opens", async () => {
   await setup();
   // 12:00 on the 15th in Los Angeles: the album has been on for nine days and runs to 5 January
+  // at a desk (first, so its frame is kept on any build): the grid, where it opens, as before
+  const d = await open("/calendar/", { now: "2026-12-15T20:00:00.000Z", desk: true });
+  try {
+    await d.shot("calendar-long-event");
+    assert.equal((await state(d)).y, 0, "a desk's page opens where it always did");
+  } finally { await d.close(); }
+  // and on a phone
   const p = await open("/calendar/", { now: "2026-12-15T20:00:00.000Z" });
   try {
+    await p.shot("calendar-long-event");   // where the reader lands, saved before anything is asserted (so the base build's frame is kept too)
     assert.equal(await firstSeen(p), TODAY.id, "today's line, not the album's 6 December");
     const order = await p.evalJs(`[...document.querySelectorAll("[data-cal-agenda] > [data-cal-item]")].map((li) => li.dataset.calItem)`);
     assert.ok(order.indexOf(ALBUM.id) >= 0 && order.indexOf(ALBUM.id) < order.indexOf(DEC9.id), "the album's line is in the list, at the 6th, before the 9th");
     assert.equal(await p.evalJs(`${LINE(ALBUM.id)}.dataset.phase`), "underway", "and still says it is under way");
     assert.ok((await seen(p, ALBUM.id)).top < 0, "above today, where a swipe back finds it");
-    await p.shot("calendar-long-event");
   } finally { await p.close(); }
-  // the same reader at a desk: the grid, where it opens, as before
-  const d = await open("/calendar/", { now: "2026-12-15T20:00:00.000Z", desk: true });
-  try {
-    assert.equal((await state(d)).y, 0, "a desk's page opens where it always did");
-    await d.shot("calendar-long-event");
-  } finally { await d.close(); }
 });
