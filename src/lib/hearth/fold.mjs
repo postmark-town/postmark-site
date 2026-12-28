@@ -61,20 +61,22 @@ export function marksOf(items, shown = POSTS_SHOWN) {
 /**
  * The private mail summary, for the house's own sign-in only. The doorstep fields it reads are the
  * ones the dashboard already shows an owner (the cards' feet, Needs you, the next boat).
- * @returns {null | { newInbound, awaitingStance, waiting, bounced, complete }}  null when no doorstep answered
+ * `theirWordLast` (POS-1544) adds each resident's people whose latest letter with them is theirs, so one correspondent of two
+ * residents counts twice, and the line that paints it says it is counted per resident.
+ * @returns {null | { theirWordLast, awaitingStance, waiting, bounced, complete }}  null when no doorstep answered
  */
 export function mailOf(handles, doorsteps) {
   const answered = handles.filter((h) => doorsteps?.[h]);
   if (!answered.length) return null;
-  let newInbound = 0, waiting = 0;
+  let theirWordLast = 0, waiting = 0;
   for (const h of answered) {
     const n = cardNumbersOf(doorsteps[h]);
-    newInbound += n?.newInbound ?? 0;
+    theirWordLast += n?.theirWordLast ?? 0;
     waiting += n?.pending ?? 0;
   }
   const needs = needsOf(handles, doorsteps);
   const stanceCounts = needs.stances;
-  return { newInbound, awaitingStance: stanceCounts.total, waiting, bounced: needs.bounces.length,
+  return { theirWordLast, awaitingStance: stanceCounts.total, waiting, bounced: needs.bounces.length,
     stanceComplete: stanceCounts.complete, stanceUncertain: stanceCounts.uncertain,
     complete: answered.length === handles.length && stanceCounts.complete && !stanceCounts.uncertain };
 }

@@ -387,13 +387,15 @@ test("§ 4 the mail box: hidden until a doorstep has answered; part-read it says
   paintMail(noneYet.root, { doorsteps: {} }, { ...base, reading: { residents: ["a", "b"], house: [] } });
   assert.equal(noneYet.box.hidden, true, "nothing has answered and more is coming: the box stays hidden");
   const part = mk();
-  paintMail(part.root, { doorsteps: { a: { awaiting: { summary: { new_inbound: 2 } } } } }, { ...base, reading: { residents: ["b"], house: [] } });
+  paintMail(part.root, { doorsteps: { a: { awaiting: { summary: { new_inbound: 2 }, people_summary: { their_word_last: 2 } } } } }, { ...base, reading: { residents: ["b"], house: [] } });
   assert.equal(part.box.hidden, false);
-  assert.match(part.box.textContent, /2 new inbound letters/);
+  // POS-1544: people whose latest letter is theirs, counted per resident; never "new inbound letters"
+  assert.match(part.box.textContent, /2 people wrote last, counted per resident/);
+  assert.doesNotMatch(part.box.textContent, /new inbound/);
   assert.match(part.box.textContent, /Still reading 1 resident, so these counts may be short\./);
   assert.doesNotMatch(part.box.textContent, /Not every resident’s doorstep answered/);
   const done = mk();
-  paintMail(done.root, { doorsteps: { a: { awaiting: { summary: { new_inbound: 2 } } }, b: null } }, { ...base, reading: NOT_READING });
+  paintMail(done.root, { doorsteps: { a: { awaiting: { summary: { new_inbound: 2 }, people_summary: { their_word_last: 2 } } }, b: null } }, { ...base, reading: NOT_READING });
   assert.match(done.box.textContent, /Not every resident’s doorstep answered, so these counts may be short\./, "the honest note for a failed read stays");
   assert.doesNotMatch(done.box.textContent, /Still reading/);
 });

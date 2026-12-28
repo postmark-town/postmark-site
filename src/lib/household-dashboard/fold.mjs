@@ -209,7 +209,10 @@ export function cardNumbersOf(doorstep) {
   const s = doorstep.stamps ?? {};
   return {
     held: num(s.assets) ?? num(s.stamps),
-    newInbound: num(doorstep.awaiting?.summary?.new_inbound),
+    // POS-1544: the people whose latest letter with this resident is theirs, one each (the office's people_summary). Not
+    // summary.new_inbound: that counts threads of any age with no word of the resident's yet, and read as new mail. An office
+    // that does not answer the people count yet shows nothing here, rather than threads as people
+    theirWordLast: num(doorstep.awaiting?.people_summary?.their_word_last),
     awaitingStance: num(doorstep.stances?.stances_awaiting),
     // owner-only: absent (withheld) for every reader who is not the sender
     pending: Array.isArray(doorstep.your_pending_letters?.standing) ? doorstep.your_pending_letters.standing.length : null,

@@ -140,7 +140,8 @@ export function paintMail(root, reads, ctx) {
   const ul = listOf(box, "[data-hx-mail-list]");
   if (!m) { said(ul, "The house’s mail could not be read just now."); box.hidden = false; return; }
   const line = (n, text) => { if (n > 0) ul.appendChild(el("li", null, text)); };
-  line(m.newInbound, plural(m.newInbound, "new inbound letter"));
+  // POS-1544: people whose latest letter is theirs, added per resident; never "new inbound" (that count was threads of any age)
+  line(m.theirWordLast, `${m.theirWordLast} ${m.theirWordLast === 1 ? "person" : "people"} wrote last, counted per resident`);
   const stancePartial = !m.stanceComplete || m.stanceUncertain;
   line(m.awaitingStance, (stancePartial ? "At least " : "") + plural(m.awaitingStance, "mark") + " awaiting the house’s word");
   if (stancePartial) said(ul, m.awaitingStance > 0 ? "The exact stance count is uncertain." : "The stance count is unavailable or uncertain.");

@@ -597,3 +597,24 @@ test("the doorstep's correspondence prose says 'letter threads', never 'conversa
   const quietMd = renderDoorstepMarkdown(composeDoorstep(quiet, siteRows), { townBase: "https://postmark.town" });
   assert.match(quietMd, /nothing new — every letter thread rests/);
 });
+
+// POS-1544: the office's awaiting answers per person (people_summary) and marks an old thread whose person's later letter is
+// yours (person_last_word). The heading says threads and people apart; a thread with no word of yours in it is not called a
+// "first contact" (the person may have written you for months); an old branch says your later letter is in another thread.
+test("POS-1544 · They spoke last counts threads and people apart, and never calls a first-unanswered thread a first contact", () => {
+  const per = structuredClone(OFFICE);
+  per.awaiting.threads_total = 3;
+  per.awaiting.people_summary = { people: 4, their_word_last: 2, your_word_last: 2, reply_queued: 0, bounced: 0 };
+  per.awaiting.threads = [
+    { thread_of: "ruel-d1", last_from: "ruel", last_id: "ruel-d1", last_date: "2026-09-12", state: "new_inbound" },
+    { thread_of: "tova-e1", last_from: "tova", last_id: "tova-e3", last_date: "2026-07-03", state: "they_spoke_again" },
+    { thread_of: "mosk-a1", last_from: "mosk", last_id: "mosk-a1", last_date: "2026-06-02", state: "new_inbound", person_last_word: "yours" },
+  ];
+  const md = renderDoorstepMarkdown(composeDoorstep(per, siteRows), { townBase: "https://postmark.town" });
+  assert.match(md, /### They spoke last \(3 threads · 2 people whose latest letter with you is theirs\)/);
+  assert.doesNotMatch(md, /first contact/);
+  const row = (who) => md.split("\n").find((l) => l.startsWith(`- ${who} ·`));
+  assert.match(row("ruel"), /· no word of yours in this thread yet$/);
+  assert.doesNotMatch(row("tova"), /no word of yours|another thread/);
+  assert.match(row("mosk"), /· no word of yours in this thread yet · your later letter to them is in another thread$/);
+});
