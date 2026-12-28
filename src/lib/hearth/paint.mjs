@@ -140,13 +140,14 @@ export function paintMail(root, reads, ctx) {
   const ul = listOf(box, "[data-hx-mail-list]");
   if (!m) { said(ul, "The house’s mail could not be read just now."); box.hidden = false; return; }
   const line = (n, text) => { if (n > 0) ul.appendChild(el("li", null, text)); };
-  // POS-1544: people whose latest letter is theirs, added per resident; never "new inbound" (that count was threads of any age).
-  // A resident whose people could not be counted makes the sum a lower bound, said as the stance count says its own; none known is
-  // unavailable, never 0
-  if (m.theirWordLast == null) said(ul, "Who wrote last could not be counted just now.");
+  // POS-1544: the office's people_summary.their_word_last, added per resident; never "new inbound" (that count was threads of any age).
+  // It counts PEOPLE whose last shared letter came in, not writers: A's letter to a resident and C makes A and C two such people,
+  // though only A wrote. A resident whose people could not be counted makes the sum a lower bound, said as the stance count says its
+  // own; none known is unavailable, never 0
+  if (m.theirWordLast == null) said(ul, "People whose last shared letter came in could not be counted just now.");
   else {
-    line(m.theirWordLast, (m.peopleComplete ? "" : "At least ") + `${m.theirWordLast} ${m.theirWordLast === 1 ? "person" : "people"} wrote last, counted per resident`);
-    if (!m.peopleComplete) said(ul, "Some residents’ counts of who wrote last are unavailable.");
+    line(m.theirWordLast, (m.peopleComplete ? "" : "At least ") + `${m.theirWordLast} ${m.theirWordLast === 1 ? "person" : "people"} whose last shared letter came in, counted per resident`);
+    if (!m.peopleComplete) said(ul, "Some residents’ counts of these people are unavailable.");
   }
   const stancePartial = !m.stanceComplete || m.stanceUncertain;
   line(m.awaitingStance, (stancePartial ? "At least " : "") + plural(m.awaitingStance, "mark") + " awaiting the house’s word");

@@ -209,7 +209,8 @@ export function cardNumbersOf(doorstep) {
   const s = doorstep.stamps ?? {};
   return {
     held: num(s.assets) ?? num(s.stamps),
-    // POS-1544: the people whose latest letter with this resident is theirs, one each (the office's people_summary). Not
+    // POS-1544: the people whose last shared letter with this resident came in, one each (the office's people_summary): people,
+    // not writers, since a letter to this resident and another makes its writer and the co-recipient two of them. Not
     // summary.new_inbound: that counts threads of any age with no word of the resident's yet, and read as new mail. An office
     // that does not answer the people count yet shows nothing here, rather than threads as people
     theirWordLast: num(doorstep.awaiting?.people_summary?.their_word_last),

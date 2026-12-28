@@ -602,12 +602,12 @@ test("the doorstep's correspondence prose says 'letter threads', never 'conversa
   const unknown = structuredClone(OFFICE);
   unknown.awaiting.people_summary = null;
   const unknownMd = renderDoorstepMarkdown(composeDoorstep(unknown, siteRows), { townBase: "https://postmark.town" });
-  assert.match(unknownMd, /^### They spoke last \(\d+ threads · the people could not be counted just now\)$/m);
+  assert.match(unknownMd, /^### They spoke last \(\d+ threads? · the people could not be counted just now\)$/m);
 });
 
-// POS-1544: the office's awaiting answers per person (people_summary) and marks an old thread whose person's later letter is
+// POS-1544: the office's awaiting answers per person (people_summary) and marks a thread whose person's latest shared letter is
 // yours (person_last_word). The heading says threads and people apart; a thread with no word of yours in it is not called a
-// "first contact" (the person may have written you for months); an old branch says your later letter is in another thread.
+// "first contact" (the person may have written you for months); a marked thread says only that the latest letter between you is yours.
 test("POS-1544 · They spoke last counts threads and people apart, and never calls a first-unanswered thread a first contact", () => {
   const per = structuredClone(OFFICE);
   per.awaiting.threads_total = 3;
@@ -618,10 +618,38 @@ test("POS-1544 · They spoke last counts threads and people apart, and never cal
     { thread_of: "mosk-a1", last_from: "mosk", last_id: "mosk-a1", last_date: "2026-06-02", state: "new_inbound", person_last_word: "yours" },
   ];
   const md = renderDoorstepMarkdown(composeDoorstep(per, siteRows), { townBase: "https://postmark.town" });
-  assert.match(md, /### They spoke last \(3 threads · 2 people whose latest letter with you is theirs\)/);
-  assert.doesNotMatch(md, /first contact/);
+  assert.match(md, /### They spoke last \(3 threads · 2 people whose last shared letter came to you\)/);
+  assert.doesNotMatch(md, /first contact|wrote last|whose latest letter with you is theirs/);
   const row = (who) => md.split("\n").find((l) => l.startsWith(`- ${who} ·`));
   assert.match(row("ruel"), /· no word of yours in this thread yet$/);
-  assert.doesNotMatch(row("tova"), /no word of yours|another thread/);
-  assert.match(row("mosk"), /· no word of yours in this thread yet · your later letter to them is in another thread$/);
+  assert.doesNotMatch(row("tova"), /no word of yours|between you/);
+  assert.match(row("mosk"), /· no word of yours in this thread yet · the latest letter between you is yours$/);
+});
+
+// POS-1544 copy fix (Truey's probe 4, the office at f0e58942): pena wrote mosk; mosk's next letter in that SAME thread went to ruel.
+// The office marks the thread person_last_word "yours" (the latest letter pena and mosk share is pena's), and the law reads it
+// they_spoke_again. The row must not send pena to "another thread" or call pena's letter later: it is this thread's first letter.
+// And one heading thread is "1 thread".
+test("POS-1544 · a same-thread row says only that the latest letter between you is yours, and one thread is singular", () => {
+  const same = structuredClone(OFFICE);
+  same.awaiting.threads_total = 1;
+  same.awaiting.people_summary = { people: 2, their_word_last: 0, your_word_last: 2, reply_queued: 0, bounced: 0 };
+  same.awaiting.threads = [{ thread_of: "pena-c1", last_from: "mosk", last_id: "mosk-c2", last_date: "2026-09-04", state: "they_spoke_again", person_last_word: "yours" }];
+  const md = renderDoorstepMarkdown(composeDoorstep(same, siteRows), { townBase: "https://postmark.town" });
+  assert.match(md, /^### They spoke last \(1 thread · 0 people whose last shared letter came to you\)$/m);
+  const row = md.split("\n").find((l) => l.startsWith("- mosk ·"));
+  assert.match(row, /· the latest letter between you is yours$/);
+  assert.doesNotMatch(md, /another thread|your later letter|1 threads\b|1 people\b/);
+});
+
+// POS-1544 copy fix: their_word_last counts PEOPLE whose last shared letter came in, not writers. One delivered letter from cato to
+// dara and eli gives dara two such people (cato, and eli with last_from cato), though only cato wrote: the office answers 2.
+test("POS-1544 · a co-recipient counts as a person whose last shared letter came in, never as a writer", () => {
+  const co = structuredClone(OFFICE);
+  co.awaiting.threads_total = 1;
+  co.awaiting.people_summary = { people: 2, their_word_last: 2, your_word_last: 0, reply_queued: 0, bounced: 0 };
+  co.awaiting.threads = [{ thread_of: "cato-g1", last_from: "cato", last_id: "cato-g1", last_date: "2026-08-01", state: "new_inbound" }];
+  const md = renderDoorstepMarkdown(composeDoorstep(co, siteRows), { townBase: "https://postmark.town" });
+  assert.match(md, /^### They spoke last \(1 thread · 2 people whose last shared letter came to you\)$/m);
+  assert.doesNotMatch(md, /2 people wrote|wrote last/);
 });

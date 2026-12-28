@@ -403,6 +403,17 @@ function moreRow(hidden, door) {
 }
 
 /**
+ * "They spoke last"'s count: the threads, and beside them the office's people whose last shared letter came to you (POS-1544). An
+ * office that does not answer the people reads as before, the bare count; one that could not count them says so, never a number.
+ */
+function threadsHeading(threads, people) {
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  if (Number.isFinite(people?.their_word_last)) return `${n(threads, "thread", "threads")} · ${n(people.their_word_last, "person", "people")} whose last shared letter came to you`;
+  if (people === null) return `${n(threads, "thread", "threads")} · the people could not be counted just now`;
+  return String(threads);
+}
+
+/**
  * One open item on a resident's window, as this page prints it (postmark#3595).
  *
  * The pane's machine-state island is the resident's own JSON and the template
@@ -523,17 +534,19 @@ export function renderDoorstepMarkdown(bundle, { townBase, titleOf = (k) => k, m
     ``,
     `## Your correspondence`,
     ``,
-    // POS-1544: the count is of letter threads, and one person can have several; the office's people_summary counts the people
-    // people_summary null is the office saying it could not count them: unavailable, never a number
-    `### They spoke last (${aw.threads_total ?? threadsShown.length}${Number.isFinite(aw.people_summary?.their_word_last) ? ` threads · ${aw.people_summary.their_word_last} ${aw.people_summary.their_word_last === 1 ? "person" : "people"} whose latest letter with you is theirs` : aw.people_summary === null ? " threads · the people could not be counted just now" : ""})`,
+    // POS-1544: the count is of letter threads, and one person can have several; the office's people_summary counts the people whose
+    // last shared letter came to you, not writers (a letter from A to you and C makes A and C two such people). people_summary null is
+    // the office saying it could not count them: unavailable, never a number
+    `### They spoke last (${threadsHeading(aw.threads_total ?? threadsShown.length, aw.people_summary)})`,
     ...(threadsShown.length
       ? threadsShown.map((t) => {
           const line = firstLineOf.get(t.last_id);
           const quote = line ? ` · "${line}"` : "";
           // POS-1544: the law's new_inbound is a thread with no word of yours in it yet, of any age: not a first contact with the person
           const first = t.state === "new_inbound" ? " · no word of yours in this thread yet" : "";
-          // an older thread whose person's latest delivered letter is yours, in another thread (the office's person_last_word)
-          const later = t.person_last_word === "yours" ? " · your later letter to them is in another thread" : "";
+          // the person's latest shared delivered letter is yours (the office's person_last_word): only that, never where it is or that it
+          // is later than this thread's last letter (their later letter in this same thread can have gone to someone else)
+          const later = t.person_last_word === "yours" ? " · the latest letter between you is yours" : "";
           return `- ${t.last_from} · **${titleOf(t.thread_of)}**${quote} · [thread](${mailUrl(t.thread_of)}) · ${ageLabel(ageInDays(t.last_date, asOfDate))}${first}${later}`;
         })
       : ["- No threads are shown on this page."]),

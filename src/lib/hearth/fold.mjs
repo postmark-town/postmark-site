@@ -61,7 +61,7 @@ export function marksOf(items, shown = POSTS_SHOWN) {
 /**
  * The private mail summary, for the house's own sign-in only. The doorstep fields it reads are the
  * ones the dashboard already shows an owner (the cards' feet, Needs you, the next boat).
- * `theirWordLast` (POS-1544) adds each resident's people whose latest letter with them is theirs, so one correspondent of two
+ * `theirWordLast` (POS-1544) adds each resident's people whose last shared letter came in (people, not writers), so one correspondent of two
  * residents counts twice, and the line that paints it says it is counted per resident. A doorstep whose people the office could
  * not count (`people_summary` null, or an office that does not answer it) adds nothing and is not a zero: `peopleComplete` is
  * false, so the sum is at least what it says, and with no count known at all `theirWordLast` is null (unavailable).
