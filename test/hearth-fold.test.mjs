@@ -49,9 +49,15 @@ test("mailOf: sums what each doorstep says (an owner's), and says when a residen
   // POS-1544: the people whose latest letter is theirs (people_summary), never the law's thread count summary.new_inbound
   const d = (n, extra = {}) => ({ awaiting: { summary: { new_inbound: 99 }, people_summary: { their_word_last: n }, unplaced_bounces: [] }, stances: { stances_awaiting: 1 }, ...extra });
   const m = mailOf(HOUSE, { a1: d(2, { your_pending_letters: { standing: [{}, {}] } }), a2: d(3, { awaiting: { summary: { new_inbound: 99 }, people_summary: { their_word_last: 3 }, unplaced_bounces: [{ date: "x" }] } }) });
-  assert.deepEqual(m, { theirWordLast: 5, awaitingStance: 2, waiting: 2, bounced: 1, stanceComplete: true, stanceUncertain: false, complete: true });
-  assert.equal(mailOf(HOUSE, { a1: { awaiting: { summary: { new_inbound: 4 } } }, a2: null }).theirWordLast, 0,
-    "an office that does not answer the people count adds nothing, rather than its threads as people");
+  assert.deepEqual(m, { theirWordLast: 5, peopleComplete: true, awaitingStance: 2, waiting: 2, bounced: 1, stanceComplete: true, stanceUncertain: false, complete: true });
+  const none = mailOf(HOUSE, { a1: { awaiting: { summary: { new_inbound: 4 } } }, a2: null });
+  assert.deepEqual([none.theirWordLast, none.peopleComplete], [null, false],
+    "an office that does not answer the people count adds nothing: unavailable, never 0, and never its threads as people");
+  // POS-1544 fix: the office's own unknown (people_summary null) beside a known count is a lower bound, not an exact sum
+  const part = mailOf(HOUSE, { a1: d(2), a2: { awaiting: { summary: { new_inbound: 3 }, people_summary: null, unplaced_bounces: [] }, stances: { stances_awaiting: 1 } } });
+  assert.deepEqual([part.theirWordLast, part.peopleComplete], [2, false], "at least 2: one resident's people are unknown");
+  const zero = mailOf(HOUSE, { a1: d(0), a2: d(0) });
+  assert.deepEqual([zero.theirWordLast, zero.peopleComplete], [0, true], "a known zero stays a known zero");
   assert.equal(mailOf(HOUSE, { a1: d(1) }).complete, false);
   assert.equal(mailOf(HOUSE, {}), null, "no doorstep answered: unavailable, not nothing-new");
   assert.equal(mailOf(HOUSE, { a1: null, a2: undefined }), null);

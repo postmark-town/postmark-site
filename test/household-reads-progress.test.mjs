@@ -427,7 +427,8 @@ test("#4679: both views disclose missing and uncertain stances, but keep a verif
     [{ a: row(0), b: row(0) }, /stance count is unavailable or uncertain/, false],
     [{ a: row(5), b: row(5) }, /at least 5/i, false],
     [{ a: row(3), b: row(5) }, /at least 5/i, false],
-    [{ a: { stances: { stances_awaiting: 0 } }, b: { stances: { stances_awaiting: 0 } } }, /Nothing/, true],
+    // POS-1544 fix: the all-clear needs who wrote last known too (a known zero here); without it the mail box is not calm
+    [{ a: { stances: { stances_awaiting: 0 }, awaiting: { people_summary: { their_word_last: 0 } } }, b: { stances: { stances_awaiting: 0 }, awaiting: { people_summary: { their_word_last: 0 } } } }, /Nothing/, true],
   ];
   for (const [doorsteps, expected, calm] of cases) {
     const p = page();
@@ -439,6 +440,24 @@ test("#4679: both views disclose missing and uncertain stances, but keep a verif
     box.appendChild(node("ul", { "data-hx-mail-list": "" }));
     paintMail(root, { doorsteps }, { ...base, reading: NOT_READING });
     assert.match(box.textContent, expected);
-    assert.equal(/Nothing is new/.test(box.textContent), calm);
+    assert.equal(/Nothing to list here\./.test(box.textContent), calm);
+    assert.doesNotMatch(box.textContent, /Nothing is new/, "no 'nothing new' claim on a held or empty page");
   }
+});
+
+test("POS-1544 fix · the mail box says who wrote last as a lower bound or unavailable when a resident's count is missing, and keeps a known zero", () => {
+  const mk = () => { const root = node("div"); const box = root.appendChild(node("section", { "data-hx-mail": "", hidden: "" })); box.appendChild(node("ul", { "data-hx-mail-list": "" })); return { root, box }; };
+  const ds = (a, b) => ({ a: { stances: { stances_awaiting: 0 }, awaiting: { people_summary: a } }, b: { stances: { stances_awaiting: 0 }, awaiting: { people_summary: b } } });
+  const paint = (doorsteps) => { const x = mk(); paintMail(x.root, { doorsteps }, { ...base, reading: NOT_READING }); return x.box.textContent; };
+  const partial = paint(ds({ their_word_last: 2 }, null));
+  assert.match(partial, /At least 2 people wrote last, counted per resident/);
+  assert.match(partial, /Some residents’ counts of who wrote last are unavailable\./);
+  assert.doesNotMatch(partial, /Nothing to list here/);
+  const unknown = paint(ds(null, null));
+  assert.match(unknown, /Who wrote last could not be counted just now\./);
+  assert.doesNotMatch(unknown, /\d+ (person|people) wrote last|Nothing to list here/, "unavailable is not a number and not calm");
+  const exact = paint(ds({ their_word_last: 2 }, { their_word_last: 1 }));
+  assert.match(exact, /^3 people wrote last, counted per resident/);
+  assert.doesNotMatch(exact, /At least|unavailable/);
+  assert.match(paint(ds({ their_word_last: 0 }, { their_word_last: 0 })), /^Nothing to list here\.$/, "a known zero: calm, nothing invented");
 });

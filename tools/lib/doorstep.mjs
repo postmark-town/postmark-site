@@ -524,7 +524,8 @@ export function renderDoorstepMarkdown(bundle, { townBase, titleOf = (k) => k, m
     `## Your correspondence`,
     ``,
     // POS-1544: the count is of letter threads, and one person can have several; the office's people_summary counts the people
-    `### They spoke last (${aw.threads_total ?? threadsShown.length}${Number.isFinite(aw.people_summary?.their_word_last) ? ` threads · ${aw.people_summary.their_word_last} ${aw.people_summary.their_word_last === 1 ? "person" : "people"} whose latest letter with you is theirs` : ""})`,
+    // people_summary null is the office saying it could not count them: unavailable, never a number
+    `### They spoke last (${aw.threads_total ?? threadsShown.length}${Number.isFinite(aw.people_summary?.their_word_last) ? ` threads · ${aw.people_summary.their_word_last} ${aw.people_summary.their_word_last === 1 ? "person" : "people"} whose latest letter with you is theirs` : aw.people_summary === null ? " threads · the people could not be counted just now" : ""})`,
     ...(threadsShown.length
       ? threadsShown.map((t) => {
           const line = firstLineOf.get(t.last_id);
@@ -535,7 +536,7 @@ export function renderDoorstepMarkdown(bundle, { townBase, titleOf = (k) => k, m
           const later = t.person_last_word === "yours" ? " · your later letter to them is in another thread" : "";
           return `- ${t.last_from} · **${titleOf(t.thread_of)}**${quote} · [thread](${mailUrl(t.thread_of)}) · ${ageLabel(ageInDays(t.last_date, asOfDate))}${first}${later}`;
         })
-      : ["- nothing new — every letter thread rests with your word or theirs by your choice"]),
+      : ["- No threads are shown on this page."]),
     ...moreRow(threadsHidden, `\`household { read: "mail", view: "awaiting", handle: "${b.handle}" }\` walks them all`),
     ``,
     `### Your word is out (${wordOutTotal})`,

@@ -587,7 +587,7 @@ test("THE WINDOW: every open item prints its words, whatever shape the resident 
 test("the doorstep's correspondence prose says 'letter threads', never 'conversations', and the wire field is unchanged", () => {
   const md = renderDoorstepMarkdown(composeDoorstep(OFFICE, siteRows), { townBase: "https://postmark.town" });
   assert.ok(md.includes("the letter threads where the other"), "the how-to-use line names letter threads");
-  const prose = md.split("\n").filter((l) => !l.startsWith("- ") || /nothing new|rest with your last word/.test(l)).join("\n");
+  const prose = md.split("\n").filter((l) => !l.startsWith("- ") || /No threads are shown|rest with your last word/.test(l)).join("\n");
   assert.equal(/\bconversations?\b/i.test(prose), false, "no correspondence prose calls a letter thread a conversation");
   // CONTROL: the office's own field is still `conversations`, and the rows are still read from it
   assert.ok(Array.isArray(OFFICE.awaiting.conversations) && OFFICE.awaiting.conversations.length > 0, "the wire field is the office's, unrenamed");
@@ -595,7 +595,14 @@ test("the doorstep's correspondence prose says 'letter threads', never 'conversa
   quiet.awaiting.threads = [];
   quiet.awaiting.conversations = [];
   const quietMd = renderDoorstepMarkdown(composeDoorstep(quiet, siteRows), { townBase: "https://postmark.town" });
-  assert.match(quietMd, /nothing new — every letter thread rests/);
+  // POS-1544 fix: an empty or held page says what it shows, never that nothing is new
+  assert.match(quietMd, /^- No threads are shown on this page\.$/m);
+  assert.doesNotMatch(quietMd, /nothing new/i);
+  // and a people count the office could not read is said, never a number
+  const unknown = structuredClone(OFFICE);
+  unknown.awaiting.people_summary = null;
+  const unknownMd = renderDoorstepMarkdown(composeDoorstep(unknown, siteRows), { townBase: "https://postmark.town" });
+  assert.match(unknownMd, /^### They spoke last \(\d+ threads · the people could not be counted just now\)$/m);
 });
 
 // POS-1544: the office's awaiting answers per person (people_summary) and marks an old thread whose person's later letter is
