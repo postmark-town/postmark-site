@@ -68,6 +68,18 @@ test("CORE-375 · a pot's fine print names the cap without the clause number, in
   for (const old of OLD.pot) assert.equal(page.includes(old), false, `"${old}" (and II.4.5.1) is gone from the page and its comments`);
 });
 
+test("CORE-375 · the household page says holo works like any stamp, in its two notes and in the bar's spoken label (Wright's words)", () => {
+  for (const [file, says] of [
+    ["src/components/hearth/Hearth.astro", "and since 2026-09-17 it works like any stamp: the word names its source and its ink."],
+    ["src/components/household-dashboard/HouseDashboard.astro", "and since 2026-09-17 it works like any stamp: the word names its source and its ink."],
+    ["town/components/Household.astro", "a record of contribution, not a promise of profit, and it works like any stamp\""],
+  ]) {
+    const page = src(file);
+    assert.equal(page.split(says).length - 1, 1, `${file}: once, in these words`);
+    assert.doesNotMatch(page, /spends like any stamp|spendable like any stamp/, `${file}: the old words are gone`);
+  }
+});
+
 test("CORE-375 · the comment checks read the same on a CRLF checkout and after a rewrap", () => {
   const page = src("town/pages/fund/[pot].astro");
   const crlf = page.replace(/\r?\n/g, "\r\n");
