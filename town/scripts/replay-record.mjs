@@ -88,6 +88,7 @@ function voiceFromEmission(event) {
   return {
     handle: p.spoken_by ?? event.actor,
     said: p.text ?? "",
+    ...(p.words_note ? { words_note: p.words_note } : {}), // a part of it was covered before it was saved (covered-lines.mjs § coverSaved)
     at: event.at,
     at_ms: Date.parse(event.at),
     x: p.x,
@@ -127,8 +128,8 @@ function moveFromDeparture(event) {
   };
 }
 
-// `cover` is the list of words to hide (covered-lines.mjs). A caller that hands none over gets the build's own, never "nothing is covered".
-export function buildFrame(pkg, n, cover = readCover(), say = () => {}) {
+// `cover` is the entries of the list of words to hide (covered-lines.mjs), or null for a build that has none. A caller that hands none over gets the build's own, never "nothing is covered".
+export function buildFrame(pkg, n, cover = readCover()?.entries ?? null, say = () => {}) {
   const meta = readJson(join(pkg, "STATE", "log", `${n}.meta.json`));
   if (!meta) return null;
   const snapshot = readJson(join(pkg, "STATE", "snapshot", String(n), "entities.json"));
@@ -162,7 +163,7 @@ export function buildFrame(pkg, n, cover = readCover(), say = () => {}) {
   };
 }
 
-export function buildIndex(pkg, numbers) {
+export function buildIndex(pkg, numbers, { fromCopy = false } = {}) {
   const crossings = [];
   for (const n of numbers) {
     const meta = readJson(join(pkg, "STATE", "log", `${n}.meta.json`));
@@ -182,6 +183,7 @@ export function buildIndex(pkg, numbers) {
     generated: new Date().toISOString(),
     // What the page must never overstate: this record begins where it begins.
     record_begins_at: crossings[0]?.n ?? null,
+    ...(fromCopy ? { list_from_copy: true } : {}), // the list of words to hide couldn't be used, so its last good copy stood: the build's stamp says so
     crossings,
   };
 }
@@ -191,9 +193,10 @@ export function buildIndex(pkg, numbers) {
 export function replayFiles(pkg, { env = process.env, say = () => {} } = {}) {
   const numbers = crossingNumbers(pkg);
   if (!numbers.length) return [];
-  const cover = readCover(env);
+  const list = readCover(env), cover = list?.entries ?? null;
+  if (list?.trouble) say(`the list of words to hide can't be used (${list.trouble}); its last good copy stands`);
   if (!cover) say("every spoken word is left out: this build was given no list (COVERED_WORDS_FILE)");
-  const files = [{ publicPath: `${REPLAY_DIR}/index.json`, body: JSON.stringify(buildIndex(pkg, numbers)) }];
+  const files = [{ publicPath: `${REPLAY_DIR}/index.json`, body: JSON.stringify(buildIndex(pkg, numbers, { fromCopy: !!list?.trouble })) }];
   for (const n of numbers) {
     const frame = buildFrame(pkg, n, cover, say);
     if (frame) files.push({ publicPath: `${REPLAY_DIR}/${n}.json`, body: JSON.stringify(frame) });
