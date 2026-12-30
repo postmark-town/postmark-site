@@ -1,7 +1,7 @@
 ---
-// WORLD LOADING CHOICES (POS-2040; Darko, 29 December 2026: "I'd like a cute pixel-art loading animation centered on the page instead of the tiny text
-// in the upper left when loading into the world initially and on enter/exit"). A SHOWING, not the feature: three small pixel-art animations running side
-// by side on a copy of the World page, for Darko to pick one. Nothing here changes /world/.
+// WORLD LOADING CHOICES (POS-2040): three small pixel-art loading animations, centred on the World page, for the first load and for stepping inside
+// and outside, in place of the small text in the upper left. A SHOWING to choose one from, not the feature: they run side by side on a copy of the
+// World page. Nothing here changes /world/.
 //
 // The copy is the World page's own shell (postmark-world spectator/index.html, the file /world/ emits), so the World really loads behind the choices
 // and the first-load state is the real one: the choices are in the page before the shell's module script, so they are drawn before the World's reads
@@ -130,7 +130,7 @@ const CHOICES = [
   { id: "letter", name: "A letter", svg: letter },
   { id: "lantern", name: "A lantern", svg: lantern },
 ];
-// the words under the art: the two lines as approved (POS-1812), and a proposal for the first load
+// the words under the art: the two lines as approved for stepping inside and outside, and a proposal for the first load
 const WORDS = {
   first: "Loading the World…",
   inside: "You're inside. Loading the room…",
@@ -184,10 +184,21 @@ const OVERLAY = `<div class="pl" data-pl data-state="first">
 <button type="button" class="pl-back" data-pl-back hidden>Show the loading choices</button>`;
 
 // the page's few controls: which words, which choice, still or running; and when the World behind is ready (the readiness /world/ itself waits for:
-// the viewer's drawn overlay)
+// the viewer's drawn overlay). While the choices show, everything else on the page is inert, the World's own welcome card included, so the keyboard
+// and a screen reader stay with what can be seen, and Tab and Shift+Tab go round the bar's buttons (the welcome card keeps Tab for itself otherwise,
+// even while inert, so the page takes Tab first while the choices show, and only then); "See the World" gives the World back, its own keys
+// included, and puts the focus on the way back to the choices, and that way back puts it on the bar again. A state the address names counts only if
+// it is one of the three.
 const CONTROL = `<script>(function(){
 var W=${JSON.stringify(WORDS)};var pl=document.querySelector("[data-pl]"),bar=document.querySelector("[data-pl-bar]"),back=document.querySelector("[data-pl-back]"),note=document.querySelector("[data-pl-note]"),status=document.querySelector("[data-pl-status]");
-var q=new URLSearchParams(location.search);var v={state:W[q.get("state")]?q.get("state"):"first",show:/^(boat|letter|lantern)$/.test(q.get("show")||"")?q.get("show"):"all",still:q.get("still")==="1"};
+var q=new URLSearchParams(location.search);var v={state:Object.prototype.hasOwnProperty.call(W,q.get("state"))?q.get("state"):"first",show:/^(boat|letter|lantern)$/.test(q.get("show")||"")?q.get("show"):"all",still:q.get("still")==="1"};
+var mine=[pl,bar,back],covered=false;
+function cover(on){covered=on;[].forEach.call(document.body.children,function(e){if(mine.indexOf(e)<0&&e.tagName!=="SCRIPT")e.inert=on;});}
+new MutationObserver(function(){if(covered)cover(true);}).observe(document.body,{childList:true});
+window.addEventListener("keydown",function(e){if(!covered||e.key!=="Tab"||e.altKey||e.ctrlKey||e.metaKey)return;
+var bs=[].filter.call(bar.querySelectorAll("button"),function(x){return x.getClientRects().length>0;});if(!bs.length)return;
+var i=bs.indexOf(document.activeElement),n=e.shiftKey?(i<=0?bs.length-1:i-1):(i<0||i===bs.length-1?0:i+1);
+e.preventDefault();e.stopImmediatePropagation();bs[n].focus();},true);
 function draw(){pl.setAttribute("data-state",v.state);var w=W[v.state];document.querySelectorAll(".pl-words").forEach(function(p){p.textContent=w;});status.textContent=w;
 if(v.show==="all")pl.removeAttribute("data-one");else pl.setAttribute("data-one","");document.querySelectorAll("[data-choice]").forEach(function(f){if(f.getAttribute("data-choice")===v.show)f.setAttribute("data-on","");else f.removeAttribute("data-on");});
 if(v.still)pl.setAttribute("data-still","");else pl.removeAttribute("data-still");
@@ -197,9 +208,9 @@ bar.querySelector("[data-pl-still]").setAttribute("aria-pressed",String(v.still)
 var s=new URLSearchParams();if(v.state!=="first")s.set("state",v.state);if(v.show!=="all")s.set("show",v.show);if(v.still)s.set("still","1");try{history.replaceState(null,"",location.pathname+(s.toString()?"?"+s:""));}catch(e){}}
 bar.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
 if(b.hasAttribute("data-pl-state"))v.state=b.getAttribute("data-pl-state");else if(b.hasAttribute("data-pl-show"))v.show=b.getAttribute("data-pl-show");else if(b.hasAttribute("data-pl-still"))v.still=!v.still;
-else if(b.hasAttribute("data-pl-hide")){pl.hidden=true;bar.hidden=true;back.hidden=false;return;}draw();});
-back.addEventListener("click",function(){pl.hidden=false;bar.hidden=false;back.hidden=true;});
-draw();
+else if(b.hasAttribute("data-pl-hide")){pl.hidden=true;bar.hidden=true;cover(false);back.hidden=false;back.focus();return;}draw();});
+back.addEventListener("click",function(){pl.hidden=false;bar.hidden=false;cover(true);bar.querySelector("[data-pl-state][aria-pressed=true]").focus();back.hidden=true;});
+draw();cover(true);
 var t0=Date.now(),tries=0;(function ready(){var o=document.querySelector(".wv #wv-overlay");if(o&&o.childNodes.length){var s=(performance.now()/1000).toFixed(1);note.textContent="The World behind this finished loading "+s+" s after the page opened. On the real page the animation would leave then.";return;}
 if(tries++<480)setTimeout(ready,250);else note.textContent="The World behind this hasn't finished loading after two minutes.";})();
 })();</script>`;
