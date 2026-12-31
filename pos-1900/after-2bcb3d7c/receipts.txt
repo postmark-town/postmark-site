@@ -1,0 +1,3 @@
+after-2bcb3d7c/: the last step at 2bcb3d7c867b68a422da4eb9c940d40f9aa5dd2b, window frames at 390 and 1440, SNAPSHOT 2bcb3d7c. Same scene and setup.
+POS1900-RECEIPT {"size":"390","want":4,"open":true,"slide":4,"step":"4Help the town choose","callWhole":null,"dialogInView":true,"sideways":false}
+POS1900-RECEIPT {"size":"1440","want":4,"open":true,"slide":4,"step":"4Help the town choose","callWhole":null,"dialogInView":true,"sideways":false}
