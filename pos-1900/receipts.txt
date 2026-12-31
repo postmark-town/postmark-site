@@ -1,0 +1,13 @@
+POS-1900 pictures by site-prep shots. before/: c3d66b929df31d59dfaf956cc5670b2278bd22b8 (the train; setup module present untracked), SNAPSHOT c3d66b92. after/: aa7bc82e3afff0d5b34c18517338c1efa6b96b16, SNAPSHOT aa7bc82e. Anonymous town page; deck opened by clicks on the Think Tank building, its ?, and next.
+before POS1900-RECEIPT {"size":"390","want":1,"open":true,"slide":1,"step":"1Propose it","callWhole":true,"dialogInView":true,"sideways":false}
+before POS1900-RECEIPT {"size":"1440","want":1,"open":true,"slide":1,"step":"1Propose it","callWhole":true,"dialogInView":true,"sideways":false}
+before POS1900-RECEIPT {"size":"390","want":4,"open":true,"slide":4,"step":"4Then it gets built","callWhole":null,"dialogInView":true,"sideways":false}
+before POS1900-RECEIPT {"size":"1440","want":4,"open":true,"slide":4,"step":"4Then it gets built","callWhole":null,"dialogInView":true,"sideways":false}
+after POS1900-RECEIPT {"size":"390","want":1,"open":true,"slide":1,"step":"1Propose it","callWhole":true,"dialogInView":true,"sideways":false}
+after POS1900-RECEIPT {"size":"1440","want":1,"open":true,"slide":1,"step":"1Propose it","callWhole":true,"dialogInView":true,"sideways":false}
+after POS1900-RECEIPT {"size":"390","want":2,"open":true,"slide":2,"step":"2Others back it","callWhole":true,"dialogInView":true,"sideways":false}
+after POS1900-RECEIPT {"size":"1440","want":2,"open":true,"slide":2,"step":"2Others back it","callWhole":true,"dialogInView":true,"sideways":false}
+after POS1900-RECEIPT {"size":"390","want":3,"open":true,"slide":3,"step":"3Read the ideas","callWhole":true,"dialogInView":true,"sideways":false}
+after POS1900-RECEIPT {"size":"1440","want":3,"open":true,"slide":3,"step":"3Read the ideas","callWhole":true,"dialogInView":true,"sideways":false}
+after POS1900-RECEIPT {"size":"390","want":4,"open":true,"slide":4,"step":"4Help the town choose","callWhole":null,"dialogInView":true,"sideways":false}
+after POS1900-RECEIPT {"size":"1440","want":4,"open":true,"slide":4,"step":"4Help the town choose","callWhole":null,"dialogInView":true,"sideways":false}
