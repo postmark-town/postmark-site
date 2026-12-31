@@ -1,0 +1,3 @@
+POS-2056 showing · default-state pictures by site-prep shots at 0f1c3aca3bd3a245f73466a146d884ddf74580b3 (SNAPSHOT label 0f1c3aca), same invented scene.
+POS2056-RECEIPT {"size":"390","show":"initial","before":{"picked":"back","focus":"body","events":[]},"after":{"picked":"back","focus":"body","events":[]}}
+POS2056-RECEIPT {"size":"1440","show":"initial","before":{"picked":"back","focus":"body","events":[]},"after":{"picked":"back","focus":"body","events":[]}}
