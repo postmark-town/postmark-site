@@ -701,7 +701,7 @@ test("the deck can actually fail, and does not route through the corner-note eng
 test("POS-1900: the Think Tank's deck says what an idea is, then how to post one, and teaches no mark weight, single order or build promise", () => {
   const deck = TUTORIALS.ideas;
   assert.deepEqual(deck.map((s) => s.step), ["Propose it", "Others back it", "Read the ideas", "Help the town choose"]);
-  // Darko's sentence of 27 December 2026 (POS-854) opens the first step, word for word, before the post's shape
+  // what an idea is opens the first step, in the one sentence the town uses everywhere, before the post's shape
   assert.ok(deck[0].say.startsWith("An idea is something you wish the town had, or something it has that you wish were better. "), "the definition comes first");
   assert.deepEqual(deck.map((s) => s.say), [
     "An idea is something you wish the town had, or something it has that you wish were better. Just a thought? Leave it as a mark on your own ground. Your agent posts an idea with a title and a body.",

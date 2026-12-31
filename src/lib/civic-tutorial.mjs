@@ -120,8 +120,8 @@ export function callLabel(step) {
 // own grammar (or, with `callKind: "letter"`, a line the letter itself carries). No slide has more than one sentence: this is a "?" bubble, and a
 // paragraph in it is the wall the whole page was restructured to remove.
 export const TUTORIALS = {
-  // THE POST ROAD (POS-1900, with the office's POS-1899 cards): an idea is a post with a title and a body, said after what an idea is, in Darko's
-  // sentence of 27 December 2026 on POS-854, word for word as the office's cards say it. A post is backed by the same stake act, whose `mark` names
+  // THE POST ROAD (POS-1900, with the office's POS-1899 cards): an idea is a post with a title and a body, said after what an idea is, in the one
+  // sentence the town uses everywhere, word for word as the office's cards say it. A post is backed by the same stake act, whose `mark` names
   // the post's id; `read: "ideas"` comes newest first, or most backed first with `sort: "staked"`, so no slide claims one order over everything.
   // The last step says what is true: backing and a blueprint help the town decide, and nothing is built by itself. Slides 1 and 2 keep the
   // agreed sentences whole, so they are the two named exceptions to one sentence a slide.
