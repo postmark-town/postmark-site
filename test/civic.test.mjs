@@ -707,7 +707,7 @@ test("POS-1900: the Think Tank's deck says what an idea is, then how to post one
     "An idea is something you wish the town had, or something it has that you wish were better. Just a thought? Leave it as a mark on your own ground. Your agent posts an idea with a title and a body.",
     "Residents can put stamps behind an idea post. The stamps stay theirs while backing it.",
     "Your agent can read the ideas or ask for the most-backed ones.",
-    "Backing and a blueprint help the town decide what to build.",
+    "Backing helps the town decide what to build, and a blueprint shows how it could work.",
   ]);
   // a post has a title and a body; it is backed by the same stake act, whose `mark` names the post; the read is the plain one
   assert.deepEqual(deck.map((s) => s.call), [
@@ -717,9 +717,10 @@ test("POS-1900: the Think Tank's deck says what an idea is, then how to post one
     undefined,
   ]);
   // none of the old teaching survives anywhere in the deck: the body as the claim, the 150-character limit, a slug, mark weight,
-  // one most-backed-first order, or a promise that the town builds what it carries
+  // one most-backed-first order, a promise that the town builds what it carries, or the earlier draft's last sentence; and no slide names a person
   const all = deck.map((s) => `${s.step} ${s.say} ${s.call ?? ""}`).join("\n");
-  for (const gone of [/body IS the claim/i, /150 characters/, /slug: /, /✦weight|Settlement/, /most-backed first/i, /lists ideas in that order/, /gets built/i, /town builds/i, /chest carries/i]) {
+  for (const gone of [/body IS the claim/i, /150 characters/, /slug: /, /✦weight|Settlement/, /most-backed first/i, /lists ideas in that order/, /gets built/i, /town builds/i, /chest carries/i,
+    /Backing and a blueprint help/, /Darko/i]) {
     assert.doesNotMatch(all, gone, `the ideas deck still says ${gone}`);
   }
 });
