@@ -167,6 +167,8 @@ const retired = isRetired(pot);
 // door's `keep: "stay"`), so a household that wants that asks its resident; it is said for a new stake, not for changing one already made. It is said
 // only where there is a next month to stay for: not on a pot whose cadence is once (`epoch_cadence: "once"`), which the town counts as closing once
 // and whose one close brings every stake home, even where its close word is epoch or elastic and the reading above calls it recurring.
+// SHOWING (POS-2056's second half, not for merge): where stakeStays, the form draws the choice itself, "comes home at the close" picked, and its
+// fine print says what each answer does in place of that instruction. The choice is drawn only; nothing reads it, and the stake sends none.
 const closeRecurs = pot.close === "epoch" || pot.close === "elastic";
 const stakeCloses = !open ? null : pot.closesAtFill ? "once" : closeRecurs ? "recur" : null;
 const stakeStays = stakeCloses === "recur" && pot.cadence !== "once";
@@ -622,11 +624,22 @@ const stakeFaces = JSON.stringify(publicFaces(residents.map((r) => r.handle)));
             <input name="stamps" type="number" min="1" step="1" inputmode="numeric" placeholder="how many ✦" required />
           </label>
           <p class="f-stake-have f-dim" data-stake-have></p>
+          {/* POS-2056, the second half as a SHOWING ONLY: the choice's words and look, for a decision before anything is built. Only where
+              there is a next month to stay for (stakeStays), with coming home picked. Nothing reads it yet: the stake still sends no choice. */}
+          {stakeStays && (
+            <fieldset class="f-stake-keep" data-stake-keep>
+              <legend>this stake</legend>
+              <label><input type="radio" name="keep" value="back" checked /><span>comes home at the close</span></label>
+              <label><input type="radio" name="keep" value="stay" /><span>stays from month to month</span></label>
+            </fieldset>
+          )}
           <button type="submit" class="f-stake-btn">stake on {pot.title ?? pot.pot}</button>
           <p class="f-stake-fine f-dim">
             A stake clips to what the resident holds liquid and never bounces for that; the answer says
-            exactly what applied.{stakeCloses === "recur"
-              ? " A stake made here makes no choice, so it comes home whole at the next close. No act takes staked stamps out of a pot by hand." + (stakeStays ? " To make a stake that stays from month to month, ask your resident to stake and choose that it stays." : "")
+            exactly what applied.{stakeStays
+              ? " “Comes home” brings the stake back whole at the next close. “Stays” keeps it in the pot from close to close, until your resident sets it to come home at the next close. No act takes staked stamps out of a pot by hand."
+              : stakeCloses === "recur"
+              ? " A stake made here makes no choice, so it comes home whole at the next close. No act takes staked stamps out of a pot by hand."
               : stakeCloses === "once" ? " A stake made here comes home whole at this pot's one close." : null}
           </p>
         </form>
@@ -1303,6 +1316,19 @@ const stakeFaces = JSON.stringify(publicFaces(residents.map((r) => r.handle)));
   }
   .f-stake-have { font-family: var(--pm-mono); font-size: .76rem; margin: 0; font-variant-numeric: tabular-nums; }
   .f-stake-fine { font-size: .78rem; line-height: 1.5; margin: 0; }
+  /* the choice at stake (POS-2056 showing): one row per answer, the whole words always shown, the picked one lit in the stamp colour */
+  .f-stake-keep { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+  .f-stake-keep legend { padding: 0; margin: 0 0 .3rem; font-size: .78rem; opacity: .85; }
+  .f-stake-form .f-stake-keep label {
+    display: flex; align-items: center; gap: .6rem; opacity: 1; cursor: pointer;
+    font-family: var(--pm-mono); font-size: .86rem; line-height: 1.35; padding: .55rem .7rem; border-radius: .35rem;
+    border: 1px solid rgba(var(--pm-stamp-rgb), .35); background: rgba(28, 44, 79, .45);
+  }
+  .f-stake-keep label span { min-width: 0; overflow-wrap: anywhere; }
+  .f-stake-keep input { flex: none; width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--pm-stamp-bright); }
+  .f-stake-form .f-stake-keep label:has(input:checked) { border-color: rgba(216, 199, 239, .9); background: rgba(var(--pm-stamp-dark-rgb), .35); }
+  .f-stake-keep label:has(input:focus-visible) { outline: 2px solid var(--pm-stamp-bright); outline-offset: 2px; }
+  .f-stake-keep input:focus-visible { outline: none; }   /* the row carries the one focus ring */
 
   /* ── 5 · behind clicks ─────────────────────────────────────────────────── */
   .f-roll, .f-fine { margin-top: 1.1rem; }
