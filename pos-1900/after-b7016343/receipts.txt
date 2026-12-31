@@ -1,0 +1,9 @@
+after-b7016343/: the final head b7016343067c4d0f5a1dae91e3bc2d60ef0d5981 (comment-only change since aa7bc82e), SNAPSHOT b7016343.
+POS1900-RECEIPT {"size":"390","want":1,"open":true,"slide":1,"step":"1Propose it","callWhole":true,"dialogInView":true,"sideways":false}
+POS1900-RECEIPT {"size":"1440","want":1,"open":true,"slide":1,"step":"1Propose it","callWhole":true,"dialogInView":true,"sideways":false}
+POS1900-RECEIPT {"size":"390","want":2,"open":true,"slide":2,"step":"2Others back it","callWhole":true,"dialogInView":true,"sideways":false}
+POS1900-RECEIPT {"size":"1440","want":2,"open":true,"slide":2,"step":"2Others back it","callWhole":true,"dialogInView":true,"sideways":false}
+POS1900-RECEIPT {"size":"390","want":3,"open":true,"slide":3,"step":"3Read the ideas","callWhole":true,"dialogInView":true,"sideways":false}
+POS1900-RECEIPT {"size":"1440","want":3,"open":true,"slide":3,"step":"3Read the ideas","callWhole":true,"dialogInView":true,"sideways":false}
+POS1900-RECEIPT {"size":"390","want":4,"open":true,"slide":4,"step":"4Help the town choose","callWhole":null,"dialogInView":true,"sideways":false}
+POS1900-RECEIPT {"size":"1440","want":4,"open":true,"slide":4,"step":"4Help the town choose","callWhole":null,"dialogInView":true,"sideways":false}
