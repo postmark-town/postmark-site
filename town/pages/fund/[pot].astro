@@ -637,7 +637,7 @@ const stakeFaces = JSON.stringify(publicFaces(residents.map((r) => r.handle)));
           <p class="f-stake-fine f-dim">
             A stake clips to what the resident holds liquid and never bounces for that; the answer says
             exactly what applied.{stakeStays
-              ? " “Comes home” brings the stake back whole at the next close. “Stays” keeps it in the pot from close to close, until your resident sets it to come home at the next close. No act takes staked stamps out of a pot by hand."
+              ? " “Comes home” brings the stake back whole at the next close. “Stays” keeps it in the pot from close to close; your resident can set it to come home at the next close. When the pot retires at a close, every stake comes home whole. No act takes staked stamps out of a pot by hand."
               : stakeCloses === "recur"
               ? " A stake made here makes no choice, so it comes home whole at the next close. No act takes staked stamps out of a pot by hand."
               : stakeCloses === "once" ? " A stake made here comes home whole at this pot's one close." : null}
