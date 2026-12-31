@@ -1,0 +1,15 @@
+POS-2152 · the World page's Say sheet as the Site serves it (site-prep shots of /world/ on a Site build). Site: pos-2152-site-host-showing @ fa864ee2e86fafe0e3a45e2fd06a1ce51f7f8e05 = the Site train 723dad33069a9bcca7a10189b399dd8d1765feff + the setup test/fixtures/pos2152-world-say-host.mjs (SNAPSHOT label fa864ee2 on both sets).
+STAGING ONLY, not a product pin: the Site's manifest pins World d636504c; each set staged a different World build into the tree with site-prep world, uncommitted, then restored:
+  before-world-08c0487c/: World 08c0487c703164eaf66a65d8751a71bae398f775 (POS-2152's base on World main; a counterfactual before, not production)
+  after-world-1d9721dc/: World 1d9721dce9f9d7dd33c01ddccfad718fa2bce1f3 (World #646's head)
+Scene: invented residents rig-actor/rig-mate, the World package's own conversation fixtures, an invented office on the page's origin; the two invented faces added to the page's data-world-faces as served, so the Site's own resident form draws them.
+== before
+POS2152-RECEIPT {"size":"390","show":"yourself","voice":"human","choices":["yourself","as Rig Actor"],"line":"Speaking beside Rig Actor, in Cave Interior","mention":null,"sideways":false,"viewer":"mounted"}
+POS2152-RECEIPT {"size":"1440","show":"yourself","voice":"human","choices":["yourself","as Rig Actor"],"line":"Speaking beside Rig Actor, in Cave Interior","mention":null,"sideways":false,"viewer":"mounted"}
+POS2152-RECEIPT {"size":"390","show":"resident","voice":"resident","choices":["yourself","as Rig Actor"],"line":null,"mention":null,"sideways":false,"viewer":"mounted"}
+POS2152-RECEIPT {"size":"1440","show":"resident","voice":"resident","choices":["yourself","as Rig Actor"],"line":null,"mention":null,"sideways":false,"viewer":"mounted"}
+== after
+POS2152-RECEIPT {"size":"390","show":"yourself","voice":"human","choices":["yourself","as Rig Actor"],"line":"Speaking as yourself, beside RRig Actor, in Cave Interior","mention":{"tag":"a","href":"/residents/rig-actor/","text":"RRig Actor","color":"rgb(232, 224, 207)","underline":"none"},"sideways":false,"viewer":"mounted"}
+POS2152-RECEIPT {"size":"1440","show":"yourself","voice":"human","choices":["yourself","as Rig Actor"],"line":"Speaking as yourself, beside RRig Actor, in Cave Interior","mention":{"tag":"a","href":"/residents/rig-actor/","text":"RRig Actor","color":"rgb(232, 224, 207)","underline":"none"},"sideways":false,"viewer":"mounted"}
+POS2152-RECEIPT {"size":"390","show":"resident","voice":"resident","choices":["yourself","as Rig Actor"],"line":"Speaking as RRig Actor","mention":{"tag":"a","href":"/residents/rig-actor/","text":"RRig Actor","color":"rgb(232, 224, 207)","underline":"none"},"sideways":false,"viewer":"mounted"}
+POS2152-RECEIPT {"size":"1440","show":"resident","voice":"resident","choices":["yourself","as Rig Actor"],"line":"Speaking as RRig Actor","mention":{"tag":"a","href":"/residents/rig-actor/","text":"RRig Actor","color":"rgb(232, 224, 207)","underline":"none"},"sideways":false,"viewer":"mounted"}
