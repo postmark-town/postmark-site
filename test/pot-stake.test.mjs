@@ -220,6 +220,59 @@ test("the payment check's box can't import, so its words and its limit are held 
 // ── THE BUILT PAGE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // The real page is built alone and pressed in Chrome, with the office above behind it and an estate that never catches up. POT_SHOTS saves whole frames.
 const SHOTS = process.env.POT_SHOTS;
+// POS-2056: the choice at stake. A stake that stays carries the door's `keep: "stay"` on the look and on the stake, so what was checked is what goes out;
+// one that comes home sends no `keep` (the door's default), exactly as before. A stake nobody could settle still holds back the next press, whatever
+// either press chose, and the reader's own "again" sends the choice its offer was made with. CAN FAIL: a sender blind to the choice (no `keep` on
+// either call); a choice only on the stake and not its look; a different choice getting past ONCE; a receipt that doesn't say the stake stays.
+test("POS-2056 · the choice rides the look and the stake; coming home sends none; a stake nobody settled holds back the next press whatever it chose", async () => {
+  const STAYS = "not at a close until you change it: it stays in the pot from close to close, and counts at each one";
+  const watched = (faults = []) => {
+    const o = office({ faults }), real = o.ask, seen = [];
+    o.ask = async (a) => {
+      seen.push({ ...a });
+      const r = await real(a);
+      if (!a.preview && r.body?.result && "applied" in r.body.result) r.body.result.choice = a.keep === "stay" ? { keep: "stay", lot: "invented-lot", comes_back: STAYS } : { keep: null, comes_back: "whole, at the next close" };
+      return r;
+    };
+    return { o, seen };
+  };
+  const box = new Map(), store = () => ({ getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: (k) => box.delete(k) });
+  const press = (o, keep, again = false, kept = P.triedKeeper({ pot: POT, store })) =>
+    P.stakeOnce({ ask: o.ask, from: WHO, pot: POT, title: TITLE, n: 3, keep, again, last: () => kept.get(WHO), onSend: (t) => kept.set(WHO, t), when: () => "just now" })
+      .then((r) => { kept.set(WHO, r.tried); return r; });
+
+  // stays: on the look and on the stake, and the receipt says when it comes back, in the office's words
+  let { o, seen } = watched();
+  let r = await press(o, "stay");
+  assert.deepEqual(seen, [
+    { from: WHO, pot: POT, stamps: 3, keep: "stay", preview: true },
+    { from: WHO, pot: POT, stamps: 3, keep: "stay", if_liquid: 10 },
+  ], "a stake that stays says so on the look and on the stake");
+  assert.equal(r.kind, "verified");
+  assert.ok(r.body.endsWith(`Comes back: ${STAYS}.`), r.body);
+  // comes home: no keep on either call, and the receipt is the one it always was
+  ({ o, seen } = watched());
+  r = await press(o, null);
+  assert.deepEqual(seen, [{ from: WHO, pot: POT, stamps: 3, preview: true }, { from: WHO, pot: POT, stamps: 3, if_liquid: 10 }], "coming home sends no choice");
+  assert.equal(r.body.includes("Comes back"), false);
+  // only "stay" is a choice to send; anything else is the default
+  ({ o, seen } = watched());
+  await press(o, "back");
+  assert.equal(seen.some((a) => "keep" in a), false, "the page never sends a keep that isn't stay");
+
+  // ONCE, whatever it chose: a stay nobody could settle, then a press for coming home sends nothing; the reader's again sends the offer's choice
+  box.clear();
+  ({ o, seen } = watched(["never"]));
+  const kept = P.triedKeeper({ pot: POT, store });
+  r = await press(o, "stay", false, kept);
+  assert.equal(r.kind, "unsure");
+  r = await press(o, null, false, kept);
+  assert.equal(o.sends.length, 1, "the other choice did not get past the unsettled stake");
+  assert.ok(r.ask, "and the page offers another, on the reader's word");
+  r = await press(o, "stay", true, kept);
+  assert.deepEqual(o.sends.map((a) => a.keep ?? null), ["stay", "stay"], "the second goes out only on the reader's word, with the choice it was offered with");
+});
+
 test("BUILT, IN A BROWSER (1440 and 390): a lost stake is found on the ledger, pressing again can't stake twice, two Enters are one stake, and a payment check nobody answered says so", { timeout: 170_000 }, async () => {
   const chrome = findChrome(); assert.ok(chrome, "no Chrome/Chromium was found: set CHROME_BIN (this fails rather than skips)");
   const OUT = mkdtempSync(join(ROOT, "node_modules", ".pot-stake-test-")); let b = null, server = null;

@@ -162,11 +162,12 @@ const retired = isRetired(pot);
 //   null:    a pot that is not open, or whose close word the record does not name: no next close is promised
 // It keys on the close WORD, never `pot.closes`, which is the row's shape only (funding.mjs § toPot): a target-backed pot with no close word reads
 // closes: true and close: null, and nothing in its record says it closes again (CORE-310's review).
-// The stake form below sends no choice (household { do: "stake", args: { from, pot, stamps } }), so a stake made here comes home at the next close.
-// On a pot that closes again, its fine print also says where the choice is made (POS-2056): a resident's own stake can choose that it stays (the
-// door's `keep: "stay"`), so a household that wants that asks its resident; it is said for a new stake, not for changing one already made. It is said
-// only where there is a next month to stay for: not on a pot whose cadence is once (`epoch_cadence: "once"`), which the town counts as closing once
-// and whose one close brings every stake home, even where its close word is epoch or elastic and the reading above calls it recurring.
+// THE CHOICE AT STAKE (POS-2056). Where there is a next month to stay for (stakeStays), the stake form offers it, "comes home at the close" picked:
+// a stake that stays sends the door's `keep: "stay"` (household { do: "stake", args: { from, pot, stamps, keep } }), and one that comes home sends
+// no choice, the door's default, as every stake here did before. It is for a new stake; changing one already made is the resident's (the receipt
+// and the books name its lot). Not on a pot whose cadence is once (`epoch_cadence: "once"`), which the town counts as closing once and whose one
+// close brings every stake home, even where its close word is epoch or elastic and the reading above calls it recurring: there the form offers no
+// choice, sends none, and its fine print still says a stake made here comes home at the next close.
 const closeRecurs = pot.close === "epoch" || pot.close === "elastic";
 const stakeCloses = !open ? null : pot.closesAtFill ? "once" : closeRecurs ? "recur" : null;
 const stakeStays = stakeCloses === "recur" && pot.cadence !== "once";
@@ -626,13 +627,25 @@ const stakeFaces = JSON.stringify(publicFaces(residents.map((r) => r.handle)));
             <input name="stamps" type="number" min="1" step="1" inputmode="numeric" placeholder="how many ✦" required />
           </label>
           <p class="f-stake-have f-dim" data-stake-have></p>
+          {stakeStays && (
+            <fieldset class="f-stake-keep" data-stake-keep>
+              <legend>this stake</legend>
+              <label><input type="radio" name="keep" value="back" checked /><span>comes home at the close</span></label>
+              <label><input type="radio" name="keep" value="stay" /><span>stays from month to month</span></label>
+            </fieldset>
+          )}
           <button type="submit" class="f-stake-btn">stake on {pot.title ?? pot.pot}</button>
-          <p class="f-stake-fine f-dim">
-            A stake clips to what the resident holds liquid and never bounces for that; the answer says
-            exactly what applied.{stakeCloses === "recur"
-              ? " A stake made here makes no choice, so it comes home whole at the next close. No act takes staked stamps out of a pot by hand." + (stakeStays ? " To make a stake that stays from month to month, ask your resident to stake and choose that it stays." : "")
-              : stakeCloses === "once" ? " A stake made here comes home whole at this pot's one close." : null}
-          </p>
+          {/* where the form offers the choice, one short line in place of the whole fine print; the answer after the press says what was staked */}
+          {stakeStays ? (
+            <p class="f-stake-fine f-dim">Either way the stamps stay yours and come back whole. If you pick “stays”, your resident can change that before any close.</p>
+          ) : (
+            <p class="f-stake-fine f-dim">
+              A stake clips to what the resident holds liquid and never bounces for that; the answer says
+              exactly what applied.{stakeCloses === "recur"
+                ? " A stake made here makes no choice, so it comes home whole at the next close. No act takes staked stamps out of a pot by hand."
+                : stakeCloses === "once" ? " A stake made here comes home whole at this pot's one close." : null}
+            </p>
+          )}
         </form>
         <div class="f-out" data-stake-receipt hidden aria-live="polite"></div>
         <button type="button" class="f-stake-btn f-stake-again" data-stake-again hidden></button>
@@ -987,12 +1000,14 @@ const stakeFaces = JSON.stringify(publicFaces(residents.map((r) => r.handle)));
     const mention = (h) => { try { return residentOf(h, { link: false }) || h; } catch { return h; } };
     const named = (parts, h) => parts.flatMap((t, i) => (i ? [mention(h), t] : [t]));
 
-    // THE OFFER to send another belongs to one resident, one amount and one sign-in: the ones the answer above it is about. Changing any of them takes
-    // it away, an answer that lands after a change never brings it, and the press sends what the offer says, never what the form says now (Facet's
-    // review of site #767: a choice about one resident could stake from another)
+    // THE OFFER to send another belongs to one resident, one amount, one choice and one sign-in: the ones the answer above it is about. Changing any
+    // of them takes it away, an answer that lands after a change never brings it, and the press sends what the offer says, never what the form says
+    // now (Facet's review of site #767: a choice about one resident could stake from another; POS-2056: nor may it stay where it was asked home)
     let offer = null;
     const amount = () => Math.floor(Number(new FormData(sform).get("stamps")));
-    const stands = (o) => sel.value === o.from && amount() === o.n && getTok()?.access_token === o.token && !sform.hidden;
+    // the choice at stake, where the form offers one: "stay", or null for coming home (the door's default, sent as no choice)
+    const choice = () => (new FormData(sform).get("keep") === "stay" ? "stay" : null);
+    const stands = (o) => sel.value === o.from && amount() === o.n && choice() === o.keep && getTok()?.access_token === o.token && !sform.hidden;
     const withdraw = () => { offer = null; anyway.hidden = true; };
     const keepOrWithdraw = () => { if (offer && !stands(offer)) withdraw(); };
     function tell(kind, head, body, coda) {
@@ -1092,13 +1107,13 @@ const stakeFaces = JSON.stringify(publicFaces(residents.map((r) => r.handle)));
         if (byKey) box.querySelector("[data-stake-signin]").focus();
         return;
       }
-      const fd = new FormData(sform), again = o !== null, from = again ? o.from : String(fd.get("from") || ""), n = again ? o.n : amount();
+      const fd = new FormData(sform), again = o !== null, from = again ? o.from : String(fd.get("from") || ""), n = again ? o.n : amount(), keep = again ? o.keep : choice();
       if (!from || !(n > 0)) { tell("refused", "name a resident and a whole number of stamps", "one or more ✦, from a resident on your key."); return; }
       sending = true;
       tell("pending", "staking…", ["asking the office to escrow " + n + "✦ from ", mention(from), " on " + title + "."]);
       let fresh = null;   // the books, when the press had to read them again
       const books = async (h) => { fresh = await askBooks({ base: officeBase(), token: t.access_token }); return onPotOf(fresh, h, pot); };
-      const r = await stakeOnce({ ask: askOffice({ base: officeBase(), token: t.access_token }), from, pot, title, n, again, last: () => kept.get(from), books, onSend: (x) => kept.set(from, x) });
+      const r = await stakeOnce({ ask: askOffice({ base: officeBase(), token: t.access_token }), from, pot, title, n, keep, again, last: () => kept.get(from), books, onSend: (x) => kept.set(from, x) });
       sending = false;
       kept.set(from, r.tried);
       if (r.applied > 0 && chip) chip.textContent = String(Number(chip.textContent || "0") + r.applied);
@@ -1107,7 +1122,7 @@ const stakeFaces = JSON.stringify(publicFaces(residents.map((r) => r.handle)));
       if (r.applied > 0) moveInBooks(from, r.applied);
       if (r.doubt) doubtInBooks(from, r.doubt);
       tell(r.kind, r.title, named(r.parts, from), r.coda);
-      const next = { from, n, token: t.access_token };
+      const next = { from, n, keep, token: t.access_token };
       if (r.ask && stands(next)) { offer = next; anyway.replaceChildren("send another " + n + "✦ from ", mention(from), " anyway"); anyway.hidden = false; }
     }
 
@@ -1314,6 +1329,19 @@ const stakeFaces = JSON.stringify(publicFaces(residents.map((r) => r.handle)));
   }
   .f-stake-have { font-family: var(--pm-mono); font-size: .76rem; margin: 0; font-variant-numeric: tabular-nums; }
   .f-stake-fine { font-size: .78rem; line-height: 1.5; margin: 0; }
+  /* the choice at stake (POS-2056): one row per answer, the whole words always shown, the picked one lit in the stamp colour */
+  .f-stake-keep { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+  .f-stake-keep legend { padding: 0; margin: 0 0 .3rem; font-size: .78rem; opacity: .85; }
+  .f-stake-form .f-stake-keep label {
+    display: flex; align-items: center; gap: .6rem; opacity: 1; cursor: pointer;
+    font-family: var(--pm-mono); font-size: .86rem; line-height: 1.35; padding: .55rem .7rem; border-radius: .35rem;
+    border: 1px solid rgba(var(--pm-stamp-rgb), .35); background: rgba(28, 44, 79, .45);
+  }
+  .f-stake-keep label span { min-width: 0; overflow-wrap: anywhere; }
+  .f-stake-keep input { flex: none; width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--pm-stamp-bright); }
+  .f-stake-form .f-stake-keep label:has(input:checked) { border-color: rgba(216, 199, 239, .9); background: rgba(var(--pm-stamp-dark-rgb), .35); }
+  .f-stake-keep label:has(input:focus-visible) { outline: 2px solid var(--pm-stamp-bright); outline-offset: 2px; }
+  .f-stake-keep input:focus-visible { outline: none; }   /* the row carries the one focus ring */
 
   /* ── 5 · behind clicks ─────────────────────────────────────────────────── */
   .f-roll, .f-fine { margin-top: 1.1rem; }
