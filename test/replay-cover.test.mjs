@@ -9,10 +9,11 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { COVERED_LINE, PART_NOTE, WHOLE_NOTE, coverFrom } from "../town/scripts/covered-lines.mjs";
+import { COVERED_LINE, PART_NOTE, WHOLE_NOTE, coverFrom, coverVoices } from "../town/scripts/covered-lines.mjs";
 import { buildFrame, replayFiles } from "../town/scripts/replay-record.mjs";
 import worldEngineIsland from "../town/scripts/world-engine-island.mjs";
 import { spokenRow } from "../src/lib/replay-scrub.mjs";
+import { readProblems } from "../tools/build-stamp.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIX = join(HERE, "fixtures", "replay-cover");
@@ -27,7 +28,7 @@ const said = (f, handle) => f.voices.find((v) => v.handle === handle);
 function published(env) {
   const log = [];
   const files = replayFiles(PKG, { env, say: (line) => log.push(line) });
-  return { log: log.join("\n"), all: files.map((f) => f.body).join("\n"), frames: files.slice(1).map((f) => JSON.parse(f.body)) };
+  return { log: log.join("\n"), all: files.map((f) => f.body).join("\n"), frames: files.slice(1).map((f) => JSON.parse(f.body)), index: JSON.parse(files[0].body) };
 }
 // with the process's own COVERED_WORDS_FILE set to `file`, or taken away
 function withFile(file, fn) {
@@ -81,6 +82,49 @@ test("where the words there are not the words the list means, the whole line is 
   }
 });
 
+// A line covered before it was saved stands in the World's record as readers saw it: the part already replaced, and `words_note` beside it.
+// The entry that covered it is still on the list, and counts its place in the words as they were SPOKEN.
+const SPOKEN = "the kettle is plum and the lamp is green";
+const plum = entry({ start: 14 }), lamp = entry({ start: 27, instead: "[a thing]", sha256: sha("lamp") });
+const savedLine = (text, words_note = PART_NOTE) => ({ handle: "birch", said: text, at_ms: Date.parse(AT), words_note });
+const cover = (v, list) => { const r = coverVoices([v], { from: "2000-01-01T00:00:00.000Z", to: "2000-01-01T12:00:00.000Z" }, coverFrom(JSON.stringify(list))).voices[0]; return [r.said, r.words_note]; };
+
+test("a line saved already covered is shown as it stands", () => {
+  const stands = "the kettle is [covered] and the lamp is green";
+  assert.deepEqual(cover({ ...savedLine(SPOKEN), words_note: undefined }, [plum]), [stands, PART_NOTE], "the fixture: the same line, saved uncovered");
+  assert.deepEqual(cover(savedLine(stands), [plum]), [stands, PART_NOTE], "its entry still on the list");
+  assert.deepEqual(cover(savedLine(stands), []), [stands, PART_NOTE], "its entry taken off since");
+  const two = "the kettle is [covered] and the [a thing] is green";
+  assert.deepEqual(cover(savedLine(two), [lamp, plum]), [two, PART_NOTE], "two parts, and the second one's place has moved");
+  for (const note of [WHOLE_NOTE, "the words of this line are covered for now"])
+    assert.deepEqual(cover(savedLine(COVERED_LINE, note), [plum]), [COVERED_LINE, note], "none of its words were saved, and its own note says which kind");
+});
+
+test("a second word of a saved line, covered later, is covered here too and never shown because the line had a note", () => {
+  const once = "the kettle is [covered] and the lamp is green";
+  assert.deepEqual(cover(savedLine(once), [plum, lamp]), ["the kettle is [covered] and the [a thing] is green", PART_NOTE], "after the part already covered");
+  assert.deepEqual(cover(savedLine("the kettle is plum and the [a thing] is green"), [plum, lamp]), ["the kettle is [covered] and the [a thing] is green", PART_NOTE], "before it");
+  assert.deepEqual(cover(savedLine(once), [lamp]), [COVERED_LINE, WHOLE_NOTE], "where the entry's place can't be told any more, no word is shown");
+  assert.deepEqual(cover(savedLine(once), [plum, { ...lamp, sha256: sha("lump") }]), [COVERED_LINE, WHOLE_NOTE], "nor where the words there aren't the ones the entry means");
+});
+
+test("an entry taken off since the save moves every place after it, so where another stands no word is guessed at", () => {
+  // the first word was covered when the line was saved, by an entry that is gone now. The hash alone would find the word at the place it reads
+  const third = entry({ start: 10 });
+  assert.deepEqual(cover(savedLine("[the]abcd plum plum"), [third]), [COVERED_LINE, WHOLE_NOTE]);
+  assert.deepEqual(cover(savedLine("the plum [laughs] is ripe"), [entry({ start: 4 })]), ["the [covered] [laughs] is ripe", PART_NOTE], "brackets after the last covered part move nothing");
+});
+
+test("only a line that carries the note is read that way: words that merely look covered are checked as any others", () => {
+  assert.deepEqual(cover({ ...savedLine("the kettle is [covered] and the lamp is green"), words_note: undefined }, [plum]), [COVERED_LINE, WHOLE_NOTE]);
+});
+
+test("the note a saved line carries comes from the record to the frame", () => {
+  const f = buildFrame(join(FIX, "saved-world"), 1, coverFrom("[]"));
+  assert.deepEqual(f.voices.map((v) => [v.said, v.words_note]), [["the kettle is [covered] today", PART_NOTE], ["nothing to hide", undefined]]);
+  assert.equal("words_note" in f.voices[1], false);
+});
+
 test("an entry whose line is not where it should be leaves out that crossing's words, and only those", () => {
   const list = [entry({ by: "nobody" })];
   const one = frame(list, 1), two = frame(list, 2);
@@ -114,8 +158,8 @@ test("a build that was given no list publishes no spoken word", () => {
   assert.match(published({}).log, /COVERED_WORDS_FILE/, "the log says why");
 });
 
-test("a list that is named and can't be used stops the build: no file, a broken file, a folder", () => {
-  for (const [why, file, says] of [["no file", "not-there.json", /ENOENT/], ["a broken file", "broken-list.json", /not JSON/], ["a folder", "", /EISDIR|EACCES|EPERM/]]) {
+test("a list that is named and can't be used, with no copy that can, stops the build: no file, a broken file, a folder, a broken copy too", () => {
+  for (const [why, file, says] of [["no file", "not-there.json", /ENOENT/], ["a broken file", "broken-list.json", /not JSON/], ["a folder", "", /EISDIR|EACCES|EPERM/], ["a broken copy too", "both-broken/list.json", /not JSON.*copy.*not JSON/]]) {
     assert.throws(() => published({ COVERED_WORDS_FILE: join(FIX, file) }), (e) => {
       assert.match(e.message, says, why);
       assert.match(e.message, /the build stops/, why);
@@ -125,6 +169,38 @@ test("a list that is named and can't be used stops the build: no file, a broken 
   }
 });
 
+test("while the list can't be used, its last good copy stands: the build goes on, the word stays covered, and it is said", () => {
+  for (const [file, why] of [["copy-stands/list.json", /not JSON.*last good copy stands/], ["copy-stands/gone.json", /ENOENT.*last good copy stands/]]) {
+    const out = published({ COVERED_WORDS_FILE: join(FIX, file) });
+    assert.equal(said(out.frames[0], "birch").said, "🚢🚢 the kettle is [covered] coloured today");
+    assert.equal(said(out.frames[1], "ash").said, "a second morning", "nobody else's words are lost");
+    assert.equal(out.index.list_from_copy, true, "the published index carries it to the stamp");
+    assert.match(out.log, why);
+    assert.doesNotMatch(out.log, /"act"|copy-stands/, "neither the list nor its path");
+  }
+  const good = published({ COVERED_WORDS_FILE: join(FIX, "list.json") });
+  assert.equal("list_from_copy" in good.index, false, "a good list says nothing");
+  assert.equal(good.log, "");
+  assert.equal("list_from_copy" in published({}).index, false, "nor does a build that was given none");
+});
+
+test("the stamp says in problems that the copy stands, so that somebody mends the list", () => {
+  const manifest = "public/atelier/postmark/data/index.json", index = "dist-town/world-engine/replay/index.json";
+  const problems = (files) => readProblems({ root: "", read: (p) => {
+    const f = files[p.replace(/\\/g, "/").replace(/^\//, "")];
+    if (f === undefined) throw new Error("ENOENT");
+    return typeof f === "string" ? f : JSON.stringify(f);
+  } });
+  const LINE = "replay: the list of words to hide can't be read, so its last good copy stands; mend the list";
+  assert.deepEqual(problems({ [manifest]: { problems: ["another thing"] }, [index]: { list_from_copy: true } }), [LINE, "another thing"], "first, because the sentinel shows three");
+  assert.deepEqual(problems({ [manifest]: { problems: [] }, [index]: { crossings: [] } }), []);
+  assert.deepEqual(problems({ [manifest]: { problems: [] } }), [], "a build with no replay");
+  assert.equal(problems({ [index]: { crossings: [] } }), null, "a manifest nobody could read is still unread");
+  const both = problems({ [index]: { list_from_copy: true } });
+  assert.equal(both[0], LINE);
+  assert.match(both[1], /problems. list could not be read/, "and an unread manifest is still said beside it");
+});
+
 test("the build looks at the list before it draws a page, and only a build does", () => {
   const setup = worldEngineIsland().hooks["astro:config:setup"];
   const run = (command) => setup({ config: { root: new URL("../", import.meta.url), server: { port: 4321 } }, command, updateConfig() {} });
@@ -132,7 +208,7 @@ test("the build looks at the list before it draws a page, and only a build does"
     assert.throws(() => run("build"), /the build stops/);
     assert.doesNotThrow(() => run("preview"));
   });
-  withFile(join(FIX, "list.json"), () => assert.doesNotThrow(() => run("build")));
+  for (const f of ["list.json", "copy-stands/list.json"]) withFile(join(FIX, f), () => assert.doesNotThrow(() => run("build")));
   withFile(undefined, () => assert.doesNotThrow(() => run("build")));
 });
 
