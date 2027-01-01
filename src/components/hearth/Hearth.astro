@@ -119,7 +119,7 @@ const stampIcon = iconPaths("stamp");
 
   <header class="hearth-bar" data-hearth-bar>
     <nav class="hearth-crumbs" aria-label="Where this page is"><slot name="crumbs" /></nav>
-    <HouseRail house={house} members={members} current="__house" reading>
+    <HouseRail house={house} faces={faces} current="__house" reading>
       <Fragment slot="corner">
         <HearthPicker entries={pickable} selected={entry?.id ?? null} />
         {/* "Back this design" (POS-1066 B): for ANY reader, beside the dropdown, while the Hearth ballot is staking and lists the design on screen

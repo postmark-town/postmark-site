@@ -65,9 +65,10 @@ for (const [handle, { text, card }] of Object.entries(REAL)) {
 }
 
 // The household page's own line, run as written (see profile-avatar-url.test.mjs).
-const SOURCE = readFileSync(new URL("../town/components/Household.astro", import.meta.url), "utf8");
+// until 1 January 2027 these lines stood in Household.astro's frontmatter; they moved to the page's supplier, unchanged (POS-1445)
+const SOURCE = readFileSync(new URL("../src/lib/resident-page.mjs", import.meta.url), "utf8");
 const URL_EXPR = /^\s*avatarUrl:\s*(.+),\s*$/m.exec(SOURCE);
-assert.ok(URL_EXPR, "Household.astro still derives avatarUrl on one line");
+assert.ok(URL_EXPR, "the resident page's supplier still derives avatarUrl on one line");
 // eslint-disable-next-line no-new-func -- the point is to run the component's line, not a copy of it
 const householdPage = new Function("r", "profile", "media", "profilePicture", `return (${URL_EXPR[1]});`);
 

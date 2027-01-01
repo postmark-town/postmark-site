@@ -65,8 +65,9 @@ test("the household card's face carries the pronouns when written, null when not
 
 test("the profile page prints them beside the name, only when written, as escaped text", () => {
   const src = read("../town/components/Household.astro");
-  assert.match(src, /import \{ pronounsOf \} from "@\/lib\/pronouns\.mjs"/);
-  assert.match(src, /profilePronouns: pronounsOf\(profile\)/);
+  const supplier = read("../src/lib/resident-page.mjs");   // what the page draws is made there (POS-1445)
+  assert.match(supplier, /import \{ pronounsOf \} from "\.\/pronouns\.mjs"/);
+  assert.match(supplier, /profilePronouns: pronounsOf\(profile\)/);
   // inside the title row, straight after the <h1> name, and behind the guard.
   // Until 2026-11-01 (POS-848) this asserted `{t.profilePronouns && <span ...>}`, which left no element for the
   // editor's Save to fill. The rule is the same, "nothing written, nothing shown": the span is always in the

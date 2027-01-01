@@ -27,14 +27,15 @@ import { homeFaceOf, homeGalleryOf, homePicturesOf, cardImageOf } from "../src/l
 let RECORD_PICTURE = null;
 const homePictureOf = () => RECORD_PICTURE;
 
-const SOURCE = readFileSync(new URL("../town/components/Household.astro", import.meta.url), "utf8");
+// until 1 January 2027 these lines stood in Household.astro's frontmatter; they moved to the page's supplier, unchanged (POS-1445)
+const SOURCE = readFileSync(new URL("../src/lib/resident-page.mjs", import.meta.url), "utf8");
 
 // From `const regionAssets` through `const homeFace = …;` — the region routing,
 // the gallery list and the face, in the component's own order.
 const BLOCK = /^(\s*const regionAssets = [\s\S]*?^\s*const homeFace = [^\n]+;)\s*$/m.exec(SOURCE);
 const THUMB = /^\s*homeThumb:\s*(.+),\s*$/m.exec(SOURCE);
-assert.ok(BLOCK, "Household.astro still derives regionAssets … homeFace as one block");
-assert.ok(THUMB, "Household.astro still derives homeThumb on one line");
+assert.ok(BLOCK, "the resident page's supplier still derives regionAssets … homeFace as one block");
+assert.ok(THUMB, "the resident page's supplier still derives homeThumb on one line");
 assert.match(BLOCK[1], /const images = /, "the lifted block still builds the gallery list");
 assert.match(BLOCK[1], /const images = homeGalleryOf\(/, "the gallery list still asks homeGalleryOf (POS-321)");
 
@@ -125,9 +126,9 @@ const corrImageFor = (resident) =>
 
 // rendition view: the `const homeFace` line, the `homeImgs` gallery line, and
 // the payload's `image:` expression.
-const REND_URL = "../town/pages/residents/[handle]/view/[rendition].astro";
-const REND_FACE = lift(REND_URL, /^(const homeFace = [^\n]+;)\s*$/m, "the rendition view's homeFace line");
-const REND_GALLERY = lift(REND_URL, /^(const regionAssets = [\s\S]*?^const homeImgs = [^\n]+;)\s*$/m, "the rendition view's gallery block");
+const REND_URL = "../src/lib/resident-routes.mjs";   // the page's supplier, since 1 January 2027 (POS-1445)
+const REND_FACE = lift(REND_URL, /^\s*(const homeFace = [^\n]+;)\s*$/m, "the rendition view's homeFace line");
+const REND_GALLERY = lift(REND_URL, /^\s*(const regionAssets = [\s\S]*?^\s*const homeImgs = [^\n]+;)\s*$/m, "the rendition view's gallery block");
 const REND_IMAGE = lift(REND_URL, /^\s*image:\s*(.+),\s*$/m, "the rendition view's image line");
 // eslint-disable-next-line no-new-func -- runs the page's own lines
 const rendition = new Function("r", "handle", "media", "homeFaceOf", "homePictureOf",

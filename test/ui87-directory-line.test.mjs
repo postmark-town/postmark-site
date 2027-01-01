@@ -58,7 +58,9 @@ test("UI-87 · no written line (absent, empty, white space, not text) keeps each
 
 test("UI-87 · ONE choice on every list surface: the Address card's face (96), the directory card (130) and the 'write to someone new' card (130)", () => {
   const house = read("town/components/Household.astro");
-  assert.match(house, /const addressLine = directoryLine\(r, 96, excerpt\);/, "the published Address card's face");
+  const supplier = read("src/lib/resident-page.mjs");   // what the page draws is made there (POS-1445)
+  assert.match(supplier, /const addressLine = directoryLine\(r, 96, excerpt\);/, "the published Address card's face");
+  assert.doesNotMatch(supplier, /String\(r\.address\?\.body \?\? ""\)\.split/, "nor in the supplier");
   assert.match(house, /<AddressCardFace name=\{t\.name\} handle=\{t\.handle\} line=\{t\.addressLine\} \/>/, "handed to the shared card face");
   assert.doesNotMatch(house, /String\(r\.address\?\.body \?\? ""\)\.split/, "no second copy of the address-line rule left behind");
   const card = read("src/components/ResidentCard.astro");

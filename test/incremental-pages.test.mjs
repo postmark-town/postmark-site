@@ -7,7 +7,7 @@
 // reads outside its props is a hidden input no key can see. Every page that builds
 // incrementally therefore imports no data/postmark JSON, no resident-pages (which
 // reads the residents and renames files), and reads no clock: those lookups happen
-// in getStaticPaths (src/lib/mail-routes.mjs) and ride in as props.
+// in getStaticPaths (src/lib/mail-routes.mjs, src/lib/resident-routes.mjs) and ride in as props.
 //
 // LABEL: these are TEXT PINS (the weakest instrument, WIRING-AND-PINS). The
 // behavioural reader beside them is test/incremental-build.test.mjs, which builds
@@ -34,12 +34,15 @@ function walk(dir, out = []) {
 // Code only: strip comments so a page may explain what it no longer reads.
 const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
+// the suppliers: the one place a converted page's data comes from, called from its getStaticPaths and nowhere else
+const SUPPLIERS = ["mail-routes.mjs", "resident-routes.mjs"];
+
 const converted = walk(PAGES)
-  .filter((f) => /@\/lib\/mail-routes\.mjs/.test(readFileSync(f, "utf8")))
+  .filter((f) => SUPPLIERS.some((s) => readFileSync(f, "utf8").includes(`@/lib/${s}`)))
   .map((f) => relative(PAGES, f).split(sep).join("/"))
   .sort();
 
-test("the converted pages are the seven the mail families are made of", () => {
+test("the converted pages are the seven the mail families are made of, and a resident's three (POS-1445)", () => {
   assert.deepEqual(converted, [
     "[...moved].astro",
     "mail/[thread].astro",
@@ -48,6 +51,9 @@ test("the converted pages are the seven the mail families are made of", () => {
     "mail/with/[pair].astro",
     "mail/with/[pair]/older/[part].astro",
     "mail/with/[pair]/older/[part].json.js",
+    "residents/[handle].astro",
+    "residents/[handle]/appearance.astro",
+    "residents/[handle]/view/[rendition].astro",
   ]);
 });
 
@@ -58,21 +64,25 @@ for (const rel of converted) {
     assert.doesNotMatch(src, /resident-pages/, "imports resident-pages (its link table reads the residents and renames files)");
     assert.doesNotMatch(src, /Date\.now\(|new Date\(\s*\)/, "reads the clock"); // date arithmetic on a prop (new Date(x)) is fine
     assert.doesNotMatch(src, /process\.env|import\.meta\.env/, "reads the environment");
-    assert.match(src, /getStaticPaths\(\)\s*\{\s*return \w+Paths\(\);\s*\}/, "getStaticPaths is not the one-line call into mail-routes.mjs");
+    assert.match(src, /getStaticPaths\(\)\s*\{\s*return \w+Paths\(\);\s*\}/, "getStaticPaths is not the one-line call into its supplier");
   });
 }
 
-test("every route builder in mail-routes.mjs goes through incremental()", () => {
-  const src = code(readFileSync(join(ROOT, "src", "lib", "mail-routes.mjs"), "utf8"));
+const BUILDERS = { "mail-routes.mjs": 7, "resident-routes.mjs": 3 };
+const families = [];
+for (const [file, n] of Object.entries(BUILDERS)) test(`every route builder in ${file} goes through incremental()`, () => {
+  const src = code(readFileSync(join(ROOT, "src", "lib", file), "utf8"));
   const builders = [...src.matchAll(/export function (\w+Paths)\(\)/g)].map((m) => m[1]);
-  assert.equal(builders.length, 7);
+  assert.equal(builders.length, n);
   for (const b of builders) {
     const body = src.slice(src.indexOf(`export function ${b}(`)).split(/\nexport function /)[0];
     assert.match(body, /return incremental\("[a-z-]+", /, `${b} does not return incremental(...)`);
   }
-  // and each family name is used once, so two route files never share a manifest file
-  const names = [...src.matchAll(/return incremental\("([a-z-]+)"/g)].map((m) => m[1]);
-  assert.equal(new Set(names).size, names.length, names.join(","));
+  families.push(...[...src.matchAll(/return incremental\("([a-z-]+)"/g)].map((m) => m[1]));
+});
+test("each family name is used once in all the suppliers, so two route files never share a manifest file", () => {
+  assert.equal(families.length, 10);
+  assert.equal(new Set(families).size, families.length, families.join(","));
 });
 
 // ── the whole import graph, not only the page file ───────────────────────────
@@ -120,9 +130,30 @@ test("control: the walker finds a data import hidden three imports deep, and a c
 
 for (const rel of converted) {
   test(`${rel}: nothing it imports (components, layout, helpers) imports a data JSON`, () => {
-    const g = importGraph(join(PAGES, rel), { root: ROOT, stop: ["mail-routes.mjs"] });
+    const g = importGraph(join(PAGES, rel), { root: ROOT, stop: SUPPLIERS });
     assert.deepEqual(g.json.map((j) => `${relative(ROOT, j.from).split(sep).join("/")} imports ${j.spec}`), []);
     assert.deepEqual(g.unresolved.map((u) => `${relative(ROOT, u.from).split(sep).join("/")} imports ${u.spec}`), [], "an import the walker could not resolve is a read it could not see");
     if (rel.endsWith(".astro") && !rel.startsWith("[...moved]")) assert.ok(g.files.length > 5, `the walk reached only ${g.files.length} modules: the layout was not followed`);
   });
 }
+
+// A RESIDENT'S PAGE, READ FROM DISK (POS-1445). The walk above sees an import of a data file, not a file read by its path. funding.mjs reads the gifts that way
+// and the resident page still takes two sentences from it, so what it takes is pinned: the sentences, and no loader.
+test("the resident page takes only words from funding.mjs, never a loader, and no page or component of it opens a file", () => {
+  const house = code(readFileSync(join(ROOT, "town", "components", "Household.astro"), "utf8"));
+  assert.match(house, /import \{ HOLO_LINE, HOLO_NAME_LINE \} from "@\/lib\/funding\.mjs";/);
+  for (const rel of converted.filter((r) => r.startsWith("residents/"))) {
+    const g = importGraph(join(PAGES, rel), { root: ROOT, stop: SUPPLIERS });
+    for (const f of g.files.filter((x) => x.endsWith(".astro"))) {
+      const src = code(readFileSync(f, "utf8")), where = relative(ROOT, f).split(sep).join("/");
+      assert.doesNotMatch(src, /readFileSync|node:fs/, `${where} opens a file`);
+      if (!/Layout\.astro$/.test(f)) assert.doesNotMatch(src.split(/^---$/m)[1] ?? "", /Date\.now\(|new Date\(\s*\)/, `${where} reads the clock while it is built`);
+    }
+  }
+});
+
+test("a mention the page never decided is an error, not a look-up", () => {
+  const src = code(readFileSync(join(ROOT, "src", "components", "ResidentMentionOnPage.astro"), "utf8"));
+  assert.match(src, /if \(!face && !decided\) throw new Error/);
+  assert.doesNotMatch(src, /resident-mentions\.mjs|data\/postmark/);
+});

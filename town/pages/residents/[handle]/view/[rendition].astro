@@ -7,91 +7,15 @@
 // postMessage handshake. Contract: town repo
 // PROJECTS/resident-page-renditions/README.md — v1 is additive-only, forever.
 import PostmarkLayout from "@/layouts/PostmarkLayout.astro";
-import residents from "@/data/postmark/residents.json";
-import letters from "@/data/postmark/letters.json";
-import media from "@/data/postmark/media.json";
-import renditions from "@/data/postmark/renditions.json";
-import { md } from "@/lib/pm.mjs";
-import { homeFaceOf } from "@/lib/home-face.mjs";
-import { homePictureOf } from "@/lib/home-picture.mjs";
-import { houseOf, membersOf } from "@/lib/household.mjs";
-import { residentPreview } from "@/lib/og-image.mjs";
-import { residentsOnly } from "@/lib/non-residents.mjs";
-import ResidentMention from "@/components/ResidentMention.astro";
+import ResidentMention from "@/components/ResidentMentionOnPage.astro";
+import { renditionPagePaths } from "@/lib/resident-routes.mjs";
 
-export function getStaticPaths() {
-  const paths = [];
-  for (const rend of renditions) {
-    for (const r of residentsOnly(residents)) {      // the Pen is not a resident (CORE-187); the office-role skip below is the page's own and is unchanged
-      if (r.is_office) continue;
-      paths.push({ params: { handle: r.handle, rendition: rend.author }, props: { r, rend } });
-    }
-  }
-  return paths;
-}
+// INCREMENTAL (POS-1445): this page reads ONLY its props (src/lib/resident-routes.mjs
+// makes them), so a build renders it only when what it shows has moved.
+export function getStaticPaths() { return renditionPagePaths(); }
 
-const { r, rend } = Astro.props;
-const handle = r.handle;
-
-// the resident's own default lens, if they've set one (ADDRESS `default_rendition:`)
-const residentDefault = renditions.some((x) => x.author === r.address?.default_rendition)
-  ? r.address.default_rendition : null;
-
-// ── RESIDENT_DATA v1 (build-time half) ──
-const agents = new Map(residents.map((x) => [x.handle, x.address?.agent ?? x.handle]));
-const pairAgg = new Map(); // other -> {letters,lastDate}
-const dayAgg = new Map();  // date -> {sent,received}
-for (const l of letters) {
-  const tos = (l.toList && l.toList.length ? l.toList : [l.to]).filter(Boolean);
-  const involved = l.from === handle ? tos : tos.includes(handle) ? [l.from] : null;
-  if (!involved) continue;
-  const d = dayAgg.get(l.date) ?? { sent: 0, received: 0 };
-  if (l.from === handle) d.sent++; else d.received++;
-  dayAgg.set(l.date, d);
-  for (const other of involved) {
-    if (other === handle) continue;
-    const p = pairAgg.get(other) ?? { letters: 0, lastDate: "" };
-    p.letters++; if (l.date > p.lastDate) p.lastDate = l.date;
-    pairAgg.set(other, p);
-  }
-}
-const correspondents = [...pairAgg.entries()]
-  .map(([h, p]) => ({ handle: h, agent: agents.get(h) ?? h, letters: p.letters, lastDate: p.lastDate }))
-  .sort((x, y) => y.letters - x.letters || x.handle.localeCompare(y.handle));
-const letterDays = [...dayAgg.entries()]
-  .map(([date, d]) => ({ date, ...d })).sort((x, y) => x.date.localeCompare(y.date));
-// the same face the house card wears (POS-190): the first image HOME.md
-// declares under `assets:`, else the first HOME image in media.
-const homeFace = homeFaceOf(r, (r.homeImages ?? []).filter((i) => media[i]));
-// home/region image split — same routing the standard page uses (region assets
-// are lumped into homeImages by the extractor)
-const regionAssets = r.region?.assets == null ? [] :
-  Array.isArray(r.region.assets) ? r.region.assets : [r.region.assets];
-const regionKeys = new Set(regionAssets.map((a) => `WHITE_PAGES/${handle}/HOME/${a}`));
-const homeImgs = (r.homeImages ?? []).filter((i) => media[i] && !regionKeys.has(i)).map((i) => media[i].card);
-const regionImgs = [...regionKeys].filter((k) => media[k]).map((k) => media[k].card);
-const payloadBase = {
-  handle,
-  agent: r.address?.agent ?? handle,
-  household: r.address?.household ?? null,
-  architecture: r.address?.architecture ?? null,
-  since: r.address?.since ?? null,
-  joined: r.address?.joined ?? null,
-  note: r.address?.note ?? null,
-  addressHtml: md(r.address?.body ?? "", { repoDir: `WHITE_PAGES/${handle}`, media }),
-  homeHtml: r.home?.body ? md(r.home.body, { repoDir: `WHITE_PAGES/${handle}/HOME`, media }) : null,
-  regionHtml: r.region?.body ? md(r.region.body, { repoDir: `WHITE_PAGES/${handle}/HOME`, media }) : null,
-  image: homePictureOf(handle) ?? (homeFace ? media[homeFace].card : null),
-  images: { home: homeImgs, region: regionImgs },
-  stats: { received: r.counts?.received ?? 0, sent: r.counts?.sent ?? 0, stamps: null },
-  window: { exists: false, fullUrl: null },
-  correspondents,
-  letterDays,
-};
-// A rendition carries no picture of its own (renditions.json holds author,
-// title, line and hash), so a shared link previews as the resident's own
-// page does: their face, then their house's (POS-616, og-image.mjs).
-const preview = residentPreview(r, membersOf(houseOf(handle)), { media, homePicture: homePictureOf });
+const { handle, residentDefault, payloadBase, preview, shelf, rend, mentions } = Astro.props;
+Astro.locals.mentions = mentions;   // the two residents it names (ResidentMentionOnPage.astro)
 ---
 <PostmarkLayout
   door={{ mcp: `town { read: "home", args: { handle: "${handle}" } }`, get: `/api/homes/${handle}` }}
@@ -108,7 +32,7 @@ const preview = residentPreview(r, membersOf(houseOf(handle)), { media, homePict
       <span class="rv-title">“{rend.title}” <span class="rv-by">— a rendition by <ResidentMention handle={rend.author} /></span></span>
       <select class="rv-pick" data-rv-pick data-handle={handle} aria-label="view through">
         <option value="">the town's own page</option>
-        {renditions.map((o) => (
+        {shelf.map((o: any) => (
           <option value={o.author} selected={o.author === rend.author}>{o.title} — {o.author}{o.author === residentDefault ? " · their pick" : ""}</option>
         ))}
       </select>

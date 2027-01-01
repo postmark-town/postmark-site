@@ -25,19 +25,17 @@
 //
 // The faces are the household page's own (household-dashboard/faces.mjs § residentFace), so a resident wears one picture on the Hearth, here and in
 // the main rail's corner (/households/<path>/faces.json is built from the same function).
-import media from "@/data/postmark/media.json";
-import { residentFace } from "@/lib/household-dashboard/faces.mjs";
-import { homePictureOf } from "@/lib/home-picture.mjs";
 import { nameplate, houseHref } from "@/lib/houses.mjs";
 import { humanPill, humanEntry } from "@/lib/human-profile.mjs";
-import ResidentMention from "@/components/ResidentMention.astro";
+import ResidentMention from "@/components/ResidentMentionOnPage.astro";
 import { inkOn } from "@/lib/resident-mention.mjs";
 // a chip whose resident chose no colour: the neutral hairline (resident-mention.css's), never an invented colour
 const NEUTRAL = "rgba(205, 194, 171, 0.45)";
 
 interface Props {
   house: any;
-  members: any[];
+  /** each resident's face, faces.mjs § residentFace: the page hands them in, so this reads no data (POS-1445) */
+  faces: any[];
   /** the page's own chip: a member's handle, or HOUSE when the page is the household's (its page, or the seat) */
   current: string | null;
   /** a resident page of an UNDECLARED shared house: it has no household page, and its household chip opens the seat in place */
@@ -47,10 +45,9 @@ interface Props {
 }
 // the household's own key, never a handle (handles are slugs, and a slug has no leading underscore): Household.astro's HOUSE_TAB, the same string
 const HOUSE = "__house";
-const { house, members, current, seat = false, reading = false } = Astro.props;
+const { house, faces, current, seat = false, reading = false } = Astro.props;
 const href = houseHref(house);
 const plate = nameplate(house) || "Household";
-const faces = members.map((r) => residentFace(r, media, homePictureOf(r.handle)));
 const arriving: string[] = house.arriving ?? [];
 // the house's own chip: its page when it has one, the seat when it is shared and has none, nothing for a house of one with no page
 const houseChip = href ? "link" : seat ? "seat" : null;

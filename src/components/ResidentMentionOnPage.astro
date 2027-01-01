@@ -1,0 +1,31 @@
+---
+// ResidentMentionOnPage — the site's one resident mention on a page that builds incrementally (POS-1445; CORE-178's ResidentMention.astro is the same
+// mention where a page may look a handle up in the build's roll).
+//
+// IT READS NO DATA. The page decides every mention it will draw in getStaticPaths (resident-page.mjs, resident-routes.mjs), so they are in its props and
+// its key, and lays them on `Astro.locals.mentions`, { handle: model }, which reaches the components it draws. A handle the page never decided is
+// an error, never a quiet look-up: that read would be one the key cannot see. With a `face` in hand nothing is looked up at all.
+import ResidentMentionModel from "./ResidentMentionModel.astro";
+import { mentionModel } from "@/lib/resident-mention.mjs";
+
+interface Props {
+  handle: string;
+  /** words to show instead of the resident's name: only with a `face` */
+  label?: string;
+  /** a link other than the resident's page, or null for none: only with a `face` */
+  href?: string | null;
+  link?: boolean;
+  face?: any;
+  cls?: string;
+  surface?: "night" | "paper" | string;
+  noFace?: boolean;
+  whole?: boolean;
+}
+const { handle, label, href, link = true, face, cls = "", surface, noFace = false, whole = false } = Astro.props;
+const decided = (Astro.locals as any).mentions?.[handle];
+if (!face && !decided) throw new Error(`ResidentMentionOnPage: this page never decided how to name "${handle}" (getStaticPaths puts every mention in the props)`);
+if (!face && (label !== undefined || href !== undefined)) throw new Error("ResidentMentionOnPage: a label or a link of its own needs a face");
+if (face && link && href === undefined) throw new Error(`ResidentMentionOnPage: "${handle}" comes with a face and is a link, and no link was handed in`);
+const model = face ? mentionModel({ handle, face, href: href ?? null, label }) : decided;
+---
+<ResidentMentionModel model={model} link={link} cls={cls} surface={surface} noFace={noFace} whole={whole} />

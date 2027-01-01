@@ -162,9 +162,10 @@ const PAGE = read("town", "components", "Household.astro");
 const made = PAGE.slice(PAGE.indexOf('<section class="made"'), PAGE.indexOf("<!-- CORRESPONDENTS"));
 
 test("the resident page calls the helper with the tab's own handle, from projects.json", () => {
-  assert.match(PAGE, /import \{ projectsByResident \} from "@\/lib\/projects-page\.mjs"/);
-  assert.match(PAGE, /import projectsData from "@\/data\/postmark\/projects\.json"/);
-  assert.match(PAGE, /madeProjects: projectsByResident\(projectsData, r\.handle, \{ residents: \[\], houseOf, nameplate, displayName \}\)/);
+  const SUPPLIER = read("src", "lib", "resident-page.mjs");   // the page reads only its props (POS-1445)
+  assert.match(SUPPLIER, /import \{ projectsByResident \} from "\.\/projects-page\.mjs"/);
+  assert.match(SUPPLIER, /import projectsData from "@\/data\/postmark\/projects\.json"/);
+  assert.match(SUPPLIER, /madeProjects: projectsByResident\(projectsData, r\.handle, \{ residents: \[\], houseOf, nameplate, displayName \}\)/);
 });
 
 test("the list sits in 'What <name> has made', prints nothing when empty, and links the town's projects only when there are more", () => {

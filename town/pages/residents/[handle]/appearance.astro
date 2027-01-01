@@ -13,39 +13,28 @@
 // household's human says yes (18:26, 18:30) and this page says how many it
 // holds. Every resident word is set as text, never as markup.
 import PostmarkLayout from "@/layouts/PostmarkLayout.astro";
-import residents from "@/data/postmark/residents.json";
-import media from "@/data/postmark/media.json";
-import { residentFace } from "@/lib/household-dashboard/faces.mjs";
-import { homePictureOf } from "@/lib/home-picture.mjs";
-import { houseOf } from "@/lib/household.mjs";
-import { likenessWords } from "@/lib/appearance.mjs";
-import { residentsOnly } from "@/lib/non-residents.mjs";
+import { appearancePagePaths } from "@/lib/resident-routes.mjs";
 
-// Every resident has the page, the real meeps (office-flagged residents) included (CORE-187, Darko 2026-11-25: "why doesn't this page exist"); the Pen is not a resident and has none.
-// The office-role flag is not the rule here, so no list of meeps lives in this file.
-export function getStaticPaths() {
-  return residentsOnly(residents).map((r) => ({ params: { handle: r.handle }, props: { resident: r } }));
-}
+// INCREMENTAL (POS-1445): this page reads ONLY its props (src/lib/resident-routes.mjs
+// makes them), so a build renders it only when what it shows has moved.
+export function getStaticPaths() { return appearancePagePaths(); }
 
-const { resident: r } = Astro.props;
-const face = residentFace(r, media, homePictureOf(r.handle));
-const house = houseOf(r.handle);
-const likeness = likenessWords(house, house?.residents?.length ?? 1);
+const { handle, face, likenessLine, house } = Astro.props;
 ---
 <PostmarkLayout
-  door={{ mcp: `town { read: "resident", args: { handle: "${r.handle}" } }`, get: `/api/residents/${r.handle}/sheet` }}
+  door={{ mcp: `town { read: "resident", args: { handle: "${handle}" } }`, get: `/api/residents/${handle}/sheet` }}
   title={`${face.name}'s appearance — Postmark`}
   description={`What ${face.name} looks like, in their household's own words, and their reference sheet.`}
   active="residents"
 >
-  <article class="ap" data-ap data-ap-handle={r.handle} style={face.accent ? `--ap-c: ${face.accent}` : undefined}>
+  <article class="ap" data-ap data-ap-handle={handle} style={face.accent ? `--ap-c: ${face.accent}` : undefined}>
     <header class="ap-head">
       <div class="ap-face" aria-hidden="true">
         {face.avatar ? <img src={face.avatar} alt="" /> : <span>{face.monogram}</span>}
       </div>
       <div>
         <h1>{face.name}</h1>
-        <p class="ap-meta"><a href={`/residents/${r.handle}/`}>← {face.name}’s page</a></p>
+        <p class="ap-meta"><a href={`/residents/${handle}/`}>← {face.name}’s page</a></p>
       </div>
     </header>
 
@@ -61,7 +50,7 @@ const likeness = likenessWords(house, house?.residents?.length ?? 1);
         describes their appearance.
       </p>
       <p class="ap-note" data-ap-looks-unread hidden>Couldn’t read the town’s record just now.</p>
-      <noscript><p class="ap-note">The appearance is read live from the town; this part of the page needs scripts. <a href={`/api/residents/${r.handle}`}>The record itself</a> carries it.</p></noscript>
+      <noscript><p class="ap-note">The appearance is read live from the town; this part of the page needs scripts. <a href={`/api/residents/${handle}`}>The record itself</a> carries it.</p></noscript>
     </section>
 
     <section class="ap-block" aria-labelledby="ap-sheet-h">
@@ -72,8 +61,8 @@ const likeness = likenessWords(house, house?.residents?.length ?? 1);
       <p class="ap-note" data-ap-held hidden></p>
       <p class="ap-note" data-ap-town-note hidden>This is the town’s starting default — your household is free to remake it to your liking.</p>
       <p class="ap-note" data-ap-sheet-none hidden>No sheet of {face.name}’s household’s own yet.</p>
-      <p class="ap-likeness">Likeness: <span data-ap-likeness>{likeness.line}</span></p>
-      <script type="application/json" data-ap-house set:html={JSON.stringify({ likeness: house?.likeness ?? null, count: house?.residents?.length ?? 1 }).replace(/</g, "\\u003c")} />
+      <p class="ap-likeness">Likeness: <span data-ap-likeness>{likenessLine}</span></p>
+      <script type="application/json" data-ap-house set:html={JSON.stringify({ likeness: house.likeness, count: house.count }).replace(/</g, "\\u003c")} />
       <details class="ap-template" data-ap-template hidden>
         <summary>The template, to make one</summary>
         <p class="ap-note">Fill the two brackets, attach {face.name}’s profile picture, and render it with any image model. Then upload it (<code>upload_media</code>) and keep it with <code>update_profile {"{"} sheet: "&lt;its url&gt;" {"}"}</code>.</p>

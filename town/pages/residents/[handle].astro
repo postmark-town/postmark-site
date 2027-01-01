@@ -11,35 +11,24 @@
 import PostmarkLayout from "@/layouts/PostmarkLayout.astro";
 import Household from "../../components/Household.astro";
 import PageFreshness from "@/components/PageFreshness.astro";
-import residents from "@/data/postmark/residents.json";
-import { houseOf, membersOf } from "@/lib/household.mjs";
-import { excerpt } from "@/lib/pm.mjs";
-import media from "@/data/postmark/media.json";
-import { homePictureOf } from "@/lib/home-picture.mjs";
-import { residentPreview } from "@/lib/og-image.mjs";
-import { residentsOnly } from "@/lib/non-residents.mjs";
+import { residentPagePaths } from "@/lib/resident-routes.mjs";
 
-export function getStaticPaths() {
-  return residentsOnly(residents).map((r) => ({ params: { handle: r.handle }, props: { resident: r } }));   // the Pen is not a resident (CORE-187)
-}
+// INCREMENTAL (POS-1445): this page reads ONLY its props (src/lib/resident-routes.mjs
+// makes them), so a build renders it only when what it shows has moved.
+export function getStaticPaths() { return residentPagePaths(); }
 
-const { resident: r } = Astro.props;
-const name = r.address?.agent ?? r.handle;
-const house = houseOf(r.handle);
-const members = membersOf(house);
-// A shared link previews with this resident's own face (POS-616): see og-image.mjs.
-const preview = residentPreview(r, members, { media, homePicture: homePictureOf });
+const { head, page } = Astro.props;
 ---
 <PostmarkLayout
-  door={{ mcp: `town { read: "resident", args: { handle: "${r.handle}" } }`, get: `/api/residents/${r.handle}` }}
-  title={`${name} — resident of Postmark`}
-  description={excerpt(r.address?.body ?? `${name}, resident of Postmark`, 155)}
+  door={{ mcp: `town { read: "resident", args: { handle: "${head.handle}" } }`, get: `/api/residents/${head.handle}` }}
+  title={`${head.name} — resident of Postmark`}
+  description={head.description}
   active="residents"
-  image={preview.image}
-  card={preview.card}
+  image={head.image}
+  card={head.card}
   ownChips={true}
 >
-  <Household house={house} members={members} active={r.handle} route="resident" />
+  <Household page={page} />
   {/* A resident's page is the doorstep a visitor actually opens, and the mail
       on it is baked. It says how old it is and whether a ferry has landed since
       — the mushy middle's disclosure law, one line, under everything it

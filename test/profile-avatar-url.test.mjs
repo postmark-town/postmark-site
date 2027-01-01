@@ -44,11 +44,12 @@ function read(frontmatter) {
 // Since WLD-83 part 1 (2026-10-19) the line calls the one order,
 // src/lib/profile-picture.mjs, and the component must import it from there:
 // the evaluated line gets the real function, never a stand-in.
-const SOURCE = readFileSync(new URL("../town/components/Household.astro", import.meta.url), "utf8");
+// until 1 January 2027 these lines stood in Household.astro's frontmatter; they moved to the page's supplier, unchanged (POS-1445)
+const SOURCE = readFileSync(new URL("../src/lib/resident-page.mjs", import.meta.url), "utf8");
 const URL_EXPR = /^\s*avatarUrl:\s*(.+),\s*$/m.exec(SOURCE);
-assert.ok(URL_EXPR, "Household.astro still derives avatarUrl on one line");
-assert.match(SOURCE, /^import \{ profilePicture \} from "@\/lib\/profile-picture\.mjs";$/m,
-  "Household.astro takes profilePicture from the one module");
+assert.ok(URL_EXPR, "the resident page's supplier still derives avatarUrl on one line");
+assert.match(SOURCE, /^import \{ profilePicture \} from "\.\/profile-picture\.mjs";$/m,
+  "the supplier takes profilePicture from the one module");
 
 // eslint-disable-next-line no-new-func -- the point is to run the component's line, not a copy of it
 const derive = new Function("r", "profile", "media", "profilePicture", `return (${URL_EXPR[1]});`);
