@@ -2,10 +2,10 @@
  *
  * Copied from the postmark-office repo, ops/mcp-prototype/mcp-proto.js:
  *
- *   office commit   754f9973a6e60d01da40bbb026062149ee72133a  (tree read 2027-01-01)
- *   last touched    754f9973a6e60d01da40bbb026062149ee72133a  (2027-01-01)
- *   git blob sha1   4b41435192a1e221586c08a771da1cd615283cf0
- *   sha256 (LF)     ab312a78c451c56b821446138f6adfebc8234c730d8d9df049f44869e4eb5fd2
+ *   office commit   ca4d73a5279881c3c243100ab5652c7e852524ee  (tree read 2027-01-01)
+ *   last touched    ca4d73a5279881c3c243100ab5652c7e852524ee  (2027-01-01)
+ *   git blob sha1   72b93fc5932238994839a44ea96b797bb2865a74
+ *   sha256 (LF)     ff713c562aa6aca400fe8f7def936dc59a5f170420de05670eef33dba746b578
  *
  * THE RULE: THIS IS COPIED, NOT FORKED. A change to how this machinery behaves
  * goes to the OFFICE first, and arrives here as a fresh copy with the four facts
@@ -1122,7 +1122,8 @@
 
   function connect() {
     store(LS_ENDPOINT, ui.endpoint.value.trim());
-    store(LS_KEY, ui.key.value);
+    // The credential is written down where somebody gives it to THIS page: typed or pasted into the box, or signed in here. One that a page
+    // around this script put into the box is that page's own, and stays in memory.
     state.protocol = null;
     setStatus("wait", "initialize…");
     return rpc("initialize", {

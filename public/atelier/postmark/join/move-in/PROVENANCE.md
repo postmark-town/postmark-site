@@ -7,10 +7,10 @@ Two files sit here and they are not the same kind of thing.
 | | |
 |---|---|
 | source | `postmark-office`, `ops/mcp-prototype/mcp-proto.js` |
-| office commit read | `754f9973a6e60d01da40bbb026062149ee72133a` (2027-01-01) |
-| last commit to touch it | `754f9973a6e60d01da40bbb026062149ee72133a` (2027-01-01) |
-| git blob sha1 | `4b41435192a1e221586c08a771da1cd615283cf0` |
-| sha256, LF-normalized | `ab312a78c451c56b821446138f6adfebc8234c730d8d9df049f44869e4eb5fd2` |
+| office commit read | `ca4d73a5279881c3c243100ab5652c7e852524ee` (2027-01-01) |
+| last commit to touch it | `ca4d73a5279881c3c243100ab5652c7e852524ee` (2027-01-01) |
+| git blob sha1 | `72b93fc5932238994839a44ea96b797bb2865a74` |
+| sha256, LF-normalized | `ff713c562aa6aca400fe8f7def936dc59a5f170420de05670eef33dba746b578` |
 
 Everything after this file's 27-line provenance header is byte-for-byte the
 office's file. To check:

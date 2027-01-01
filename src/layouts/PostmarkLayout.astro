@@ -476,9 +476,10 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
     mountRailPages(document.querySelector(".pm-townnav-links"));
   </script>
 
-  <script is:inline>
-    // The move-in page used to keep a copy here of what was sent from it. It no longer does, and a copy left from before goes at the next visit.
-    try { localStorage.removeItem("pm.mcpproto.history"); } catch (e) { /* no storage, nothing kept */ }
+  <script>
+    // what the move-in page used to leave in this browser goes at the next visit, signed in or not (move-in-leftovers.mjs)
+    import { forgetMoveInLeftovers } from "@/lib/move-in-leftovers.mjs";
+    try { forgetMoveInLeftovers(window.localStorage); } catch { /* a blocked store keeps nothing */ }
   </script>
 
   <script>
@@ -533,6 +534,7 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
     import { AS, KEYS, parseCallback, tokenIsFresh } from "@/lib/auth.mjs";
     import { RegistrationWait, beginSignIn, finishSignIn, showWait } from "@/lib/auth-flow.mjs";
     import { householdHome } from "@/lib/house-home.mjs";
+    import { forgetMoveInLeftovers } from "@/lib/move-in-leftovers.mjs";
 
     const root = document.querySelector("[data-auth]");
     if (root) (async function () {
@@ -627,6 +629,7 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
 
       signoutBtn.addEventListener("click", () => {
         clearTok(); sessionStorage.removeItem("pm.oauth.handles"); sessionStorage.removeItem("pm.oauth.household"); sessionStorage.removeItem("pm.oauth.house.read"); paint();
+        forgetMoveInLeftovers(localStorage);
         document.dispatchEvent(new CustomEvent("pm:lens", { detail: { handles: [] } }));
       });
 
