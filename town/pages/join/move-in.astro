@@ -430,7 +430,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
   <!-- The copied script is a CLASSIC script by the office's design (it must open
        from file:// for their offline harness), so it is served as a static asset
        and `is:inline` keeps Astro from treating it as a module to bundle. -->
-  <script is:inline src="/join/move-in/mcp-proto.js"></script>
+  <script is:inline src="/join/move-in/mcp-proto.js?v=754f9973"></script>{/* v: the office commit it was copied at, so a browser never runs an older copy it still holds */}
 
   <script>
     import { gateFor, cardTrouble } from "@/lib/join-move-in.mjs";
