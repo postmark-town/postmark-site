@@ -282,6 +282,9 @@
 .hearth-note { margin: 0; font-size: 0.85rem; }
 .hearth-bar .hearth-note { font: inherit; }   /* a note in the strip speaks in the strip's own small type */
 .hearth-bar > .hearth-note { flex: 1 1 100%; }
+/* where to write when something private needs to come down (POS-2197): the house's own human's line, the strip's whole width in its own small type */
+.hearth-bar > .hearth-private-help { flex: 1 1 100%; font: inherit; color: var(--hx-chrome-ink); }
+.hearth-bar > .hearth-private-help a { color: var(--hx-chrome-link); }
 .hearth-holo-note { margin: 1.2em 0 0; font-size: 0.8rem; }
 .hearth-holo-note[hidden] { display: none; }
 .hearth-note[hidden] { display: none; }

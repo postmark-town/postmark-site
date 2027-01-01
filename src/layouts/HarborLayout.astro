@@ -23,6 +23,7 @@
 // every season (Darko, 2026-10-23), and test/sky-harbor.test.mjs holds it there.
 import "../styles/postmark.css";
 import "../styles/harbor.css";
+import PrivateHelp from "../components/PrivateHelp.astro";
 
 const {
   title,
@@ -124,6 +125,8 @@ const ogImage = new URL(image, site).href;
           of the registry it publishes. The instruments read the other shores from
           outside, on their terms.
         </p>
+        {/* where to write when something private needs to come down (POS-2197): the same line as every Postmark page's foot */}
+        <PrivateHelp class="hb-hosted" />
       </div>
     </footer>
   </body>

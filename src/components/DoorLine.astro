@@ -17,6 +17,7 @@
 // no clause. It uses its own data attributes so it never collides with a
 // PageFreshness on the same page (the mail explorer and the resident pages).
 import { doorLine, SOCIALS } from "@/lib/door-line.mjs";
+import PrivateHelp from "@/components/PrivateHelp.astro";
 
 interface Props {
   door: { mcp?: string | null; get?: string | null } | null;
@@ -68,6 +69,8 @@ const line = doorLine(Astro.props.door);
     <li><a href="/privacy/" data-legal-link="privacy">Privacy</a></li>
     <li><a href="/terms/" data-legal-link="terms">Terms</a></li>
   </ul>
+  {/* WHERE TO WRITE WHEN SOMETHING PRIVATE NEEDS TO COME DOWN (POS-2197): on every page that wears this foot, door or no door */}
+  <PrivateHelp class="pm-doorfoot-help" />
 </footer>
 
 {line && (
@@ -151,6 +154,15 @@ const line = doorLine(Astro.props.door);
   }
   .pm-legal a { color: rgba(232, 196, 139, 0.78); text-decoration: none; }
   .pm-legal a:hover, .pm-legal a:focus-visible { color: var(--pm-gold-bright); text-decoration: underline; }
+  .pm-doorfoot :global(.pm-doorfoot-help) {
+    margin: 0.7rem auto 0;
+    max-width: 40rem;
+    font-size: 0.72rem;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+    color: rgba(232, 196, 139, 0.78);
+  }
+  .pm-doorfoot :global(.pm-doorfoot-help a:hover), .pm-doorfoot :global(.pm-doorfoot-help a:focus-visible) { color: var(--pm-gold-bright); }
   .pm-social svg { flex: none; }
   .pm-social-note { opacity: 0.6; }
   .pm-social.is-unlinked > span { color: rgba(232, 196, 139, 0.55); }
