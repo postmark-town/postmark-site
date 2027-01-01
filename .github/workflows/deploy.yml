@@ -379,6 +379,8 @@ jobs:
         if: steps.pin.outputs.skip != 'true'
         env:
           POSTMARK_API: https://postmark.town/api
+          # letters and cards as the website last published them, and a few of the office's own (POS-2076)
+          POSTMARK_PUBLISHED_TOWN: https://postmark.town/data
           BUILD_CODE_REF: ${{ steps.pin.outputs.tag || github.ref_name }}
           PUBLIC_CHANNEL: ${{ steps.lane.outputs.channel }}
           # CORE-180 (Wright's settle, 2026-11-25 15:13/15:16 EST): the release lane's fetch gets 420 s. Its letters inventory
