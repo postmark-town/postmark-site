@@ -628,9 +628,8 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
 
       signoutBtn.addEventListener("click", () => {
         clearTok(); sessionStorage.removeItem("pm.oauth.handles"); sessionStorage.removeItem("pm.oauth.household"); sessionStorage.removeItem("pm.oauth.house.read"); paint();
-        forgetDrafts(localStorage);
-        // `pressed`: somebody signed out, where the 401 above is a sign-in that ended by itself
-        document.dispatchEvent(new CustomEvent("pm:lens", { detail: { handles: [], pressed: true } }));
+        forgetDrafts(localStorage);   // a press only: the 401 above is a sign-in that ended by itself, and keeps an unsent message
+        document.dispatchEvent(new CustomEvent("pm:lens", { detail: { handles: [] } }));
       });
 
       // handle the OAuth callback (?code&state on the town root)

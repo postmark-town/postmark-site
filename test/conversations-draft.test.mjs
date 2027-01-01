@@ -12,7 +12,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { DRAFT_KEY, DRAFT_MAX, draftKey, draftText, restoredDraft, keptIsSaid, forgetDrafts } from "../src/lib/conversations-draft.mjs";
+import { DRAFT_KEY, DRAFT_MAX, draftKey, draftText, restoredDraft, keptIsSaid, forgetDrafts, signedOutMark, SIGNED_OUT_KEY } from "../src/lib/conversations-draft.mjs";
 
 const LINE = { id: 61004, handle: "moss-tern", said: "And it left again at noon." };
 
@@ -68,7 +68,10 @@ test("a say's success removes only what it said, its words and its reply, under 
 
 test("Sign out: every login's unsent message goes, and nothing else the browser keeps; a browser that keeps nothing breaks nothing", () => {
   const m = new Map([["pm.conversations.draft:tern-login", "a"], ["pm.conversations.voice", "stays"], ["pm.conversations.draft:reed-login", "b"], ["pm.conversations.drafts", "stays"], ["pm.letter.tried.a.b", "stays"]]);
-  forgetDrafts({ get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null, removeItem: (k) => void m.delete(k) });
-  assert.deepEqual([...m.keys()], ["pm.conversations.voice", "pm.conversations.drafts", "pm.letter.tried.a.b"]);
-  for (const none of [null, undefined, { get length() { throw new Error("storage is off"); } }]) assert.doesNotThrow(() => forgetDrafts(none));
+  const storage = { get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) };
+  assert.equal(signedOutMark(storage), null, "nobody has pressed it here");
+  forgetDrafts(storage);
+  assert.deepEqual([...m.keys()], ["pm.conversations.voice", "pm.conversations.drafts", "pm.letter.tried.a.b", SIGNED_OUT_KEY]);
+  assert.ok(Math.abs(Number(signedOutMark(storage)) - Date.now()) < 5000, "the press is marked with its time");
+  for (const none of [null, undefined, { get length() { throw new Error("storage is off"); } }]) { assert.doesNotThrow(() => forgetDrafts(none)); assert.equal(signedOutMark(none), null); }
 });

@@ -8,8 +8,8 @@
 // (every page with the town's layout) and the World's own. The rule is src/lib/conversations-draft.mjs § forgetDrafts.
 //
 // HOW: the real built pages, an invented office answering /api/*, headless Chrome over CDP. Without dist-town it SKIPS and says so; with built pages and
-// no browser it FAILS. Flips: take forgetDrafts out of either button; call it on a 401 too; let the Conversations page ignore the press; let it keep
-// words with no sign-in held.
+// no browser it FAILS. Flips: take forgetDrafts out of either button; call it on a 401 too; let the Conversations page ignore the mark a press leaves, or
+// ask for a held sign-in instead of it; take away one of its three listeners.
 
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
@@ -141,9 +141,9 @@ for (const [how, refuse, age] of [["ran out", false, 2 * 3600e3], ["was ended by
   } finally { await p.close(); }
 });
 
-test("signed out in another tab: words still typed into the open box are not kept", { skip: SKIP }, async () => {
+test("signed out in another tab, and somebody else signed in there: the words leave this screen too, and none of them is kept again", { skip: SKIP }, async () => {
   await setup();
-  const box = await tab({}), other = await tab({});
+  const box = await tab({}), office = {}, other = await tab(office);
   try {
     await start(box);
     await box.go("/conversations/");
@@ -152,8 +152,45 @@ test("signed out in another tab: words still typed into the open box are not kep
     assert.ok(String(await box.js(kept())).includes(WORDS));
     await other.go("/");
     await signOut(other);
-    await box.until(`${kept()} === null`, "the message to be gone");
-    await box.type(" and more");
-    assert.equal(await box.js(kept()), null);
+    await box.until(`${kept()} === null && ${BOX} === "" && ${shown("[data-say-signedout]")}`, "the words to leave the other tab's box");
+    await other.js(`localStorage.setItem("pm.oauth.token", ${JSON.stringify(token())}), true`);
+    await box.js(`(() => { const t = document.querySelector("[data-say-text]"); t.value = ${JSON.stringify(WORDS)}; t.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
+    assert.equal(await box.js(`Object.keys({ ...localStorage }).filter((k) => localStorage.getItem(k).includes(${JSON.stringify(WORDS)})).join(",")`), "");
   } finally { await box.close(); await other.close(); }
+});
+
+test("a sign-in the office ended while the box was open in another tab: everything typed after that is kept too, and back after signing in again", { skip: SKIP }, async () => {
+  await setup();
+  const box = await tab({}), other = await tab({ refuse: true });
+  try {
+    await start(box);
+    await box.go("/conversations/");
+    await box.until(shown("[data-say-form]"), "the speaking box");
+    await box.type("An invented message,");
+    await other.go("/");
+    await other.until(`${kept("pm.oauth.token")} === null`, "the header to let the refused sign-in go");
+    await box.type(" not said yet");
+    assert.equal(JSON.parse(await box.js(kept())).text, WORDS);
+    await box.js(`localStorage.setItem("pm.oauth.token", ${JSON.stringify(token())}), true`);
+    await box.go("/privacy/"); await box.go("/conversations/");
+    await box.until(`${shown("[data-say-form]")} && ${BOX} === ${JSON.stringify(WORDS)}`, "the whole message");
+  } finally { await box.close(); await other.close(); }
+});
+
+test("brought back by the Back button after a sign-out, the page shows the words no more", { skip: SKIP }, async () => {
+  await setup();
+  const p = await tab({});
+  try {
+    await start(p);
+    await p.go("/conversations/");
+    await p.until(shown("[data-say-form]"), "the speaking box");
+    await p.type(WORDS);
+    // as a browser does it that kept the page: pressed while it slept (no storage event reaches it), then shown again
+    await p.js(`localStorage.removeItem(${JSON.stringify(KEY)}); localStorage.removeItem("pm.oauth.token"); localStorage.setItem("pm.conversations.signed-out", String(Date.now())); true`);
+    assert.equal(await p.js(BOX), WORDS, "still on the screen until it is shown again");
+    await p.js(`window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })), true`);
+    assert.equal(await p.js(BOX), "");
+    assert.equal(await p.js(shown("[data-say-signedout]")), true);
+    assert.equal(await p.js(kept()), null);
+  } finally { await p.close(); }
 });
