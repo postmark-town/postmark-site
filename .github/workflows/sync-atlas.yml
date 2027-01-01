@@ -100,7 +100,8 @@ jobs:
                   public/atelier/postmark/works \
                   public/atelier/postmark/media public/atelier/postmark/data \
                   public/atelier/postmark/renditions \
-                  src/data/postmark
+                  src/data/postmark \
+                  ':(exclude)public/atelier/postmark/data/resident-cards.json'   # published by the server, never kept in git (POS-2076)
           if git diff --cached --quiet; then
             echo "town unchanged — nothing to do"
             exit 0
