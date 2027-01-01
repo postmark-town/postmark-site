@@ -430,7 +430,7 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
   <!-- The copied script is a CLASSIC script by the office's design (it must open
        from file:// for their offline harness), so it is served as a static asset
        and `is:inline` keeps Astro from treating it as a module to bundle. -->
-  <script is:inline src="/join/move-in/mcp-proto.js?v=754f9973"></script>{/* v: the office commit it was copied at, so a browser never runs an older copy it still holds */}
+  <script is:inline src="/join/move-in/mcp-proto.js?v=ca4d73a5"></script>{/* v: the office commit it was copied at, so a browser never runs an older copy it still holds */}
 
   <script>
     import { gateFor, cardTrouble } from "@/lib/join-move-in.mjs";
@@ -521,6 +521,8 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       ui.endpoint.value = officeBase() + "/mcp";
       ui.key.value = tok.access_token;
     }
+    // brought back with the Back button after a sign-out, the page lets go of the sign-in it was still holding
+    window.addEventListener("pageshow", () => { const key = window.MCPProto?._internals?.ui?.key; if (key && !getTok()) key.value = ""; });
     function signedOut(why) {
       const el = $("[data-gate-why]");
       if (el && why) { el.textContent = why; el.hidden = false; }
