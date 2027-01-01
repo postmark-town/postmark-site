@@ -1,4 +1,5 @@
-// join-keeps-no-copy.test.mjs — what a person sends from the move-in page is never written to the browser's storage.
+// join-keeps-no-copy.test.mjs — what a person sends from the move-in page is never written to the browser's storage. (Their sign-in:
+// sign-out-leaves-no-copy.test.mjs.)
 //
 //   node --test test/join-keeps-no-copy.test.mjs
 //

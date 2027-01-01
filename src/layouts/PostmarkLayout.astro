@@ -476,9 +476,10 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
     mountRailPages(document.querySelector(".pm-townnav-links"));
   </script>
 
-  <script is:inline>
-    // The move-in page used to keep a copy here of what was sent from it. It no longer does, and a copy left from before goes at the next visit.
-    try { localStorage.removeItem("pm.mcpproto.history"); } catch (e) { /* no storage, nothing kept */ }
+  <script>
+    // copies of a sign-in that were left in this browser go at the next visit, signed in or not (sign-in-copies.mjs)
+    import { forgetLeftCopies } from "@/lib/sign-in-copies.mjs";
+    try { forgetLeftCopies(window.localStorage); } catch { /* a blocked store keeps nothing */ }
   </script>
 
   <script>
@@ -533,6 +534,7 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
     import { AS, KEYS, parseCallback, tokenIsFresh } from "@/lib/auth.mjs";
     import { RegistrationWait, beginSignIn, finishSignIn, showWait } from "@/lib/auth-flow.mjs";
     import { householdHome } from "@/lib/house-home.mjs";
+    import { endSignIn } from "@/lib/sign-in-copies.mjs";
 
     const root = document.querySelector("[data-auth]");
     if (root) (async function () {
@@ -551,7 +553,7 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
 
       const getTok = () => { try { return JSON.parse(localStorage.getItem(KEYS.token) || "null"); } catch { return null; } };
       const setTok = (t) => localStorage.setItem(KEYS.token, JSON.stringify(t));
-      const clearTok = () => localStorage.removeItem(KEYS.token);
+      const clearTok = () => endSignIn(localStorage, sessionStorage);
 
       // THE SIGN-IN ROAD IS auth-flow.mjs's (POS-1467): the client is checked with the office before it is used (reused if valid,
       // registered once on a confirmed miss, nothing on an error), and this tab's flow keeps its own base, client and callback
