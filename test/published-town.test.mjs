@@ -20,7 +20,10 @@ function town() {
   const handles = Array.from({ length: 130 }, (_, i) => `r${String(i).padStart(3, "0")}`), letters = new Map();
   for (let i = 0; i < 260; i++) { const l = letter(`l${String(i).padStart(3, "0")}`, handles[i % 130], handles[(i + 1) % 130], new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10)); letters.set(l.id, l); }
   letters.set("t1", letter("t1", "r004", "r005", "2026-12-30", "outbox"));
-  return { handles, letters, cards: new Map(handles.map((h, n) => [h, card(h, n)])) };
+  const cards = new Map(handles.map((h, n) => [h, card(h, n)]));
+  Object.assign(cards.get("r020"), { last_active: null, last_active_crossing: null }); // never acted
+  Object.assign(cards.get("r021"), { last_active: null, last_active_crossing: null, last_active_unavailable: "the office could not look just now" });
+  return { handles, letters, cards };
 }
 const reply = (status, body, headers = {}) => ({ ok: status === 200, status, statusText: String(status), headers: { get: (n) => headers[n.toLowerCase()] ?? null }, json: async () => structuredClone(body) });
 
@@ -60,6 +63,7 @@ test("it builds the same town as reading everything from the office, and asks th
   const t = town(), { whole, files } = await publish(t), w = world(t, { files }), r = await build(w, { publishedTownUrl: SITE });
   for (const name of Object.keys(whole.files)) assert.equal(jsonText(r.files[name]), jsonText(whole.files[name]), name);
   assert.equal(r.files["residents.json"].length, 130); assert.equal(r.files["residents.json"].find((x) => x.handle === "r004").counts.pendingOutbox, whole.files["residents.json"].find((x) => x.handle === "r004").counts.pendingOutbox);
+  const row = (h) => r.files["residents.json"].find((x) => x.handle === h); assert.equal(row("r020").last_active, null); assert.ok(!("last_active" in row("r021")), "couldn't look is not never acted");
   const calls = bulk(w.asked);
   assert.equal(calls.length, 3, calls.join("\n")); assert.equal(calls[0], `/residents?limit=${PROOF_CARDS}&offset=0&cards=1`); assert.ok(!calls.some((c) => c.includes(`limit=${LETTER_DIGEST_PAGE}`)));
   assert.equal(r.residentCards, null, "a build that read the file doesn't write it again as if it had read the office");
