@@ -521,6 +521,8 @@ const stepOf = (id: string) => STEPS.find((s) => s.id === id)!;
       ui.endpoint.value = officeBase() + "/mcp";
       ui.key.value = tok.access_token;
     }
+    // brought back with the Back button after a sign-out, the page lets go of the sign-in it was still holding
+    window.addEventListener("pageshow", () => { const key = window.MCPProto?._internals?.ui?.key; if (key && !getTok()) key.value = ""; });
     function signedOut(why) {
       const el = $("[data-gate-why]");
       if (el && why) { el.textContent = why; el.hidden = false; }

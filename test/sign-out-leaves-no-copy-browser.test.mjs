@@ -39,7 +39,7 @@ async function setup() {
 after(async () => { await browser?.close(); server?.close(); });
 
 // of the office's own shape: 43 characters
-const TOKEN = "INVENTED-sign-in_0123456789-abcdefghijklmno", OWN_KEY = "pmk_INVENTED-key_0123456789-abcdefghijklmnopqrst";
+const TOKEN = "INVENTED-sign-in_0123456789-abcdefghijklmno", RENEWS = "INVENTED-renewing_0123456789-abcdefghijklmn", OWN_KEY = "pmk_INVENTED-key_0123456789-abcdefghijklmnopqrst";
 const ME = { household: "tern-login", handles: ["ink-wren"], households: { "ink-wren": { slug: "tern-hollow" } } };
 
 /** A tab, and every /api/ call it made: { path, as } (as: the Authorization it carried). */
@@ -77,10 +77,10 @@ async function tab() {
     close: async () => { browser.listeners.splice(browser.listeners.indexOf(hear), 1); await browser.send("Target.closeTarget", { targetId }).catch(() => {}); },
   };
 }
-const HOLDING = `[localStorage, sessionStorage].flatMap((s) => Object.keys({ ...s }).filter((k) => (k + s.getItem(k)).includes(${JSON.stringify(TOKEN)}))).sort().join(",")`;
+const HOLDING = `[localStorage, sessionStorage].flatMap((s) => Object.keys({ ...s }).filter((k) => ${JSON.stringify([TOKEN, RENEWS])}.some((v) => (k + s.getItem(k)).includes(v)))).sort().join(",")`;
 /** This browser's storage as a walk starts. */
 const start = async (p, entries) => { await p.go("/privacy/"); await p.js(`localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(${JSON.stringify(entries)})) localStorage.setItem(k, v); true`); };
-const signedIn = () => ({ "pm.oauth.token": JSON.stringify({ access_token: TOKEN, refresh_token: "INVENTED-refresh", obtained: Date.now(), expires_in: 3600 }) });
+const signedIn = () => ({ "pm.oauth.token": JSON.stringify({ access_token: TOKEN, refresh_token: RENEWS, obtained: Date.now(), expires_in: 3600 }) });
 const headerOut = async (p) => {
   await p.until("the header's Sign out", `(() => { const e = document.querySelector("[data-auth-signout]"); return !!e && !e.hidden && e.getClientRects().length > 0; })()`);
   await p.js(`document.querySelector("[data-auth-signout]").click(), true`);

@@ -1,10 +1,12 @@
 // sign-out-leaves-no-copy.test.mjs — after a Sign out no storage of this browser holds the sign-in, under any name. Searched by its VALUE, never by a
 // list of names, so a copy somebody adds tomorrow is found too.
 //
+// Both halves are looked for: the access token, and the one that renews it.
+//
 //   node --test test/sign-out-leaves-no-copy.test.mjs        (the site's own scripts, lifted from its pages and run over pretend storages)
 //
-// The real pages in a real browser are sign-out-leaves-no-copy-browser.test.mjs's. Flips: take forgetCopiesOf out of either Sign out; take
-// forgetLeftCopies out of the layout or the World's <head>; let it take any key for a copy. SIGN_OUT_TREE=<a checkout of this repo> asks another tree.
+// The real pages in a real browser are sign-out-leaves-no-copy-browser.test.mjs's. Flips: take endSignIn out of either Sign out; let it ask
+// one storage, one half or whole values only; take forgetLeftCopies out of it, the layout or the World's <head>; let it take any key for a copy. SIGN_OUT_TREE=<a checkout of this repo> asks another tree.
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -19,15 +21,16 @@ const LIB = new URL("src/lib/sign-in-copies.mjs", TREE), copies = existsSync(LIB
 
 // an invented sign-in, of the office's own shape (43 characters), and keys a person could have put there
 const TOKEN = "INVENTED-sign-in_0123456789-abcdefghijklmno", OTHER = "ANOTHER--sign-in_0123456789-abcdefghijklmno";
+const RENEWS = "INVENTED-renewing_0123456789-abcdefghijklmn";
 const OWN = ["pmk_" + OTHER, "pmc_" + OTHER, "pmb_" + OTHER, "a-key-made-by-hand"];
-const signIn = JSON.stringify({ access_token: TOKEN, refresh_token: "INVENTED-refresh", obtained: Date.now(), expires_in: 3600 });
+const signIn = JSON.stringify({ access_token: TOKEN, refresh_token: RENEWS, obtained: Date.now(), expires_in: 3600 });
 
 function storage(kept = {}) {
   const m = new Map(Object.entries(kept));
   return { m, get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
 }
 const browser = (kept) => ({ L: storage(kept), T: storage() });
-const holding = ({ L, T }, value = TOKEN) => [L, T].flatMap((s) => [...s.m].filter(([k, v]) => k.includes(value) || v.includes(value)).map(([k]) => k)).sort();
+const holding = ({ L, T }) => [L, T].flatMap((s) => [...s.m].filter(([k, v]) => [TOKEN, RENEWS].some((x) => (k + v).includes(x))).map(([k]) => k)).sort();
 
 // ── the pages, as far as they touch a sign-in ────────────────────────────────
 const townPage = ({ L }) => { if (/\n    try \{ forgetLeftCopies\(window\.localStorage\); \}/.test(read("src/layouts/PostmarkLayout.astro"))) copies.forgetLeftCopies(L); };
@@ -49,12 +52,11 @@ async function moveInPage({ L, T }) {
   P.init("pm-mcp-machinery"); arm(tok); await P.connect(); arm(tok); await P.callTool("household", { read_shape: "v1" });
   assert.ok(asked.length >= 2 && asked.every((h) => JSON.stringify(h).includes(TOKEN)), "the page really asked, as the reader");
 }
-const getTok = (L) => () => { try { return JSON.parse(L.getItem("pm.oauth.token") || "null"); } catch { return null; } };
 const LAYOUT = "src/layouts/PostmarkLayout.astro", KEYS = { token: "pm.oauth.token" };
-const clearTokOf = ({ L }) => new Function("localStorage", "KEYS", "getTok", "forgetCopiesOf", lift(LAYOUT, /\n(      const clearTok = [^\n]*)/) + "\nreturn clearTok;")(L, KEYS, getTok(L), copies.forgetCopiesOf);
+const clearTokOf = ({ L, T }) => new Function("localStorage", "sessionStorage", "KEYS", "endSignIn", lift(LAYOUT, /\n(      const clearTok = [^\n]*)/) + "\nreturn clearTok;")(L, T, KEYS, copies.endSignIn);
 const SIGN_OUTS = {
   "the header's": (b) => new Function("sessionStorage", "clearTok", "paint", "document", "CustomEvent", lift(LAYOUT, /signoutBtn\.addEventListener\("click", \(\) => \{([\s\S]*?)\n      \}\);/))(b.T, clearTokOf(b), () => {}, { dispatchEvent() {} }, class {}),
-  "the World's": (b) => new Function("localStorage", "sessionStorage", "KEYS", "location", "getTok", "forgetCopiesOf", lift("src/components/WorldSignIn.astro", /signoutBtn\.addEventListener\("click", \(\) => \{([\s\S]*?)\n    \}\);/))(b.L, b.T, KEYS, { reload() {} }, getTok(b.L), copies.forgetCopiesOf),
+  "the World's": (b) => new Function("localStorage", "sessionStorage", "KEYS", "location", "endSignIn", lift("src/components/WorldSignIn.astro", /signoutBtn\.addEventListener\("click", \(\) => \{([\s\S]*?)\n    \}\);/))(b.L, b.T, KEYS, { reload() {} }, copies.endSignIn),
 };
 
 for (const [which, signOut] of Object.entries(SIGN_OUTS)) test(`signed in; a town page, the World and the move-in page opened; signed out (${which} button): nothing holds the sign-in`, async () => {
@@ -68,12 +70,29 @@ for (const [which, signOut] of Object.entries(SIGN_OUTS)) test(`signed in; a tow
   assert.equal(b.L.getItem("pm.other"), "stays");
 });
 
-test("a copy under any other name goes with it, at either button", () => {
+test("a copy under any other name goes with it, at either button: inside other text, in this tab's storage, and the renewing half", () => {
   for (const signOut of Object.values(SIGN_OUTS)) {
-    const b = browser({ "pm.oauth.token": signIn, "pm.mcpproto.key": TOKEN, "a name nobody knows": TOKEN });
+    const b = browser({ "pm.oauth.token": signIn, "pm.mcpproto.key": TOKEN, "a name nobody knows": TOKEN, "in json": signIn, "as a header": "Bearer " + TOKEN, "renews": RENEWS, "pm.other": "stays" });
+    b.T.setItem("in the tab", TOKEN); b.T.setItem("renews", JSON.stringify({ r: RENEWS })); b.T.setItem("pm.other", "stays");
     signOut(b);
-    assert.deepEqual(holding(b), []);
+    assert.deepEqual([holding(b), [...b.L.m.keys()], [...b.T.m.keys()]], [[], ["pm.other"], ["pm.other"]]);
   }
+});
+
+test("a copy of an EARLIER sign-in goes at the press too: signed in again since the World was opened", () => {
+  for (const signOut of Object.values(SIGN_OUTS)) {
+    const b = browser({ "pm.oauth.token": signIn, pm_key: OTHER, "pm.mcpproto.key": OTHER, "pm.oauth.handles.cache": "[]" });
+    signOut(b);
+    assert.deepEqual([...b.L.m.keys()], ["pm.oauth.handles.cache"]);
+  }
+});
+
+test("the move-in page brought back after a sign-out lets go of the sign-in in its box", () => {
+  const src = lift("town/pages/join/move-in.astro", /window\.addEventListener\("pageshow", (\(\) => \{[^\n]*\})\);/), key = { value: TOKEN };
+  const shown = (tok) => new Function("window", "getTok", `(${src})();`)({ MCPProto: { _internals: { ui: { key } } } }, () => tok);
+  shown({ access_token: TOKEN }); assert.equal(key.value, TOKEN, "still signed in");
+  shown(null); assert.equal(key.value, "");
+  assert.doesNotThrow(() => new Function("window", "getTok", `(${src})();`)({}, () => null));
 });
 
 test("a sign-in the office ended (the header's 401) takes its copies with it as well", () => {
@@ -114,9 +133,11 @@ test("signed in, a visit takes nothing the World's viewer needs; a browser that 
   worldPage(b); townPage(b);
   assert.equal(b.L.getItem("pm_key"), TOKEN);
   const off = { get length() { throw new Error("off"); }, getItem() { throw new Error("off"); }, removeItem() { throw new Error("off"); } };
-  for (const s of [null, undefined, off]) { assert.doesNotThrow(() => copies.forgetCopiesOf(s, TOKEN)); assert.doesNotThrow(() => copies.forgetLeftCopies(s)); }
-  const empty = browser({ "pm.a": "", "pm.b": "null" }); for (const none of [null, undefined, ""]) copies.forgetCopiesOf(empty.L, none);
-  assert.equal(empty.L.m.size, 2, "no sign-in, nothing is its copy");
+  for (const s of [null, undefined, off]) { assert.doesNotThrow(() => copies.endSignIn(s, s)); assert.doesNotThrow(() => copies.forgetLeftCopies(s)); }
+  for (const none of ["null", "{", JSON.stringify({ access_token: "", refresh_token: null })]) {
+    const b2 = browser({ "pm.oauth.token": none, "pm.a": "", "pm.b": "null" }); copies.endSignIn(b2.L, b2.T);
+    assert.deepEqual([...b2.L.m.keys()], ["pm.a", "pm.b"], "no readable sign-in: nothing is its copy");
+  }
 });
 
 test("an open World page reads its bearer at every call, so one in another tab stops acting at the sign-out", () => {
