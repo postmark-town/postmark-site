@@ -3488,6 +3488,7 @@ for (const r of residentRoll as any[]) {
       syncCount();
       only(form);
       restoreDraft(voiceLogin, asOf);        // POS-1762 (P2): this login's unsent words, as they were left; never another household's
+      if (leftAtSignOut()) return;           // Sign out was pressed while /me was asked: no box is left open
       if (isHuman()) refreshShoulder(); else syncSend();
     }
 
