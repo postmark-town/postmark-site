@@ -477,6 +477,12 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
   </script>
 
   <script>
+    // copies of a sign-in that were left in this browser go at the next visit, signed in or not (sign-in-copies.mjs)
+    import { forgetLeftCopies } from "@/lib/sign-in-copies.mjs";
+    try { forgetLeftCopies(window.localStorage); } catch { /* a blocked store keeps nothing */ }
+  </script>
+
+  <script>
     // WHERE THEY CAME FROM (POS-770): an outreach link's ?from=<tag>, kept in
     // this browser for 30 days, from the link only and only from the fixed
     // list. Nothing on any page shows it; the office's own consent pages read
@@ -528,6 +534,8 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
     import { AS, KEYS, parseCallback, tokenIsFresh } from "@/lib/auth.mjs";
     import { RegistrationWait, beginSignIn, finishSignIn, showWait } from "@/lib/auth-flow.mjs";
     import { householdHome } from "@/lib/house-home.mjs";
+    import { forgetDrafts } from "@/lib/conversations-draft.mjs";
+    import { endSignIn } from "@/lib/sign-in-copies.mjs";
 
     const root = document.querySelector("[data-auth]");
     if (root) (async function () {
@@ -546,7 +554,7 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
 
       const getTok = () => { try { return JSON.parse(localStorage.getItem(KEYS.token) || "null"); } catch { return null; } };
       const setTok = (t) => localStorage.setItem(KEYS.token, JSON.stringify(t));
-      const clearTok = () => localStorage.removeItem(KEYS.token);
+      const clearTok = () => endSignIn(localStorage, sessionStorage);
 
       // THE SIGN-IN ROAD IS auth-flow.mjs's (POS-1467): the client is checked with the office before it is used (reused if valid,
       // registered once on a confirmed miss, nothing on an error), and this tab's flow keeps its own base, client and callback
@@ -627,6 +635,7 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
 
       signoutBtn.addEventListener("click", () => {
         clearTok(); sessionStorage.removeItem("pm.oauth.handles"); sessionStorage.removeItem("pm.oauth.household"); sessionStorage.removeItem("pm.oauth.house.read"); paint();
+        forgetDrafts(localStorage);   // a press only: the 401 above is a sign-in that ended by itself, and keeps an unsent message
         document.dispatchEvent(new CustomEvent("pm:lens", { detail: { handles: [] } }));
       });
 

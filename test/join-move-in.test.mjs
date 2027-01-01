@@ -179,6 +179,8 @@ test("the packaged script is the office's, unmodified — its own drift check pa
 
   assert.match(PROTO, /COPIED, NOT FORKED/, "the header no longer states the rule it exists to state");
   assert.match(PROTO, /office commit\s+[0-9a-f]{40}/, "the header no longer names the office commit it came from");
+  // a browser keeps a script by its address, so a fresh copy needs a new one
+  assert.equal(/mcp-proto\.js\?v=([0-9a-f]{8})"/.exec(PAGE)?.[1], /office commit\s+([0-9a-f]{8})/.exec(PROTO)[1], "the page asks for this copy by its office commit: change ?v= in move-in.astro with the copy");
 });
 
 // ── 2. the page mounts it, and owns no form of its own ───────────────────────
@@ -188,14 +190,14 @@ test("the page exists, mounts the packaged script as its transport, and every bo
   // office's prototype stays the TRANSPORT (connect, callTool). The door still decides: a box whose piece the act's card does not take is
   // hidden (applyPlan), and a card field the design places nowhere is still drawn, from its own spec (drawExtra). CAN FAIL: drop the
   // <script src>, or hand-write a box that no piece names, so the plan cannot hide it and the send cannot see it.
-  assert.match(PAGE, /src="\/join\/move-in\/mcp-proto\.js"/, "the page does not load the packaged transport");
+  assert.match(PAGE, /src="\/join\/move-in\/mcp-proto\.js\?v=[0-9a-f]{8}"/, "the page does not load the packaged transport");
   assert.match(PAGE, /id="pm-mcp-machinery"/, "the page has no root for the machinery to mount into");
   assert.match(PAGE, /\.init\("pm-mcp-machinery"\)/, "the page never mounts the machinery it made a root for");
   assert.match(PAGE, /if \(!p\) \{ if \(field\) field\.hidden = true; continue; \}/, "a box the card does not take is no longer hidden");
   assert.match(PAGE, /function drawExtra\(\) \{/, "a field the office grows no longer reaches the form");
 
   const manual = PAGE.indexOf("window.MCP_PROTO_MANUAL = true");
-  const script = PAGE.indexOf('src="/join/move-in/mcp-proto.js"');
+  const script = PAGE.indexOf('src="/join/move-in/mcp-proto.js?v=');
   assert.ok(manual >= 0, "the manual-mount flag is gone, so the script will auto-init before the page can aim it");
   assert.ok(manual < script,
     "the manual-mount flag must be parsed BEFORE the script it suppresses; after it, the script has already auto-inited");
