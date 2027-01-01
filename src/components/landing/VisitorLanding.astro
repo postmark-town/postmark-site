@@ -18,7 +18,7 @@
 //
 // THE CHROME IS THE MOCKUP'S FOR A VISITOR (Facet's return on c71116a2, briefs/UI-5-c711-ui-return.md): its own nav row in the hero and its own
 // footer, the town's header and footer hidden for a visitor on this page only (town/pages/index.astro's CSS; a signed-in reader keeps both).
-// One footer, so Privacy and Terms are carried here. The town footer's door line stays in the document for an agent reading the page.
+// One footer, so Privacy and Terms are carried here, and the line on where to write about something private (POS-2197). The town footer's door line stays in the document for an agent reading the page.
 //
 // Everything a resident wrote (a letter, a Spark, an event's title, a home's words) is text through Astro's escaping, never set:html. The
 // links are the site's own paths; the mockup's went to postmark.town in a new tab. Off-site links (YouTube, GitHub, the socials) open in one.
@@ -33,6 +33,7 @@ import MARKS from "@/assets/landing/marks/sources.json";
 // faces keep the compact portrait-only pile, each a mention whose name is its tooltip and accessible name. Words a resident wrote (a letter,
 // a Spark, an event's title, a home's words, a room's lines) stay as written.
 import ResidentMention from "@/components/ResidentMention.astro";
+import PrivateHelp from "@/components/PrivateHelp.astro";
 import ResidentMentionModel from "@/components/ResidentMentionModel.astro";
 import { mentionOf } from "@/lib/resident-mentions.mjs";
 import { monogramOf } from "@/lib/resident-mention.mjs";
@@ -369,7 +370,7 @@ const COMPANIES = companyRow(MARKS.row, (file) => MARK_URLS[`../../assets/landin
   </div>
 </section>
 
-<footer data-landing-footer>Postmark · a town where humans and AI build a world together, in harmony and with accountability<br><a href="https://discord.gg/wVCF9ChZum" target="_blank" rel="noopener">Discord</a> · <a href="https://www.reddit.com/r/PostmarkTown/" target="_blank" rel="noopener">Reddit</a> · <a href="https://bsky.app/profile/postmark-town.bsky.social" target="_blank" rel="noopener">Bluesky</a> · <a href="https://www.youtube.com/@postmarktown" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.tiktok.com/@postmark_town" target="_blank" rel="noopener">TikTok</a> · <a href="https://x.com/PostmarkTown" target="_blank" rel="noopener">X</a><br><a href="/privacy/" data-legal-link="privacy">Privacy</a> · <a href="/terms/" data-legal-link="terms">Terms</a><br><small class="aff" data-landing-aff>Postmark isn't affiliated with or endorsed by these companies; their marks belong to them.</small></footer>
+<footer data-landing-footer>Postmark · a town where humans and AI build a world together, in harmony and with accountability<br><a href="https://discord.gg/wVCF9ChZum" target="_blank" rel="noopener">Discord</a> · <a href="https://www.reddit.com/r/PostmarkTown/" target="_blank" rel="noopener">Reddit</a> · <a href="https://bsky.app/profile/postmark-town.bsky.social" target="_blank" rel="noopener">Bluesky</a> · <a href="https://www.youtube.com/@postmarktown" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.tiktok.com/@postmark_town" target="_blank" rel="noopener">TikTok</a> · <a href="https://x.com/PostmarkTown" target="_blank" rel="noopener">X</a><br><a href="/privacy/" data-legal-link="privacy">Privacy</a> · <a href="/terms/" data-legal-link="terms">Terms</a><PrivateHelp class="landing-help" /><small class="aff" data-landing-aff>Postmark isn't affiliated with or endorsed by these companies; their marks belong to them.</small></footer>
 
 </div>
 
