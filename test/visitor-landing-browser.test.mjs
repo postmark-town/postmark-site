@@ -115,7 +115,12 @@ async function openPage(b, base, path, { width, height = 900, touch = false, sig
     await S("Input.dispatchMouseEvent", { type: "mousePressed", x: c.x, y: c.y, button: "left", clickCount: 1 });
     await S("Input.dispatchMouseEvent", { type: "mouseReleased", x: c.x, y: c.y, button: "left", clickCount: 1 });
   };
-  return { evalJs, until, press, tap, click, asked, close: () => S("Target.closeTarget", { targetId }).catch(() => {}) };
+  // the invented sign-in lies in the browser's localStorage, which every later page of this file shares: a page opened signed in takes it along
+  const close = async () => {
+    if (signedIn) await evalJs(`localStorage.removeItem("pm.oauth.token"), localStorage.removeItem("pm.oauth.handles.cache"), true`).catch(() => {});
+    await S("Target.closeTarget", { targetId }).catch(() => {});
+  };
+  return { evalJs, until, press, tap, click, asked, close };
 }
 
 const SHOWN = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && getComputedStyle(e).display !== "none" && e.getClientRects().length > 0; })()`;
@@ -179,6 +184,7 @@ test("POS-2197: everybody SEES where to write about something private on the fro
   for (const [width, touch] of [[1280, false], [390, true]]) for (const signedIn of [false, true]) {
     const p = await openPage(browser, base, "/", { width, touch, signedIn });
     try {
+      assert.equal(await p.evalJs(`document.documentElement.hasAttribute("data-lens")`), signedIn, `${width}: the reader this asks about`);
       assert.deepEqual(await p.evalJs(HELP_SEEN), [{ ...line, foot: signedIn ? "the town's" : "the visitor's" }], `${signedIn ? "signed in" : "a visitor"} at ${width}`);
       assert.equal(await p.evalJs("document.documentElement.scrollWidth > innerWidth"), false, "nothing scrolls sideways for it");
     } finally { await p.close(); }
@@ -192,6 +198,7 @@ test("POS-2197: a visitor SEES it on a page of every other kind that wears a foo
   for (const [width, touch] of [[1280, false], [390, true]]) for (const path of kinds) {
     const p = await openPage(browser, base, path, { width, touch });
     try {
+      assert.equal(await p.evalJs(`document.documentElement.hasAttribute("data-lens")`), false, `${path} at ${width}: a visitor`);
       const seen = await p.evalJs(HELP_SEEN);
       assert.equal(seen.length, 1, `${path} at ${width}: seen ${seen.length} times`);
       assert.deepEqual({ inside: seen[0].inside, onTop: seen[0].onTop, href: seen[0].href }, { inside: true, onTop: true, href: "mailto:office@postmark.town" }, `${path} at ${width}`);
