@@ -34,7 +34,7 @@ export const TO_WRITE = ["the boat"];
 // holds the town's wording written out and reads it off every built page.
 export const OUTSIDE_NOTE = {
   lead: "About anything outside the town.",
-  body: "Anything this page says about the world outside Postmark (ownership, equity, a share of Postmark, revenue, dividends or money) is speculative: a thought experiment at this stage, not a promise. Nothing here is a legally binding contract, offer or commitment. NOMOS, the town's law, governs only the town's own world (NOMOS II.6).",
+  body: "Anything this page says about the world outside Postmark (ownership, equity, a share of Postmark, revenue, dividends or money) is speculative: a thought experiment at this stage, not a promise. Nothing here is a legally binding contract, offer or commitment. The town's rules and NOMOS are about life inside the town, and give nobody a claim on anything outside it.",
 };
 
 // THE ROAD — a way from /docs/ into the public Postmark HANDBOOK (POS-855,
