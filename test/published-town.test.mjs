@@ -6,8 +6,9 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { buildOfficeData, jsonText, LETTER_DIGEST_PAGE, PROOF_CARDS } from "../tools/lib/fetch-town-data.mjs";
-import { PUBLISHED_MAX_AGE_MS, readPublishedTown, unsaid } from "../tools/lib/published-town.mjs";
+import { buildOfficeData, jsonText, LETTER_DIGEST_PAGE, mapResident, PROOF_CARDS } from "../tools/lib/fetch-town-data.mjs";
+import { NEEDED, PUBLISHED_MAX_AGE_MS, readPublishedTown, unsaid } from "../tools/lib/published-town.mjs";
+import { publicCard } from "../tools/lib/resident-cards-file.mjs";
 
 const SITE = "https://site.test/data", API = "https://office.test", HOUR = 3_600_000;
 const letter = (id, from, to, date, box = "inbox", body = `${id}, whole`) => ({ id, from, to, toList: [to], date, thread: null, body, box, attachments: [], path: `${box}/${id}.md` });
@@ -117,6 +118,27 @@ test("the office's answer no longer fits this code: the build stops, also with g
   await assert.rejects(broken(rows((l) => ({ ...l, body: { text: l.body } }))), /none of 5 delivered letters reads as the published file has it/);
   const one = await broken(rows((l) => (l.id === "l259" ? { ...l, body: "amended" } : l))); assert.match(one.endpointGaps.join("\n"), /4 of 5 delivered ones read as published/, "one letter that differs is that letter's");
   assert.equal((await broken((path, body) => body)).files["residents.json"].length, 130, "control: unbent, it builds");
+});
+
+test("for hours before a crossing the office's newest page is all letters in transit: the proof is still made, and still stops a build that doesn't understand", async () => {
+  const t = town(); for (let i = 0; i < 250; i++) t.letters.set(`w${i}`, letter(`w${i}`, "r001", "r002", "2026-12-31", "outbox"));
+  const { files } = await publish(t), good = await build(world(t, { files }), { publishedTownUrl: SITE });
+  assert.match(good.endpointGaps.join("\n"), /5 of 5 delivered ones read as published; 511 letters in all/);
+  const bend = (path, body) => (path === "/letters" && body.full ? { ...body, letters: body.letters.map((l) => ({ ...l, body: { text: l.body } })) } : body);
+  await assert.rejects(build(world(t, { files, bend }), { publishedTownUrl: SITE }), /none of 5 delivered letters reads as the published file has it/);
+  const none = { ...files, "letters.json": files["letters.json"].filter((l) => l.box !== "inbox") };
+  await assert.rejects(build(world(t, { files: none }), { publishedTownUrl: SITE }), /holds no delivered letter/, "no proof is no pass");
+});
+
+test("every field of a card the site reads is asked for in the proof, and is in the cards file", () => {
+  const read = new Set(), whole = { ...card("r001", 1), last_active_unavailable: "" };
+  const watched = new Proxy(whole, { get: (o, k) => (typeof k === "string" && read.add(k), o[k]), has: (o, k) => (read.add(k), k in o), getOwnPropertyDescriptor: (o, k) => (read.add(k), Reflect.getOwnPropertyDescriptor(o, k)) });
+  mapResident(watched, [], [], {});
+  assert.ok(read.has("home") && read.has("last_active_crossing") && read.size > 9, `control: it is watched: ${[...read]}`);
+  // said only when the office couldn't look (then both last_active names are there as null), and the mail, which the file keeps as a count
+  const asked = new Set([...NEEDED.map(([top]) => top), "last_active_unavailable"]), kept = new Set([...Object.keys(publicCard({ ...whole, last_active_unavailable: "couldn't look" })), "outbox"]);
+  assert.deepEqual([...read].filter((k) => !asked.has(k)), [], "mapResident reads a field the proof doesn't ask for: name it in published-town.mjs § NEEDED");
+  assert.deepEqual([...read].filter((k) => !kept.has(k)), [], "mapResident reads a field the cards file doesn't hold: name it in resident-cards-file.mjs § CARD");
 });
 
 test("a release whose code needs something the office doesn't say yet is caught the same way", () => {

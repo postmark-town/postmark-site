@@ -45,9 +45,10 @@ export async function readPublishedTown({ url = null, fetchImpl = fetch, now = D
     said: `letters and residents' cards taken from the website's published files (${url}): ${letters.letters.length} letters, published ${lettersAge === null ? "at a time the file doesn't say" : `${ago(lettersAge)} ago`}, and ${town.cards.size} cards, read ${ago(Math.max(0, age))} ago` };
 }
 
-// What this code needs the Office's card to say. Null is saying it; only a name that isn't there at all is unsaid.
+// What this code needs the Office's card to say. Null is saying it; only a name that isn't there at all is unsaid. Held to what mapResident really reads by
+// test/published-town.test.mjs: a field it starts to read has to be named here, and in the cards file's own list.
 const obj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const has = (...path) => (card) => { let o = card; for (const k of path) { if (o === null) return true; if (!obj(o) || !Object.hasOwn(o, k)) return false; o = o[k]; } return true; };
-const NEEDED = [["handle"], ["is_office"], ["profile"], ["address", "body"], ["address", "data"], ["home"], ["region"], ["homeImages"], ["outbox"], ["window", "hung"], ["marks", "published"], ["marks", "docket"]];
+export const NEEDED = [["handle"], ["is_office"], ["profile"], ["address", "body"], ["address", "data"], ["home"], ["region"], ["homeImages"], ["outbox"], ["window", "hung"], ["marks", "published"], ["marks", "docket"], ["last_active"], ["last_active_crossing"]];
 /** The names this code needs that NONE of these cards says: one odd card is that resident's, all of them is the Office's answer no longer being the one this code reads. */
 export const unsaid = (cards, needed = NEEDED) => needed.filter((path) => !cards.some(has(...path))).map((path) => path.join("."));

@@ -729,14 +729,15 @@ async function lettersFromPublishedFile({ apiBase, fetchImpl, retries, gate, see
   const newest = body?.digests === true ? ensureArray(body.letters, "/letters.letters").map((d) => d.id).filter(Boolean) : [];
   if (!newest.length) throw new Error("/letters?digests=1: the office named no letter, so this code no longer understands its answer");
   const held = new Map(seed.map((l) => [l.id, l]));
-  const delivered = (id) => held.get(id)?.box === "inbox";
-  const want = newest.filter((id) => !delivered(id));
-  const proof = newest.filter(delivered).slice(0, PROOF_LETTERS);
-  const fresh = await readLetterRowsByIds({ apiBase, fetchImpl, retries, gate, ids: [...want, ...proof] });
+  const want = newest.filter((id) => held.get(id)?.box !== "inbox");
+  // The newest delivered letters of the FILE, never of the office's page: letters in transit come first there, and for hours before a crossing they fill it.
+  const proof = seed.filter((l) => l.box === "inbox").sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")) || a.id.localeCompare(b.id)).slice(0, PROOF_LETTERS).map((l) => l.id);
+  if (!proof.length) throw new Error("the published letters.json holds no delivered letter to read beside the office's own, so nothing proves that this code still understands the office");
+  const fresh = await readLetterRowsByIds({ apiBase, fetchImpl, retries, gate, reads: letterReads([...want, ...proof], apiBase) });
   if (!fresh) throw new Error("/letters?full=1&ids=: the office's answer is not the letters asked for, whole, so this code no longer understands it");
   // A delivered letter never changes, so this code must read it as the published file has it. One that differs is that letter's; all of them is the answer itself.
   const same = (id) => { const now = fresh.has(id) ? mapLetter(fresh.get(id)) : null; return now && ["from", "to", "date", "body"].every((k) => now[k] === held.get(id)[k]); };
-  if (proof.length && !proof.some(same)) throw new Error(`/letters?full=1&ids=: none of ${proof.length} delivered letters reads as the published file has it (${proof[0]}), so this code no longer understands the office's answer`);
+  if (!proof.some(same)) throw new Error(`/letters?full=1&ids=: none of ${proof.length} delivered letters reads as the published file has it (${proof[0]}), so this code no longer understands the office's answer`);
   for (const id of want) { if (fresh.has(id)) held.set(id, mapLetter(fresh.get(id))); else held.delete(id); }
   return { letters: dedupeLetters([...held.values()]), asked: { named: newest.length, whole: fresh.size, same: proof.filter(same).length, proof: proof.length } };
 }
