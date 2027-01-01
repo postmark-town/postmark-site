@@ -18,6 +18,10 @@
 // balance. That is for what no page can see: a request the browser sends twice by itself. It is a balance, not a key, so it settles nothing either.
 //
 // What an answer says is office-write.mjs § officeSays' rule, read here for an act whose yes is `applied`, not a receipt.
+//
+// THE CHOICE (POS-2056). A stake can ask to stay in the pot from close to close: `keep: "stay"`, the household door's own field. It rides the preview
+// and the stake alike, so what was looked at is what is sent. Coming home is the door's default and is sent as it always was, with no `keep`. One
+// stake nobody could settle still holds back every press for that resident, whatever either press chose: a choice is never a way past ONCE.
 
 import { sendAct, siteWriteHeaders } from "./office-write.mjs";
 
@@ -111,15 +115,16 @@ export function triedKeeper({ pot, store }) {
 const whenOf = (ms) => new Date(ms).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 /**
- * One press. `ask(args)` sends the household door's `stake` and answers as sendAct does. `last()` is this resident's stake nobody could settle, or null.
+ * One press. `ask(args)` sends the household door's `stake` and answers as sendAct does. `keep` is "stay" for a stake that stays in the pot from close
+ * to close, or null for one that comes home at the next close (the door's default, sent as no `keep`). `last()` is this resident's stake nobody could settle, or null.
  * `books(from)` reads what the town's books show for them on this pot, or null when they can't be had. `again` is the reader's own word that another may go
  * out beside an unsettled one. `onSend(tried)` runs just before a stake goes out, with what to remember if the page never hears of it again, and answers
  * false when the browser wouldn't keep it.
  * Answers { kind: "verified" | "refused" | "unsure", title, body, coda, applied, tried, ask, doubt }: `applied` is what the office said moved, `tried` what is
  * still unsettled, `ask` that the page should offer `again`, `doubt` what the ledger holds while this pot's part isn't known. Never throws.
  */
-async function decide({ ask, from, pot, title, n, again = false, last = () => null, books = async () => null, onSend = () => true, now: clock = Date.now, when = whenOf }, who) {
-  const args = { from, pot, stamps: n };
+async function decide({ ask, from, pot, title, n, keep = null, again = false, last = () => null, books = async () => null, onSend = () => true, now: clock = Date.now, when = whenOf }, who) {
+  const args = { from, pot, stamps: n, ...(keep === "stay" ? { keep } : {}) };
   const look = async () => ask({ ...args, preview: true });
   const open = () => { const t = last(); return t && t.from === from && t.pot === pot ? t : null; };
   const same = open();
@@ -151,6 +156,8 @@ async function decide({ ask, from, pot, title, n, again = false, last = () => nu
     if (count(a.balance_after) !== null) body += ` ${stamps(a.balance_after)} liquid left.`;
     // a browser can send a dropped request again by itself, and this can be the second one's yes
     if (count(a.balance_after) !== null && a.balance_after < before.liquid - a.applied) body += ` ${POT_WORDS.more(who, before.liquid, a.balance_after)}`;
+    // a stake that asked to stay hears when it comes back in the office's own words, so the receipt says what was chosen as the office took it
+    if (args.keep && a.applied > 0 && str(a.choice?.comes_back)) body += ` Comes back: ${a.choice.comes_back}.`;
     return { kind: a.applied > 0 ? "verified" : "refused", title: a.applied > 0 ? POT_WORDS.staked : POT_WORDS.nothing, body, coda: str(a.mode?.says) ?? "", applied: a.applied, tried: a.applied > 0 ? null : same };
   }
   const now = previewOf(await look());
