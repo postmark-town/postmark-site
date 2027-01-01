@@ -74,6 +74,23 @@ test("the built index: the founder's line, then what the guides are for, then ev
   }
 });
 
+// CORE-375 (Wright): one card for NOMOS after the guides, in their form, to NOMOS where it is kept. It is not one of GUIDES (the index's and
+// the Docs seat's own pages stay three, as above); its address is the page NOMOS lives at, never the moved notice at the older address.
+const NOMOS_HREF = "https://github.com/postmark-town/postmark-blueprints/blob/main/CORE/NOMOS/NOMOS.md";
+test("CORE-375: the built index's NOMOS card, after the guides, in view, to NOMOS's own page in postmark-blueprints", { skip: !built("docs") }, () => {
+  const page = own(html("docs"), "dx");
+  const at = page.indexOf('data-guide="nomos"');
+  assert.ok(at > 0, "the NOMOS card is not on the index");
+  for (const g of GUIDES) assert.ok(page.indexOf(`data-guide="${g.key}"`) < at, `the NOMOS card comes after the guides (${g.key})`);
+  const card = page.slice(at, page.indexOf("</li>", at));
+  assert.match(card, /<a class="dx-card" href="https:\/\/github\.com\/postmark-town\/postmark-blueprints\/blob\/main\/CORE\/NOMOS\/NOMOS\.md" target="_blank" rel="noopener"/,
+    "one ordinary link, to NOMOS's own page, opening beside the site as the index's other links out do");
+  assert.equal(card.includes("/blob/main/NOMOS/NOMOS.md"), false, "not the moved notice");
+  for (const words of ["NOMOS, the town's constitution.", "How Postmark is run today, and how to sign it."]) assert.ok(inView(card).includes(plain(words)), `not in view on the card: "${words}"`);
+  assert.equal(/dx-asks|dx-ask/.test(card), false, "no question strip on a card that has no questions");
+  assert.equal(GUIDES.some((g) => g.href === NOMOS_HREF || g.key === "nomos"), false, "NOMOS is not added to GUIDES");
+});
+
 test("the built index names the guides still to write, and links none of them", { skip: !built("docs") }, () => {
   const page = own(html("docs"), "dx");
   const at = page.indexOf('class="dx-next"');
