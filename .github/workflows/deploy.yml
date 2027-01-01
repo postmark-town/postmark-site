@@ -159,7 +159,7 @@ jobs:
   #
   # Its own job, with no secret and a read-only token, because it RUNS TOWN
   # CODE: extract-seam imports the checkout's tools/stamp-mint.mjs. The deploy
-  # job holds the EC2 key, so town code never runs in it; only the three JSON
+  # job holds Dev's key, so town code never runs in it; only the three JSON
   # files cross over, as an artifact. Snapshot lane only, by the same test the
   # concurrency group uses: the release lane's data is the box's to refresh.
   #
@@ -191,7 +191,7 @@ jobs:
       # is as of the Town HEAD's own date.
       #
       # No job output: this job runs town code, and anything it handed the
-      # deploy job as an expression would reach a shell that holds the EC2
+      # deploy job as an expression would reach a shell that holds Dev's
       # key. The Town sha is logged here and nowhere else.
       - name: Fold the funding seam from the Town
         run: |
@@ -381,10 +381,12 @@ jobs:
           POSTMARK_API: https://postmark.town/api
           BUILD_CODE_REF: ${{ steps.pin.outputs.tag || github.ref_name }}
           PUBLIC_CHANNEL: ${{ steps.lane.outputs.channel }}
-          # CORE-180 (Wright's settle, 2026-11-25 15:13/15:16 EST): the release lane's fetch gets 420 s. Its letters inventory
-          # pages are bulk-priced against the keyless bucket and did not finish inside the 180 s default. Empty elsewhere,
+          # The release lane's fetch gets 600 s (Wright; it was 420, CORE-180). Measured on 30 and 31 December 2026: runs of 383 to
+          # 405 s, nearly all of it waiting, since the office lets an asker without a key spend 240 at once and then 120 a minute.
+          # The roster costs 100 for every page of 100 residents, so from the 601st resident on it is about 50 s more.
+          # It goes back down with POS-2076 (the list of all letters read without asking for all of it). Empty elsewhere,
           # which keeps the 180 s default (tools/lib/fetch-town-data.mjs DEFAULT_FETCH_TOWN_DEADLINE_MS).
-          FETCH_TOWN_DEADLINE_MS: ${{ steps.lane.outputs.channel == 'release' && '420000' || '' }}
+          FETCH_TOWN_DEADLINE_MS: ${{ steps.lane.outputs.channel == 'release' && '600000' || '' }}
         run: node tools/fetch-town.mjs
 
       # The town-seam job's fold, over the train's committed copy (see that
@@ -484,18 +486,26 @@ jobs:
       # BUILDS (proving the tag) and stops: the box sees the new release tag
       # at its next :10/:40 tick and publishes with fresh content, ≤30 min.
       # The dev lane still rsyncs — dev.postmark.town has no box publisher.
-      - name: Rsync to EC2 (${{ steps.lane.outputs.webroot }})
+      # The key is Dev's own (DEV_WEB_KEY): the box answers it with one command
+      # that takes "site/" and puts it into dev's webroot, and has no shell for
+      # it (pr-preview.yml says what else it can do). So the release lane has no
+      # key to the box at all, and needs none.
+      - name: Rsync Dev's site to the box
         if: steps.pin.outputs.skip != 'true' && steps.lane.outputs.channel != 'release'
         env:
-          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
-          HOST: ${{ secrets.EC2_HOST }}
-          USER: ${{ secrets.EC2_USER }}
-          WEBROOT: ${{ steps.lane.outputs.webroot }}
+          SSH_KEY: ${{ secrets.DEV_WEB_KEY }}
+          HOST: ${{ secrets.DEV_WEB_HOST }}
+          USER: ${{ secrets.DEV_WEB_USER }}
         run: |
+          set -euo pipefail
+          for v in SSH_KEY HOST USER; do [ -n "${!v}" ] || { echo "::error::DEV_WEB's $v is not set on this repository"; exit 1; }; done
+          # Plain files only, as the previews are: the box takes no links.
+          LINKS=$(find dist-town -type l | wc -l)
+          [ "$LINKS" -eq 0 ] || { echo "::error::dist-town holds $LINKS symbolic link(s); refusing to publish"; exit 1; }
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
           # NEVER add --inplace, here or to pr-preview.yml's rsync: PR previews hard-link dev's files, so a linked preview file and dev's own file are one inode, and an in-place write changes both.
-          rsync -az --delete -e "ssh -i ~/.ssh/deploy_key" dist-town/ "$USER@$HOST:$WEBROOT"
-          echo "${{ steps.lane.outputs.channel }}: deployed $(du -sh dist-town | cut -f1) to $HOST:$WEBROOT"
+          rsync -rtz --delete --chmod=D755,F644 -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes" dist-town/ "$USER@$HOST:site/"
+          echo "dev: deployed $(du -sh dist-town | cut -f1)"
