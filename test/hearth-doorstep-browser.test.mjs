@@ -114,20 +114,25 @@ function houseAnswer(key, handles, own, doorstep, house = handles) {
  * One signed-in page of the house, the office answered by `office` (read at request time): /me with every resident, the saved choice none, the house
  * read with the projection when it is asked for; every other office call "none". From `office.hold = true` on, a house read is never answered.
  */
-async function openHouse(b, base, { width, newer = null }) {
+async function openHouse(b, base, { width, newer = null, holds = undefined, path = null }) {
   const { key, handles } = HOUSE;
   // `newer`: a resident of the office's house that this build's page has no face or row for (FIX 3); the sign-in holds them too
-  const house = newer ? [...handles, newer] : handles, keyHolds = house;
-  const office = { hold: false, houseReads: [], keyHolds: null };
+  // `holds` (POS-2197): the residents the invented sign-in holds, the house's own by default; null opens the page signed out. `path`: another built page.
+  const house = newer ? [...handles, newer] : handles, keyHolds = holds === undefined ? house : holds;
+  const office = { hold: false, houseReads: [], keyHolds: null, navs: [] };
   const { targetId } = await b.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await b.send("Target.attachToTarget", { targetId, flatten: true });
   const S = (m, p) => b.send(m, p, sessionId);
   await S("Page.enable"); await S("Runtime.enable");
   await S("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
   // the house's own invented sign-in, in the page's storage before any script runs (only on this page's first document)
-  await S("Page.addScriptToEvaluateOnNewDocument", { source: `try { if (!sessionStorage.getItem("ui59.seeded")) { sessionStorage.setItem("ui59.seeded", "1");
+  await S("Page.addScriptToEvaluateOnNewDocument", { source: keyHolds === null
+    ? `try { localStorage.removeItem("pm.oauth.token"); localStorage.removeItem("pm.oauth.handles.cache"); sessionStorage.removeItem("pm.oauth.handles"); } catch {}`
+    : `try { if (!sessionStorage.getItem("ui59.seeded")) { sessionStorage.setItem("ui59.seeded", "1");
     localStorage.setItem("pm.oauth.token", JSON.stringify({ access_token: "invented-token", obtained: Date.now(), expires_in: 3600 }));
     localStorage.setItem("pm.oauth.handles.cache", ${JSON.stringify(JSON.stringify(keyHolds))}); sessionStorage.setItem("pm.oauth.handles", ${JSON.stringify(JSON.stringify(keyHolds))}); } } catch {}` });
+  // the navigations the page asks the browser for (POS-2197: a clicked mailto is one, with its destination; nothing is sent and the page stays)
+  b.listeners.push((m) => { if (m.sessionId === sessionId && m.method === "Page.frameRequestedNavigation") office.navs.push({ reason: m.params.reason, url: m.params.url }); });
   await S("Fetch.enable", { patterns: [{ urlPattern: "*/api/*", requestStage: "Request" }] });
   b.listeners.push((m) => {
     if (m.sessionId !== sessionId || m.method !== "Fetch.requestPaused") return;
@@ -139,7 +144,7 @@ async function openHouse(b, base, { width, newer = null }) {
     if (request.method === "OPTIONS") return S("Fetch.fulfillRequest", { requestId, responseCode: 204, responseHeaders: headers }).catch(() => {});
     const p = u.pathname.replace(/^\/api/, "");
     const auth = request.headers.Authorization ?? request.headers.authorization ?? null;
-    if (p === "/me") return said(200, { handles: keyHolds, households: {} });
+    if (p === "/me") return keyHolds === null ? said(401, { defect: "invented: signed out" }) : said(200, { handles: keyHolds, households: {} });
     if (p === "/households" && u.searchParams.get("h")) return said(200, { registry: { households: { [key]: { hearth: null } } } });
     if (p === "/household" && u.searchParams.get("read") === "house" && u.searchParams.get("full") === "true") {
       office.houseReads.push({ doorstep: u.searchParams.get("doorstep") === "true", bearer: !!auth, held: office.hold });
@@ -149,7 +154,7 @@ async function openHouse(b, base, { width, newer = null }) {
     return said(404, { defect: "invented: not asked for" });
   });
   office.keyHolds = keyHolds;
-  await S("Page.navigate", { url: `${base}/households/${key}/?entry=${PROOF.id}` });
+  await S("Page.navigate", { url: path ? base + path : `${base}/households/${key}/?entry=${PROOF.id}` });
   const evalJs = async (expression) => {
     const r = await S("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
     if (r.exceptionDetails) throw new Error(`page threw: ${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`);
@@ -166,7 +171,38 @@ async function openHouse(b, base, { width, newer = null }) {
     assert.ok(pt?.hit, `${selector} can be clicked where it stands`);
     for (const type of ["mousePressed", "mouseReleased"]) await S("Input.dispatchMouseEvent", { type, x: pt.x, y: pt.y, button: "left", clickCount: 1 });
   };
-  return { office, evalJs, until, click, close: () => S("Target.closeTarget", { targetId }).catch(() => {}) };
+  // POS-2197: a mailto link clicked with a real mouse at its centre (what the centre hits is recorded), and the navigation the browser was asked for
+  const clickMailto = async (selector) => {
+    const pt = await evalJs(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null; e.scrollIntoView({ block: "center", behavior: "instant" }); const b = e.getBoundingClientRect();
+      const x = b.left + b.width / 2, y = b.top + b.height / 2; const hit = document.elementFromPoint(x, y);
+      return { x, y, hit: !!hit && (hit === e || e.contains(hit)), covered: hit ? hit.tagName + "." + hit.className : null, rect: [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)] }; })()`);
+    assert.ok(pt, `no element ${selector}`);
+    assert.ok(pt.hit, `${selector}'s centre is covered by ${pt.covered} (rect ${pt.rect})`);
+    const from = office.navs.length;
+    for (const type of ["mousePressed", "mouseReleased"]) await S("Input.dispatchMouseEvent", { type, x: pt.x, y: pt.y, button: "left", clickCount: 1 });
+    for (let i = 0; i < 50 && office.navs.length === from; i++) await new Promise((r) => setTimeout(r, 40));
+    const r = { ...pt, asked: office.navs.slice(from) };
+    console.log(`POS-2197 click ${width}px ${selector}: centre (${Math.round(pt.x)},${Math.round(pt.y)}) in rect ${pt.rect} hits the link: ${pt.hit}; asked ${JSON.stringify(r.asked)}`);
+    return r;
+  };
+  // POS-2197: the same link reached with REAL keys: Tab until it holds the focus (no .focus()), then Enter; the navigation the browser was asked for
+  const keyMailto = async (selector, most = 400) => {
+    const key = (k, code, vk) => ["keyDown", "keyUp"].reduce((p, type) => p.then(() => S("Input.dispatchKeyEvent", { type, key: k, code, windowsVirtualKeyCode: vk })), Promise.resolve());
+    await evalJs(`(document.activeElement?.blur?.(), window.scrollTo(0, 0), true)`);
+    let tabs = 0;
+    for (; tabs < most; tabs++) {
+      if (await evalJs(`document.activeElement === document.querySelector(${JSON.stringify(selector)})`)) break;
+      await key("Tab", "Tab", 9);
+    }
+    assert.ok(tabs < most, `${selector} is not reached by Tab within ${most} presses`);
+    const from = office.navs.length;
+    await key("Enter", "Enter", 13);
+    for (let i = 0; i < 50 && office.navs.length === from; i++) await new Promise((r) => setTimeout(r, 40));
+    const r = { tabs, asked: office.navs.slice(from) };
+    console.log(`POS-2197 keys ${width}px ${selector}: ${tabs} Tab presses, then Enter; asked ${JSON.stringify(r.asked)}`);
+    return r;
+  };
+  return { office, evalJs, until, click, clickMailto, keyMailto, close: () => S("Target.closeTarget", { targetId }).catch(() => {}) };
 }
 
 // WHAT IS PRIVATE ON THE STAGE NOW: the view, the private parts a reader can see, and the text of every private ROW box (its data, not its heading)
@@ -278,6 +314,81 @@ test("UI-59 FIX 3: a full lens that loses a held resident newer than the build c
     assert.equal(p.office.houseReads.filter((r) => r.held).length, 1, "no second read for the same scope while its read is out");
   } finally { await p.close(); }
 });
+
+// ── POS-2197: where to write when something private needs to come down ──────────────────────────────────────────────────────────────────────────
+// One line, the same words in each place: the foot of every Postmark page (Join's door={null} included), the harbor's foot, and the Hearth's strip for the
+// house's own human only (stage.mjs § paintStrip's owner check; no read of its own). Each place is clicked with a real mouse at its centre and reached
+// with real keys, at a phone's width and a desktop's, and the browser is asked for exactly mailto:office@postmark.town (nothing is sent; the page stays).
+const HELP_TEXT = "Need help with something private or want something about you taken down? Write to office@postmark.town.";
+const HELP_NOW = `(() => {
+  const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden";
+  const line = (e) => e ? { text: e.textContent.replace(/\\s+/g, " ").trim(), href: e.querySelector("a")?.getAttribute("href") ?? null, shown: vis(e) } : null;
+  return { strip: line(document.querySelector("[data-hearth-bar] [data-private-help]")), foot: line(document.querySelector("[data-door-foot] [data-private-help], .hb-foot [data-private-help]")) };
+})()`;
+const MAILTO = "mailto:office@postmark.town";
+const helpLine = (l, where) => {
+  assert.ok(l, `${where}: the line is on the page`);
+  assert.equal(l.text, HELP_TEXT, `${where}: the same words`);
+  assert.equal(l.href, MAILTO, `${where}: the address is a mailto link`);
+};
+const asked = (r, where) => assert.deepEqual(r.asked, [{ reason: "anchorClick", url: MAILTO }], `${where}: the browser was asked for the mailto, once`);
+
+for (const width of [390, 1280]) {
+  test(`POS-2197 · ${width}px: the house's own human sees the line in the strip and the foot; a sign-out, another house's scope and a visitor never see the strip's`, { skip: SKIP }, async () => {
+    await setup();
+    const own = await openHouse(browser, base, { width });
+    try {
+      await own.until(`(() => { const e = document.querySelector("[data-hearth-bar] [data-private-help]"); return !!e && !e.hidden; })()`, "the strip's line, shown to the house");
+      const now = await own.evalJs(HELP_NOW);
+      helpLine(now.strip, "the strip"); assert.equal(now.strip.shown, true, "the strip's line shows to the house's own human");
+      helpLine(now.foot, "the foot"); assert.equal(now.foot.shown, true);
+      asked(await own.clickMailto("[data-hearth-bar] [data-private-help-mail]"), "the strip, clicked");
+      asked(await own.keyMailto("[data-hearth-bar] [data-private-help-mail]"), "the strip, by keys");
+      asked(await own.clickMailto("[data-door-foot] [data-private-help-mail]"), "the foot, clicked");
+      // another house's scope (the layout's lens after /me for a sign-in that holds none of this house): the strip's line goes, the foot stays
+      await own.evalJs(`(() => { const b = ["fixture-pos2197-elsewhere"]; sessionStorage.setItem("pm.oauth.handles", JSON.stringify(b)); try { localStorage.setItem("pm.oauth.handles.cache", JSON.stringify(b)); } catch {}
+        document.dispatchEvent(new CustomEvent("pm:lens", { detail: { handles: b } })); return true; })()`);
+      let after = await own.evalJs(HELP_NOW);
+      assert.equal(after.strip.shown, false, "another house's scope: the strip's line is gone");
+      assert.equal(after.foot.shown, true, "and the foot's stays");
+      // and back to the house's own scope, then a REAL sign-out on the layout's own control
+      await own.evalJs(`(() => { const b = ${JSON.stringify(HOUSE.handles)}; sessionStorage.setItem("pm.oauth.handles", JSON.stringify(b)); try { localStorage.setItem("pm.oauth.handles.cache", JSON.stringify(b)); } catch {}
+        document.dispatchEvent(new CustomEvent("pm:lens", { detail: { handles: b } })); return true; })()`);
+      assert.equal((await own.evalJs(HELP_NOW)).strip.shown, true, "the house's own scope again: the line is back");
+      if (width >= 600) {   // the phone's sign-out sits in the collapsed menu; the desktop's control is in view
+        await own.click("[data-auth-signout]");
+        after = await own.evalJs(HELP_NOW);
+        assert.equal(after.strip.shown, false, "signed out: the strip's line is gone");
+        assert.equal(after.foot.shown, true, "and the foot's stays");
+      }
+    } finally { await own.close(); }
+    for (const [who, holds] of [["a signed-out visitor", null], ["a sign-in of another house", ["fixture-pos2197-elsewhere"]]]) {
+      const p = await openHouse(browser, base, { width, holds });
+      try {
+        await p.until(`!!document.querySelector("[data-hearth-stage]") && document.readyState === "complete"`, "the page");
+        await new Promise((r) => setTimeout(r, 800));   // the owner check has run (paintStrip at mount, and again after /me)
+        const now = await p.evalJs(HELP_NOW);
+        assert.equal(now.strip?.shown, false, `${who}: no strip line`);
+        helpLine(now.foot, `${who}: the foot`); assert.equal(now.foot.shown, true);
+      } finally { await p.close(); }
+    }
+  });
+
+  test(`POS-2197 · ${width}px: the line in Join's foot (door={null}) and the harbor's foot, clicked and reached by keys`, { skip: SKIP || !existsSync(join(DIST, "harbor", "index.html")) }, async () => {
+    await setup();
+    for (const path of ["/join/", "/harbor/"]) {
+      const p = await openHouse(browser, base, { width, holds: null, path });
+      try {
+        await p.until(`document.readyState === "complete"`, path);
+        const now = await p.evalJs(HELP_NOW);
+        helpLine(now.foot, `${path} foot`); assert.equal(now.foot.shown, true, `${path}: the foot's line shows`);
+        const sel = path === "/join/" ? "[data-door-foot] [data-private-help-mail]" : ".hb-foot [data-private-help-mail]";
+        asked(await p.clickMailto(sel), `${path}, clicked`);
+        asked(await p.keyMailto(sel), `${path}, by keys`);
+      } finally { await p.close(); }
+    }
+  });
+}
 
 // ── a failed browser start leaves nothing behind (CORE-144's lifecycle, FIX 3 item 1) ──────────────────────────────────────────────────────────────
 // The "browser" is a shell script, so no Chrome is needed and the real limits are not waited out. Each path must FAIL with its real error, promptly, and

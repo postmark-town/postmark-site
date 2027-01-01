@@ -37,6 +37,7 @@ import HearthSlot from "./HearthSlot.astro";
 import HearthPicker from "./HearthPicker.astro";
 import HearthSetup from "./HearthSetup.astro";
 import HouseRail from "@/components/HouseRail.astro";
+import PrivateHelp from "@/components/PrivateHelp.astro";
 import "./hearth-host.css";
 // the site's one look of a named resident (CORE-178): the doorstep's parts (UI-55) paint their residents live with resident-mention.mjs § mentionNode
 import "@/styles/resident-mention.css";
@@ -155,6 +156,10 @@ const stampIcon = iconPaths("stamp");
     </HouseRail>
     <h1 class="hd-sr">{plate || "a shared household"}</h1>
     <p class="hearth-note" data-hearth-note hidden></p>
+    {/* where to write when something private needs to come down (POS-2197): for the house's own human only, the same owner check
+        as the settings (stage.mjs § paintStrip shows every [data-hearth-own] in this strip); it ships hidden. The site's strip,
+        never the design's region. */}
+    {house.declared && house.slug && <PrivateHelp class="hearth-private-help" data-hearth-own hidden />}
   </header>
 
   {/* THE ENTRY'S REGION, marked for the build's security policy (tools/lib/hearth-csp.mjs): everything an entry

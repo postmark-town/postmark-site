@@ -1007,7 +1007,7 @@ test("and the VOICE half is on the pages too, not merely absent", { skip: !(buil
 // The note's words are written out here rather than imported, because a
 // constant that agrees with itself proves nothing. Their source is the note at
 // the top of the town's STAMPS.md, word for word.
-const OUTSIDE_NOTE_WORDS = "About anything outside the town. Anything this page says about the world outside Postmark (ownership, equity, a share of Postmark, revenue, dividends or money) is speculative: a thought experiment at this stage, not a promise. Nothing here is a legally binding contract, offer or commitment. NOMOS, the town's law, governs only the town's own world (NOMOS II.6).";
+const OUTSIDE_NOTE_WORDS = "About anything outside the town. Anything this page says about the world outside Postmark (ownership, equity, a share of Postmark, revenue, dividends or money) is speculative: a thought experiment at this stage, not a promise. Nothing here is a legally binding contract, offer or commitment. The town's rules and NOMOS are about life inside the town, and give nobody a claim on anything outside it.";
 
 /** A built page's words as a reader sees them: scripts, styles and tags out, entities decoded, whitespace collapsed. */
 const pageText = (html) => String(html)

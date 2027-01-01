@@ -82,6 +82,8 @@ export const SOURCES = Object.freeze([
   "src/components/LikenessPrompt.astro", "src/components/WriteGateNote.astro",
   "src/components/PageFreshness.astro",
   "src/components/ResidentCard.astro",
+  // POS-2197: the private-help line, in DoorLine's foot and the Hearth's strip
+  "src/components/PrivateHelp.astro", "src/lib/private-help.mjs",
   // POS-999: the household's sub-rail, drawn in the household page's strip and on every resident page (it prints the house's plate)
   "src/components/HouseRail.astro",
   // POS-1437: HouseRail's and HouseDashboard's scripts aim the office's own pages (the human's form, the likeness question) at this host's office
