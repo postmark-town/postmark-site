@@ -1,15 +1,18 @@
 // chrome.mjs: the ONE headless-Chrome launcher every browser test file uses (POS-1526). It finds a Chrome, starts it, and speaks to it
 // over the DevTools protocol (CDP): `launch(chrome)` resolves to { send, listeners, close }.
 //
-// WHY ONE LAUNCHER. Each browser test file used to carry its own copy, and most copies rejected a failed start (the 20 s wait for the
+// WHY ONE LAUNCHER. Each browser test file used to carry its own copy, and most copies rejected a failed start (the wait for the
 // DevTools url, an early exit, a refused socket) without killing the Chrome they had spawned or closing its stderr pipe. The child is
 // detached and unref'd, but its piped stderr is a live handle, so the test process never exited and CI's built-pages job sat open for
 // hours until someone cancelled it (CORE-144 for conversations-circles; POS-1526 for auth-flow-browser, Site #593 on 10 December).
 // Here every exit path of a launch kills the child's process group and closes its pipe before the launch rejects.
 //
 // `chrome` is a path to the browser, or [program, ...leading args]: the leading args go before Chrome's own, so a test can run a node
-// stand-in (`[process.execPath, standIn]`) on any platform. `startMs` is the real 20 s startup limit; the option exists so the tests of
+// stand-in (`[process.execPath, standIn]`) on any platform. `startMs` is the real startup limit; the option exists so the tests of
 // the failure paths (test/chrome-launch.test.mjs) need not wait it out.
+//
+// WHY 60 s. On GitHub's machines the first starts, several test files side by side, take up to about 14 s, and later ones about one. On
+// 1 January 2027 (UTC) two runs needed some 36 to 46 s, and the limit of 20 s then failed three tests that had judged nothing.
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
@@ -43,7 +46,7 @@ const REAP_WAIT_MS = 5_000;
  *  profiles is never confused by another test file's browser running beside it. */
 export const PROFILE_PREFIX = `site-browser-profile-${process.pid}-`;
 
-export async function launch(chrome, { startMs = 20_000 } = {}) {
+export async function launch(chrome, { startMs = 60_000 } = {}) {
   const [program, ...leading] = Array.isArray(chrome) ? chrome : [chrome];
   const profile = mkdtempSync(join(tmpdir(), PROFILE_PREFIX));
   // DETACHED, so the whole browser (its renderer, GPU and zygote helpers too) is one process group that a kill ends as one: a helper
