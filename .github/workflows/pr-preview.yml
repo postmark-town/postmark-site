@@ -9,6 +9,10 @@ name: pr-preview
 #   opened / synchronize / reopened -> build, publish, comment
 #   closed                          -> remove the folder, edit the comment
 #
+# WHAT THAT KEY CAN DO. The box answers it with one command and no shell: it takes Dev's site ("site/") and a preview
+# ("pr/<n>/"), removes a preview by its number, and says how big one is. The folders are the box's words, not this
+# file's, and so is the linking to Dev's own files.
+#
 # WHERE IT SERVES FROM. /var/www/postmark-dev-pr/<n>/, outside dev's webroot on
 # purpose: deploy.yml's dev lane runs `rsync --delete` on /var/www/postmark-dev-site/
 # and would wipe a folder kept inside it. The box's dev nginx serves /pr/ from that
@@ -16,7 +20,7 @@ name: pr-preview
 #
 # THE KEY NEVER MEETS THE PR'S CODE. The build job runs the PR's code (npm ci, the
 # Town's seam fold, astro) and holds NO secret and only a read token. The publish and
-# remove jobs hold the EC2 key and run none of it: publish takes the built folder as
+# remove jobs hold Dev's key (DEV_WEB_KEY) and run none of it: publish takes the built folder as
 # an artifact and only rsyncs it. The comment job holds the one write permission.
 #
 # FORKS GET NO SECRETS, so a PR whose head is not in this repo is skipped (the job
@@ -173,15 +177,16 @@ jobs:
           path: ${{ runner.temp }}/preview
       - name: Rsync to the box, this PR's folder only
         env:
-          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
-          HOST: ${{ secrets.EC2_HOST }}
-          USER: ${{ secrets.EC2_USER }}
+          SSH_KEY: ${{ secrets.DEV_WEB_KEY }}
+          HOST: ${{ secrets.DEV_WEB_HOST }}
+          USER: ${{ secrets.DEV_WEB_USER }}
           PR: ${{ github.event.pull_request.number }}
           SRC: ${{ runner.temp }}/preview
         run: |
           set -euo pipefail
           case "$PR" in ''|*[!0-9]*) echo "::error::the PR number is not digits"; exit 1;; esac
           [ -f "$SRC/index.html" ] || { echo "::error::the artifact has no index.html"; exit 1; }
+          for v in SSH_KEY HOST USER; do [ -n "${!v}" ] || { echo "::error::DEV_WEB's $v is not set on this repository"; exit 1; }; done
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
@@ -189,18 +194,17 @@ jobs:
           # -r without -l: a link would be skipped, never copied. --delete reaches
           # only the one folder named here; dev's webroot is never touched.
           # Files byte-identical to dev's own build are hard-linked from dev's webroot
-          # on the box (link-dest resolves there), not copied: a preview adds only
+          # by the box itself, not copied: a preview adds only
           # what differs. --checksum because the runner's fresh mtimes would defeat the
           # size-and-mtime match. dev's deploy replaces files by temp-and-rename, so a
           # linked preview keeps the old inode; nothing in dev's webroot is written.
           # NEVER add --inplace, here or to deploy.yml's dev rsync: a linked preview file and dev's own file are one inode, so an in-place write changes both.
           rsync -rz --delete --checksum --stats --chmod=D755,F644 \
-            --link-dest=/var/www/postmark-dev-site/ \
-            -e "ssh -i ~/.ssh/deploy_key" "$SRC/" "$USER@$HOST:/var/www/postmark-dev-pr/$PR/"
-          echo "published to $HOST:/var/www/postmark-dev-pr/$PR/ (build size $(du -sh "$SRC" | cut -f1))"
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes" "$SRC/" "$USER@$HOST:pr/$PR/"
+          echo "published preview $PR (build size $(du -sh "$SRC" | cut -f1))"
           # du counts a shared inode once, so the second line is the disk this preview
           # adds beyond dev's webroot.
-          ssh -i ~/.ssh/deploy_key "$USER@$HOST" "du -sh /var/www/postmark-dev-site /var/www/postmark-dev-pr/$PR"
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes "$USER@$HOST" "size-preview $PR"
 
   remove:
     if: ${{ github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
@@ -211,20 +215,19 @@ jobs:
     steps:
       - name: Remove this PR's folder from the box
         env:
-          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
-          HOST: ${{ secrets.EC2_HOST }}
-          USER: ${{ secrets.EC2_USER }}
+          SSH_KEY: ${{ secrets.DEV_WEB_KEY }}
+          HOST: ${{ secrets.DEV_WEB_HOST }}
+          USER: ${{ secrets.DEV_WEB_USER }}
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
           case "$PR" in ''|*[!0-9]*) echo "::error::the PR number is not digits"; exit 1;; esac
+          for v in SSH_KEY HOST USER; do [ -n "${!v}" ] || { echo "::error::DEV_WEB's $v is not set on this repository"; exit 1; }; done
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
-          # One exact path, with the number already checked to be digits.
-          ssh -i ~/.ssh/deploy_key "$USER@$HOST" "rm -rf /var/www/postmark-dev-pr/$PR"
-          echo "removed /var/www/postmark-dev-pr/$PR on $HOST"
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes "$USER@$HOST" "remove-preview $PR"
 
   comment:
     needs: [publish, remove]

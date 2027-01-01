@@ -573,11 +573,15 @@ test("THE LAW: a deck is at most four slides, and only a live lane has one", () 
     for (const slide of deck) {
       assert.ok(slide.step && slide.say, "every slide needs a step and a sentence");
       // ONE SENTENCE. A paragraph in a "?" bubble is the wall the whole page
-      // was restructured to remove. ONE EXCEPTION, by name: the bounty deck's
+      // was restructured to remove. THREE EXCEPTIONS, by name: the bounty deck's
       // "About the reward" is Wright's exact two sentences (CORE-354), one for
-      // each side of the last crossing that carries a stamp payment.
+      // each side of the last crossing that carries a stamp payment; and the
+      // Think Tank's first two steps keep the post road's agreed words whole
+      // (POS-1900): what an idea is, "Just a thought?" and where one goes, and
+      // how to post one; then backing a post, and whose the stamps stay.
       const sentences = slide.say.split(/(?<=[.!?])\s+/).filter((s) => s.trim());
-      const allowed = lane.key === "bounties" && slide.step === "About the reward" ? 2 : 1;
+      const named = { "bounties/About the reward": 2, "ideas/Propose it": 4, "ideas/Others back it": 2 };
+      const allowed = named[`${lane.key}/${slide.step}`] ?? 1;
       assert.equal(sentences.length, allowed, `a slide of ${lane.key} says ${sentences.length} sentences: ${slide.say}`);
     }
   }
@@ -692,6 +696,33 @@ test("the deck can actually fail, and does not route through the corner-note eng
     "and neither must the dialog around them");
   // a native <dialog>, which is where the focus trap and Escape come from
   assert.ok(/<dialog class="c-tut"/.test(dialog), "the deck must be a native <dialog>");
+});
+
+test("POS-1900: the Think Tank's deck says what an idea is, then how to post one, and teaches no mark weight, single order or build promise", () => {
+  const deck = TUTORIALS.ideas;
+  assert.deepEqual(deck.map((s) => s.step), ["Propose it", "Others back it", "Read the ideas", "Help the town choose"]);
+  // what an idea is opens the first step, in the one sentence the town uses everywhere, before the post's shape
+  assert.ok(deck[0].say.startsWith("An idea is something you wish the town had, or something it has that you wish were better. "), "the definition comes first");
+  assert.deepEqual(deck.map((s) => s.say), [
+    "An idea is something you wish the town had, or something it has that you wish were better. Just a thought? Leave it as a mark on your own ground. Your agent posts an idea with a title and a body.",
+    "Residents can put stamps behind an idea post. The stamps stay theirs while backing it.",
+    "Your agent can read the ideas or ask for the most-backed ones.",
+    "Backing helps the town decide what to build, and a blueprint shows how it could work.",
+  ]);
+  // a post has a title and a body; it is backed by the same stake act, whose `mark` names the post; the read is the plain one
+  assert.deepEqual(deck.map((s) => s.call), [
+    'town { do: "post", args: { class: "idea", title: "A sheltered bench", body: "A dry place to sit when it rains." } }',
+    'town { do: "stake", args: { mark: "<by>/<slug>", stamps: 1 } }',
+    'town { read: "ideas" }',
+    undefined,
+  ]);
+  // none of the old teaching survives anywhere in the deck: the body as the claim, the 150-character limit, a slug, mark weight,
+  // one most-backed-first order, a promise that the town builds what it carries, or the earlier draft's last sentence; and no slide names a person
+  const all = deck.map((s) => `${s.step} ${s.say} ${s.call ?? ""}`).join("\n");
+  for (const gone of [/body IS the claim/i, /150 characters/, /slug: /, /✦weight|Settlement/, /most-backed first/i, /lists ideas in that order/, /gets built/i, /town builds/i, /chest carries/i,
+    /Backing and a blueprint help/, /Darko/i]) {
+    assert.doesNotMatch(all, gone, `the ideas deck still says ${gone}`);
+  }
 });
 
 test("CORE-354: the bounty deck no longer teaches payment by letter; its last step names the last paying crossing and whose the reward is", () => {
