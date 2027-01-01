@@ -1185,6 +1185,22 @@ async function press(p, sel, how, what) {
   }
   return at;
 }
+// POS-2205: a press is real input at a point, so the control must stand still between measuring and pressing: what the page draws in that moment moves it
+// (the press falls beside it) or draws it anew (the press lands on the old one, the release on the new). Wait for what is still to be drawn, by name, and
+// then until the same control has been in one place for a quarter of a second. It is brought into view once and then only measured: scrolled to the
+// middle before every look, it would always be found in the same place. Moved or drawn anew, it is brought back and the quarter second begins again.
+async function still(p, sel, what) {
+  await p.until(`!!${sel}`, what);
+  const bring = () => p.evalJs(`(() => { const el = window.__still = ${sel}; if (!el) return null; el.scrollIntoView({ block: "center", behavior: "instant" }); const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); })()`);
+  const look = () => p.evalJs(`(() => { const el = ${sel}; if (!el || el !== window.__still) return null; const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); })()`);
+  let was = await bring(), since = Date.now();
+  for (const t0 = Date.now(); Date.now() - t0 < 15_000;) {
+    await new Promise((ok) => setTimeout(ok, 40));
+    const at = await look();
+    if (at === null || at !== was) { was = await bring(); since = Date.now(); } else if (Date.now() - since >= 250) return;
+  }
+  throw new Error(`${what}: it never stood still`);
+}
 async function shot1622(p, name) {
   if (!process.env.POS1622_SHOTS) return;
   await p.evalJs(`(() => { document.querySelector("section[data-say]").scrollIntoView({ block: "center", behavior: "instant" }); return true; })()`);
@@ -1369,7 +1385,7 @@ const atWidth = async (p, width) => {
   await p.evalJs(`(() => { const m = document.createElement("meta"); m.name = "viewport"; m.content = "width=device-width, initial-scale=1"; document.head.prepend(m); return true; })()`);
   await p.until(`document.documentElement.clientWidth === ${width} && innerWidth === ${width}`, `the page laid out ${width} wide`);
 };
-const landInRoom = (state) => { state.onSaid = (body, id) => { state.live = [thread([...DEEP_LINES(), line(id, body.handle, body.text, 7 + state.said.length, body.reply_to != null ? { reply_to: body.reply_to } : {})])]; }; };
+const landInRoom = (state) => { state.onSaid = (body, id) => { state.lastSaid = id; state.live = [thread([...DEEP_LINES(), line(id, body.handle, body.text, 7 + state.said.length, body.reply_to != null ? { reply_to: body.reply_to } : {})])]; }; };
 
 for (const [how, width, height] of [["mouse", 1440, 900], ["touch", 390, 844]]) {
   test(`POS-1762 (${how}, ${width} wide): Show my line opens the folded circle that holds your reply three levels down, lands on it and marks it`, async () => {
@@ -1442,7 +1458,8 @@ for (const [how, width, height] of [["mouse", 1440, 900], ["touch", 390, 844]]) 
       assert.equal(state.said.length, 2);
       assert.equal(state.said[1].text, "new words, not sent", "the words said are the words typed");
       // and choosing a line to reply to starts new words too: the last "Said." goes
-      await p.until(`!!${ROW(61002)}?.querySelector("[data-reply]")`, "Reply on a line");
+      await p.until(`!!${ROW(state.lastSaid)}`, "the second say drawn in the room");   // the page redraws the room for it after it says "Said."
+      await still(p, `${ROW(61002)}?.querySelector("[data-reply]")`, "Reply on a line");
       await press(p, `${ROW(61002)}.querySelector("[data-reply]")`, how, "Reply");
       await p.until(`!document.querySelector("[data-say-reply]").hidden`, "the new reply target");
       assert.deepEqual(await p.evalJs(HEARD), { shown: false, text: "" }, "THE LAST SAY'S 'Said.' IS GONE once a reply is begun");
@@ -2121,12 +2138,14 @@ for (const view of ["flat", "circles"]) for (const pinned of [false, true]) for 
       assert.ok(order.box >= order.words, `the box is UNDER the line's words, at a phone's width too (words end at ${order.words}px, the box begins at ${order.box}px)`);
       await p.S("Input.insertText", { text: "it did, I saw it go" });
       gate.on = true;
+      await p.until(`/\\S/.test(${BESIDE}.place) && !/finding/i.test(${BESIDE}.place)`, "where the resident stands, the last thing the box is told");
+      await still(p, `document.querySelector("[data-say-send]")`, "Speak");
       await press(p, `document.querySelector("[data-say-send]")`, how, "Speak");
       const before = await p.evalJs(PLACE(61020));
       await shot1835(p, name("before-send"));
       // the hold lifts only once it has caught the say: one that leaves the page after the picture would pass a lifted hold unseen, and read as never sent
-      for (const t0 = Date.now(); !release && Date.now() - t0 < 5000;) await new Promise((r) => setTimeout(r, 20));
-      assert.ok(release, "the say reached the office");
+      for (const t0 = Date.now(); !release && Date.now() - t0 < 15_000;) await new Promise((r) => setTimeout(r, 20));
+      assert.ok(release, "the say reached the office (15 seconds: a press that was only slow has arrived by then, so this one was lost)");
       gate.on = false;
       release();
       await p.until(`${BOX}.parentElement.matches("main") &&!document.querySelector("[data-say-dock]") && !!${ROW(61101)}`, "the box home and the reply drawn");      await new Promise((r) => setTimeout(r, 600));          // every paint of the one answer (a pinned room is painted once per list)
