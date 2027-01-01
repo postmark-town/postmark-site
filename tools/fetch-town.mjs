@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { buildOfficeData, eventRefreshPlan, fetchBlueprints, fetchEventFiles, fetchRollcall, fetchCrossings, jsonText, shortFetchPlan } from "./lib/fetch-town-data.mjs";
 import { defaultEventsSeedUrl } from "./lib/past-events-cache.mjs";
 import { defaultLettersSeedUrl } from "./lib/letters-seed.mjs";
+import { RESIDENT_CARDS_FILE } from "./lib/resident-cards-file.mjs";
 import { worldPin } from "./lib/world-pin-publish.mjs";
 import { readProjectsFromCheckout } from "./lib/town-projects.mjs";
 import { readQuestRegistryFromCheckout } from "./lib/town-quest-registry.mjs";
@@ -123,6 +124,7 @@ function writeManifest(asOf, endpointGaps, problems) {
     endpoints: {
       "residents.json": "every resident: checkout-owned profile + address + home + region text, images, mail counts, office flag",
       "households.json": "the declared household registry, the office's GET /households `registry` (tools/households.json's own shape) less the one private key of a house, `human`, which the site never writes (tools/lib/public-registry.mjs): every house, its residents and accounts; the last committed snapshot while that door carries none",
+      "resident-cards.json": "every resident's card as the office's GET /residents?cards=1 answered it, cut to a fixed list of its public fields, without mail; `read_at` says when. For this site's own builds: read the office itself for a card that is current",
       "letters.json": "every letter, full text + attachments",
       "threads.json": "conversations derived from letter reply edges",
       "ledger.json": "the town's mail ledger, every event in order, the office's GET /town/ledger (its town index); the last committed snapshot only while that door is not live",
@@ -159,6 +161,8 @@ try {
   }
   const result = await buildOfficeData({ apiBase: API, dataDir: DATA_DIR, townRoot: TOWN, letterCachePath: LETTER_CACHE, eventsArchivePath: EVENTS_ARCHIVE, eventsSeedUrl: EVENTS_SEED_URL, lettersSeedUrl: LETTERS_SEED_URL });
   for (const [name, value] of Object.entries(result.files)) writeDataFile(name, value);
+  // Public only: no page reads it. It is for the builds on GitHub (tools/lib/resident-cards-file.mjs).
+  if (result.residentCards) console.log(`data/${RESIDENT_CARDS_FILE} (public): ${writeIfChanged(join(PUB_DATA, RESIDENT_CARDS_FILE), JSON.stringify(result.residentCards) + "\n")}, ${result.residentCards.cards.length} cards`);
   // ── WHETHER THE INVITATION ROLL IS LIVE (POS-576) ─────────────────────────
   // A build input, not a public file: the join carries an invite only for a
   // name in households.json, and only when this run baked it from the office.

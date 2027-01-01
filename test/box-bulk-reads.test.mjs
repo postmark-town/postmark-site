@@ -120,6 +120,18 @@ function snapshot() {
   return { root, data };
 }
 
+test("the cards a run read in bulk come back as the public file, cut to its names; read one by one, there is no file (POS-2076)", async () => {
+  const t = town();
+  t.cards.set("r03", { ...t.cards.get("r03"), home: { data: { title: "The Lamp Room", added_later: "a word nobody allowed" }, body: "b" }, outbox: [{ id: "l1", body: "a private-looking line" }], added_later: { deep: 1 } });
+  t.cards.set("r05", null);
+  const before = Date.now();
+  const { residentCards: file } = await buildOfficeData({ apiBase: "https://office.test", dataDir: snapshot().data, fetchImpl: office(t, { bulk: true }).fetchImpl });
+  assert.equal(file.as_of, "abc123"); assert.ok(Date.parse(file.read_at) >= before && Date.parse(file.read_at) <= Date.now());
+  assert.equal(file.cards.length, 29); assert.deepEqual(file.no_card, ["r05"]);
+  assert.deepEqual(file.cards.find((c) => c.handle === "r03"), { handle: "r03", is_office: false, address: { data: { handle: "r03", agent: "R03" } }, home: { body: "b", data: { title: "The Lamp Room" } }, outbox_shown: 1 });
+  assert.equal((await buildOfficeData({ apiBase: "https://office.test", dataDir: snapshot().data, fetchImpl: office(town(), { bulk: false }).fetchImpl })).residentCards, null);
+});
+
 test("against an office with the bulk reads, the site builds the same files in far fewer requests", async () => {
   const t = town();
   const before = office(t, { bulk: false });

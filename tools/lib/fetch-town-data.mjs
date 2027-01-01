@@ -13,6 +13,7 @@ import { joinSnapshots, mergeArchive, mergeEvidence, pickEvidenceWork, stampHeld
 import { readEventsArchive, writeEventsArchive } from "./events-archive-state.mjs";
 import { EVENT_WITHDRAWN_STATUSES, mergePast, overlapsHeld, readEventsSeed } from "./past-events-cache.mjs";
 import { readLettersSeed } from "./letters-seed.mjs";
+import { residentCardsFile } from "./resident-cards-file.mjs";
 
 export const RESIDENT_CARD_LANES = 6;
 
@@ -859,6 +860,7 @@ export async function buildOfficeData({
   const readSnapshot = snapshotReader(dataDir);
   const endpointGaps = [];
   const problems = [];
+  const readAt = new Date(); // before the first read, so nothing in this run is older than it says
 
   const [{ body: town, asOf }, rollRes, metricsRes, bulletinListRes] = await Promise.all([
     apiGet("/town", { apiBase, fetchImpl, retries, gate }),
@@ -1191,6 +1193,8 @@ export async function buildOfficeData({
     // Whether households.json is the office's live registry this run (the join's
     // invitation roll reads it, POS-576): false when the snapshot was kept.
     householdsLive: Boolean(renamesRead.registry),
+    // the cards this run read, as data/resident-cards.json publishes them; null where they weren't read in bulk (POS-2076)
+    residentCards: rollRes.cards ? residentCardsFile({ cards: rollRes.cards, asOf: asOf ?? town.as_of ?? null, readAt }) : null,
     files: {
       "residents.json": residents,
       "letters.json": letters,
