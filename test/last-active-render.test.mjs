@@ -9,16 +9,22 @@
 // from a residents.json-shaped row, as #445's card makes it. No dist and no
 // network: it runs wherever `npm test` does.
 //
-// Falsifier (POS-481 review S3): blank ROW.last_active_crossing and both
-// assertions of "· crossing 236" go red.
+// Falsifier (POS-481 review S3): blank ROW.last_active_crossing and every
+// assertion of "· crossing 236" goes red.
 
-import test, { after, before } from "node:test";
+import test, { after, before, mock } from "node:test";
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const WORDS = "active Oct 6 · crossing 236";
+// THE DAY THE PAGE IS BUILT IS GIVEN, NEVER READ FROM THE CLOCK (on 1 January 2027 these tests went red, and the page was right).
+// The words name the year only when it isn't the year of the build, by the town's own day, which is Eastern: so the two builds stand an hour apart, one on
+// each side of the town's New Year, and in UTC both are already in 2027.
+const BUILDS = [
+  ["in the act's own year", "2027-01-01T04:30:00.000Z", "active Oct 6 · crossing 236"],
+  ["a year later by the town's day", "2027-01-01T05:30:00.000Z", "active Oct 6, 2026 · crossing 236"],
+];
 // a residents.json row as tools/lib/fetch-town-data.mjs § mapResident writes it from a #445 card
 const ROW = {
   handle: "pos481-render", profile: {}, address: { agent: "Render Fixture", joined: "2026-07-01", body: "# Render Fixture\n\nA row for the render test." },
@@ -42,20 +48,25 @@ before(async () => {
 
 after(async () => { if (server) await server.close(); });
 
+/** The component drawn as on that day: only Date is set, and only while it is drawn. */
+async function renderedOn(day, component, options) {
+  mock.timers.enable({ apis: ["Date"], now: new Date(day) });
+  try { return await container.renderToString(component, options); } finally { mock.timers.reset(); }
+}
 const text = (html, attr) => (new RegExp(`${attr}[^>]*>([^<]*)<`).exec(html) ?? [])[1] ?? null;
 
-test("the directory's card carries the words", async () => {
+for (const [when, day, words] of BUILDS) test(`the directory's card carries the words, built ${when}`, async () => {
   const { default: Card } = await server.ssrLoadModule("/src/components/ResidentCard.astro");
-  const html = await container.renderToString(Card, { props: { r: ROW } });
-  assert.equal(text(html, "data-res-active"), WORDS);
+  const html = await renderedOn(day, Card, { props: { r: ROW } });
+  assert.equal(text(html, "data-res-active"), words);
 });
 
-test("the resident's tab carries the words", async () => {
+for (const [when, day, words] of BUILDS) test(`the resident's tab carries the words, built ${when}`, async () => {
   const { default: House } = await server.ssrLoadModule("/town/components/Household.astro");
-  const html = await container.renderToString(House, {
+  const html = await renderedOn(day, House, {
     props: { house: { slug: null, declared: false, residents: [ROW.handle], arriving: [] }, members: [ROW], active: ROW.handle, route: "resident" },
   });
-  assert.equal(text(html, "data-profile-active"), WORDS);
+  assert.equal(text(html, "data-profile-active"), words);
 });
 
 test("a row the office did not say renders no words at all", async () => {
