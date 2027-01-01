@@ -30,6 +30,19 @@ export function draftKey(login) {
   return loginOk(login) ? DRAFT_KEY + ":" + login : null;
 }
 
+/**
+ * Somebody pressed Sign out: every unsent message leaves this browser, with the line it answered (the letter desk's rule: the next person here may be
+ * somebody else). Called where the press is, since it can be pressed on any page. NEVER for a sign-in that only ran out: then the words must still be
+ * there after signing in again.
+ *
+ * @param {Storage} storage  the browser's localStorage; one that keeps nothing throws nothing here
+ */
+export function forgetDrafts(storage) {
+  try {
+    for (const k of Array.from({ length: storage.length }, (_, i) => storage.key(i))) if (String(k).startsWith(DRAFT_KEY + ":")) storage.removeItem(k);
+  } catch { /* nothing kept, nothing to forget */ }
+}
+
 function replyOf(r) {
   if (!r || typeof r !== "object" || !own(r, "id") || !idOk(r.id)) return null;
   return { id: r.id, handle: String(r.handle ?? ""), said: String(r.said ?? "") };

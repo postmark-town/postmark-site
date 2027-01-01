@@ -64,6 +64,7 @@
   import { KEYS, tokenIsFresh } from "@/lib/auth.mjs";
   import { RegistrationWait, beginSignIn, showWait } from "@/lib/auth-flow.mjs";
   import { PHONE_QUERY, seatFold } from "@/lib/world-nav-seat.mjs";
+  import { forgetDrafts } from "@/lib/conversations-draft.mjs";
 
   const root = document.getElementById("pm-world-auth");
   if (root) (function () {
@@ -102,6 +103,7 @@
       try { localStorage.removeItem(KEYS.token); } catch {}
       try { localStorage.removeItem("pm_key"); } catch {}
       sessionStorage.removeItem("pm.oauth.handles");
+      forgetDrafts(localStorage); // an unsent message on Conversations goes at a sign-out, wherever it is pressed
       location.reload();
     });
 
