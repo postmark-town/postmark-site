@@ -379,10 +379,12 @@ jobs:
           POSTMARK_API: https://postmark.town/api
           BUILD_CODE_REF: ${{ steps.pin.outputs.tag || github.ref_name }}
           PUBLIC_CHANNEL: ${{ steps.lane.outputs.channel }}
-          # CORE-180 (Wright's settle, 2026-11-25 15:13/15:16 EST): the release lane's fetch gets 420 s. Its letters inventory
-          # pages are bulk-priced against the keyless bucket and did not finish inside the 180 s default. Empty elsewhere,
+          # The release lane's fetch gets 600 s (Wright; it was 420, CORE-180). Measured on 30 and 31 December 2026: runs of 383 to
+          # 405 s, nearly all of it waiting, since the office lets an asker without a key spend 240 at once and then 120 a minute.
+          # The roster costs 100 for every page of 100 residents, so from the 601st resident on it is about 50 s more.
+          # It goes back down with POS-2076 (the list of all letters read without asking for all of it). Empty elsewhere,
           # which keeps the 180 s default (tools/lib/fetch-town-data.mjs DEFAULT_FETCH_TOWN_DEADLINE_MS).
-          FETCH_TOWN_DEADLINE_MS: ${{ steps.lane.outputs.channel == 'release' && '420000' || '' }}
+          FETCH_TOWN_DEADLINE_MS: ${{ steps.lane.outputs.channel == 'release' && '600000' || '' }}
         run: node tools/fetch-town.mjs
 
       # The town-seam job's fold, over the train's committed copy (see that
