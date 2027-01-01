@@ -21,7 +21,7 @@ const [A, B] = (pair ?? "a--b").split("--");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png" };
 let server, origin, browser, office;
 
-const newOffice = (o = {}) => ({ ends: [], readable: true, me: 200, handles: [A], letters: [], posts: 0, ...o });
+const newOffice = (o = {}) => ({ ends: [], readable: true, me: 200, handles: [A], letters: [], votes: [], posts: 0, ...o });
 function api(req, res, body) {
   const j = (code, v) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(v)); }, u = new URL(req.url, origin), path = u.pathname.replace(/^\/api/, "");
   if (path === "/me") return j(office.me, { household: "an-invented-house", handles: office.handles, visitor: false });
@@ -44,7 +44,8 @@ function api(req, res, body) {
     return j(202, { letter_id: twice ? twice.id : id, expected_crossing: "2027-01-01T12:00:00Z", ...(twice ? { duplicate: true } : {}) });
   }
   if (path === "/household" && u.searchParams.get("view") === "pending") return office.readable ? j(200, { standing: office.letters.map((l) => ({ to: l.to, title: l.title, thread: l.thread, letter_id: l.id, written_at: l.written_at })) }) : j(503, { error: "bounce", defect: "x" });
-  if (path === "/letters") return office.readable ? j(200, { letters: [] }) : j(503, { error: "bounce", defect: "x" });
+  if (path === "/letters") return office.readable ? j(200, { letters: office.sailed ? (u.searchParams.get("ids") ?? "").split(",").slice(0, 1).map((id) => ({ id, box: office.sailed, body: "It's still lit." })) : [] }) : j(503, { error: "bounce", defect: "x" });
+  if (path === "/votes") return j(200, { topics: office.votes });
   if (path === "/residents") return j(200, []);
   j(404, { error: "bounce", defect: "no such door" });
 }
@@ -140,6 +141,40 @@ test("the desk: a header is read into the boxes, the housemate it names is the s
   await q.close();
 });
 
+test("the desk: what a header says that goes into no box is named, and one press has it all back", { skip: SKIP }, async () => {
+  for (const width of [1440, 390]) {
+    const p = await desk({ width }), letter = "---\nto: finn\n# ask about the lamp\nto: crow\n---\n\nHello.";
+    await p.paste(letter);
+    assert.equal(await p.val("[data-to]"), "crow");
+    assert.match(await p.text("[data-lifted-note]"), /it said “to” more than once, and the last one was used; a note after a # left out/); assert.ok(await p.sideways() <= 0); await p.shot("paste-named");
+    await p.enterOn("[data-lifted-back]"); assert.deepEqual([await p.val("[data-to]"), await p.val("[data-body]")], ["", letter]);
+    await p.close();
+  }
+});
+
+test("the desk: a letter addressed to a friend, pasted over a vote, says where the vote goes instead", { skip: SKIP }, async () => {
+  const p = await desk({ o: { votes: [{ topic: "a-name", status: "staking", candidates: [{ candidate: "Iris" }] }] } });
+  await p.until(p.shown("[data-stake]"), "the vote"); await p.click(".stake-summary");
+  await p.run(`(() => { const e = document.querySelector("[data-stake-candidate]"); e.value = "Iris"; e.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+  await p.paste("---\nto: finn\ntitle: My vote\n---\n\nHello.");
+  assert.equal(await p.val("[data-to]"), "postmaster"); assert.match(await p.text("[data-lifted-note]"), /it says it's to finn, and a vote goes to postmaster/);
+  await p.close();
+});
+
+for (const width of [1440, 390]) test(`the desk at ${width}: a letter in neither place just after a boat is waited for, and never sent twice`, { skip: SKIP }, async () => {
+  const HALF = 12 * 3_600_000, DAY = 2 * HALF, boat = Math.floor((Date.now() - HALF) / DAY) * DAY + HALF, now = boat + 60_000, sent = boat - 11 * 3_600_000;
+  const p = await open(DESK, { width, o: { ends: ["lost"], readable: false } });
+  // the page's clock: written an hour after the midnight boat, and pressed again a minute after the noon one, whatever time it really is
+  await p.s("Page.addScriptToEvaluateOnNewDocument", { source: `{ const real = Date.now.bind(Date), off = Number(sessionStorage.off ?? ${sent - Date.now()}); Date.now = () => real() + off; if (localStorage["pm.oauth.token"]) { const t = JSON.parse(localStorage["pm.oauth.token"]); t.obtained = Date.now(); localStorage["pm.oauth.token"] = JSON.stringify(t); } }` });
+  await p.go(); await p.until(p.shown("[data-desk-form]"), "the desk"); await write(p); await p.click("[data-send]"); await p.until(p.shown("[data-bounce]"), "the answer");
+  assert.notEqual(townDay(sent), townDay(now), "the town's midnight is between them");
+  office.readable = true; office.letters.length = 0; await p.run(`sessionStorage.off = ${now - Date.now()}`);
+  await p.go(); await p.until(p.shown("[data-desk-form]"), "the desk"); assert.equal(await p.val("[data-body]"), "It's still lit.", "kept");
+  await p.enterOn("[data-send]"); await p.until(p.shown("[data-bounce]"), "held");
+  assert.match(await p.text("[data-bounce]"), /nothing was sent just now Your last try at “A lamp” got no clear answer, and a boat is only just crossing.*Press Send again in about \d+ minutes/); assert.equal(await p.focus(), "data-bounce-defect"); assert.equal(office.posts, 1); assert.ok(await p.sideways() <= 0); await p.shot("desk-crossing");
+  await p.close();
+});
+
 test("the desk: a second letter pasted over the first takes its own title, and a paste into the middle is only more letter", { skip: SKIP }, async () => {
   const p = await desk();
   await p.paste("---\nto: finn\n---\n\nFirst letter.");
@@ -207,6 +242,21 @@ test("both pages: the office turning the sign-in away keeps the letter; signing 
     await q.click(send); await wait(200); await signOut(q); await q.until(q.shown(gate), "signed out");
     assert.deepEqual([await q.val(title), await q.val(body), await kept(q)], ["", "", 0]); assert.doesNotMatch(await q.text(gate), /kept in this tab/);
     await wait(1300); assert.equal(office.letters.length, 1); assert.equal(await q.run(q.shown(done)), false, "the answer isn't shown to whoever is here now"); assert.ok(await q.run(q.shown(gate))); await q.close();
+  }
+});
+
+test("the desk: a letter that has sailed says so, with no next ferry; one still in the outbox says that", { skip: SKIP }, async () => {
+  for (const [box, title, ferry] of [["inbox", "Your letter has already sailed", false], ["outbox", "Your letter is in the outbox", true]]) {
+    const p = await desk({ o: { ends: ["never arrived"], sailed: box } }); await write(p); await p.click("[data-send]"); await p.until(p.shown("[data-receipt]"), "the receipt");
+    assert.equal(await p.text("[data-receipt-title]"), title); assert.equal(await p.run(p.shown("[data-receipt-ferry]")), ferry, box); await p.close();
+  }
+});
+
+test("both pages: a note past its three days is gone as soon as the page opens", { skip: SKIP }, async () => {
+  for (const path of [DESK, `/mail/with/${pair}/`]) {
+    const p = await open(path);
+    await p.run(`localStorage["pm.letter.tried.a.b"] = JSON.stringify([{ key: "k", sum: "s", words: "w", title: "t", thread: "new", from: "a", to: "b", sent: Date.now() - 4 * 86400000 }])`);
+    await p.go(); await p.until(`!localStorage["pm.letter.tried.a.b"]`, "the note gone"); await p.close();
   }
 });
 

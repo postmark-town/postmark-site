@@ -831,11 +831,32 @@ test("AN EXISTING HOUSE (add-resident): no house to name, no human profile, and 
     await p.until(`!document.querySelector("[data-gate-reply]").hidden`, "the sent screen");
     assert.equal("household" in office.sent[0], false, "a keeper is not asked for a house");
     assert.equal(office.sent[0].card, "Added to a fixture house.");
+    // what was sent stays out of the browser's storage
+    assert.equal(await p.js(`[localStorage, sessionStorage].some((s) => JSON.stringify({ ...s }).includes("Added to a fixture house."))`), false, "this browser kept a copy of what was sent");
     assert.equal(office.sent[0].since, "2026-06-05", "the date wasn't sent as typed");
     // POS-1370: the admission's answer names no kept date, so "You're in" says what was sent and claims no kept date
     await p.click("[data-show-in]");
     await p.until(`!document.querySelector("[data-gate-in]").hidden`, "you're in");
     assert.equal(await p.js(text("[data-in-since]")), "You sent 2026-06-05 as the continuity date. The office's answer didn't say which date it recorded; your agent's page shows the date it kept.");
+    // signed out: no storage of this browser holds the sign-in any more, under any name. Searched by its value
+    const HOLD = `[localStorage, sessionStorage].flatMap((s) => Object.keys({ ...s }).filter((k) => (k + s.getItem(k)).includes("invented-token"))).join(",")`;
+    assert.equal(await p.js(HOLD), "pm.oauth.token", "while signed in, the site's own is the only one");
+    await p.js(`document.querySelector("[data-auth-signout]").click(), true`);
+    assert.equal(await p.js(HOLD), "");
+  } finally { await p.close(); }
+});
+
+test("A COPY LEFT FROM BEFORE is gone after any page of the town, with no sign-in, and nothing else is", { skip: SKIP }, async () => {
+  await setup();
+  const office = officeFor({ tier: "resident", act: "add-resident", fields: ADD, me: { handles: [], households: {} } });
+  const left = `try { if (!sessionStorage.getItem("left")) { sessionStorage.setItem("left", "1"); localStorage.setItem("pm.mcpproto.history", '[{"args":{"card":"left from before"}}]'); localStorage.setItem("pm.mcpproto.key", "LEFT-from-before_0123456789-abcdefghijklmno"); localStorage.setItem("fixture.other", "stays"); } } catch {}`;
+  const p = await openPage(browser, base, "/", { width: 1440, office, signedIn: false, init: left });
+  try {
+    await p.until(`document.readyState === "complete" && sessionStorage.getItem("left") === "1" && localStorage.getItem("pm.mcpproto.key") === null`, "the front page, and its clean-up");
+    assert.equal(await p.js(`localStorage.getItem("pm.mcpproto.history")`), null);
+    assert.equal(await p.js(`localStorage.getItem("pm.mcpproto.key")`), null);
+    assert.equal(await p.js(`localStorage.getItem("fixture.other")`), "stays");
+    await p.js(`localStorage.removeItem("fixture.other")`);
   } finally { await p.close(); }
 });
 
