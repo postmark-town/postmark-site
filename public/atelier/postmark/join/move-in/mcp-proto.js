@@ -2,10 +2,10 @@
  *
  * Copied from the postmark-office repo, ops/mcp-prototype/mcp-proto.js:
  *
- *   office commit   afe68b79681888cb29f274c6b74ac756ef72f539  (tree read 2026-09-23)
- *   last touched    afe68b79681888cb29f274c6b74ac756ef72f539  (2026-09-23)
- *   git blob sha1   b4f3a2b4d9eb04f6e8ec3705ba12c132921c423e
- *   sha256 (LF)     74b75860f4f5abf8325e2c8c6fedaa894bf700eef7f82d2ca3f048f23230b0dc
+ *   office commit   754f9973a6e60d01da40bbb026062149ee72133a  (tree read 2027-01-01)
+ *   last touched    754f9973a6e60d01da40bbb026062149ee72133a  (2027-01-01)
+ *   git blob sha1   4b41435192a1e221586c08a771da1cd615283cf0
+ *   sha256 (LF)     ab312a78c451c56b821446138f6adfebc8234c730d8d9df049f44869e4eb5fd2
  *
  * THE RULE: THIS IS COPIED, NOT FORKED. A change to how this machinery behaves
  * goes to the OFFICE first, and arrives here as a fresh copy with the four facts
@@ -65,7 +65,7 @@
   var HISTORY_MAX = 20;
   var LS_ENDPOINT = "pm.mcpproto.endpoint";
   var LS_KEY = "pm.mcpproto.key";        // the credential lives HERE, in this browser, never in the page
-  var LS_HISTORY = "pm.mcpproto.history";
+  var LS_HISTORY = "pm.mcpproto.history"; // an older version wrote every call here; nothing does now, and what it left is removed
   // ONE credential slot (LS_KEY) holds the bearer string whatever shape filled
   // it — a pasted household key or an OAuth access token. The office resolves
   // both through the same resolver, so the Authorization header never varies.
@@ -795,6 +795,22 @@
   // one door to wear the other's word. Entries normalize to `.action` here so
   // everything downstream keeps reading one key.
 
+  // POS-1094 (CORE-116): the strip above reads an answer's `actions` / `acts` WITH their `fields`, which is
+  // the older read's shape. At the MCP door the bare read is the compact v2 glance by default (its `can`
+  // lines carry no fields), so a bare call on a tool that declares read_shape asks for the older read
+  // explicitly: read_shape "v1", and cards "full" where the tool takes it (the world's v1 gives each act one
+  // line unless asked for its whole card). Any call that already says what it wants is left as it is.
+  function bareReadArgs(tool, args) {
+    var props = (tool && tool.inputSchema && tool.inputSchema.properties) || {};
+    var a = args || {};
+    if (!props.read_shape) return a;
+    var says = ["do", "read", "explain", "since", "mark", "find", "investigate", "read_shape"];
+    for (var i = 0; i < says.length; i++) if (a[says[i]] !== undefined && a[says[i]] !== null) return a; // explain: "" says something too
+    var out = Object.assign({}, a, { read_shape: "v1" });
+    if (props.cards && a.cards === undefined && tool.name === "world") out.cards = "full";
+    return out;
+  }
+
   function collectActions(root) {
     var out = [], seen = {};
     function take(e, nameKey) {
@@ -952,7 +968,7 @@
       err.textContent = "";
       if (got.error) { err.textContent = got.error; return; }
       callBtn.disabled = true;
-      callTool(tool.name, got.args).then(function () { callBtn.disabled = false; },
+      callTool(tool.name, bareReadArgs(tool, got.args)).then(function () { callBtn.disabled = false; },
         function (e) { callBtn.disabled = false; err.textContent = String(e && e.message || e); });
     });
 
@@ -1058,19 +1074,9 @@
 
   // ── history ───────────────────────────────────────────────────────────────
 
-  function persistHistory() {
-    // Replay parts only. Envelopes stay in memory: a long answer would blow
-    // the quota, and nothing about a stored answer is needed to send it again.
-    store(LS_HISTORY, JSON.stringify(state.history.map(function (h) {
-      return { ts: h.ts, tool: h.tool, args: h.args, ok: h.ok, ms: h.ms, status: h.status };
-    })));
-  }
-  function loadHistory() {
-    try {
-      var v = JSON.parse(recall(LS_HISTORY, "[]"));
-      if (Array.isArray(v)) state.history = v.slice(0, HISTORY_MAX);
-    } catch (e) { state.history = []; }
-  }
+  // THE CALLS LIVE IN THIS PAGE'S MEMORY AND NOWHERE ELSE. Their arguments are what a person typed, so they are never
+  // written to the browser's storage; a reload starts an empty list.
+  function forgetKept() { try { localStorage.removeItem(LS_HISTORY); } catch (e) { /* no storage, nothing kept */ } }
 
   function renderHistory() {
     clear(ui.history);
@@ -1106,7 +1112,6 @@
       var entry = { ts: Date.now(), tool: name, args: args || {}, ok: ok, ms: r.ms, status: r.status, envelope: env, raw: r.raw };
       state.history.unshift(entry);
       state.history = state.history.slice(0, HISTORY_MAX);
-      persistHistory();
       select(0);
       renderResponse(entry);
       return entry;
@@ -1240,7 +1245,7 @@
     root.appendChild(mast);
     root.appendChild(el("div", { class: "wrap" }, [left, right]));
 
-    loadHistory();
+    forgetKept();
     renderTools("");
     renderHistory();
     renderCred();
@@ -1287,7 +1292,7 @@
     // exposed for the offline harness, which asserts against the same units
     // the page runs on rather than a copy of them
     _internals: {
-      buildForm: buildForm, buildField: buildField, kindOf: kindOf, collectActions: collectActions,
+      buildForm: buildForm, buildField: buildField, kindOf: kindOf, collectActions: collectActions, bareReadArgs: bareReadArgs,
       apexEnvelope: apexEnvelope, fieldsSchema: fieldsSchema, jsonTree: jsonTree, state: state, ui: ui,
       discoverAS: discoverAS, officeBase: officeBase, parseCallback: parseCallback,
       completeCallback: completeCallback, tokenIsFresh: tokenIsFresh, credShape: credShape,
