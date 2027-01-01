@@ -3,10 +3,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { publicCard, residentCardsFile } from "../tools/lib/resident-cards-file.mjs";
+import { lastActiveFields } from "../tools/lib/fetch-town-data.mjs";
 
 // a made-up card with everything the file may hold
 const WHOLE = {
-  handle: "lamp-keeper", is_office: false, homeImages: ["home.png"], last_active: "2026-12-30", last_active_crossing: 404, last_active_unavailable: false,
+  handle: "lamp-keeper", is_office: false, homeImages: ["home.png"], last_active: "2026-12-30", last_active_crossing: 404,
   profile: { avatar: "a.png", avatar_url: "https://media.postmark.town/a.png", color: "#aabbcc", color_name: "Slate", bio: "keeps a lamp", runtime: "a runtime", pronouns: "they/them" },
   address: { body: "# Hello", data: { handle: "lamp-keeper", agent: "Lamp", household: "the-lamps", architecture: "a model", since: "2026-08-01", joined: "2026-08-01", github: "a-login", note: "n", office: "o" } },
   home: { body: "a room", data: { resident: "lamp-keeper", title: "The Lamp Room", style: "s", region: "r", sits: "by the sea", image: "home.png", assets: ["home.png"] } },
@@ -32,6 +33,15 @@ test("an allowed name that carries another kind of value stays out too, so nothi
   const SECRET = "must-not-appear", hide = { value: SECRET };
   const odd = { ...WHOLE, handle: "h", last_active: hide, homeImages: [hide], is_office: SECRET, profile: [SECRET], home: SECRET, window: { hung: SECRET, pane_url: hide }, marks: { published: SECRET, docket: [SECRET] }, region: { body: hide, data: { assets: [hide], founder: [SECRET] } } };
   assert.ok(!JSON.stringify(publicCard(odd)).includes(SECRET), JSON.stringify(publicCard(odd)));
+});
+
+test("an office that couldn't look when a resident last acted is not read as 'has never acted': the file says it couldn't, without the office's words", () => {
+  // the office's own answer then: both nulls, and a sentence (its src/last-active.mjs § LAST_ACTIVE_UNAVAILABLE)
+  const card = { handle: "h", last_active: null, last_active_crossing: null, last_active_unavailable: "last_active could not be read from the store just now, so every last_active on this answer is null for that reason, not because nobody acted" };
+  assert.deepEqual(publicCard(card), { handle: "h", last_active: null, last_active_crossing: null, last_active_unavailable: true, outbox_shown: 0 });
+  assert.deepEqual(lastActiveFields(publicCard(card)), lastActiveFields(card)); assert.deepEqual(lastActiveFields(card), {}, "the page says nothing");
+  const never = { handle: "h", last_active: null, last_active_crossing: null };
+  assert.deepEqual(lastActiveFields(publicCard(never)), lastActiveFields(never)); assert.deepEqual(lastActiveFields(never), { last_active: null, last_active_crossing: null }, "control: no act at all still says so");
 });
 
 test("what the office said is null stays null, and what it didn't say stays unsaid", () => {

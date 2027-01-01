@@ -18,7 +18,7 @@ const textOrTexts = (v) => text(v) || texts(v);
 
 const CARD = {
   handle: text, is_office: yesNo, homeImages: texts,
-  last_active: text, last_active_crossing: number, last_active_unavailable: yesNo,
+  last_active: text, last_active_crossing: number,
   profile: { avatar: text, avatar_url: text, color: text, color_name: text, bio: text, runtime: text, pronouns: text },
   address: { body: text, data: { handle: text, agent: text, household: text, architecture: text, since: text, joined: text, github: text, note: text, office: text } },
   home: { body: text, data: { resident: text, title: text, style: text, region: text, sits: text, image: text, assets: textOrTexts } },
@@ -40,8 +40,11 @@ function named(value, shape) {
   return out;
 }
 
-/** One card as it goes into the public file. `outbox_shown` is how many letters the card listed, never which. */
-export const publicCard = (card) => ({ ...named(card, CARD), outbox_shown: Array.isArray(card.outbox) ? card.outbox.length : 0 });
+/**
+ * One card as it goes into the public file. `outbox_shown` is how many letters the card listed, never which. `last_active_unavailable` is there, as a plain
+ * true, when the office said it couldn't look when this resident last acted: without it, the two nulls beside it would read as "has never acted".
+ */
+export const publicCard = (card) => ({ ...named(card, CARD), ...(card.last_active_unavailable ? { last_active_unavailable: true } : {}), outbox_shown: Array.isArray(card.outbox) ? card.outbox.length : 0 });
 
 /** The whole file, from a Map of handle to card (null where the Office has the name on its roll and no card). `readAt` is when the pass began to read. */
 export function residentCardsFile({ cards, asOf = null, readAt = new Date() }) {
