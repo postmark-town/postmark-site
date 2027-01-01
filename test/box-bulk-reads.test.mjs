@@ -18,7 +18,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
 
-import { buildOfficeData, fetchLettersSince, fetchLetterCorpus, jsonText, readLetterCache, shortFetchPlan, eventRefreshPlan, fetchEventFiles, LETTERS_REFUSED, EMPTY_CALENDAR, EMPTY_EVENTS } from "../tools/lib/fetch-town-data.mjs";
+import { buildOfficeData, letterReads, fetchLettersSince, fetchLetterCorpus, jsonText, readLetterCache, shortFetchPlan, eventRefreshPlan, fetchEventFiles, LETTERS_REFUSED, EMPTY_CALENDAR, EMPTY_EVENTS } from "../tools/lib/fetch-town-data.mjs";
 import { allEventViews } from "../src/lib/calendar.mjs";
 import { readLettersSeed } from "../tools/lib/letters-seed.mjs";
 import { readDoorsteps } from "../tools/lib/doorstep-reads.mjs";
@@ -349,6 +349,52 @@ test("LETTERS, A SEED THAT CANNOT BE TRUSTED IS NO SEED: absent, refused, corrup
   const behind = await build(withSeed(o, () => served(big.filter((l) => !["l440", "l441", "l442"].includes(l.id)))), { lettersSeedUrl: SEED_URL });
   assert.equal(lettersAsked(o).filter((q) => q.includes("ids=")).length, 1, "one ids read for the three it lacked");
   assert.equal(jsonText(behind.files["letters.json"]), jsonText(big));
+});
+
+// ── THE ADDRESS HAS A LENGTH (POS-2184) ─────────────────────────────────────
+// 31 December 2026: a hundred new letters by name made an address of 8,368 characters, the public door said 414, and the release lane refused to build.
+const long = (i, n = 120) => `a-long-letter-name-${String(i).padStart(4, "0")}-`.padEnd(n, "x");
+/** an office behind a server that refuses an address of more than `max` characters, as the public door does */
+const behindServer = (o, max) => { const inner = o.fetchImpl; return { requests: o.requests, fetchImpl: async (url, init) => { if (String(url).length > max) { o.requests.push(`414 ${String(url).length}`); return served({}, 414); } return inner(url, init); } }; };
+
+test("LETTERS, LONG NAMES: a hundred new letters of 120 characters are asked for in several short addresses, each once and in order, and the corpus is whole", async () => {
+  const t = town();
+  for (let i = 12; i < 800; i++) t.letters.set(`l${i}`, letter(`l${i}`, t.handles[i % 30], t.handles[(i + 1) % 30], "2026-09-01", `letter ${i} body`));
+  const seed = await publishedOf(t);
+  for (let i = 0; i < 100; i++) t.letters.set(long(i), letter(long(i), t.handles[i % 30], t.handles[(i + 1) % 30], "2026-12-31", `new ${i}`));
+  const o = office(t);
+  const r = await build(behindServer(withSeed(o, () => served(seed)), 8000), { lettersSeedUrl: SEED_URL });
+  const reads = lettersAsked(o).filter((q) => q.includes("ids="));
+  assert.ok(reads.length > 1, `${reads.length} reads`);
+  for (const q of reads) assert.ok(OFFICE.length + q.length <= 6000, `an address of ${OFFICE.length + q.length}`);
+  assert.deepEqual(reads.flatMap((q) => new URL(`https://x${q}`).searchParams.get("ids").split(",")), Array.from({ length: 100 }, (_, i) => long(i)), "each once, in the inventory's order");
+  assert.equal(o.requests.some((q) => q.startsWith("414")), false);
+  assert.equal(jsonText(r.files["letters.json"]), jsonText(await publishedOf(t)), "the whole read's corpus");
+});
+
+test("letterReads: measured after encoding and with the door's own address; a hundred at most; a name too long by itself is named", () => {
+  const base = "https://postmark.town/api", names = Array.from({ length: 250 }, (_, i) => `s${i}`);
+  assert.deepEqual(letterReads(names, base).map((r) => r.ids.length), [100, 100, 50]);
+  const accented = Array.from({ length: 100 }, (_, i) => `${i}-${"é".repeat(60)}`);            // 60 letters, 360 characters in an address
+  const reads = letterReads(accented, base);
+  assert.deepEqual(reads.flatMap((r) => r.ids), accented);
+  for (const [i, r] of reads.entries()) assert.ok(base.length + r.path.length <= 6000 && (i === reads.length - 1 || base.length + r.path.length > 5500), `read ${i}: ${base.length + r.path.length}`);
+  assert.deepEqual(letterReads(["a", "b", "a"], base).map((r) => r.ids), [["a", "b"]]);
+  assert.deepEqual(letterReads([], base), []);
+  const whole = 6000 - base.length - "/letters?full=1&limit=100&ids=".length;
+  assert.equal(letterReads(["x".repeat(whole)], base)[0].path.length + base.length, 6000);
+  assert.throws(() => letterReads(["fine", "y".repeat(whole + 1)], base), /the letter "y+" can't be asked for: its name alone/);
+});
+
+test("LETTERS, A 414 SAYS WHAT IT IS: asked once, never three times, and not called a door that didn't answer; the message doesn't repeat the address", async () => {
+  const t = town();
+  const seed = await publishedOf(t);
+  t.letters.set("late", letter("late", "r22", "r23", "2026-09-01", "merged late"));
+  const o = office(t);
+  const strict = withSeed(o, () => served(seed)), inner = strict.fetchImpl;
+  strict.fetchImpl = async (url, init) => (String(url).includes("ids=") ? (o.requests.push("414"), served({}, 414)) : inner(url, init));
+  await assert.rejects(build(strict, { lettersSeedUrl: SEED_URL }), (e) => REFUSED.test(e.message) && /the address is \d+ characters, longer than the server takes \(414\)/.test(e.message) && !/did not answer/.test(e.message));
+  assert.equal(o.requests.filter((q) => q === "414").length, 1);
 });
 
 const REFUSED = /refusing to publish a corpus built from the resident cards/;
