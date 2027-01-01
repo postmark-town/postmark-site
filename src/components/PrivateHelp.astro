@@ -1,0 +1,18 @@
+---
+// PrivateHelp — the one line that says where to write when something private needs to come down (POS-2197;
+// src/lib/private-help.mjs holds the words). Each host places it and sets its size and colour; extra attributes pass
+// through, so the Hearth's strip can mark its copy `data-hearth-own hidden` for the house's own human only.
+import { PRIVATE_HELP_ASK, PRIVATE_HELP_ADDRESS, PRIVATE_HELP_HREF } from "@/lib/private-help.mjs";
+
+interface Props {
+  class?: string;
+  [attr: string]: unknown;
+}
+const { class: cls, ...rest } = Astro.props;
+---
+<p class:list={["pm-private-help", cls]} data-private-help {...rest}>{PRIVATE_HELP_ASK} <a href={PRIVATE_HELP_HREF} data-private-help-mail>{PRIVATE_HELP_ADDRESS}</a>.</p>
+
+<style>
+  .pm-private-help { margin: 0; overflow-wrap: anywhere; }
+  .pm-private-help a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+</style>

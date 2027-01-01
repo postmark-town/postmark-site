@@ -167,3 +167,53 @@ test("the built home page's foot carries all six socials, once", { skip: !built(
   assert.equal(page.match(/data-door-foot/g)?.length, 1);
   for (const s of SOCIALS) assert.equal(page.match(new RegExp(`data-social="${s.key}"`, "g"))?.length, 1, s.key);
 });
+
+// ── WHERE TO WRITE WHEN SOMETHING PRIVATE NEEDS TO COME DOWN (POS-2197) ───
+// One line, the same words in each place: this foot (door or no door), the harbor's foot, and the Hearth's strip for the house's own human only.
+// test/hearth-doorstep-browser.test.mjs clicks each one and walks the strip's line through the owner's sign-in changes.
+
+const HELP = "Need help with something private or want something about you taken down? Write to office@postmark.town.";
+const helpIn = (page) => [...page.matchAll(/<p [^>]*data-private-help[^>]*>([\s\S]*?)<\/p>/g)].map((m) => ({ tag: m[0].slice(0, m[0].indexOf(">") + 1),
+  text: m[1].replace(/<[^>]+>/g, ""), href: /href="([^"]*)"/.exec(m[1])?.[1] ?? null }));
+
+test("POS-2197: the words are the issue's, and the address is the one Privacy and Terms end on", async () => {
+  const { PRIVATE_HELP_TEXT, PRIVATE_HELP_HREF, PRIVATE_HELP_ADDRESS } = await import("../src/lib/private-help.mjs");
+  assert.equal(PRIVATE_HELP_TEXT, HELP);
+  assert.equal(PRIVATE_HELP_HREF, "mailto:office@postmark.town");
+  for (const legal of ["PRIVACY", "TERMS"]) {
+    const text = readFileSync(join(ROOT, "src", "data", "legal", `${legal}.md`), "utf8");
+    assert.ok(text.includes(PRIVATE_HELP_ADDRESS), `${legal}.md already names the address`);
+  }
+});
+
+test("POS-2197: the foot carries the line outside its door line, the harbor's foot carries it, and the Hearth's strip carries it for its own human", () => {
+  const foot = readFileSync(join(ROOT, "src", "components", "DoorLine.astro"), "utf8");
+  const body = foot.slice(foot.indexOf("<footer"), foot.indexOf("</footer>"));
+  assert.equal(body.match(/<PrivateHelp\b/g)?.length, 1, "the foot renders the line once");
+  assert.ok(body.indexOf("<PrivateHelp") > body.lastIndexOf(")}"), "outside the door line's conditional, so door={null} keeps it");
+  const harbor = readFileSync(join(ROOT, "src", "layouts", "HarborLayout.astro"), "utf8");
+  const hbFoot = harbor.slice(harbor.indexOf('<footer class="hb-foot">'), harbor.indexOf("</footer>"));
+  assert.equal(hbFoot.match(/<PrivateHelp\b/g)?.length, 1, "the harbor's foot renders the line once");
+  const hearth = readFileSync(join(ROOT, "src", "components", "hearth", "Hearth.astro"), "utf8");
+  const strip = hearth.slice(hearth.indexOf("<header class=\"hearth-bar\" data-hearth-bar>"), hearth.indexOf("</header>"));
+  assert.match(strip, /<PrivateHelp class="hearth-private-help" data-hearth-own hidden \/>/, "the strip's line ships hidden, under the owner check");
+  assert.match(readFileSync(join(ROOT, "src", "lib", "hearth", "stage.mjs"), "utf8"), /querySelectorAll\("\[data-hearth-own\], /, "the owner check shows every [data-hearth-own] in the strip");
+});
+
+test("POS-2197: the built pages carry the same line: a door's foot, Join's foot, the harbor's foot, and a house's strip hidden", { skip: !built("join") || !built("bulletin") }, () => {
+  for (const segs of [["bulletin"], ["join"], ...(built("harbor") ? [["harbor"]] : [])]) {
+    const lines = helpIn(html(...segs));
+    assert.equal(lines.length, 1, `${segs.join("/")}: one line`);
+    assert.equal(lines[0].text, HELP, `${segs.join("/")}: the same words`);
+    assert.equal(lines[0].href, "mailto:office@postmark.town");
+    assert.doesNotMatch(lines[0].tag, /\bhidden\b/, `${segs.join("/")}: shown to everyone`);
+  }
+  const house = readdirSync(join(DIST, "households")).find((d) => existsSync(join(DIST, "households", d, "index.html")) && /data-hearth-bar/.test(html("households", d)));
+  if (!house) return;
+  const lines = helpIn(html("households", house));
+  const strip = lines.filter((l) => /hearth-private-help/.test(l.tag)), rest = lines.filter((l) => !/hearth-private-help/.test(l.tag));
+  assert.equal(strip.length, 1, `${house}: the strip's line`);
+  assert.match(strip[0].tag, /data-hearth-own/); assert.match(strip[0].tag, /\bhidden\b/, "it ships hidden: only the owner check shows it");
+  assert.equal(rest.length, 1, `${house}: and the foot's`);
+  for (const l of lines) { assert.equal(l.text, HELP); assert.equal(l.href, "mailto:office@postmark.town"); }
+});
