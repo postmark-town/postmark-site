@@ -2855,7 +2855,7 @@ for (const r of residentRoll as any[]) {
     // POS-1595: and the chosen voice kept in this tab across a reload, under the signed-in login
     import { voiceWords, humanWords, VOICE_KEY, voiceChoiceText, restoredVoice } from "@/lib/speaking-as.mjs";
     // POS-1762 (P2): the box's unsent words, kept in this browser under the signed-in login, and gone once said
-    import { draftKey, draftText, restoredDraft, keptIsSaid } from "@/lib/conversations-draft.mjs";
+    import { draftKey, draftText, restoredDraft, keptIsSaid, signedOutMark } from "@/lib/conversations-draft.mjs";
 
     const OFFICE_BASE = officeBase();
 
@@ -3186,7 +3186,7 @@ for (const r of residentRoll as any[]) {
     const sayView = () => { try { return typeof window.__pmSayView === "function" ? String(window.__pmSayView() ?? "") : ""; } catch { return ""; } };
     function keepDraft() {
       const key = draftKey(draftLogin);
-      if (!key || !textEl || !getTok()) return;      // signed out in another tab: this browser keeps no words for nobody (a sign-in that ran out is still held)
+      if (!key || !textEl || leftAtSignOut()) return;
       const kept = draftText({ login: draftLogin, text: textEl.value, reply: replyTarget, view: replyTarget ? replyView : sayView() });
       try { if (kept) localStorage.setItem(key, kept); else localStorage.removeItem(key); } catch { /* this browser keeps nothing: the words last this visit */ }
     }
@@ -3200,16 +3200,24 @@ for (const r of residentRoll as any[]) {
     const replyIdOf = (r) => (r ? String(r.id) : null);
     // boot's login: this login's words come back, as they were left. A different login than the box last kept words for empties the box first (those
     // words stay kept under their own login, for its return), and the reply goes with them.
+    let signedOutThen = null;        // the last Sign out this browser knew when the box took its login
+    // Somebody has pressed Sign out since, on this page or in any tab: the browser has let the words go (conversations-draft.mjs § forgetDrafts), so they
+    // leave the screen too, as on the letter desk, and are never kept again. A sign-in that ran out or was refused is not a press, and keeps them
+    function leftAtSignOut() {
+      if (draftLogin === null || signedOutMark(localStorage) === signedOutThen) return false;
+      emptyBox(); clearBounce(); only(gateOut);
+      return true;
+    }
     function emptyBox() {
       draftLogin = null;                              // nothing is kept while the last login's words leave the box
       textEl.value = ""; syncCount();
       if (replyTarget) clearReply();
       if (lostShown) { lostShown = false; setStatus(""); }
     }
-    function restoreDraft(login) {
+    function restoreDraft(login, asOf) {             // asOf: the last Sign out as it was when this sign-in was asked about
       if (login === draftLogin) return;              // the same login booted again (a renewed sign-in): the box already holds its words
       if (draftLogin !== null) emptyBox();
-      draftLogin = login;
+      draftLogin = login; signedOutThen = asOf;
       const key = draftKey(login);
       if (!key) return;
       let kept = null;
@@ -3229,12 +3237,10 @@ for (const r of residentRoll as any[]) {
       }
     }
     textEl?.addEventListener("input", keepDraft);
-    // Sign out pressed here (PostmarkLayout): the browser has let the words go (conversations-draft.mjs § forgetDrafts), and they leave the screen too,
-    // as on the letter desk. A sign-in that ran out or was refused is not a press, and keeps them
-    document.addEventListener("pm:lens", (e) => {
-      if (!e.detail?.pressed || draftLogin === null) return;
-      emptyBox(); clearBounce(); only(gateOut);
-    });
+    // a press here, one in another tab, and one made before the Back button brought this page back
+    document.addEventListener("pm:lens", leftAtSignOut);
+    window.addEventListener("storage", leftAtSignOut);
+    window.addEventListener("pageshow", leftAtSignOut);
 
     asEl?.addEventListener("change", () => { rememberVoice(); paintShoulder(); syncSend(); if (isHuman()) refreshShoulder(); });
     withEl?.addEventListener("change", () => { if (!withEl.value) return; beside = withEl.value; syncSend(); refreshShoulder(); });
@@ -3457,6 +3463,7 @@ for (const r of residentRoll as any[]) {
     async function boot() {
       const tok = getTok();
       if (!tokenIsFresh(tok)) return only(gateOut);
+      const asOf = signedOutMark(localStorage);
       let me;
       try {
         const r = await fetch(OFFICE_BASE + "/me", {
@@ -3480,7 +3487,7 @@ for (const r of residentRoll as any[]) {
       seedBeside(me.handles);                // UI-9: whom the human speaks beside, among these same residents
       syncCount();
       only(form);
-      restoreDraft(voiceLogin);              // POS-1762 (P2): this login's unsent words, as they were left; never another household's
+      restoreDraft(voiceLogin, asOf);        // POS-1762 (P2): this login's unsent words, as they were left; never another household's
       if (isHuman()) refreshShoulder(); else syncSend();
     }
 
