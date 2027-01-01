@@ -14,6 +14,7 @@ import { readEventsArchive, writeEventsArchive } from "./events-archive-state.mj
 import { EVENT_WITHDRAWN_STATUSES, mergePast, overlapsHeld, readEventsSeed } from "./past-events-cache.mjs";
 import { readLettersSeed } from "./letters-seed.mjs";
 import { residentCardsFile } from "./resident-cards-file.mjs";
+import { readPublishedTown, unsaid } from "./published-town.mjs";
 
 export const RESIDENT_CARD_LANES = 6;
 
@@ -624,6 +625,13 @@ export async function fetchLettersFromPublished({ apiBase, fetchImpl, retries, g
 // short is the truncation above, and refuses at once, as before.
 export const CARD_PAGE = 100;
 export const WALKS = 3;
+/** One page of the roll: { body } as the office answered it, its rows, and its cards (null when they aren't there, one for each row). */
+async function readRollPage({ apiBase, fetchImpl, retries, gate, size, offset, cards }) {
+  const { body } = await apiGet(`/residents?limit=${size}&offset=${offset}${cards ? "&cards=1" : ""}`, { apiBase, fetchImpl, retries, gate, timeoutMs: cards ? 60_000 : undefined });
+  if (Array.isArray(body)) return { body, batch: body, cards: null };
+  const batch = ensureArray(body?.residents, "/residents.residents");
+  return { body, batch, cards: Array.isArray(body.cards) && body.cards.length === batch.length ? body.cards : null };
+}
 async function walkRoll({ apiBase, fetchImpl, retries, gate, size, cards }) {
   const roll = [];
   const cardByHandle = new Map();
@@ -633,19 +641,18 @@ async function walkRoll({ apiBase, fetchImpl, retries, gate, size, cards }) {
   let repeated = 0;
   let pages = 0;
   for (let offset = 0; ; offset += size) {
-    const { body } = await apiGet(`/residents?limit=${size}&offset=${offset}${cards ? "&cards=1" : ""}`, { apiBase, fetchImpl, retries, gate, timeoutMs: cards ? 60_000 : undefined });
+    const { body, batch, cards: pageCards } = await readRollPage({ apiBase, fetchImpl, retries, gate, size, offset, cards });
     pages += 1;
     // The pre-2026-09-10 office: one array, the whole roll, the limit ignored.
     if (Array.isArray(body)) return { bare: ensureArray(body, "/residents"), pages };
-    const batch = ensureArray(body?.residents, "/residents.residents");
     if (Number.isInteger(body.total)) totals.add(body.total);
     batch.forEach((row, i) => {
       if (seen.has(row.handle)) { repeated += 1; return; }
       seen.add(row.handle);
       roll.push(row);
-      if (withCards && Array.isArray(body.cards) && body.cards.length === batch.length) cardByHandle.set(row.handle, body.cards[i] ?? null);
+      if (withCards && pageCards) cardByHandle.set(row.handle, pageCards[i] ?? null);
     });
-    if (!(Array.isArray(body.cards) && body.cards.length === batch.length)) withCards = false;
+    if (!pageCards) withCards = false;
     // Paged on the page's own length rather than on `complete`, the same idiom
     // fetchLetterCorpus uses — and with the same reason to distrust a flag this
     // loop may be reading from a door that does not have it.
@@ -674,6 +681,44 @@ export async function fetchResidentRoll({ apiBase, fetchImpl, retries, gate = nu
     throw new Error(`/residents: walked ${roll.length} of ${total} residents — a partial roll would publish a town with pages missing`);
   }
   return { roll, paged: true, total: total ?? roll.length, pages, walks, cards: walk.cards };
+}
+
+// ── FROM THE PUBLISHED FILES, AND A LITTLE OF THE OFFICE ITSELF (POS-2076) ──
+//
+// A build on GitHub publishes no town: a release's only proves its tag, and the server's own pass publishes the website. So it takes the two big lists from what that pass
+// published last (published-town.mjs) and asks the Office only for these few, through the same functions that read a list whole. They are what makes the release's proof one:
+// this build's own code has to understand the Office as it answers now. If it doesn't, these throw, and fetch-town.mjs refuses on the release lane as for any failed read.
+export const PROOF_CARDS = 10;
+export const PROOF_LETTERS = 5;
+
+/** The roll and its cards from the published file, with the Office's own first few laid over them; the shape fetchResidentRoll answers. */
+async function rollFromPublished({ apiBase, fetchImpl, retries, gate, published }) {
+  const page = await readRollPage({ apiBase, fetchImpl, retries, gate, size: PROOF_CARDS, offset: 0, cards: true });
+  const live = new Map(page.batch.map((row, i) => [row.handle, page.cards?.[i] ?? null]));
+  const answered = [...live.values()].filter(Boolean);
+  if (!answered.length) throw new Error(`/residents?cards=1: the office answered no card for the ${page.batch.length} residents asked, so this code no longer understands its answer`);
+  const missing = unsaid(answered);
+  if (missing.length) throw new Error(`/residents?cards=1: none of the ${answered.length} cards the office answered says ${missing.join(", ")}, which this code reads; the office and this code no longer fit`);
+  const cards = new Map([...published.cards, ...published.noCard.map((h) => [h, null]), ...live]);
+  return { roll: [...cards.keys()].map((handle) => ({ handle })), paged: true, pages: 1, total: cards.size, cards, asked: answered.length };
+}
+
+/** The letters from the published file, with the newest page of the Office's inventory laid over them: what is new there, or was in transit, is read whole. */
+async function lettersFromPublishedFile({ apiBase, fetchImpl, retries, gate, seed }) {
+  const { body } = await apiGet("/letters?digests=1&limit=200&offset=0", { apiBase, fetchImpl, retries, gate });
+  const newest = body?.digests === true ? ensureArray(body.letters, "/letters.letters").map((d) => d.id).filter(Boolean) : [];
+  if (!newest.length) throw new Error("/letters?digests=1: the office named no letter, so this code no longer understands its answer");
+  const held = new Map(seed.map((l) => [l.id, l]));
+  const delivered = (id) => held.get(id)?.box === "inbox";
+  const want = newest.filter((id) => !delivered(id));
+  const proof = newest.filter(delivered).slice(0, PROOF_LETTERS);
+  const fresh = await readLetterRowsByIds({ apiBase, fetchImpl, retries, gate, ids: [...want, ...proof] });
+  if (!fresh) throw new Error("/letters?full=1&ids=: the office's answer is not the letters asked for, whole, so this code no longer understands it");
+  // A delivered letter never changes, so this code must read it as the published file has it. One that differs is that letter's; all of them is the answer itself.
+  const same = (id) => { const now = fresh.has(id) ? mapLetter(fresh.get(id)) : null; return now && ["from", "to", "date", "body"].every((k) => now[k] === held.get(id)[k]); };
+  if (proof.length && !proof.some(same)) throw new Error(`/letters?full=1&ids=: none of ${proof.length} delivered letters reads as the published file has it (${proof[0]}), so this code no longer understands the office's answer`);
+  for (const id of want) { if (fresh.has(id)) held.set(id, mapLetter(fresh.get(id))); else held.delete(id); }
+  return { letters: dedupeLetters([...held.values()]), asked: { named: newest.length, whole: fresh.size, same: proof.filter(same).length, proof: proof.length } };
 }
 
 /** Newest-first union by id; the inbox copy wins over an outbox one. */
@@ -845,6 +890,9 @@ export async function buildOfficeData({
   // because the thing it is pacing against is one shared queue per caller
   // address: a gate per call would be six lanes each learning the same refusal.
   gate = createRateGate(),
+  // The folder the website's own published files are in, for a build that publishes no town (tools/lib/published-town.mjs, POS-2076): letters and cards come from there. Never with
+  // a letter cache, which only the server's own pass has: that pass writes those files, so it must not read them.
+  publishedTownUrl = null,
   // Where the last pass's letters are kept (fetchLettersSince); null reads the
   // whole corpus every time, as every run without a home for it always has.
   letterCachePath = null,
@@ -861,10 +909,13 @@ export async function buildOfficeData({
   const endpointGaps = [];
   const problems = [];
   const readAt = new Date(); // before the first read, so nothing in this run is older than it says
+  const published = await readPublishedTown({ url: letterCachePath ? null : publishedTownUrl, fetchImpl });
+  if (published.said) endpointGaps.push(published.said);
+  const fromPublished = published.state === "ok";
 
   const [{ body: town, asOf }, rollRes, metricsRes, bulletinListRes] = await Promise.all([
     apiGet("/town", { apiBase, fetchImpl, retries, gate }),
-    fetchResidentRoll({ apiBase, fetchImpl, retries, gate, cards: true }),
+    fromPublished ? rollFromPublished({ apiBase, fetchImpl, retries, gate, published }) : fetchResidentRoll({ apiBase, fetchImpl, retries, gate, cards: true }),
     apiGet("/metrics/mail", { apiBase, fetchImpl, retries, gate }),
     apiGet("/bulletin", { apiBase, fetchImpl, retries, gate }),
   ]);
@@ -876,10 +927,11 @@ export async function buildOfficeData({
   // letter corpus keeps below. A deploy that silently stopped paging is then
   // visible in the log rather than only in a resident-page count nobody is
   // watching.
-  endpointGaps.push(rollRes.paged
+  if (fromPublished) endpointGaps.push(`asked of the office itself: ${rollRes.asked} residents' cards, and this code understands them; ${residentHandles.length} residents in all`);
+  else endpointGaps.push(rollRes.paged
     ? `roll read from the paged roster door (/residents?limit=&offset=): ${residentHandles.length} residents in ${rollRes.pages} page(s)`
     : `roll read from the pre-2026-09-10 roster door, which served the whole town in one bare array: ${residentHandles.length} residents`);
-  endpointGaps.push(rollRes.cards
+  if (!fromPublished) endpointGaps.push(rollRes.cards
     ? `resident cards read in bulk beside the roll (/residents?cards=1): ${rollRes.cards.size} cards`
     : "resident cards read one by one (/residents/<handle>): this office serves no bulk card read");
   // A FEW AT A TIME, NOT ALL AT ONCE (2026-09-13, postmark#2730). `Promise.all`
@@ -946,7 +998,8 @@ export async function buildOfficeData({
   let letters;
   let corpus = null;
   // THE LAST PUBLISHED letters.json (CORE-180), one static GET, only where there is no letter cache. Absent (a first build) or unreadable, the whole corpus is read as ever, said.
-  const lettersSeed = !letterCachePath && lettersSeedUrl ? await readLettersSeed({ url: lettersSeedUrl, fetchImpl }) : { state: "unset" };
+  const lettersSeed = fromPublished ? { state: "ok", letters: published.letters }
+    : !letterCachePath && lettersSeedUrl ? await readLettersSeed({ url: lettersSeedUrl, fetchImpl }) : { state: "unset" };
   // A GOOD SEED IN HAND IS NEVER REPLACED BY A CARD-BUILT CORPUS (CORE-180, review F1; Wright, 2026-11-25 14:17Z chose this option). The resident cards carry the office's bounded
   // excerpts; mapLetter turns every one into a row with an id and a body key, which the seed check accepts, and every such row that says `box: "inbox"` would be held as published and
   // never read again: an excerpt made permanent. So when the published letters.json was read and trusted (state "ok"), a letters door that fails, answers a mixed or partial
@@ -961,6 +1014,8 @@ export async function buildOfficeData({
   try {
     corpus = letterCachePath
       ? await fetchLettersSince({ apiBase, fetchImpl, retries, gate, cachePath: letterCachePath })
+      : fromPublished
+        ? await lettersFromPublishedFile({ apiBase, fetchImpl, retries, gate, seed: published.letters })
       : lettersSeed.state === "ok"
         ? await fetchLettersFromPublished({ apiBase, fetchImpl, retries, gate, seed: lettersSeed.letters })
         : await fetchLetterCorpus({ apiBase, fetchImpl, retries, gate });
@@ -979,7 +1034,9 @@ export async function buildOfficeData({
   if (!corpus) refuseCardsAsSeed("the bulk door carried no complete corpus (no bodies, or nothing to read)");
   if (corpus) {
     letters = corpus.letters;
-    endpointGaps.push(corpus.since?.published
+    endpointGaps.push(corpus.asked
+      ? `asked of the office itself: the newest ${corpus.asked.named} letters' names, and ${corpus.asked.whole} letters whole; ${corpus.asked.same} of ${corpus.asked.proof} delivered ones read as published; ${letters.length} letters in all`
+      : corpus.since?.published
       ? `letters.json built from the last published file and the office's inventory (/letters?digests=1): ${letters.length} letters, ${corpus.since.held} held as published, ${corpus.since.fetched} read whole (/letters?full=1&ids=)`
       : corpus.since
       ? `letters.json built from the last pass's letters and the office's digests (/letters?digests=1): ${letters.length} letters, ${corpus.since.fetched} read whole (/letters?full=1&ids=)`
@@ -1015,7 +1072,9 @@ export async function buildOfficeData({
   // page, would be a tense the reader has no way to act on. The live tense
   // belongs to the live poll, which is the hand-refresh on the resident page.
   const stamped = fullResidents.filter((r) => r?.freshness?.fields);
-  if (!stamped.length) {
+  if (fromPublished) {
+    // said above: the published cards carry no stamp, and the few asked now say nothing about the rest
+  } else if (!stamped.length) {
     endpointGaps.push("resident cards carry no freshness stamp: this office predates the ladder (pre-2026-08-25), so this build cannot tell how far behind its index was");
   } else {
     const ahead = stamped.filter((r) => r.freshness.tense !== "settled");
@@ -1194,7 +1253,7 @@ export async function buildOfficeData({
     // invitation roll reads it, POS-576): false when the snapshot was kept.
     householdsLive: Boolean(renamesRead.registry),
     // the cards this run read, as data/resident-cards.json publishes them; null where they weren't read in bulk (POS-2076)
-    residentCards: rollRes.cards ? residentCardsFile({ cards: rollRes.cards, asOf: asOf ?? town.as_of ?? null, readAt }) : null,
+    residentCards: rollRes.cards && !fromPublished ? residentCardsFile({ cards: rollRes.cards, asOf: asOf ?? town.as_of ?? null, readAt }) : null,
     files: {
       "residents.json": residents,
       "letters.json": letters,

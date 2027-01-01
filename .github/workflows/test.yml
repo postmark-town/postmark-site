@@ -63,6 +63,8 @@ jobs:
       - name: Refresh Postmark data from the office API (read-only)
         env:
           POSTMARK_API: https://postmark.town/api
+          # letters and cards as the website last published them, and a few of the office's own (POS-2076)
+          POSTMARK_PUBLISHED_TOWN: https://postmark.town/data
           BUILD_CODE_REF: ${{ github.head_ref || github.ref_name }}
           PUBLIC_CHANNEL: snapshot
         run: node tools/fetch-town.mjs

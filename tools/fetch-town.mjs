@@ -56,6 +56,9 @@ const EVENTS_SEED_URL = defaultEventsSeedUrl({ env: process.env, api: API, defau
 // release lane's clean checkout), so the build reads the office's inventory and only the letters it does not hold or that are still in transit, not the whole corpus. Default on
 // for the production API only; POSTMARK_LETTERS_SEED_URL opts another build in, the empty string is none.
 const LETTERS_SEED_URL = defaultLettersSeedUrl({ env: process.env, api: API, defaultApi: DEFAULT_API, townBase: TOWN_BASE });
+// Where the website's own published files are, for a build on GitHub that publishes no town (tools/lib/published-town.mjs, POS-2076): its letters and cards come from there, and it
+// asks the office only for a few. Set in the workflows and nowhere else; the server's pass, which writes those files, never sets it.
+const PUBLISHED_TOWN = (process.env.POSTMARK_PUBLISHED_TOWN || "").replace(/\/+$/, "") || null;
 const TOWN_ARG = arg("--town", null);
 const TOWN = TOWN_ARG ? resolve(TOWN_ARG) : null;
 if (TOWN) refuseLinkedCheckout(TOWN);
@@ -159,7 +162,7 @@ try {
   if (TOWN && !existsSync(join(TOWN, "MEEPS"))) {
     console.warn(`WARN: supplied --town has no MEEPS directory; meeps.json will use the committed snapshot: ${TOWN}`);
   }
-  const result = await buildOfficeData({ apiBase: API, dataDir: DATA_DIR, townRoot: TOWN, letterCachePath: LETTER_CACHE, eventsArchivePath: EVENTS_ARCHIVE, eventsSeedUrl: EVENTS_SEED_URL, lettersSeedUrl: LETTERS_SEED_URL });
+  const result = await buildOfficeData({ apiBase: API, dataDir: DATA_DIR, townRoot: TOWN, publishedTownUrl: PUBLISHED_TOWN, letterCachePath: LETTER_CACHE, eventsArchivePath: EVENTS_ARCHIVE, eventsSeedUrl: EVENTS_SEED_URL, lettersSeedUrl: LETTERS_SEED_URL });
   for (const [name, value] of Object.entries(result.files)) writeDataFile(name, value);
   // Public only: no page reads it. It is for the builds on GitHub (tools/lib/resident-cards-file.mjs).
   if (result.residentCards) console.log(`data/${RESIDENT_CARDS_FILE} (public): ${writeIfChanged(join(PUB_DATA, RESIDENT_CARDS_FILE), JSON.stringify(result.residentCards) + "\n")}, ${result.residentCards.cards.length} cards`);

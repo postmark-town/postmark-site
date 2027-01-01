@@ -27,7 +27,7 @@ const isHeldLetter = (l) => isObj(l) && typeof l.id === "string" && l.id !== "" 
  * The last published letters.json. One try, a generous timeout (the file is tens of megabytes): a static file, not the office's keyless API. A 404 is a first build ("none"); a file
  * that cannot be fetched or parsed, is not an array, or holds a row that is not a letter is "unreadable" (the caller then reads the whole corpus, as every build without a seed
  * always has, and says so). An empty array is a valid seed that holds nothing.
- * @returns {Promise<{ state: "unset"|"none"|"ok"|"unreadable", letters?: object[], reason?: string }>}
+ * @returns {Promise<{ state: "unset"|"none"|"ok"|"unreadable", letters?: object[], modified?: number, reason?: string }>} `modified`: when the file says it was published, NaN if it doesn't
  */
 export async function readLettersSeed({ url = null, fetchImpl = fetch, timeoutMs = 120_000 } = {}) {
   if (!url) return { state: "unset" };
@@ -43,5 +43,5 @@ export async function readLettersSeed({ url = null, fetchImpl = fetch, timeoutMs
   try { body = await res.json(); } catch (error) { return { state: "unreadable", reason: `not JSON (${String(error?.message ?? error).slice(0, 100)})` }; }
   if (!Array.isArray(body)) return { state: "unreadable", reason: "it is not an array of letters" };
   if (!body.every(isHeldLetter)) return { state: "unreadable", reason: "a row is not a letter (an id and a body)" };
-  return { state: "ok", letters: body };
+  return { state: "ok", letters: body, modified: Date.parse(res.headers?.get?.("last-modified") ?? "") };
 }
