@@ -200,6 +200,24 @@ test("POS-2197: the foot carries the line outside its door line, the harbor's fo
   assert.match(readFileSync(join(ROOT, "src", "lib", "hearth", "stage.mjs"), "utf8"), /querySelectorAll\("\[data-hearth-own\], /, "the owner check shows every [data-hearth-own] in the strip");
 });
 
+test("POS-2197: wherever the town's foot is hidden, somebody has looked: the visitor's front page carries the line in its own foot, and the other two are named", () => {
+  // The line was in every page's code and a visitor still didn't see it on the front page (Wright, 1 January 2027). So every rule that hides the foot is
+  // held here; a new one is red until the page it hides it on carries the line itself, or it's said here why it needn't.
+  const NAMED = {
+    "town/pages/index.astro": "a signed-out visitor: the landing's own foot carries the line (below, and in a browser: visitor-landing-browser.test.mjs)",
+    "town/pages/conversations/index.astro": "a room in a tab of its own, the room alone with no header and no foot; the page it was opened from has the foot",
+    "town/pages/bulletin/index.astro": "a page framed inside the bulletin board; the board's own page has the foot",
+  };
+  const files = []; const walk = (dir) => { for (const n of readdirSync(dir)) { const f = join(dir, n); if (statSync(f).isDirectory()) walk(f); else if (/\.(astro|css|mjs)$/.test(n)) files.push(f); } };
+  walk(join(ROOT, "src")); walk(join(ROOT, "town"));
+  const hides = files.filter((f) => [...readFileSync(f, "utf8").matchAll(/[^{}]*\.pm-doorfoot[^{}]*\{([^}]*)\}/g)].some((m) => /display:\s*none|visibility:\s*hidden/.test(m[1])));
+  assert.deepEqual(hides.map((f) => relative(ROOT, f).replaceAll("\\", "/")).sort(), Object.keys(NAMED).sort());
+  const landing = readFileSync(join(ROOT, "src", "components", "landing", "VisitorLanding.astro"), "utf8");
+  const foot = landing.slice(landing.indexOf("<footer data-landing-footer>"), landing.indexOf("</footer>"));
+  assert.equal(foot.match(/<PrivateHelp\b/g)?.length, 1, "the visitor's foot renders the line once, by the one component");
+  assert.ok(foot.indexOf("<PrivateHelp") > foot.indexOf('data-legal-link="terms"'), "under Privacy and Terms");
+});
+
 test("POS-2197: the built pages carry the same line: a door's foot, Join's foot, the harbor's foot, and a house's strip hidden", { skip: !built("join") || !built("bulletin") }, () => {
   for (const segs of [["bulletin"], ["join"], ...(built("harbor") ? [["harbor"]] : [])]) {
     const lines = helpIn(html(...segs));

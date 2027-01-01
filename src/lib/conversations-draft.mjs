@@ -16,6 +16,8 @@
 
 /** The storage prefix; an entry's key is this, ":", and the login. */
 export const DRAFT_KEY = "pm.conversations.draft";
+/** When somebody last pressed Sign out in this browser. */
+export const SIGNED_OUT_KEY = "pm.conversations.signed-out";
 /** The most of the box's words kept: the box's own limit (its textarea's maxlength). */
 export const DRAFT_MAX = 500;
 
@@ -28,6 +30,28 @@ const viewOk = (v) => typeof v === "string" && v.length <= 300;
 /** The storage key for this login's words, or null with no login to keep them under. */
 export function draftKey(login) {
   return loginOk(login) ? DRAFT_KEY + ":" + login : null;
+}
+
+/**
+ * Somebody pressed Sign out: every unsent message leaves this browser, with the line it answered (the letter desk's rule: the next person here may be
+ * somebody else). Called where the press is, since it can be pressed on any page. NEVER for a sign-in that only ran out: then the words must still be
+ * there after signing in again.
+ *
+ * It leaves a mark, the time of the press, so that a box open in another tab, or brought back by the Back button, knows its words are no longer to be
+ * kept: a browser without a sign-in doesn't say why, and one with a sign-in may be somebody else's by now.
+ *
+ * @param {Storage} storage  the browser's localStorage; one that keeps nothing throws nothing here
+ */
+export function forgetDrafts(storage) {
+  try { storage.setItem(SIGNED_OUT_KEY, String(Date.now())); } catch { /* nothing kept: no other box has words from here */ }
+  try {
+    for (const k of Array.from({ length: storage.length }, (_, i) => storage.key(i))) if (String(k).startsWith(DRAFT_KEY + ":")) storage.removeItem(k);
+  } catch { /* nothing kept, nothing to forget */ }
+}
+
+/** The mark of the last press, or null: a box that took its login under one mark keeps nothing under another. */
+export function signedOutMark(storage) {
+  try { return storage.getItem(SIGNED_OUT_KEY); } catch { return null; }
 }
 
 function replyOf(r) {
