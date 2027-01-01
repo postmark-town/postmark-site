@@ -518,6 +518,8 @@ html:not(.js) .hb-crate-chip { cursor: default; }
 .hb-door-name { font-size: 15.5px; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--pm-gold) 45%, transparent); text-underline-offset: 3px; }
 .hb-door-host { font-family: var(--hb-mono); font-size: 13px; color: var(--muted); }
 .hb-hosted { max-width: 60ch; margin: 22px auto 0; text-align: center; font-family: var(--hb-mono); font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+/* where to write when something private needs to come down (POS-2197): its own paragraph under the hosted line */
+.hb-foot .pm-private-help { margin: 14px auto 0; }
 
 /* ── motion, only when welcome ───────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {

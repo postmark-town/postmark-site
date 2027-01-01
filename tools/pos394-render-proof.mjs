@@ -82,6 +82,8 @@ export const SOURCES = Object.freeze([
   "src/components/LikenessPrompt.astro", "src/components/WriteGateNote.astro",
   "src/components/PageFreshness.astro",
   "src/components/ResidentCard.astro",
+  // POS-2197: the private-help line, in DoorLine's foot and the Hearth's strip
+  "src/components/PrivateHelp.astro", "src/lib/private-help.mjs",
   // POS-999: the household's sub-rail, drawn in the household page's strip and on every resident page (it prints the house's plate)
   "src/components/HouseRail.astro",
   // POS-1437: HouseRail's and HouseDashboard's scripts aim the office's own pages (the human's form, the likeness question) at this host's office
@@ -89,7 +91,7 @@ export const SOURCES = Object.freeze([
   "src/components/household-dashboard/HouseDashboard.astro", "src/components/household-dashboard/ResidentCard.astro",
   // POS-984: a declared house's household page is the Hearth (HouseholdPage.astro) and nothing else of the site's but its strip; the quests board is still HouseDashboard's, for an undeclared shared house
   "town/components/HouseholdPage.astro", "src/components/hearth/Hearth.astro", "src/components/hearth/HearthSlot.astro",
-  "src/components/hearth/hearth-host.css", "town/components/HouseQuests.astro", "src/lib/house-home.mjs",
+  "src/components/hearth/hearth-host.css", "town/components/HouseQuests.astro", "src/lib/house-home.mjs", "src/lib/sign-in-copies.mjs",
   "src/lib/hearth/behaviors.mjs", "src/lib/hearth/entries.mjs", "src/lib/hearth/fold.mjs", "src/lib/hearth/paint.mjs", "src/lib/hearth/registry.mjs",
   "src/lib/hearth/sanitize-css.mjs", "src/lib/hearth/sanitize-html.mjs", "src/lib/hearth/slots.mjs", "src/lib/hearth/stage.mjs", "src/lib/hearth/not-yours.mjs", "src/lib/hearth/choice.mjs", "src/lib/hearth/picker.mjs", "src/components/hearth/HearthPicker.astro", "src/components/hearth/HearthSetup.astro", "src/lib/hearth/which-design.mjs",
   // POS-1028: the Hearth v2 slots' bundle and painter, the house's own script runner, and the one write helper (and the world door's path it takes)
