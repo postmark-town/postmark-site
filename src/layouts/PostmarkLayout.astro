@@ -535,6 +535,7 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
     import { RegistrationWait, beginSignIn, finishSignIn, showWait } from "@/lib/auth-flow.mjs";
     import { householdHome } from "@/lib/house-home.mjs";
     import { endSignIn } from "@/lib/sign-in-copies.mjs";
+    import { forgetDrafts } from "@/lib/conversations-draft.mjs";
 
     const root = document.querySelector("[data-auth]");
     if (root) (async function () {
@@ -629,7 +630,9 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
 
       signoutBtn.addEventListener("click", () => {
         clearTok(); sessionStorage.removeItem("pm.oauth.handles"); sessionStorage.removeItem("pm.oauth.household"); sessionStorage.removeItem("pm.oauth.house.read"); paint();
-        document.dispatchEvent(new CustomEvent("pm:lens", { detail: { handles: [] } }));
+        forgetDrafts(localStorage);
+        // `pressed`: somebody signed out, where the 401 above is a sign-in that ended by itself
+        document.dispatchEvent(new CustomEvent("pm:lens", { detail: { handles: [], pressed: true } }));
       });
 
       // handle the OAuth callback (?code&state on the town root)

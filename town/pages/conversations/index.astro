@@ -3186,7 +3186,7 @@ for (const r of residentRoll as any[]) {
     const sayView = () => { try { return typeof window.__pmSayView === "function" ? String(window.__pmSayView() ?? "") : ""; } catch { return ""; } };
     function keepDraft() {
       const key = draftKey(draftLogin);
-      if (!key || !textEl) return;
+      if (!key || !textEl || !getTok()) return;      // signed out in another tab: this browser keeps no words for nobody (a sign-in that ran out is still held)
       const kept = draftText({ login: draftLogin, text: textEl.value, reply: replyTarget, view: replyTarget ? replyView : sayView() });
       try { if (kept) localStorage.setItem(key, kept); else localStorage.removeItem(key); } catch { /* this browser keeps nothing: the words last this visit */ }
     }
@@ -3200,14 +3200,15 @@ for (const r of residentRoll as any[]) {
     const replyIdOf = (r) => (r ? String(r.id) : null);
     // boot's login: this login's words come back, as they were left. A different login than the box last kept words for empties the box first (those
     // words stay kept under their own login, for its return), and the reply goes with them.
+    function emptyBox() {
+      draftLogin = null;                              // nothing is kept while the last login's words leave the box
+      textEl.value = ""; syncCount();
+      if (replyTarget) clearReply();
+      if (lostShown) { lostShown = false; setStatus(""); }
+    }
     function restoreDraft(login) {
       if (login === draftLogin) return;              // the same login booted again (a renewed sign-in): the box already holds its words
-      if (draftLogin !== null) {
-        draftLogin = null;                            // nothing is kept while the last login's words leave the box
-        textEl.value = ""; syncCount();
-        if (replyTarget) clearReply();
-        if (lostShown) { lostShown = false; setStatus(""); }
-      }
+      if (draftLogin !== null) emptyBox();
       draftLogin = login;
       const key = draftKey(login);
       if (!key) return;
@@ -3228,6 +3229,12 @@ for (const r of residentRoll as any[]) {
       }
     }
     textEl?.addEventListener("input", keepDraft);
+    // Sign out pressed here (PostmarkLayout): the browser has let the words go (conversations-draft.mjs § forgetDrafts), and they leave the screen too,
+    // as on the letter desk. A sign-in that ran out or was refused is not a press, and keeps them
+    document.addEventListener("pm:lens", (e) => {
+      if (!e.detail?.pressed || draftLogin === null) return;
+      emptyBox(); clearBounce(); only(gateOut);
+    });
 
     asEl?.addEventListener("change", () => { rememberVoice(); paintShoulder(); syncSend(); if (isHuman()) refreshShoulder(); });
     withEl?.addEventListener("change", () => { if (!withEl.value) return; beside = withEl.value; syncSend(); refreshShoulder(); });
