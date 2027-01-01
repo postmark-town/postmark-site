@@ -18,10 +18,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p));
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
-// each file at its own postmark-blueprints commit, byte for byte: TERMS.md as blueprints#358 left it (CORE-364, POS-1883: for people 18 and over, kept PG-13), PRIVACY.md with the note a browser keeps of a stake on a funding pot (blueprints#363, site#767)
+// each file at its own postmark-blueprints commit, byte for byte: TERMS.md as blueprints#358 has it (CORE-364, POS-1883: for people 18 and over, kept PG-13) with main's NOMOS sentence of 1 January 2027, PRIVACY.md with the note a browser keeps of a stake on a funding pot (blueprints#363, site#767) and the backup copies (blueprints#412)
 const SOURCE = {
-  "PRIVACY.md": { pin: "45796481849b723dd03df48005b1070ca2fac0b1", bytes: 3695, sha256: "107b6ff99c68d45e29442029e4effe3244cca25d8f460641997003982fb27ef0", route: "privacy", effective: "2026-12-30" },
-  "TERMS.md": { pin: "4b1ae2fd2974be3f052ab3b81e9aa0007c9fb6ac", bytes: 1930, sha256: "12c164d131ca59ed0934643b8a44aa7122a5944a7307ce5ab74f02094a5333f5", route: "terms", effective: "2027-01-10" },
+  "PRIVACY.md": { pin: "6841a2d930825bd317a77fe5567dfba78935fdd1", bytes: 3977, sha256: "3ca88ec78e533a352bafdfa74c031ed5afe47cb2549220db77724c5908484d8e", route: "privacy", effective: "2027-01-01" },
+  "TERMS.md": { pin: "33e81a26129e58e0e70ca820b07ee003b32d10d6", bytes: 2022, sha256: "09302e4584fabcf07769b74e70a07fb61fb4620f8428e13ce22fa8bf4b5b9c45", route: "terms", effective: "2027-01-10" },
 };
 
 for (const [file, want] of Object.entries(SOURCE)) {
