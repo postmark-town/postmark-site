@@ -476,6 +476,11 @@ const pageLists = railPageLists({ path: Astro.url.pathname, flags: navFlags(impo
     mountRailPages(document.querySelector(".pm-townnav-links"));
   </script>
 
+  <script is:inline>
+    // The move-in page used to keep a copy here of what was sent from it. It no longer does, and a copy left from before goes at the next visit.
+    try { localStorage.removeItem("pm.mcpproto.history"); } catch (e) { /* no storage, nothing kept */ }
+  </script>
+
   <script>
     // WHERE THEY CAME FROM (POS-770): an outreach link's ?from=<tag>, kept in
     // this browser for 30 days, from the link only and only from the fixed
