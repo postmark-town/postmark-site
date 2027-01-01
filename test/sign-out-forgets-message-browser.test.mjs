@@ -49,7 +49,7 @@ const ME = { household: LOGIN, handles: ["ink-wren", "moss-tern"], households: {
 const ENTRY = JSON.stringify({ login: LOGIN, text: WORDS, reply: { id: 61001, handle: "pica", said: "the line it answers" }, view: "" });
 const token = (ageMs = 0) => JSON.stringify({ access_token: "invented-token", obtained: Date.now() - ageMs, expires_in: 3600 });
 
-/** A tab. `office.refuse` makes /me answer 401; everything but /me is "not found", which each page survives. */
+/** A tab. `office.refuse` makes /me answer 401, and `office.wait` (a promise) holds its answer; everything but /me is "not found", which each page survives. */
 async function tab(office) {
   const { targetId } = await browser.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
@@ -61,7 +61,7 @@ async function tab(office) {
     if (m.sessionId !== sessionId || m.method !== "Fetch.requestPaused") return;
     const me = new URL(m.params.request.url).pathname === "/api/me";
     const [code, body] = me ? (office.refuse ? [401, { error: "bounce", defect: "not signed in" }] : [200, ME]) : [404, { error: "bounce", defect: "not here" }];
-    S("Fetch.fulfillRequest", { requestId: m.params.requestId, responseCode: code, responseHeaders: [{ name: "content-type", value: "application/json" }], body: Buffer.from(JSON.stringify(body)).toString("base64") }).catch(() => {});
+    Promise.resolve(me ? office.wait : null).then(() => S("Fetch.fulfillRequest", { requestId: m.params.requestId, responseCode: code, responseHeaders: [{ name: "content-type", value: "application/json" }], body: Buffer.from(JSON.stringify(body)).toString("base64") })).catch(() => {});
   };
   browser.listeners.push(hear);
   const js = async (expression) => {
@@ -175,6 +175,20 @@ test("a sign-in the office ended while the box was open in another tab: everythi
     await box.go("/privacy/"); await box.go("/conversations/");
     await box.until(`${shown("[data-say-form]")} && ${BOX} === ${JSON.stringify(WORDS)}`, "the whole message");
   } finally { await box.close(); await other.close(); }
+});
+
+test("pressed while the page is still asking who is signed in: no box is left open", { skip: SKIP }, async () => {
+  await setup();
+  let answer; const office = { wait: new Promise((ok) => { answer = ok; }) }, p = await tab(office);
+  try {
+    await start(p);
+    await p.go("/conversations/");
+    await signOut(p);
+    answer();
+    await p.until(shown("[data-say-signedout]"), "the signed-out words");
+    await new Promise((r) => setTimeout(r, 500));
+    assert.equal(await p.js(shown("[data-say-form]")), false);
+  } finally { await p.close(); }
 });
 
 test("brought back by the Back button after a sign-out, the page shows the words no more", { skip: SKIP }, async () => {
