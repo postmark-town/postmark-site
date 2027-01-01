@@ -64,7 +64,7 @@
   import { KEYS, tokenIsFresh } from "@/lib/auth.mjs";
   import { RegistrationWait, beginSignIn, showWait } from "@/lib/auth-flow.mjs";
   import { PHONE_QUERY, seatFold } from "@/lib/world-nav-seat.mjs";
-  import { forgetMoveInLeftovers } from "@/lib/move-in-leftovers.mjs";
+  import { forgetCopiesOf } from "@/lib/sign-in-copies.mjs";
 
   const root = document.getElementById("pm-world-auth");
   if (root) (function () {
@@ -100,9 +100,10 @@
     signoutBtn.addEventListener("click", () => {
       // sign out of the site session AND drop the viewer's Bearer, then reload so
       // the viewer re-boots keyless (the early bridge finds no token to re-adopt).
+      const ended = getTok()?.access_token;
       try { localStorage.removeItem(KEYS.token); } catch {}
       try { localStorage.removeItem("pm_key"); } catch {}
-      forgetMoveInLeftovers(localStorage);
+      forgetCopiesOf(localStorage, ended);
       sessionStorage.removeItem("pm.oauth.handles");
       location.reload();
     });
