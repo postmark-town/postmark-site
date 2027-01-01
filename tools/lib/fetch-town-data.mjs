@@ -338,6 +338,8 @@ export async function apiGet(path, { apiBase, fetchImpl = fetch, retries = 3, ti
         const { refusals } = gate.stats();
         throw carryStatus(new Error(`GET ${path} refused: the run's ${gate.budgetMs} ms fetch budget is spent after ${refusals} refusal(s) (${lastError?.message ?? lastError})`), lastError);
       }
+      // THE ADDRESS IS TOO LONG (POS-2184): the same address gets the same answer, so it is asked once, and said for what it is.
+      if (error?.status === 414) throw carryStatus(new Error(`GET ${path.slice(0, 60)}…: the address is ${base.length + path.length} characters, longer than the server takes (414)`), error);
       hardAttempts += 1;
       if (hardAttempts >= retries) break;
       await nap(waitMs);
@@ -470,6 +472,23 @@ export async function fetchLetterCorpus({ apiBase, fetchImpl, retries, gate = nu
 // read again next pass, never kept stale under the newer one.
 export const LETTER_DIGEST_PAGE = 5000;
 export const LETTER_IDS_PER_READ = 100;
+// The public door refuses an address of more than about 8,000 characters (414; on 31 December 2026 a hundred names made 8,368).
+export const LETTER_ADDRESS_MAX = 6000;
+
+/** The addresses that ask for these letters by name, each name once and in order: at most a hundred names and LETTER_ADDRESS_MAX characters each, the door's own part included. */
+export function letterReads(names, apiBase) {
+  const head = `/letters?full=1&limit=${LETTER_IDS_PER_READ}&ids=`, room = LETTER_ADDRESS_MAX - normApiBase(apiBase).length - head.length;
+  const reads = [];
+  let size = 0;
+  for (const id of new Set(names)) {
+    const name = encodeURIComponent(id);
+    if (name.length > room) throw Object.assign(new Error(`the letter "${id}" can't be asked for: its name alone makes the address longer than ${LETTER_ADDRESS_MAX} characters`), { status: 414 });
+    const last = reads.at(-1);
+    if (last && last.ids.length < LETTER_IDS_PER_READ && size + 1 + name.length <= room) { last.ids.push(id); last.path += `,${name}`; size += 1 + name.length; }
+    else { reads.push({ ids: [id], path: head + name }); size = name.length; }
+  }
+  return reads;
+}
 
 export function readLetterCache(path) {
   try {
@@ -515,9 +534,10 @@ export async function fetchLettersSince({ apiBase, fetchImpl, retries, gate = nu
   if (!known) return whole();
   const want = digests.filter((d) => known[d.id]?.digest !== d.digest).map((d) => d.id);
   // Read whole when the moved letters would cost more reads than the corpus.
-  if (Math.ceil(want.length / LETTER_IDS_PER_READ) > Math.ceil(digests.length / 200)) return whole();
+  const reads = letterReads(want, apiBase);
+  if (reads.length > Math.ceil(digests.length / 200)) return whole();
 
-  const fresh = await readLetterRowsByIds({ apiBase, fetchImpl, retries, gate, ids: want });
+  const fresh = await readLetterRowsByIds({ apiBase, fetchImpl, retries, gate, reads });
   if (!fresh) return whole();
   // A letter named in the digests and gone from the ids answer left the town
   // between the two reads; it leaves the corpus with it.
@@ -528,16 +548,15 @@ export async function fetchLettersSince({ apiBase, fetchImpl, retries, gate = nu
 }
 
 /**
- * The whole rows of the letters named, `/letters?full=1&ids=`, a hundred to a read: a Map by id, or null when the answer is not this door's (the ids refused with a 400, or a
+ * The whole rows of the letters named, by the addresses letterReads made (`/letters?full=1&ids=`): a Map by id, or null when the answer is not this door's (the ids refused with a 400, or a
  * row that was not asked for or carries no body), so the caller reads the whole corpus instead. Any other failure throws, as every read here does.
  */
-async function readLetterRowsByIds({ apiBase, fetchImpl, retries, gate, ids: want }) {
+async function readLetterRowsByIds({ apiBase, fetchImpl, retries, gate, reads }) {
   const fresh = new Map();
-  for (let i = 0; i < want.length; i += LETTER_IDS_PER_READ) {
-    const ids = want.slice(i, i + LETTER_IDS_PER_READ);
+  for (const { ids, path } of reads) {
     let body;
     try {
-      ({ body } = await apiGet(`/letters?full=1&limit=${LETTER_IDS_PER_READ}&ids=${ids.map(encodeURIComponent).join(",")}`, { apiBase, fetchImpl, retries, gate }));
+      ({ body } = await apiGet(path, { apiBase, fetchImpl, retries, gate }));
     } catch (error) {
       if (error?.status === 400) return null; // the ids refused
       throw error;
@@ -574,8 +593,9 @@ export async function fetchLettersFromPublished({ apiBase, fetchImpl, retries, g
   if (!digests) return whole();
   const held = new Map(seed.map((l) => [l.id, l]));
   const want = digests.filter((d) => held.get(d.id)?.box !== "inbox").map((d) => d.id);
-  if (Math.ceil(want.length / LETTER_IDS_PER_READ) > Math.ceil(digests.length / 200)) return whole();
-  const fresh = await readLetterRowsByIds({ apiBase, fetchImpl, retries, gate, ids: want });
+  const reads = letterReads(want, apiBase);
+  if (reads.length > Math.ceil(digests.length / 200)) return whole();
+  const fresh = await readLetterRowsByIds({ apiBase, fetchImpl, retries, gate, reads });
   if (!fresh) return whole();
   // named in the inventory and gone from the ids answer: it left the town between the two reads; held and in transit and gone likewise
   const moved = new Set(want);
@@ -1023,8 +1043,9 @@ export async function buildOfficeData({
     // A door that errors is a door that is not there, for our purposes. The
     // fallback is the known-good route and the build goes on; the reason is
     // recorded rather than swallowed.
-    refuseCardsAsSeed(`the bulk door did not answer (${error?.message ?? error})`);
-    problems.push(`letters: the bulk door did not answer (${error?.message ?? error}); built from the resident cards instead`);
+    const why = error?.status === 414 ? error.message : `the bulk door did not answer (${error?.message ?? error})`;
+    refuseCardsAsSeed(why);
+    problems.push(`letters: ${why}; built from the resident cards instead`);
   }
   if (corpus?.mixed) {
     refuseCardsAsSeed(`the bulk door answered ${corpus.withBody} of ${corpus.of} rows with bodies, a partial corpus`);
