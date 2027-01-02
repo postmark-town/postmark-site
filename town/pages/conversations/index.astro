@@ -2914,8 +2914,8 @@ for (const r of residentRoll as any[]) {
     // POS-1726: a room's earlier lines, read as the event pages read them (POS-1232's opt-in room read)
     import { roomVoicesUrl, voicesOf, coverageOf, ROOM_VOICES_WORDS } from "@/lib/room-voices.mjs";
     // POS-1439: the speaking-as menu's words, each voice named as the site names the resident, and the human by their chosen town name
-    // POS-1595: and the chosen voice kept in this tab across a reload, under the signed-in login
-    import { voiceWords, humanWords, VOICE_KEY, voiceChoiceText, restoredVoice } from "@/lib/speaking-as.mjs";
+    // POS-1595, postmark#5827: and the chosen voice, kept in this tab and in this browser under the signed-in login
+    import { voiceWords, humanWords, VOICE_KEY, voiceKey, voiceChoiceText, restoredVoice } from "@/lib/speaking-as.mjs";
     // POS-1762 (P2): the box's unsent words, kept in this browser under the signed-in login, and gone once said
     import { draftKey, draftText, restoredDraft, keptIsSaid, signedOutMark } from "@/lib/conversations-draft.mjs";
 
@@ -3234,12 +3234,25 @@ for (const r of residentRoll as any[]) {
       // points 3 and 7: ", in the Swallets" / ", at the Origin"; else the office's refusal in its words, else plainly unread (never a made-up place)
       paintShoulder(besidePlace(where) ? ", " + besidePlace(where) : " — " + (why || PLACE_UNREAD));
     }
-    // POS-1595: an explicit choice is kept in this tab under the login boot read (speaking-as.mjs § the chosen voice); a browser that keeps
-    // nothing keeps it for this page only
+    // POS-1595, postmark#5827: an explicit choice is kept in this tab and in this browser, under the login boot read (speaking-as.mjs § the chosen
+    // voice); a browser that keeps nothing keeps it for this page only
     let voiceLogin = null;
+    function keepInTab(kept) { try { sessionStorage.setItem(VOICE_KEY, kept); } catch { /* nothing kept: the choice lasts this page */ } }
     function rememberVoice() {
       const kept = voiceChoiceText(voiceLogin, asEl.value);
-      if (kept) { try { sessionStorage.setItem(VOICE_KEY, kept); } catch { /* nothing kept: the choice lasts this page */ } }
+      if (!kept) return;
+      keepInTab(kept);
+      try { localStorage.setItem(voiceKey(voiceLogin), kept); } catch { /* not kept past this tab */ }
+    }
+    // the voice to put back at boot: this tab's own choice, else this browser's, which is then the tab's too (a choice made later in another tab
+    // must not change this one's voice at its next reload)
+    function keptVoice(handles) {
+      const back = (read) => { try { return restoredVoice(read(), { login: voiceLogin, handles, human: HUMAN }); } catch { return null; } };
+      const mine = back(() => sessionStorage.getItem(VOICE_KEY));
+      if (mine !== null) return mine;
+      const last = back(() => localStorage.getItem(voiceKey(voiceLogin)));
+      if (last !== null) keepInTab(voiceChoiceText(voiceLogin, last));
+      return last;
     }
 
     // ── THE UNSENT WORDS (POS-1762, P2: Darko, 23 December, "yes to both": "the half-written reply is still there when you come back … Drafts are kept
@@ -3629,9 +3642,9 @@ for (const r of residentRoll as any[]) {
       // and the block is absent entirely without the registry view; both fall
       // back to the login rather than to nothing.
       seedVoices(me.handles, me.households?.[me.handles[0]]?.slug ?? me.household);
-      // POS-1595: the voice this login chose before a reload, once /me's voices are in the menu; none, or one no longer theirs, leaves the first
+      // POS-1595: the voice this login chose last, once /me's voices are in the menu; none, or one no longer theirs, leaves the first
       voiceLogin = typeof me.household === "string" && me.household ? me.household : null;
-      const kept = (() => { try { return restoredVoice(sessionStorage.getItem(VOICE_KEY), { login: voiceLogin, handles: me.handles, human: HUMAN }); } catch { return null; } })();
+      const kept = keptVoice(me.handles);
       if (kept !== null) asEl.value = kept;
       seedBeside(me.handles);                // UI-9: whom the human speaks beside, among these same residents
       syncCount();

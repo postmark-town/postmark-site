@@ -59,13 +59,18 @@ export function voiceWords(handle, roll) {
 // Why (CrimsonLace, week 52 H5, 14 December): "During the pin persistence test, pressing F5 caused Speaking as to revert from Crimson Lace to
 // Elijah automatically." The page rebuilds the menu from /me on every boot, resident first, and nothing put the choice back.
 //
-// So an explicit choice is kept in this tab (sessionStorage: it survives F5, not a new tab or another browser) under the signed-in login
-// (/me.household), and is put back only when that same login signs in again and the voice is still one of theirs: the human, or a handle /me
+// So an explicit choice is kept in this tab (sessionStorage: it survives F5) and in this browser (localStorage), each under the signed-in login
+// (/me.household). The tab's own choice comes first, so a tab where somebody chose otherwise keeps it until it's closed; the browser's is for a tab
+// that holds none (postmark#5827: after a restart of the computer the menu stood on the house's first resident again, and a human once spoke at a
+// party under that name). A choice is put back only when that same login signs in again and the voice is still one of theirs: the human, or a handle /me
 // lists now. Anything else (no choice kept, another login's choice, a resident who has left, an unreadable value) restores nothing, and the menu
 // opens as it always has, on its first voice. Only the voice is kept: never a token, a draft, a reply or the shoulder (Act As stays the World's).
 
 /** the tab's key for the chosen voice */
 export const VOICE_KEY = "pm.conversations.voice";
+
+/** The browser's key for this login's chosen voice: one each, so another login's choice on the same browser doesn't take its place. */
+export const voiceKey = (login) => VOICE_KEY + ":" + login;
 
 /**
  * What to keep for an explicit choice, or null when there is nothing to keep it under (no login) or nothing chosen.
@@ -83,7 +88,7 @@ export function voiceChoiceText(login, voice) {
  * The kept voice to put back, or null to leave the menu's default. Only a choice kept under this same login, naming the human or a handle /me
  * lists now, comes back.
  *
- * @param {string|null|undefined} kept  what the tab holds under VOICE_KEY
+ * @param {string|null|undefined} kept  what the tab holds under VOICE_KEY, or the browser under voiceKey(login)
  * @param {{ login: string|null|undefined, handles: string[]|null|undefined, human: string }} now  this boot's /me, and the page's HUMAN
  * @returns {string|null}
  */

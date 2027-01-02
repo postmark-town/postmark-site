@@ -18,7 +18,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { voiceRoll, voiceWords, humanWords, HUMAN_WORDS, VOICE_KEY, voiceChoiceText, restoredVoice } from "../src/lib/speaking-as.mjs";
+import { voiceRoll, voiceWords, humanWords, HUMAN_WORDS, VOICE_KEY, voiceKey, voiceChoiceText, restoredVoice } from "../src/lib/speaking-as.mjs";
 import { mentionRoll } from "../src/lib/resident-mention-roll.mjs";
 import { publicHumanProfile } from "../src/lib/human-profile.mjs";
 
@@ -118,7 +118,7 @@ test("TEXT PIN: the page bakes the roll from the build's one mention roll and ha
   assert.match(PAGE, /const voiceNames = voiceRoll\(\(residentsAll as any\[\]\)\.map\(\(r\) => r\?\.handle\), mentionOf\);/);
   assert.match(PAGE, /<script is:inline define:vars=\{\{ humanNames, voiceNames \}\}>/);
   assert.match(PAGE, /window\.__pmVoiceNames = voiceNames;/);
-  assert.match(PAGE, /import \{ voiceWords, humanWords, VOICE_KEY, voiceChoiceText, restoredVoice \} from "@\/lib\/speaking-as\.mjs";/);
+  assert.match(PAGE, /import \{ voiceWords, humanWords, VOICE_KEY, voiceKey, voiceChoiceText, restoredVoice \} from "@\/lib\/speaking-as\.mjs";/);
 });
 
 // ── POS-1595: the chosen voice across a reload ────────────────────────────────────────────────────────────────────────────────────────
@@ -131,6 +131,7 @@ test("POS-1595: a choice kept under this login comes back, the human or a reside
   assert.equal(restoredVoice(voiceChoiceText("tern-login", "__human__"), NOW), "__human__");
   assert.equal(restoredVoice(voiceChoiceText("tern-login", "moss-tern"), NOW), "moss-tern", "a resident who is not first in the menu");
   assert.equal(VOICE_KEY, "pm.conversations.voice");
+  assert.equal(voiceKey("tern-login"), "pm.conversations.voice:tern-login", "the browser keeps one for each login (postmark#5827)");
 });
 
 test("POS-1595: nothing kept, another login's choice, a resident who has left, or an unreadable value restores nothing (the menu's first voice stands)", () => {

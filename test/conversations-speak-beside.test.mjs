@@ -75,7 +75,7 @@ function serve() {
 // ── the browser: the repo's shared CDP helper (test/helpers/chrome.mjs: findChrome, launch), whose close kills the child's process group and waits
 // for it to be reaped before it lets go; this file awaits that close (POS-1762: its own copy of the client signalled the group and walked away) ──
 
-async function openPage(b, base, { hash = "", office, actAs = null, width = 1000, height = 900, init = "" } = {}) {
+async function openPage(b, base, { hash = "", office, actAs = null, width = 1000, height = 900, init = "", sameBrowser = false } = {}) {
   const { targetId } = await b.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await b.send("Target.attachToTarget", { targetId, flatten: true });
   const S = (m, p) => b.send(m, p, sessionId);
@@ -83,10 +83,11 @@ async function openPage(b, base, { hash = "", office, actAs = null, width = 1000
   await S("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 500 });
   // signed in, with the World page's Act As choice as the test sets it (or none)
   // POS-1762 (P2): the box's words are kept in the profile's localStorage, which every tab of this run shares, so a new tab starts with none kept;
-  // within a tab they are kept across its navigations, as a reader's are
+  // within a tab they are kept across its navigations, as a reader's are. The chosen voice the same (postmark#5827), unless a test opens this tab as
+  // the same reader's next one (sameBrowser)
   await S("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("pm.oauth.token", JSON.stringify({ access_token: "invented-token", obtained: Date.now(), expires_in: 3600 }));
     ${actAs ? `localStorage.setItem("pm.world.act_as", ${JSON.stringify(actAs)});` : `localStorage.removeItem("pm.world.act_as");`}
-    if (!sessionStorage.getItem("pos1762.tab")) { for (const k of Object.keys(localStorage)) if (k.startsWith("pm.conversations.draft")) localStorage.removeItem(k); sessionStorage.setItem("pos1762.tab", "1"); }
+    if (!sessionStorage.getItem("pos1762.tab")) { for (const k of Object.keys(localStorage)) if (k.startsWith("pm.conversations.draft")${sameBrowser ? "" : ` || k.startsWith("pm.conversations.voice")`}) localStorage.removeItem(k); sessionStorage.setItem("pos1762.tab", "1"); }
     ${init}` });
   await S("Fetch.enable", { patterns: [{ urlPattern: "*/api/*", requestStage: "Request" }] });
   const calls = [];
@@ -639,9 +640,10 @@ test("POS-1595: another login, a resident who has left, an unreadable value or a
     } finally { await p.close(); }
   }
   {
-    // a browser that keeps nothing: every sessionStorage read and write throws
+    // a browser that keeps nothing: every sessionStorage read and write throws, and localStorage's of the voice
     const state = { live: [thread()] };
-    const p = await openPage(b, base, { office: makeOffice(state), actAs: "moss-tern", init: `Object.defineProperty(window, "sessionStorage", { configurable: true, get() { throw new Error("storage is off"); } });` });
+    const p = await openPage(b, base, { office: makeOffice(state), actAs: "moss-tern", init: `Object.defineProperty(window, "sessionStorage", { configurable: true, get() { throw new Error("storage is off"); } });
+      for (const f of ["getItem", "setItem"]) { const was = Storage.prototype[f]; Storage.prototype[f] = function (k, ...v) { if (String(k).startsWith("pm.conversations.voice")) throw new Error("storage is off"); return was.call(this, k, ...v); }; }` });
     try {
       await p.until(SAY, "the speak box");
       assert.equal(await p.evalJs(AS), "ink-wren", "storage off: the first voice");
@@ -651,6 +653,65 @@ test("POS-1595: another login, a resident who has left, an unreadable value or a
       assert.equal(await p.evalJs(AS), "ink-wren", "storage off: nothing kept, so the reload opens on the first voice as before");
     } finally { await p.close(); }
   }
+});
+
+// ── postmark#5827: the chosen voice outlives the tab ──────────────────────────────────────────────────────────────────────────────────
+// WHY (Corwin, for his household's human, 26 December): "A computer restart. … When she went back to the page afterward, SPEAKING AS was back on
+// Alden." And she once spoke at a party under that retired resident's name. The cause is Lyra's (wayward-archivist, 29 December): the choice was
+// kept in the tab alone, so a page that starts without the tab's stands on the first resident. A new tab here is that start: nothing of the last
+// tab's sessionStorage, the same localStorage.
+
+const NEXT = { sameBrowser: true };
+const HOUSE = { handles: ["ink-wren", "moss-tern"], household: "tern-login", households: { "ink-wren": { slug: "tern-hollow" } } };
+/** Open a tab, wait for the box, hand it to `then`, and close it. */
+async function inTab(b, base, me, opts, then) {
+  const state = { live: [thread()], ...(me ? { me } : {}) };
+  const p = await openPage(b, base, { office: makeOffice(state), ...opts });
+  try { await p.until(`${SAY} && ${AS} !== ""`, "the speak box"); return await then(p, state); } finally { await p.close(); }
+}
+const voiceIn = (b, base, me) => inTab(b, base, me, NEXT, (p) => p.evalJs(AS));
+
+test("postmark#5827: the chosen voice is still there in a new tab once the old one is gone: the human, and a resident who is not first", async () => {
+  const { b, base } = await boot();
+  await inTab(b, base, HOUSE, {}, async (p) => {
+    assert.equal(await p.evalJs(AS), "ink-wren", "no choice kept: the first voice, as before");
+    await chooseVoice(p, "__human__");
+  });
+  assert.equal(await voiceIn(b, base, HOUSE), "__human__", "THE FALSIFIER: the human chosen before is still Speaking as");
+  await inTab(b, base, HOUSE, NEXT, (p) => chooseVoice(p, "moss-tern"));
+  assert.equal(await voiceIn(b, base, HOUSE), "moss-tern", "and the last choice, when it was a resident");
+});
+
+test("postmark#5827: another login on the same browser never gets it, and takes nothing from the one who chose", async () => {
+  const { b, base } = await boot(), OTHER = { ...HOUSE, household: "another-login", households: {} };
+  await inTab(b, base, HOUSE, {}, (p) => chooseVoice(p, "__human__"));
+  await inTab(b, base, OTHER, NEXT, async (p) => {
+    assert.equal(await p.evalJs(AS), "ink-wren", "another login, with the same residents even: the first voice");
+    await chooseVoice(p, "moss-tern");
+  });
+  assert.equal(await voiceIn(b, base, HOUSE), "__human__", "the first login finds its own choice");
+  assert.equal(await voiceIn(b, base, OTHER), "moss-tern", "and the other one theirs");
+});
+
+test("postmark#5827: a resident who has left the house is not put back in a new tab", async () => {
+  const { b, base } = await boot();
+  await inTab(b, base, HOUSE, {}, (p) => chooseVoice(p, "moss-tern"));
+  assert.equal(await voiceIn(b, base, { ...HOUSE, handles: ["ink-wren"] }), "ink-wren");
+});
+
+test("postmark#5827: a tab keeps its own voice across its reloads while another tab chooses otherwise, whether it was chosen there or put back there", async () => {
+  const { b, base } = await boot();
+  await inTab(b, base, HOUSE, {}, async (chose) => {
+    await chooseVoice(chose, "__human__");
+    await inTab(b, base, HOUSE, NEXT, async (given) => {
+      assert.equal(await given.evalJs(AS), "__human__", "put back from the browser");
+      await inTab(b, base, HOUSE, NEXT, (third) => chooseVoice(third, "moss-tern"));
+      await reload(chose); await reload(given);
+      assert.equal(await chose.evalJs(AS), "__human__", "the tab where the human was chosen");
+      assert.equal(await given.evalJs(AS), "__human__", "the tab where it was put back");
+    });
+  });
+  assert.equal(await voiceIn(b, base, HOUSE), "moss-tern", "a new tab opens on the last choice made");
 });
 
 // ── POS-1726, A Usable Conversations Page: the prototype's first pass, run in the same harness (the page's <main> and its scripts; the dev-only
