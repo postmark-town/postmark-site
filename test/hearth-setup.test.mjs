@@ -92,10 +92,10 @@ test("2 · the committed data file is honest and the component holds no prompt o
   if (file.text === null) { assert.deepEqual([file.bytes, file.sha256], [0, null], "no text, no provenance"); }
   else { assert.equal(file.sha256, sha(file.text), "the text carries its own sha256"); assert.equal(file.bytes, Buffer.byteLength(file.text)); }
   const component = read("src/components/hearth/HearthSetup.astro");
-  assert.match(component, /import setupFile from "@\/data\/postmark\/hearth-setup\.json";/, "the text comes from the synced town file");
+  assert.match(read("src/lib/household-routes.mjs"), /import setup from "@\/data\/postmark\/hearth-setup\.json";/, "the text comes from the synced town file");
   for (const phrase of ["Talk with your human", "Ask before you build", "design your own Hearth"]) assert.ok(!component.includes(phrase), `a hand-copied line of the prompt: ${phrase}`);
   assert.ok(!/fetch\(/.test(component), "no client fetch");
-  assert.match(read("src/components/hearth/Hearth.astro"), /<HearthSetup \/>/, "drawn in the strip beside the picker");
+  assert.match(read("src/components/hearth/Hearth.astro"), /<HearthSetup setup=\{setup\} \/>/, "drawn in the strip beside the picker");
 });
 
 // ── the component, through Astro's own pipeline (as test/last-active-render.test.mjs) ──────────────────────────────────

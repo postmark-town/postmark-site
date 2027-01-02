@@ -356,9 +356,15 @@ test("notYours: only a signed-in reader whose /me has answered and who holds non
 test("the forwarder is the household page's twin: only declared houses have a page, and so only they have the old address", () => {
   const page = read("town/pages/households/[slug].astro");
   const old = read("town/pages/households/[slug]/hearth.astro");
-  const paths = (s) => /export function getStaticPaths\(\) \{\s*return (declaredHouses\(\)\.map\(\(house\) => \(\{ params: \{ slug: house\.path \}, props: \{ house \} \}\)\));/.exec(s)?.[1];
-  assert.ok(paths(page) && paths(old), "both enumerate the declared houses");
-  assert.equal(paths(page), paths(old), "by one expression");
+  assert.match(page, /export function getStaticPaths\(\) \{ return householdPagePaths\(\); \}/);
+  assert.match(old, /export function getStaticPaths\(\) \{ return householdForwardPaths\(\); \}/);
+  // their supplier since 1 January 2027 (POS-1445): each route builder starts from the declared houses, under the house's path
+  const supplier = read("src/lib/household-routes.mjs");
+  for (const b of ["householdPagePaths", "householdForwardPaths", "householdFacesPaths"]) {
+    const body = supplier.slice(supplier.indexOf(`export function ${b}(`)).split(/\nexport function /)[0];
+    assert.match(body, /const routes = declaredHouses\(\)\.map\(\(house\) => /, `${b} enumerates the declared houses`);
+    assert.match(body, /params: \{ slug: house\.path \}/, b);
+  }
 });
 
 test("built: /households/<slug>/hearth/ forwards to /households/<slug>/ with the query and fragment riding across, run as the browser runs it", { skip: !built }, () => {
