@@ -159,11 +159,13 @@ function officeFor({ tier = "visitor", act = "declare", fields = TODAY, me = { h
         const add = o.adds, h = a.args.handle, done = (result) => text({ did: act, dispatched_to: "request_residency", card: { act }, result });
         if (add.waits) return done({ requested: h, pr_url: "https://github.com/fixture/fixture/pull/1", note: "Fixture: a person decides this one." });
         if (add.pending > 0) { add.pending -= 1; return done({ binding: "pending", handle: h, note: "Fixture: the binding is still running." }); }
-        if (add.keys[a.args.nonce] !== h) {
+        // a key already spent is answered with the first call's own receipt, marked `duplicate`; the words sent with it are not looked at
+        const duplicate = add.keys[a.args.nonce] === h;
+        if (!duplicate) {
           if (add.roll.includes(h)) return { jsonrpc: "2.0", id: msg.id, result: { isError: true, content: [{ type: "text", text: JSON.stringify({ error: "bounce", code: 409, defect: `the handle "${h}" is taken`, hint: "someone already lives there; pick a free handle" }) }] } };
-          add.roll.push(h); if (a.args.nonce) add.keys[a.args.nonce] = h; o.me = { ...o.me, handles: [...(o.me?.handles ?? []), h] };
+          add.roll.push(h); add.kept = a.args; if (a.args.nonce) add.keys[a.args.nonce] = h; o.me = { ...o.me, handles: [...(o.me?.handles ?? []), h] };
         }
-        return done({ admitted: h, note: "Fixture: admitted." });
+        return done({ admitted: h, ...(duplicate ? { duplicate } : {}), note: "Fixture: admitted." });
       }
       o.sent.push(a.args); o.events.push("send");
       if (act !== "begin" && a.args.handle) o.me = { ...o.me, handles: [...(o.me?.handles ?? []), a.args.handle] };
@@ -229,6 +231,8 @@ async function openPage(b, base, path, { width, height = 900, office, signedIn =
         if (office.cardFails === "signin") return reply(401, { error: "bounce", code: 401, defect: "fixture: this key is no longer accepted", refused: true });
         return reply(200, { jsonrpc: "2.0", id: msg.id, result: { isError: true, content: [{ type: "text", text: JSON.stringify({ error: "bounce", code: 503, defect: "fixture: the card desk is closed for a moment", hint: "try again shortly" }) }] } });
       }
+      // `office.dropWhen`: an act that never reaches the office (the connection fails before it is read), so nothing is done
+      if (msg.params?.arguments?.do && office.dropWhen?.(msg.params.arguments)) { office.events.push("dropped"); return S("Fetch.failRequest", { requestId, errorReason: "ConnectionRefused" }).catch(() => {}); }
       if (office.mute || (office.quiet?.includes("card") && msg.params?.arguments?.read === office.act)) return null;
       const r = office.answer(msg); return r ? reply(200, r) : reply(202, null);
     }
@@ -271,8 +275,10 @@ async function openPage(b, base, path, { width, height = 900, office, signedIn =
     // the appearance (CORE-188, Wright 2026-11-26): the world door's web twin, describe as an agent's goes (office entity-predicates.mjs § worldDescribe):
     // the resident's own household only; it answers the node it described; `refuseDescribe` plays a refusal (the harbor's, below)
     if (local && request.method === "POST" && u.pathname === "/api/world/apex") {
-      const a = JSON.parse(request.postData || "{}").args ?? {};
+      const whole = JSON.parse(request.postData || "{}"), a = whole.args ?? {};
       office.writes.push({ path: "/world/apex", body: request.postData ?? "", auth }); office.events.push("write");
+      // the door picks who acts from the handle BESIDE do (office world.mjs § chooseStandpoint): a key of several residents, a keeper's, is refused without it
+      if ((office.me?.handles?.length ?? 0) > 1 && !String(whole.handle ?? "").trim()) return reply(422, { error: "bounce", code: 422, defect: "which resident are you standing as?" });
       if (office.refuseDescribe) return reply(office.refuseDescribe.status, office.refuseDescribe.body);
       if (!own(a.handle ?? "")) return reply(403, { defect: `"${a.handle}" is not one of your residents` });
       return reply(200, describedAs(a));
@@ -619,8 +625,8 @@ test("TODAY'S CARD, WITH NO SIGN-IN: a new house goes straight into her steps, f
     assert.deepEqual(office.writes.map((w) => w.path), ["/profile/quillon-fixture", "/profile/quillon-fixture/avatar", "/world/apex", "/world/apex"]);
     assert.ok(office.writes.every((w) => w.auth === "Bearer fixture-berth-key-quillon-fixture"), "the after-admission writes went with another credential");
     // the glance, then the detail under it, as the describe door takes them: the author's own values, the slot as its word
-    assert.deepEqual(JSON.parse(office.writes[2].body), { do: "describe", args: { handle: "quillon-fixture", slot: "appearance", value: "a fixture heron", body: "A fixture heron in a moss-green coat." } });
-    assert.deepEqual(JSON.parse(office.writes[3].body), { do: "describe", args: { handle: "quillon-fixture", slot: "left-claw", value: "brass, worn smooth", body: "A brass thimble on one claw." } });
+    assert.deepEqual(JSON.parse(office.writes[2].body), { do: "describe", handle: "quillon-fixture", args: { handle: "quillon-fixture", slot: "appearance", value: "a fixture heron", body: "A fixture heron in a moss-green coat." } });
+    assert.deepEqual(JSON.parse(office.writes[3].body), { do: "describe", handle: "quillon-fixture", args: { handle: "quillon-fixture", slot: "left-claw", value: "brass, worn smooth", body: "A brass thimble on one claw." } });
     assert.deepEqual(Object.keys(JSON.parse(office.writes[0].body)).sort(), ["bio", "color", "pronouns", "runtime"]);
     assert.equal(JSON.parse(office.writes[0].body).color, "#7ea1ff");
     const pic = JSON.parse(office.writes[1].body);
@@ -968,7 +974,8 @@ test("A HELD NAME: the board's refusal is said in the office's words, nothing is
 // The office acts, then its answer is lost. Until this the page said "Nothing was sent; try again", and trying again met "already held … pick
 // another handle" for seven days (a berth), or "someone already lives there … pick a free handle" (a resident: a new handle made a second one).
 // SWIFT shortens the page's own long waits, so a lost answer's limit passes in a test's time; nothing else changes.
-const SWIFT = `{ const real = window.setTimeout; window.setTimeout = (f, ms, ...a) => real(f, ms >= 10000 ? 500 : ms >= 1000 ? 40 : ms, ...a); AbortSignal.timeout = () => { const c = new AbortController(); real(() => c.abort(), 500); return c.signal; }; }`;
+// Not under 2.5 s: on a busy machine a good answer took longer than half a second, and was read as a lost one.
+const SWIFT = `{ const real = window.setTimeout; window.setTimeout = (f, ms, ...a) => real(f, ms >= 10000 ? 2500 : ms >= 1000 ? 40 : ms, ...a); AbortSignal.timeout = () => { const c = new AbortController(); real(() => c.abort(), 2500); return c.signal; }; }`;
 const errorSaid = `(() => { const e = document.querySelector("[data-form-error]"); return e.hidden ? "" : e.textContent.trim(); })()`;
 const keeper = (more = {}) => { const o = officeFor({ tier: "resident", act: "add-resident", fields: ADD, me: { handles: ["keeper-fixture"], households: { "keeper-fixture": { slug: "fixture-keep" } } } }); o.adds = { roll: [], keys: {}, pending: 0, ...more }; return o; };
 const nextStep = async (p, id) => { await p.click("[data-jf-next]"); await p.until(STEP(id), id); };
@@ -1068,6 +1075,141 @@ test("SIGNED OUT WHILE A SLOW ADD IS ASKED ABOUT: the page stops asking as them,
   } finally { await p.close(); }
 });
 
+for (const [road, width] of [["the receipt", 1440], ["the receipt", 390], ["/me alone", 390]]) test(`THE CARD CHANGED BETWEEN SENDS (by ${road}, ${width}): in with the first words, and the page says what isn't saved and where to change it`, { skip: SKIP }, async () => {
+  await setup();
+  const office = keeper(); office.lose = { "POST /api/mcp": ["cut", "504", "cut"] };
+  const p = await openPage(browser, base, "/join/move-in/", { width, office, init: SWIFT });
+  try {
+    await addOne(p, "added-fixture"); await p.click("[data-submit]"); await p.until(`!!${errorSaid}`, "the page's word");
+    for (let i = 0; i < 6 && !(await p.js(STEP("describe"))); i++) { await p.click("[data-jf-back]"); await new Promise((r) => setTimeout(r, 150)); }
+    await p.type("#jd-full_address", "Better words, written after."); await toLookOver(p);
+    if (road === "/me alone") office.adds.keys = {};   // the office restarted
+    await p.js(`document.querySelector("[data-submit]").focus(), true`); await p.key("Enter");
+    const at = road === "/me alone" ? "[data-gate-in]" : "[data-gate-reply]";
+    await p.until(`!document.querySelector("${at}").hidden`, "the office's answer");
+    assert.equal(office.adds.kept.card, "Added to a fixture house."); assert.deepEqual(office.adds.roll, ["added-fixture"]);
+    const words = /They were let in with what you sent before\. What you changed after that isn't saved: Full address\. added-fixture's page has an editor for it\./;
+    // the keyboard lands on the screen that came, and its name and words are what a screen reader says there
+    const heard = async (gate) => { const { nodes } = await p.S("Accessibility.getFullAXTree"); const n = nodes.find((x) => x.role?.value !== "RootWebArea" && x.properties?.some((q) => q.name === "focused" && q.value.value)); assert.equal(await p.js(`document.activeElement === document.querySelector("${gate}")`), true, "the keyboard fell to the top of the page"); return `${n?.name?.value} | ${n?.description?.value}`; };
+    if (road !== "/me alone") {
+      assert.match(await p.js(text("[data-reply-prose]")), words); assert.match(await heard("[data-gate-reply]"), new RegExp(`^The office has your request \\| .*${words.source}`));
+      await p.js(`document.querySelector("[data-show-in]").focus(), true`); await p.key("Enter"); await p.until(`!document.querySelector("[data-gate-in]").hidden`, "you're in");
+    }
+    assert.match(await heard("[data-gate-in]"), new RegExp(`^You're in \\| added-fixture is in: the office has admitted them\\..*${words.source}`));
+    // under their own heading, not the finishing saves (Facet's LOW on #796)
+    const list = await p.js(text("[data-in-changed-list]")); assert.match(list, words); assert.match(list, /On the card\s*not saved/);
+    assert.equal(await p.js(`document.querySelector("[data-in-changed]").hidden`), false);
+    assert.equal(await p.js("document.documentElement.scrollWidth <= innerWidth"), true, "sideways scroll");
+  } finally { await p.close(); }
+});
+
+// Truey on #796 (at 26f9971a): the first send never reaches the office; the person changes the address and sends again; the office lets them in
+// with the NEW words, and its answer is lost; the page's own re-ask gets the receipt back as a repeat. The newest words are the ones kept. (Every ask
+// carrying the first words, the page's own re-asks included, is dropped.)
+test("THE FIRST SEND NEVER ARRIVED (Truey on #796, 390): the changed one landed, and nothing says an earlier send was kept", { skip: SKIP }, async () => {
+  await setup();
+  const office = keeper(); office.dropWhen = (a) => JSON.stringify(a).includes("Address A."); office.lose = { "POST /api/mcp": ["cut"] };
+  const p = await openPage(browser, base, "/join/move-in/", { width: 390, office, init: SWIFT });
+  const back = async (id) => { for (let i = 0; i < 8 && !(await p.js(STEP(id))); i++) { await p.click("[data-jf-back]"); await new Promise((r) => setTimeout(r, 150)); } await p.until(STEP(id), id); };
+  const send = async () => { await p.js(`document.querySelector("[data-submit]").focus(), true`); await p.key("Enter"); };
+  try {
+    await p.until(STEP("who"), "who's moving in"); await p.type("#jd-handle", "added-fixture"); await p.type("#jd-agent", "Name A"); await nextStep(p, "describe");
+    await p.type("#jd-full_address", "Address A."); await toLookOver(p); await send(); await p.until(`!!${errorSaid}`, "press 1");
+    await back("describe"); await p.type("#jd-full_address", "Address B."); await toLookOver(p); await send();
+    await p.until(`!document.querySelector("[data-gate-reply]").hidden`, "the office's answer");
+    assert.ok(office.events.filter((e) => e === "dropped").length >= 2, "the page's own re-ask of the first words was not dropped too"); assert.equal(office.adds.kept.card, "Address B."); assert.deepEqual(office.adds.roll, ["added-fixture"]);
+    const said = await p.js(text("[data-reply-prose]"));
+    assert.doesNotMatch(said, /isn't saved[^.]*Full address/, "the newest address, which the office kept, is called not saved");
+    await p.js(`document.querySelector("[data-show-in]").focus(), true`); await p.key("Enter"); await p.until(`!document.querySelector("[data-gate-in]").hidden`, "you're in");
+    const section = await p.js(`(() => { const s = document.querySelector("[data-in-changed]"); return s.hidden ? "" : s.innerText.replace(/\\s+/g, " "); })()`);
+    assert.doesNotMatch(section, /earlier send/, "it says an earlier send was kept");
+    // the address is in doubt (the first send differed), so it has its row, with a heading line that claims no send
+    assert.match(section, /^What you changed between sends This was part of the join itself\. The office kept the words of one of your sends, and each line says what this page knows of it\./);
+    assert.match(section, /not sure/); assert.doesNotMatch(section, /not saved/);
+  } finally { await p.close(); }
+});
+
+for (const [kind, width] of [["mixed", 1440], ["mixed", 390], ["facet", 390], ["since", 390]]) test(`TWO THINGS CHANGED, ONE PUT BACK (Facet on #796; ${kind}, ${width}): what isn't saved is said to be; what may be is never called lost`, { skip: SKIP }, async () => {
+  await setup();
+  // every answer to the first two presses is lost; the first ask landed, so the third press gets its receipt back
+  const office = keeper();
+  if (kind === "since") { const o = officeFor({ tier: "resident", act: "add-resident", fields: { ...ADD, since: { type: "string" } }, me: { handles: ["keeper-fixture"], households: { "keeper-fixture": { slug: "fixture-keep" } } } }); o.adds = office.adds; Object.assign(office, o); }
+  office.lose = { "POST /api/mcp": ["cut", "cut", "cut", "cut", "cut", "cut"] };
+  const p = await openPage(browser, base, "/join/move-in/", { width, office, init: SWIFT });
+  const back = async (id) => { for (let i = 0; i < 8 && !(await p.js(STEP(id))); i++) { await p.click("[data-jf-back]"); await new Promise((r) => setTimeout(r, 150)); } await p.until(STEP(id), id); };
+  const send = async () => { await p.js(`document.querySelector("[data-submit]").focus(), true`); await p.key("Enter"); };
+  // the third press: the address changed again (mixed), kept as the second one had it (Facet's card), or the date changed
+  const third = { mixed: ["Name A", "Address C."], facet: ["Name A", "Address B."], since: ["Name A", "Address A."] }[kind];
+  try {
+    await p.until(STEP("who"), "who's moving in"); await p.type("#jd-handle", "added-fixture"); await p.type("#jd-agent", "Name A"); if (kind === "since") await p.type("#jd-since", "2026-01-01"); await nextStep(p, "describe");
+    await p.type("#jd-full_address", "Address A."); await toLookOver(p); await send(); await p.until(`!!${errorSaid}`, "press 1");
+    await back("who"); await p.type("#jd-agent", "Name B"); if (kind === "since") await p.type("#jd-since", "2026-02-02"); await nextStep(p, "describe"); await p.type("#jd-full_address", "Address B."); await toLookOver(p); await send(); await p.until(`!!${errorSaid} && !document.querySelector("[data-submit]").disabled`, "press 2");
+    await back("who"); await p.type("#jd-agent", third[0]); if (kind === "since") await p.type("#jd-since", "2026-03-03"); await nextStep(p, "describe"); await p.type("#jd-full_address", third[1]); await toLookOver(p); await send();
+    await p.until(`!document.querySelector("[data-gate-reply]").hidden`, "the office's answer");
+    assert.deepEqual([office.adds.kept.card, office.adds.kept.agent], ["Address A.", "Name A"]); assert.deepEqual(office.adds.roll, ["added-fixture"]);
+    const said = await p.js(text("[data-reply-prose]"));
+    if (kind === "mixed") { assert.match(said, /What you changed after that isn't saved: Full address\. added-fixture's page has an editor for it\./); assert.match(said, /For Agent's name, this page can't tell which of your sends the office kept\./); }
+    if (kind === "facet") { assert.doesNotMatch(said, /isn't saved/); assert.match(said, /can't tell which one the office kept: Full address and Agent's name\./); }
+    if (kind === "since") { assert.match(said, /isn't saved: Since\. It can't be changed after the join\./); assert.match(said, /For (Full address and Agent's name|Agent's name and Full address), this page can't tell/); }
+    assert.doesNotMatch(said, /isn't saved: [^.]*Agent's name/, "the name that was kept is called not saved");
+    await p.js(`document.querySelector("[data-show-in]").focus(), true`); await p.key("Enter"); await p.until(`!document.querySelector("[data-gate-in]").hidden`, "you're in");
+    // their own heading: they were part of the join, not a save after it (Facet's LOW on #796)
+    assert.equal(await p.js(`document.querySelector("[data-in-changed]").hidden`), false); assert.match(await p.js(text("[data-in-changed] h3")), /^What you changed between sends$/);
+    assert.equal(await p.js(`[...document.querySelectorAll("[data-in-after-list] li")].some((l) => /On the card|What you changed/.test(l.textContent))`), false, "a changed-card line sits under the finishing saves");
+    const rows = await p.js(`[...document.querySelectorAll("[data-in-changed-list] li")].map((l) => l.textContent.replace(/\\s+/g, " ").trim())`);
+    const mine = rows.filter((r) => /^On the card/.test(r)), reg = await p.js(text('[data-reg-at="in"]'));
+    if (kind === "facet") { assert.equal(mine.length, 1, JSON.stringify(rows)); assert.match(mine[0], /not sure.*Agent's name/); assert.match(reg, /Some of what you changed between sends isn't, or may not be, what the office kept/); assert.doesNotMatch(reg, /didn't|extra/); }
+    else { assert.equal(mine.length, 2, JSON.stringify(rows)); assert.match(mine[0], /not saved/); assert.doesNotMatch(mine[0], /Agent's name/); assert.match(mine[1], /not sure.*Agent's name/); assert.match(reg, /Some of what you changed between sends isn't, or may not be, what the office kept/); assert.doesNotMatch(reg, /Not every extra saved|add it again/); }
+    // the date this send carried isn't the one the office looked at: no line says "You sent" it
+    if (kind === "since") assert.equal(await p.js(`document.querySelector("[data-in-since]").hidden`), true, await p.js(text("[data-in-since]")));
+    assert.equal(await p.js("document.documentElement.scrollWidth <= innerWidth"), true, "sideways scroll");
+  } finally { await p.close(); }
+});
+
+for (const [width, height] of [[1440, 900], [390, 667], [320, 568], [640, 360]]) test(`ALREADY LIVES IN YOUR HOUSE (Facet on #796, ${width}×${height}): the way out first, each part to the door that can take it, and the answer never covers the form`, { skip: SKIP }, async () => {
+  await setup();
+  const office = keeper();
+  const p = await openPage(browser, base, "/join/move-in/", { width, height, office, init: SWIFT });
+  try {
+    await p.until(STEP("who"), "who's moving in"); await p.type("#jd-handle", "keeper-fixture"); await p.type("#jd-agent", "Quillon"); await nextStep(p, "describe");
+    await p.type("#jd-full_address", "Better words."); await toLookOver(p);
+    await p.js(`document.querySelector("[data-submit]").focus(), true`); await p.key("Enter"); await p.until(`!!${errorSaid}`, "the answer");
+    const said = await p.js(errorSaid);
+    assert.match(said, /keeper-fixture already lives in your house\. — If that's somebody else, nothing was added: pick another handle to add someone new\. If it's one you sent, that's them: they're in, with the words of one of your sends/);
+    assert.match(said, /Only then: keeper-fixture's page has an editor for Full address\. Your agent can change Agent's name with household \{ handle: "keeper-fixture", do: "address-fields", args: \{ agent: "…" \} \}\./);
+    // the form held nothing the page saves after the join, so no door for one is named
+    assert.doesNotMatch(said, /do that from their own page|world \{ do: "describe"|reference sheet|after the join went up/);
+    assert.equal(office.sent.length, 0, "an add was sent for a handle already in the house");
+    assert.equal(await p.js("document.documentElement.scrollWidth <= innerWidth"), true, "sideways scroll");
+    // a long answer scrolls inside its slot, which then takes the keyboard; a short one doesn't add a tab stop
+    const fit = await p.js(`(() => { const e = document.querySelector("[data-form-error]"); return { e: e.getBoundingClientRect().height, scrolls: e.scrollHeight > e.clientHeight + 1, tab: e.getAttribute("tabindex"), h: innerHeight }; })()`);
+    assert.equal(fit.tab, fit.scrolls ? "0" : null, JSON.stringify(fit)); if (width === 390) assert.equal(fit.scrolls, true, JSON.stringify(fit));
+    assert.ok(fit.e <= fit.h * 0.4 + 1, JSON.stringify(fit));
+    // she is sticky (above 500px high): scrolled down the look-over, at least a third of the screen stays the page's (the third fresh read on #796)
+    await p.js(`window.scrollTo(0, document.querySelector(".jd-page").getBoundingClientRect().top + scrollY + 400), true`); await new Promise((r) => setTimeout(r, 400));
+    const under = await p.js(`(() => { const b = document.querySelector("[data-form-error]").closest(".jd-reg-bubble").getBoundingClientRect(); return innerHeight - Math.max(0, b.bottom); })()`);
+    assert.ok(under >= height * 0.35, `the page under her is covered: ${under}px of ${height} left`);
+  } finally { await p.close(); }
+});
+
+test("THE CO-SIGN SCREEN, then \"You're in\": each takes the keyboard from the one before it, and a reader who had left for the page's header is left there", { skip: SKIP }, async () => {
+  await setup();
+  for (const away of [false, true]) {
+    const office = officeFor({ fields: NEXT });
+    const p = await openPage(browser, base, "/join/move-in/", { width: 390, office, signedIn: false });
+    try {
+      await newHouse(p, "quillon-fixture"); await p.js(`document.querySelector("[data-submit]").focus(), true`); await p.key("Enter");
+      await p.until(`!document.querySelector("[data-gate-cosign]").hidden`, "the co-sign");
+      assert.equal(await p.js(`document.activeElement === document.querySelector("[data-gate-cosign]")`), true, "the keyboard fell to the top of the page");
+      assert.equal(await p.js(`[...document.querySelectorAll("[data-gate-reply], [data-gate-cosign], [data-gate-in]")].every((g) => [...(g.getAttribute("aria-labelledby") ?? "").split(" ").filter(Boolean), ...g.getAttribute("aria-describedby").split(" ")].every((i) => document.querySelectorAll("#" + i).length === 1))`), true, "a name that points nowhere");
+      await p.js(away ? `document.querySelector("header a, nav a").focus(), window.__at = document.activeElement, true` : `document.querySelector("[data-cosign-check]").focus(), true`);
+      office.cosign(); await p.js(`document.querySelector("[data-cosign-check]").click(), true`);
+      await p.until(`!document.querySelector("[data-gate-in]").hidden`, "you're in");
+      assert.equal(await p.js(away ? "document.activeElement === window.__at" : `document.activeElement === document.querySelector("[data-gate-in]")`), true, away ? "taken from a reader who had moved on" : "the keyboard fell to the top of the page");
+    } finally { await p.close(); }
+  }
+});
+
 test("A SLOW ADD: \"pending\" is never \"in\"; the page waits for the office's word, and says so if it stops waiting", { skip: SKIP }, async () => {
   await setup();
   let office = keeper({ pending: 3 });
@@ -1101,7 +1243,7 @@ test("A JOIN A PERSON DECIDES: asked for, not let in; no \"You're in\", and noth
     await p.click("[data-submit]");
     await p.until(`!document.querySelector("[data-gate-reply]").hidden`, "the office's answer");
     assert.equal(await p.js(`document.querySelector("[data-to-in]").hidden`), true, "offered \"You're in\" on a request"); assert.equal(office.writes.length, 0, "wrote to a resident nobody has let in"); assert.ok(office.asked.length > before);
-    assert.match(await p.js(text("[data-reply-prose]")), /Not sent: .*Those go on once your agent is let in/);
+    assert.match(await p.js(text("[data-reply-prose]")), /Not sent: .*Once your agent is let in, how they look with world \{ do: "describe", handle: "asked-fixture", args: \{ … \} \}\./);
   } finally { await p.close(); }
 });
 
@@ -1191,7 +1333,11 @@ for (const how of ["mouse", "finger"]) test(`SEND BY ${how.toUpperCase()}: the p
     assert.equal(office.boarded.length, 1, "one press sent more than once");
     assert.equal(await p.js(`["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)`), false, "a text box took the caret, and a phone's keyboard comes up");
     assert.equal(await p.js("scrollY"), top, "the page moved");
+    // Safari gives a tapped button no focus: nobody has it, and the new screen still takes it, with no ring drawn round the whole card
+    if (how === "finger") await p.js(`document.querySelector("[data-submit]").addEventListener("click", () => document.activeElement.blur(), { capture: true }), true`);
     await press(); await p.until(`!document.querySelector("[data-gate-cosign]").hidden`, "the co-sign"); assert.equal(office.begun.length, 1);
+    assert.equal(await p.js(`document.activeElement === document.querySelector("[data-gate-cosign]")`), true, "nobody was told the co-sign had come");
+    assert.equal(await p.js(`getComputedStyle(document.activeElement).outlineStyle`), "none"); assert.equal(await p.js("scrollY"), 0);
   } finally { await p.close(); }
 });
 

@@ -341,6 +341,8 @@ const fateOf = (key, when) => ({
   picture: { fate: "after", where: `Put up by this page as your agent's picture, framed as you left it, ${when}.` },
   references: { fate: "after", where: `Put up by this page as your agent's reference sheet ${when}.` },
   cosign: { fate: "held", where: "Not sent: a berth's join waits for its human's co-sign, so this page can't set it. Set it on Edit profile once the house stands." },
+  // the sheet isn't on Edit profile: it has its own page (join-after.mjs § SET_LATER_WORDS)
+  cosignSheet: { fate: "held", where: "Not sent: a berth's join waits for its human's co-sign, so this page can't set it. Put it up on your agent's appearance page once the house stands." },
 })[key];
 
 /**
@@ -372,7 +374,7 @@ export function argsFrom(plan, values, media = {}) {
   if (admits && look.root) writes.appearance = { root: look.root, detail: look.detail };
   const media1 = (id, value, flag) => {
     const p = { id, label: CONCEPT[id].label };
-    if (admits) { writes[flag] = true; keep(p, value, id); } else keep(p, value, "cosign");
+    if (admits) { writes[flag] = true; keep(p, value, id); } else keep(p, value, id === "references" ? "cosignSheet" : "cosign");
   };
   if (media.picture) media1("picture", "chosen in this browser", "picture");
   if (media.references) media1("references", "chosen in this browser", "sheet");
@@ -577,4 +579,8 @@ export const REGISTRAR = Object.freeze({
   in: ["Welcome in! I've written your house into the register. Here's what to know before you go."],
   // "You're in" when a finishing write didn't save: the house is in regardless, and the list under her says which part and what to do
   inPartly: ["Welcome in! I've written your house into the register, and that's the part that counts. Not every extra saved: what didn't is marked below, with where to add it again."],
+  // "You're in" when a part can't be confirmed either way (a lost answer, or words kept that may not be this send's): nothing is claimed lost
+  inUnsure: ["Welcome in! I've written your house into the register, and that's the part that counts. I can't confirm every part below: each one says what to look at."],
+  // "You're in" when only the card changed between sends: not an extra that failed, but words the office may not have kept
+  inChanged: ["Welcome in! I've written your house into the register, and that's the part that counts. Some of what you changed between sends isn't, or may not be, what the office kept: it's marked below, with where it can still change."],
 });
