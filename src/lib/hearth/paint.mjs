@@ -140,13 +140,21 @@ export function paintMail(root, reads, ctx) {
   const ul = listOf(box, "[data-hx-mail-list]");
   if (!m) { said(ul, "The house’s mail could not be read just now."); box.hidden = false; return; }
   const line = (n, text) => { if (n > 0) ul.appendChild(el("li", null, text)); };
-  line(m.newInbound, plural(m.newInbound, "new inbound letter"));
+  // POS-1544: the office's people_summary.their_word_last, added per resident; never "new inbound" (that count was threads of any age).
+  // It counts PEOPLE whose last shared letter came in, not writers: A's letter to a resident and C makes A and C two such people,
+  // though only A wrote. A resident whose people could not be counted makes the sum a lower bound, said as the stance count says its
+  // own; none known is unavailable, never 0
+  if (m.theirWordLast == null) said(ul, "People whose last shared letter came in could not be counted just now.");
+  else {
+    line(m.theirWordLast, (m.peopleComplete ? "" : "At least ") + `${m.theirWordLast} ${m.theirWordLast === 1 ? "person" : "people"} whose last shared letter came in, counted per resident`);
+    if (!m.peopleComplete) said(ul, "Some residents’ counts of these people are unavailable.");
+  }
   const stancePartial = !m.stanceComplete || m.stanceUncertain;
   line(m.awaitingStance, (stancePartial ? "At least " : "") + plural(m.awaitingStance, "mark") + " awaiting the house’s word");
   if (stancePartial) said(ul, m.awaitingStance > 0 ? "The exact stance count is uncertain." : "The stance count is unavailable or uncertain.");
   line(m.bounced, plural(m.bounced, "letter") + " that never arrived");
   line(m.waiting, plural(m.waiting, "letter") + " waiting for the crossing");
-  if (!ul.children.length && m.complete && !stillOut) ul.appendChild(el("li", "hd-calm", "Nothing is new, and nothing waits on a word."));
+  if (!ul.children.length && m.complete && m.peopleComplete && !stillOut) ul.appendChild(el("li", "hd-calm", "Nothing to list here."));
   if (stillOut) said(ul, `Still reading ${plural(stillOut, "resident")}, so these counts may be short.`);
   else if (ctx.handles.some((h) => !reads.doorsteps?.[h])) said(ul, "Not every resident’s doorstep answered, so these counts may be short.");
   box.hidden = false;

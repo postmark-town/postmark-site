@@ -343,7 +343,8 @@ function paintCards(root, items, reads, ctx) {
     if (nums && foot) {
       const put = (sel, text) => { const e = foot.querySelector(sel); if (e) { e.textContent = text ?? ""; e.hidden = !text; } };
       put("[data-hd-held]", nums.held != null ? String(nums.held) : null);
-      put("[data-hd-inbound]", nums.newInbound ? "✉ " + nums.newInbound + " new inbound" : null);
+      // POS-1544: people whose last shared letter came in, not writers (one letter to this resident and another names both its writer and the co-recipient)
+      put("[data-hd-inbound]", nums.theirWordLast ? "✉ " + nums.theirWordLast + (nums.theirWordLast === 1 ? " person" : " people") + " whose last shared letter came in" : null);
       put("[data-hd-stance]", nums.awaitingStance ? nums.awaitingStance + " awaiting a stance" : null);
       put("[data-hd-pending]", ctx.owner && nums.pending ? plural(nums.pending, "letter") + " waiting for the crossing" : null);
       foot.hidden = false;

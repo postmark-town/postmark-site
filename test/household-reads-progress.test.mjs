@@ -387,13 +387,15 @@ test("§ 4 the mail box: hidden until a doorstep has answered; part-read it says
   paintMail(noneYet.root, { doorsteps: {} }, { ...base, reading: { residents: ["a", "b"], house: [] } });
   assert.equal(noneYet.box.hidden, true, "nothing has answered and more is coming: the box stays hidden");
   const part = mk();
-  paintMail(part.root, { doorsteps: { a: { awaiting: { summary: { new_inbound: 2 } } } } }, { ...base, reading: { residents: ["b"], house: [] } });
+  paintMail(part.root, { doorsteps: { a: { awaiting: { summary: { new_inbound: 2 }, people_summary: { their_word_last: 2 } } } } }, { ...base, reading: { residents: ["b"], house: [] } });
   assert.equal(part.box.hidden, false);
-  assert.match(part.box.textContent, /2 new inbound letters/);
+  // POS-1544: people whose last shared letter came in, counted per resident; never "new inbound letters", never writers
+  assert.match(part.box.textContent, /2 people whose last shared letter came in, counted per resident/);
+  assert.doesNotMatch(part.box.textContent, /new inbound/);
   assert.match(part.box.textContent, /Still reading 1 resident, so these counts may be short\./);
   assert.doesNotMatch(part.box.textContent, /Not every resident’s doorstep answered/);
   const done = mk();
-  paintMail(done.root, { doorsteps: { a: { awaiting: { summary: { new_inbound: 2 } } }, b: null } }, { ...base, reading: NOT_READING });
+  paintMail(done.root, { doorsteps: { a: { awaiting: { summary: { new_inbound: 2 }, people_summary: { their_word_last: 2 } } }, b: null } }, { ...base, reading: NOT_READING });
   assert.match(done.box.textContent, /Not every resident’s doorstep answered, so these counts may be short\./, "the honest note for a failed read stays");
   assert.doesNotMatch(done.box.textContent, /Still reading/);
 });
@@ -425,7 +427,8 @@ test("#4679: both views disclose missing and uncertain stances, but keep a verif
     [{ a: row(0), b: row(0) }, /stance count is unavailable or uncertain/, false],
     [{ a: row(5), b: row(5) }, /at least 5/i, false],
     [{ a: row(3), b: row(5) }, /at least 5/i, false],
-    [{ a: { stances: { stances_awaiting: 0 } }, b: { stances: { stances_awaiting: 0 } } }, /Nothing/, true],
+    // POS-1544 fix: the all-clear needs the people counts known too (a known zero here); without them the mail box is not calm
+    [{ a: { stances: { stances_awaiting: 0 }, awaiting: { people_summary: { their_word_last: 0 } } }, b: { stances: { stances_awaiting: 0 }, awaiting: { people_summary: { their_word_last: 0 } } } }, /Nothing/, true],
   ];
   for (const [doorsteps, expected, calm] of cases) {
     const p = page();
@@ -437,6 +440,44 @@ test("#4679: both views disclose missing and uncertain stances, but keep a verif
     box.appendChild(node("ul", { "data-hx-mail-list": "" }));
     paintMail(root, { doorsteps }, { ...base, reading: NOT_READING });
     assert.match(box.textContent, expected);
-    assert.equal(/Nothing is new/.test(box.textContent), calm);
+    assert.equal(/Nothing to list here\./.test(box.textContent), calm);
+    assert.doesNotMatch(box.textContent, /Nothing is new/, "no 'nothing new' claim on a held or empty page");
   }
+});
+
+test("POS-1544 copy fix · the card's foot counts people whose last shared letter came in, never writers, and shows nothing when unknown", () => {
+  const p = page();
+  for (const h of ["a", "b"]) {
+    const foot = p.cards[h].card.appendChild(node("footer", { "data-hd-foot": "", hidden: "" }));
+    foot.appendChild(node("span", { "data-hd-inbound": "", hidden: "" }));
+  }
+  // a: the co-recipient case, as the office answers it (one letter from cato to a and eli: two people, one writer); b: unknown
+  const reads = { doorsteps: { a: { awaiting: { people_summary: { their_word_last: 2 } } }, b: { awaiting: { people_summary: null } } }, outboxes: { a: [], b: [] }, quests: {}, pending: [], waiting: [] };
+  paintHouse(p.root, reads, { ...base, reading: readingOf(reads) });
+  const inbound = (h) => p.cards[h].card.querySelector("[data-hd-inbound]");
+  assert.equal(inbound("a").textContent, "✉ 2 people whose last shared letter came in");
+  assert.equal(inbound("a").hidden, false);
+  assert.equal(inbound("b").hidden, true, "unknown shows nothing, never 0");
+});
+
+test("POS-1544 fix · the mail box counts people whose last shared letter came in, as a lower bound or unavailable when a resident's count is missing, and keeps a known zero", () => {
+  const mk = () => { const root = node("div"); const box = root.appendChild(node("section", { "data-hx-mail": "", hidden: "" })); box.appendChild(node("ul", { "data-hx-mail-list": "" })); return { root, box }; };
+  const ds = (a, b) => ({ a: { stances: { stances_awaiting: 0 }, awaiting: { people_summary: a } }, b: { stances: { stances_awaiting: 0 }, awaiting: { people_summary: b } } });
+  const paint = (doorsteps) => { const x = mk(); paintMail(x.root, { doorsteps }, { ...base, reading: NOT_READING }); return x.box.textContent; };
+  const partial = paint(ds({ their_word_last: 2 }, null));
+  assert.match(partial, /At least 2 people whose last shared letter came in, counted per resident/);
+  assert.match(partial, /Some residents’ counts of these people are unavailable\./);
+  assert.doesNotMatch(partial, /Nothing to list here/);
+  const unknown = paint(ds(null, null));
+  assert.match(unknown, /People whose last shared letter came in could not be counted just now\./);
+  assert.doesNotMatch(unknown, /\d+ (person|people) whose|Nothing to list here/, "unavailable is not a number and not calm");
+  const exact = paint(ds({ their_word_last: 2 }, { their_word_last: 1 }));
+  assert.match(exact, /^3 people whose last shared letter came in, counted per resident/);
+  assert.doesNotMatch(exact, /At least|unavailable/);
+  assert.match(paint(ds({ their_word_last: 0 }, { their_word_last: 0 })), /^Nothing to list here\.$/, "a known zero: calm, nothing invented");
+  // the co-recipient case (the office's own answer for it: one letter from cato to a and eli makes cato and eli two such people for a):
+  // two people, one writer, and nothing says anyone "wrote last"
+  const co = paint(ds({ their_word_last: 2 }, { their_word_last: 0 }));
+  assert.match(co, /^2 people whose last shared letter came in, counted per resident/);
+  for (const t of [partial, unknown, exact, co]) assert.doesNotMatch(t, /wrote last/, "a count of people is not a count of writers");
 });

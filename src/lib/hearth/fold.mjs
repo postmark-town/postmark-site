@@ -61,20 +61,25 @@ export function marksOf(items, shown = POSTS_SHOWN) {
 /**
  * The private mail summary, for the house's own sign-in only. The doorstep fields it reads are the
  * ones the dashboard already shows an owner (the cards' feet, Needs you, the next boat).
- * @returns {null | { newInbound, awaitingStance, waiting, bounced, complete }}  null when no doorstep answered
+ * `theirWordLast` (POS-1544) adds each resident's people whose last shared letter came in (people, not writers), so one correspondent of two
+ * residents counts twice, and the line that paints it says it is counted per resident. A doorstep whose people the office could
+ * not count (`people_summary` null, or an office that does not answer it) adds nothing and is not a zero: `peopleComplete` is
+ * false, so the sum is at least what it says, and with no count known at all `theirWordLast` is null (unavailable).
+ * @returns {null | { theirWordLast, peopleComplete, awaitingStance, waiting, bounced, complete }}  null when no doorstep answered
  */
 export function mailOf(handles, doorsteps) {
   const answered = handles.filter((h) => doorsteps?.[h]);
   if (!answered.length) return null;
-  let newInbound = 0, waiting = 0;
+  let theirWordLast = 0, peopleKnown = 0, waiting = 0;
   for (const h of answered) {
     const n = cardNumbersOf(doorsteps[h]);
-    newInbound += n?.newInbound ?? 0;
+    if (n?.theirWordLast != null) { theirWordLast += n.theirWordLast; peopleKnown++; }
     waiting += n?.pending ?? 0;
   }
   const needs = needsOf(handles, doorsteps);
   const stanceCounts = needs.stances;
-  return { newInbound, awaitingStance: stanceCounts.total, waiting, bounced: needs.bounces.length,
+  const peopleComplete = peopleKnown === answered.length;
+  return { theirWordLast: peopleKnown ? theirWordLast : null, peopleComplete, awaitingStance: stanceCounts.total, waiting, bounced: needs.bounces.length,
     stanceComplete: stanceCounts.complete, stanceUncertain: stanceCounts.uncertain,
     complete: answered.length === handles.length && stanceCounts.complete && !stanceCounts.uncertain };
 }
