@@ -13,7 +13,7 @@ import { latestPostings, postingWhen } from "../src/lib/bulletin-cards.mjs";
 import { fmtDate, postingTitle } from "../src/lib/pm.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const HEARTH = readFileSync(join(ROOT, "src/components/hearth/Hearth.astro"), "utf8");
+const SUPPLIER = readFileSync(join(ROOT, "src/lib/household-routes.mjs"), "utf8");   // what makes the Hearth's props (POS-1445)
 const SLOT = readFileSync(join(ROOT, "src/components/hearth/HearthSlot.astro"), "utf8");
 
 const post = (slug, data, body = "") => ({ slug, data, body, path: `TOWN_BULLETIN/${slug}.md` });
@@ -24,11 +24,10 @@ const BULLETIN = [
   post("an-open-one", { status: "open", posted: "2031-05-04" }, "# An open one with no title field\n\nWords."),
 ];
 
-function hearthBulletin(bulletinAll) {
-  const m = /const bulletin = ([\s\S]*?);\n/.exec(HEARTH);
+function hearthBulletin(bulletin) {
+  const m = /\n    bulletin: (latestPostings[^\n]*),\n/.exec(SUPPLIER);
   assert.ok(m, "the page builds its bulletin list");
-  const js = m[1].replace(/ as any\[\]/g, "").replace(/: any\b/g, "");
-  return new Function("bulletinAll", "latestPostings", "postingWhen", "postingTitle", "fmtDate", `return ${js};`)(bulletinAll, latestPostings, postingWhen, postingTitle, fmtDate);
+  return new Function("bulletin", "latestPostings", "postingWhen", "postingTitle", "fmtDate", `return ${m[1]};`)(bulletin, latestPostings, postingWhen, postingTitle, fmtDate);
 }
 
 test("the newest three, whatever word says they are current, and never a finished one", () => {

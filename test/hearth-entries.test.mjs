@@ -181,15 +181,15 @@ test("the stage reads with the reader's bearer only when the sign-in holds a res
 // runs the forwarder), the household page draws the Hearth as its seat, and nothing links to a second page.
 test("the Hearth is the household page, not a page beside it: the old route forwards, the household page draws the Hearth, and no link to a second page remains", () => {
   const route = read("town/pages/households/[slug]/hearth.astro");
-  assert.match(route, /declaredHouses\(\)\.map/, "only declared houses have the old address; any other slug 404s");
+  assert.match(route, /return householdForwardPaths\(\);/, "only declared houses have the old address; any other slug 404s");
   assert.match(route, /location\.replace\(to \+ location\.search \+ location\.hash\)/, "it forwards, and the preview's query rides across");
   assert.ok(!/Hearth \/>|<Hearth\b/.test(route), "the old route draws nothing of its own");
   assert.ok(fs.existsSync(path.join(ROOT, "town/pages/households/[slug].astro")), "the household page stays");
   // the rebuild of 2026-11-10 (Darko, 17:14–17:28 EST): the household page is HouseholdPage.astro, the Hearth under the shell with one strip, and no band; Household.astro is the resident page's wrapper
   const page = read("town/components/HouseholdPage.astro");
-  assert.match(page, /<Hearth house=\{house\} members=\{members\} plate=\{plate\}>/, "the household page is the Hearth");
+  assert.match(page, /<Hearth page=\{page\}>/, "the household page is the Hearth");
   assert.ok(!/HouseBand|band/.test(page.replace(/\/\/[^\n]*/g, "")), "with no band");
-  assert.match(read("town/pages/households/[slug].astro"), /<HouseholdPage house=\{house\} members=\{members\} plate=\{plate\} \/>/, "and the household's address draws it");
+  assert.match(read("town/pages/households/[slug].astro"), /<HouseholdPage page=\{page\} \/>/, "and the household's address draws it");
   const house = read("town/components/Household.astro");
   assert.ok(!/<Hearth\b|HouseBand/.test(house), "the resident wrapper draws neither");
   assert.ok(!/hearth\/`|\/hearth\//.test(read("src/components/household-dashboard/HouseDashboard.astro")), "the dashboard no longer links to a second page");

@@ -7,7 +7,7 @@
 // reads outside its props is a hidden input no key can see. Every page that builds
 // incrementally therefore imports no data/postmark JSON, no resident-pages (which
 // reads the residents and renames files), and reads no clock: those lookups happen
-// in getStaticPaths (src/lib/mail-routes.mjs, src/lib/resident-routes.mjs) and ride in as props.
+// in getStaticPaths (src/lib/mail-routes.mjs, resident-routes.mjs, household-routes.mjs) and ride in as props.
 //
 // LABEL: these are TEXT PINS (the weakest instrument, WIRING-AND-PINS). The
 // behavioural reader beside them is test/incremental-build.test.mjs, which builds
@@ -35,16 +35,19 @@ function walk(dir, out = []) {
 const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
 // the suppliers: the one place a converted page's data comes from, called from its getStaticPaths and nowhere else
-const SUPPLIERS = ["mail-routes.mjs", "resident-routes.mjs"];
+const SUPPLIERS = ["mail-routes.mjs", "resident-routes.mjs", "household-routes.mjs"];
 
 const converted = walk(PAGES)
   .filter((f) => SUPPLIERS.some((s) => readFileSync(f, "utf8").includes(`@/lib/${s}`)))
   .map((f) => relative(PAGES, f).split(sep).join("/"))
   .sort();
 
-test("the converted pages are the seven the mail families are made of, and a resident's three (POS-1445)", () => {
+test("the converted pages are the seven the mail families are made of, a resident's three and a household's three (POS-1445)", () => {
   assert.deepEqual(converted, [
     "[...moved].astro",
+    "households/[slug].astro",
+    "households/[slug]/faces.json.js",
+    "households/[slug]/hearth.astro",
     "mail/[thread].astro",
     "mail/[thread]/older/[part].astro",
     "mail/[thread]/older/[part].json.js",
@@ -68,7 +71,7 @@ for (const rel of converted) {
   });
 }
 
-const BUILDERS = { "mail-routes.mjs": 7, "resident-routes.mjs": 3 };
+const BUILDERS = { "mail-routes.mjs": 7, "resident-routes.mjs": 3, "household-routes.mjs": 3 };
 const families = [];
 for (const [file, n] of Object.entries(BUILDERS)) test(`every route builder in ${file} goes through incremental()`, () => {
   const src = code(readFileSync(join(ROOT, "src", "lib", file), "utf8"));
@@ -81,7 +84,7 @@ for (const [file, n] of Object.entries(BUILDERS)) test(`every route builder in $
   families.push(...[...src.matchAll(/return incremental\("([a-z-]+)"/g)].map((m) => m[1]));
 });
 test("each family name is used once in all the suppliers, so two route files never share a manifest file", () => {
-  assert.equal(families.length, 10);
+  assert.equal(families.length, 13);
   assert.equal(new Set(families).size, families.length, families.join(","));
 });
 
@@ -133,16 +136,16 @@ for (const rel of converted) {
     const g = importGraph(join(PAGES, rel), { root: ROOT, stop: SUPPLIERS });
     assert.deepEqual(g.json.map((j) => `${relative(ROOT, j.from).split(sep).join("/")} imports ${j.spec}`), []);
     assert.deepEqual(g.unresolved.map((u) => `${relative(ROOT, u.from).split(sep).join("/")} imports ${u.spec}`), [], "an import the walker could not resolve is a read it could not see");
-    if (rel.endsWith(".astro") && !rel.startsWith("[...moved]")) assert.ok(g.files.length > 5, `the walk reached only ${g.files.length} modules: the layout was not followed`);
+    if (rel.endsWith(".astro") && !rel.startsWith("[...moved]") && rel !== "households/[slug]/hearth.astro") assert.ok(g.files.length > 5, `the walk reached only ${g.files.length} modules: the layout was not followed`);
   });
 }
 
 // A RESIDENT'S PAGE, READ FROM DISK (POS-1445). The walk above sees an import of a data file, not a file read by its path. funding.mjs reads the gifts that way
 // and the resident page still takes two sentences from it, so what it takes is pinned: the sentences, and no loader.
-test("the resident page takes only words from funding.mjs, never a loader, and no page or component of it opens a file", () => {
-  const house = code(readFileSync(join(ROOT, "town", "components", "Household.astro"), "utf8"));
-  assert.match(house, /import \{ HOLO_LINE, HOLO_NAME_LINE \} from "@\/lib\/funding\.mjs";/);
-  for (const rel of converted.filter((r) => r.startsWith("residents/"))) {
+test("a resident's and a household's page take only words from funding.mjs, never a loader, and no page or component of theirs opens a file", () => {
+  for (const f of ["town/components/Household.astro", "src/components/hearth/Hearth.astro"])
+    assert.match(code(readFileSync(join(ROOT, f), "utf8")), /import \{ HOLO_LINE, HOLO_NAME_LINE \} from "@\/lib\/funding\.mjs";/, f);
+  for (const rel of converted.filter((r) => /^(residents|households)\//.test(r))) {
     const g = importGraph(join(PAGES, rel), { root: ROOT, stop: SUPPLIERS });
     for (const f of g.files.filter((x) => x.endsWith(".astro"))) {
       const src = code(readFileSync(f, "utf8")), where = relative(ROOT, f).split(sep).join("/");

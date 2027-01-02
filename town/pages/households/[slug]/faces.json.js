@@ -7,20 +7,11 @@
 // wears one picture on the Hearth, on the sub-rail and in the corner. Nothing here is private: it is what the household page already shows.
 //
 // Only declared houses have a page, so only they have this file (the same houses as households/[slug].astro, by one expression).
-import media from "@/data/postmark/media.json";
-import { declaredHouses, membersOf, nameplate } from "@/lib/household.mjs";
-import { residentFace } from "@/lib/household-dashboard/faces.mjs";
-import { homePictureOf } from "@/lib/home-picture.mjs";
+// It builds incrementally (POS-1445): what it says is made in src/lib/household-routes.mjs.
+import { householdFacesPaths } from "@/lib/household-routes.mjs";
 
-export function getStaticPaths() {
-  return declaredHouses().map((house) => ({ params: { slug: house.path }, props: { house } }));
-}
+export function getStaticPaths() { return householdFacesPaths(); }
 
 export function GET({ props }) {
-  const { house } = props;
-  const residents = membersOf(house).map((r) => {
-    const f = residentFace(r, media, homePictureOf(r.handle));
-    return { handle: f.handle, name: f.name, avatar: f.avatar, monogram: f.monogram };
-  });
-  return new Response(JSON.stringify({ plate: nameplate(house), residents }), { headers: { "content-type": "application/json" } });
+  return new Response(JSON.stringify({ plate: props.plate, residents: props.residents }), { headers: { "content-type": "application/json" } });
 }

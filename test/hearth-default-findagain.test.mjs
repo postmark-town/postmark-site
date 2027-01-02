@@ -82,7 +82,8 @@ test("UI-84 · reset is reset, a saved design stays itself, a preview draws what
   assert.equal(whichDesign(entries, { entry: "ledger", saved: null }).id, "ledger", "a preview draws what it asks");
   assert.equal(whichDesign(entries, { entry: "default", saved: "ledger" }).id, "default", "and a preview of the default draws Findagain");
   // the browser's copy of the entries is the same prepared list (Hearth.astro's forClient) — pinned, so it cannot be a second list
-  assert.match(read("src/components/hearth/Hearth.astro"), /import \{ entries \} from "@\/lib\/hearth\/registry\.mjs";/);
+  assert.match(read("src/lib/household-routes.mjs"), /import \{ entries \} from "\.\/hearth\/registry\.mjs";/);
+  assert.match(read("src/components/hearth/Hearth.astro"), /const \{ entries, [\w, ]+ \} = town;/, "handed in by the page's supplier");
   assert.match(read("src/components/hearth/Hearth.astro"), /const forClient = entries\.map\(/);
   assert.match(read("src/components/hearth/Hearth.astro"), /const entry = whichDesign\(entries, \{ saved: house\.hearth \?\? null \}\);/);
 });

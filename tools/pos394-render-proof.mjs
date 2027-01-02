@@ -132,7 +132,7 @@ export const SOURCES = Object.freeze([
   // CORE-178: the site's one resident mention (HearthSlot, Household.astro and the painters draw it), its build lookup and its link rule
   "src/components/ResidentMention.astro", "src/components/ResidentMentionModel.astro", "src/lib/resident-mention.mjs",
   // POS-1445: a resident's page reads only its props; its supplier makes them, and its mentions are drawn from them
-  "src/components/ResidentMentionOnPage.astro", "src/lib/resident-page.mjs", "src/lib/resident-routes.mjs", "src/lib/incremental.mjs",
+  "src/components/ResidentMentionOnPage.astro", "src/lib/resident-page.mjs", "src/lib/resident-routes.mjs", "src/lib/household-routes.mjs", "src/lib/incremental.mjs",
   "src/lib/resident-mention-roll.mjs", "src/lib/resident-mentions.mjs", "src/lib/resident-link.mjs", "src/styles/resident-mention.css",
   // CORE-178, the ruling of 17:38Z: the layout's bridge for inline scripts (and the identity rule it borrows), and the Hearth stage's actual-surface ink
   "src/lib/resident-mention-bridge.mjs", "src/lib/resident-identity.mjs", "src/lib/resident-mention-surface.mjs",
@@ -171,7 +171,7 @@ export const BUILT_PAGES = Object.freeze(["households/brass-hollow/index.html", 
 const OLD = Object.freeze({
   chrome: "        {house.declared && house.human && <span>{house.human}’s household</span>}\n",
   hdsub: "        {house.human && <><b>{house.human}’s</b> household · </>}\n",
-  desc: "  description={`${plate}${house.human ? `, ${house.human}’s household` : \"\"} — ${members.length} ${members.length === 1 ? \"resident\" : \"residents\"} of Postmark: ${who}.`}\n",
+  desc: "  description={`${plate}${page.house.human ? `, ${page.house.human}’s household` : \"\"} — ${head.count} ${head.count === 1 ? \"resident\" : \"residents\"} of Postmark: ${head.who}.`}\n",
   fold: "      human: dec.human ?? null,\n",
 });
 const EDIT = Object.freeze({
@@ -181,11 +181,13 @@ const EDIT = Object.freeze({
   // POS-984: the household page's hd-sub is the Hearth's house slot now (HouseDashboard keeps its own only for an undeclared shared house's resident pages, which this proof's declared house does not reach)
   hdsub: { path: "src/components/hearth/HearthSlot.astro", from: "    <p class=\"hd-sub\">\n", to: "    <p class=\"hd-sub\">\n" + OLD.hdsub },
   desc: { path: "town/pages/households/[slug].astro",
-    from: "  description={`${plate} — ${members.length} ${members.length === 1 ? \"resident\" : \"residents\"} of Postmark: ${who}.`}\n", to: OLD.desc },
+    from: "  description={`${plate} — ${head.count} ${head.count === 1 ? \"resident\" : \"residents\"} of Postmark: ${head.who}.`}\n", to: OLD.desc },
   // POS-1445: a resident's page gets the named parts of its house and nothing else, so an old clause there finds no human unless the part is let through too
   parts: { path: "src/lib/resident-page.mjs",
     from: "    house: pick(house, [\"slug\", \"path\", \"declared\", \"since\", \"likeness\", \"arriving\", \"name\", \"residents\", \"humanProfile\"]),\n",
     to: "    house: pick(house, [\"slug\", \"path\", \"declared\", \"since\", \"likeness\", \"arriving\", \"name\", \"residents\", \"humanProfile\"]),\n" + "    house: { ...pick(house, [\"slug\", \"path\", \"declared\", \"since\", \"likeness\", \"arriving\", \"name\", \"residents\", \"humanProfile\"]), human: house.human },\n" },
+  // and a household's page likewise (household-routes.mjs)
+  houseParts: { path: "src/lib/household-routes.mjs", from: "      house: pick(house, SHOWN),\n", to: "      house: pick(house, SHOWN),\n" + "      house: { ...pick(house, SHOWN), human: house.human },\n" },
   fold: { path: "src/lib/houses.mjs", from: "      // no `human` (POS-394): the fold is public, and the private name never enters it\n", to: OLD.fold },
 });
 // Each mutant: its edits and EXACTLY the (case, check) pairs it turns red. A
@@ -202,17 +204,17 @@ const EDIT = Object.freeze({
 export const MUTANTS = Object.freeze({
   // the names keep the line the chrome emitter had when they were named (Household.astro:299, the nameplate); since POS-999 it is HouseRail.astro's household chip.
   // Until 2026-11-11 it reddened residentWrapper only (POS-984 had taken it off the household route); the sub-rail is on the household page's strip too, so householdSeat reddens again
-  "household-299": { emitter: "HouseRail.astro (the household chip's plate; was Household.astro:299), prop path", edits: [EDIT.chrome, EDIT.parts],
+  "household-299": { emitter: "HouseRail.astro (the household chip's plate; was Household.astro:299), prop path", edits: [EDIT.chrome, EDIT.parts, EDIT.houseParts],
     mustRed: { residentWrapper: [C.NEVER], householdSeat: [C.NEVER] } },
   // until POS-984 the hd-sub emitter was HouseDashboard.astro:68, mounted on every route, so it also reddened residentWrapper;
   // the household's own page draws the Hearth's house slot, and a resident's page of a declared house carries no seat
-  "dashboard-68": { emitter: "HearthSlot.astro (the house slot's hd-sub), prop path", edits: [EDIT.hdsub],
+  "dashboard-68": { emitter: "HearthSlot.astro (the house slot's hd-sub), prop path", edits: [EDIT.hdsub, EDIT.houseParts],
     mustRed: { householdSeat: [C.NEVER, C.HDHUMAN] } },
-  "fold+48": { emitter: "houses.mjs fold + households/[slug].astro:48 (description), built page", edits: [EDIT.fold, EDIT.desc],
+  "fold+48": { emitter: "houses.mjs fold + households/[slug].astro:48 (description), built page", edits: [EDIT.fold, EDIT.desc, EDIT.houseParts],
     mustRed: { householdPage: [C.NEVER, C.DESC] } },
-  "fold+68": { emitter: "houses.mjs fold + HearthSlot.astro (the house slot's hd-sub), built page", edits: [EDIT.fold, EDIT.hdsub],
+  "fold+68": { emitter: "houses.mjs fold + HearthSlot.astro (the house slot's hd-sub), built page", edits: [EDIT.fold, EDIT.hdsub, EDIT.houseParts],
     mustRed: { householdPage: [C.NEVER, C.HDHUMAN], householdSeat: [C.NEVER, C.HDHUMAN] } },
-  "fold+299": { emitter: "houses.mjs fold + HouseRail.astro (the household chip's plate; was Household.astro:299), built pages", edits: [EDIT.fold, EDIT.chrome, EDIT.parts],
+  "fold+299": { emitter: "houses.mjs fold + HouseRail.astro (the household chip's plate; was Household.astro:299), built pages", edits: [EDIT.fold, EDIT.chrome, EDIT.parts, EDIT.houseParts],
     mustRed: { residentPage: [C.NEVER], residentWrapper: [C.NEVER], householdPage: [C.NEVER], householdSeat: [C.NEVER] } },
 });
 
@@ -656,9 +658,10 @@ async function childContainer([P, T, denyTopJson]) {
       const HouseholdPage = (await server.ssrLoadModule("/town/components/HouseholdPage.astro")).default;
       const Card = (await server.ssrLoadModule("/src/components/ResidentCard.astro")).default;
       {
-        // the household page's own component (POS-984), handed the house WITH the private human; the page hands it the plate it computed
-        const props = { house: HOUSE, members: MEMBERS, plate: "Brass Hollow" };
-        const html = await container.renderToString(HouseholdPage, { props });
+        // the household page's own component (POS-984), handed what its supplier made of the house (POS-1445), and the supplier is handed the house WITH the private human
+        const props = { house: HOUSE, members: MEMBERS };
+        const { householdBook } = await server.ssrLoadModule("/src/lib/household-routes.mjs");
+        const html = await container.renderToString(HouseholdPage, { props: { page: householdBook().draws(props) } });
         const sub = hdsubOf(html);
         out.cases.householdSeat = { bytes: html.length, checks: {
           [C.PROP]: JSON.stringify(props).includes(SENTINEL), [C.NEVER]: clean(html), [C.MEMBERS]: both(html),

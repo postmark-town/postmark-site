@@ -25,12 +25,12 @@
 import Hearth from "@/components/hearth/Hearth.astro";
 
 interface Props {
-  house: any;
-  members: any[];
-  plate: string;
+  /** lib/household-routes.mjs § householdPagePaths */
+  page: any;
 }
-const { house, members, plate } = Astro.props;
-const handles = members.map((m: any) => m.handle);
+const { page } = Astro.props;
+const { house, plate } = page;
+const handles = page.faces.map((f: any) => f.handle);
 ---
 <div class="house house-page" data-house data-route="household" data-house-slug={house.slug ?? ""}>
   <script is:inline define:vars={{ handles }}>
@@ -45,7 +45,7 @@ const handles = members.map((m: any) => m.handle);
       } catch (e) { /* the household page is what shows */ }
     })();
   </script>
-  <Hearth house={house} members={members} plate={plate}>
+  <Hearth page={page}>
     <Fragment slot="crumbs"><a href="/">Postmark</a> · <a href="/households/">Residents</a> · {plate}</Fragment>
   </Hearth>
 </div>

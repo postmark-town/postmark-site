@@ -3,7 +3,7 @@
 // started on their own template … reachable both via the MCP and via the site as a copy-pastable").
 //
 // THE TEXT IS THE TOWN'S, NOT THIS FILE'S. It is the town root's HEARTH-SETUP.md (POS-1019), brought in whole by tools/sync-hearths.mjs through the one guarded
-// file read into src/data/postmark/hearth-setup.json, and printed here exactly as it is. There is no copy of it in this repo's code, and no client fetch. A town with
+// file read into src/data/postmark/hearth-setup.json, handed in as a prop (lib/household-routes.mjs), and printed here exactly as it is. There is no copy of it in this repo's code, and no client fetch. A town with
 // no such file gives `text: null` and nothing draws (the box is never a dead end or a stale constant).
 //
 // THE PATTERN IS THE SITE'S OWN: the `.prompt-box` / `[data-copy-prompt]` / `pre[data-prompt-text]` block that JoinFunnel and the home card use, wired sitewide by
@@ -12,9 +12,8 @@
 // thin line until a reader opens it; the whole prompt is readable in the open panel, and the copy button is in its bar.
 //
 // Nothing here is a setting, a sign-in gate or a policy: every reader sees it (the dropdown is every reader's), and it changes nothing the picker does.
-import setupFile from "@/data/postmark/hearth-setup.json";
-interface Props { setup?: { source: string; text: string | null; sha256?: string | null } }
-const { setup = setupFile } = Astro.props;
+interface Props { setup: { source: string; text: string | null; sha256?: string | null } }
+const { setup } = Astro.props;
 const text = typeof setup?.text === "string" && setup.text.trim() ? setup.text : null;
 const copyIcon = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>`;
 ---

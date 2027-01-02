@@ -269,9 +269,9 @@ test("(6) who a person near a resident is: a housemate as the house draws them, 
   assert.match(src, /return mentionNode\(document, mentionModel\(nearPerson\(p, ctx\)\), \{ cls: "hx-who" \}\);/, "every person a part names goes through it and the shared renderer");
   assert.match(src, /const houseMention = \(h, ctx\) => personMention\(\{ handle: h, face: null \}, ctx\);/);
   // the roll is the build's own (resident-mentions.mjs § mentionOf), only for residents the build made a page for, carried in the page's faces JSON
-  const hearth = read("src/components/hearth/Hearth.astro");
-  assert.match(hearth, /\.filter\(\(m: any\) => m\?\.kind === "resident" && m\.href\)/);
-  assert.match(hearth, /json\(\{ handles: faces\.map\(\(f\) => f\.handle\), faces: facesByHandle, people, aliases: mentionAliases, pages \}\)/);
+  const hearth = read("src/components/hearth/Hearth.astro"), supplier = read("src/lib/household-routes.mjs");
+  assert.match(supplier, /\.filter\(\(m\) => m\?\.kind === "resident" && m\.href\)/);
+  assert.match(hearth, /json\(\{ handles: faces\.map\(\(f\) => f\.handle\), faces: facesByHandle, people, aliases, pages \}\)/);
   assert.match(read("src/lib/hearth/stage.mjs"), /people: data\.people \?\? \{\}, aliases: data\.aliases \?\? \{\}, pages: data\.pages \?\? null \};/);
 });
 
@@ -372,9 +372,9 @@ test("(10) an event or headline links only to a page this build made; a newer or
   assert.equal(noticeLink("ferrys-daily", pages), null, "an excluded posting: words");
   assert.equal(eventLink("harbor/lantern-swap", null), null, "no page sets: no links");
   // the sets are the routes' own (events/[host]/[slug].astro: allEventViews + eventParams; bulletin/[slug].astro: noticePages)
-  const hearth = read("src/components/hearth/Hearth.astro");
-  assert.match(hearth, /events: allEventViews\(calendarAll, eventsAll\)\.filter\(\(e: any\) => eventParams\(e\.id\)\)\.map\(\(e: any\) => e\.id\),/);
-  assert.match(hearth, /notices: noticePages\(bulletinAll as any\[\]\)\.map\(\(p: any\) => p\.slug\),/);
+  const supplier = read("src/lib/household-routes.mjs");
+  assert.match(supplier, /events: allEventViews\(calendar, events\)\.filter\(\(e\) => eventParams\(e\.id\)\)\.map\(\(e\) => e\.id\),/);
+  assert.match(supplier, /notices: noticePages\(bulletin\)\.map\(\(p\) => p\.slug\),/);
   assert.match(read("town/pages/events/[host]/[slug].astro"), /return allEventViews\(calendar, eventsData\)\n\s*\.map\(\(event\) => \(\{ params: eventParams\(event\.id\)/);
   assert.match(read("town/pages/bulletin/[slug].astro"), /return noticePages\(bulletin\)\.map/);
   const paint = read("src/lib/hearth/paint-doorstep.mjs");

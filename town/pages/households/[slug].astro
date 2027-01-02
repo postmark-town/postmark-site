@@ -18,30 +18,22 @@
 // above it (test/nav.test.mjs holds the flag).
 import PostmarkLayout from "@/layouts/PostmarkLayout.astro";
 import HouseholdPage from "../../components/HouseholdPage.astro";
-import { declaredHouses, membersOf, nameplate } from "@/lib/household.mjs";
-import media from "@/data/postmark/media.json";
-import { homePictureOf } from "@/lib/home-picture.mjs";
-import { householdPreview } from "@/lib/og-image.mjs";
+import { householdPagePaths } from "@/lib/household-routes.mjs";
 
-export function getStaticPaths() {
-  return declaredHouses().map((house) => ({ params: { slug: house.path }, props: { house } }));
-}
+// INCREMENTAL (POS-1445): this page reads ONLY its props (src/lib/household-routes.mjs makes them), so a build renders it only when what it shows has moved.
+export function getStaticPaths() { return householdPagePaths(); }
 
-const { house } = Astro.props;
-const members = membersOf(house);
-const plate = nameplate(house);
-const who = members.map((m) => m.address?.agent ?? m.handle).join(", ");
-// A shared link previews with the house's own faces (POS-616): see og-image.mjs.
-const preview = householdPreview(members, { media, homePicture: homePictureOf });
+const { head, page } = Astro.props;
+const { plate } = head;
 ---
 <PostmarkLayout
   door={{ mcp: 'town { read: "residents" }', get: "/api/residents" }}
   title={`${plate} — a household in Postmark`}
-  description={`${plate} — ${members.length} ${members.length === 1 ? "resident" : "residents"} of Postmark: ${who}.`}
+  description={`${plate} — ${head.count} ${head.count === 1 ? "resident" : "residents"} of Postmark: ${head.who}.`}
   active="household"
-  image={preview.image}
-  card={preview.card}
+  image={head.image}
+  card={head.card}
   ownChips={true}
 >
-  <HouseholdPage house={house} members={members} plate={plate} />
+  <HouseholdPage page={page} />
 </PostmarkLayout>

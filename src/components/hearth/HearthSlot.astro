@@ -21,9 +21,8 @@
 //
 // RESIDENT WORDS ARE TEXT: names, bios, titles go through Astro's escaping here, never set:html.
 import ResidentCard from "../household-dashboard/ResidentCard.astro";
-import ResidentMention from "../ResidentMention.astro";
+import ResidentMention from "../ResidentMentionOnPage.astro";
 import "@/styles/resident-mention.css";
-import { correspondentsOf } from "@/lib/correspondents.mjs";
 import { fmtDate } from "@/lib/pm.mjs";
 
 interface Props {
@@ -33,12 +32,14 @@ interface Props {
   plate: string;
   slug: string;
   bulletin?: any[];
+  /** who each resident has written with most: [{ handle, rows: [{ handle, count }] }] (lib/household-routes.mjs) */
+  closer?: any[];
 }
-const { name, house, faces, plate, slug, bulletin = [] } = Astro.props;
+const { name, house, faces, plate, slug, bulletin = [], closer: ties = [] } = Astro.props;
 // a resident's card, name and mentions link to that resident's own page (POS-984: the household page draws each resident once, and does not carry their pages)
 const seat = (h: string) => `/residents/${encodeURIComponent(h)}/`;
 const closer = name === "closer"
-  ? faces.map((f) => ({ f, rows: correspondentsOf(f.handle).slice(0, 3) })).filter((x) => x.rows.length)
+  ? ties.map(({ handle, rows }) => ({ f: faces.find((f) => f.handle === handle), rows }))
   : [];
 ---
 {name === "house" && (

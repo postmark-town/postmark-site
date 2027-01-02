@@ -12,14 +12,12 @@
 // link is the no-anything fallback; `replace`, never `assign`, so Back does not bounce the reader through the hop.
 //
 // Only DECLARED houses have a page, and so only they have this address; a slug nobody declared 404s honestly.
-import { declaredHouses } from "@/lib/household.mjs";
+// It builds incrementally (POS-1445).
+import { householdForwardPaths } from "@/lib/household-routes.mjs";
 
-export function getStaticPaths() {
-  return declaredHouses().map((house) => ({ params: { slug: house.path }, props: { house } }));
-}
+export function getStaticPaths() { return householdForwardPaths(); }
 
-const { house } = Astro.props;
-const to = `/households/${house.path}/`;
+const to = `/households/${Astro.props.path}/`;
 const canonical = new URL(to, Astro.site ?? "https://postmark.town").href;
 ---
 <!doctype html>
