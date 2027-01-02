@@ -124,7 +124,12 @@ async function openPage(b, base, path, { width, height = 900, touch = false, sig
   };
   // (POS1911_SHOT_DIR only) the window as the reader sees it now
   const shot = async (name) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); const { data } = await S("Page.captureScreenshot", { format: "png" }); writeFileSync(join(SHOTS, `${name}-${width}.png`), Buffer.from(data, "base64")); };
-  return { evalJs, until, press, tap, click, shot, asked, close: () => S("Target.closeTarget", { targetId }).catch(() => {}) };
+  // the invented sign-in lies in the browser's localStorage, which every later page of this file shares: a page opened signed in takes it along
+  const close = async () => {
+    if (signedIn) await evalJs(`localStorage.removeItem("pm.oauth.token"), localStorage.removeItem("pm.oauth.handles.cache"), true`).catch(() => {});
+    await S("Target.closeTarget", { targetId }).catch(() => {});
+  };
+  return { evalJs, until, press, tap, click, shot, asked, close };
 }
 
 const SHOWN = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && getComputedStyle(e).display !== "none" && e.getClientRects().length > 0; })()`;
@@ -172,6 +177,41 @@ test("THE SEPARATION: a visitor sees the landing and not the signed-in page, at 
     assert.deepEqual(s.footers[0].legal, ["/privacy/", "/terms/"], "Privacy and Terms stay within reach");
     assert.equal(await p.evalJs(`getComputedStyle(document.querySelector(".pm-landing .navlinks")).display`), width < 820 ? "none" : "flex");
     await p.close();
+  }
+});
+
+// POS-2197 (Wright, looking as a visitor, 1 January 2027): the line on where to write about something private was in the front page's code and not on a
+// visitor's screen, because the town's foot stands down there. So this asks what is SEEN: drawn, inside the window's width, under nothing, its words whole.
+const HELP_SEEN = `[...document.querySelectorAll("[data-private-help]")].filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility === "visible").map((e) => {
+  e.scrollIntoView({ block: "center", behavior: "instant" }); const r = e.getBoundingClientRect(), a = e.querySelector("a"), b = a.getBoundingClientRect();
+  const at = (x, y) => document.elementFromPoint(x, y); const mail = at(b.left + b.width / 2, b.top + b.height / 2), words = at(r.left + r.width / 2, r.top + Math.min(8, r.height / 2));
+  return { text: e.innerText.replace(/\\s+/g, " ").trim(), href: a.getAttribute("href"), inside: r.left >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth, height: r.height > 8,
+    onTop: !!mail && a.contains(mail) && !!words && e.contains(words), foot: e.closest("footer")?.hasAttribute("data-landing-footer") ? "the visitor's" : e.closest("footer")?.hasAttribute("data-door-foot") ? "the town's" : "another" }; })`;
+test("POS-2197: everybody SEES where to write about something private on the front page, once: a visitor in the landing's foot, a signed-in reader in the town's, at 1280 and 390", { skip: SKIP }, async () => {
+  await setup();
+  const line = { text: "Need help with something private or want something about you taken down? Write to office@postmark.town.", href: "mailto:office@postmark.town", inside: true, height: true, onTop: true };
+  for (const [width, touch] of [[1280, false], [390, true]]) for (const signedIn of [false, true]) {
+    const p = await openPage(browser, base, "/", { width, touch, signedIn });
+    try {
+      assert.equal(await p.evalJs(`document.documentElement.hasAttribute("data-lens")`), signedIn, `${width}: the reader this asks about`);
+      assert.deepEqual(await p.evalJs(HELP_SEEN), [{ ...line, foot: signedIn ? "the town's" : "the visitor's" }], `${signedIn ? "signed in" : "a visitor"} at ${width}`);
+      assert.equal(await p.evalJs("document.documentElement.scrollWidth > innerWidth"), false, "nothing scrolls sideways for it");
+    } finally { await p.close(); }
+  }
+});
+
+test("POS-2197: a visitor SEES it on a page of every other kind that wears a foot, once, at 1280 and 390", { skip: SKIP }, async () => {
+  await setup();
+  const kinds = ["/docs/", "/join/", "/conversations/", "/bulletin/", "/privacy/", "/harbor/"].filter((path) => existsSync(join(DIST, path, "index.html")));
+  assert.ok(kinds.length >= 5, `the built pages: ${kinds}`);
+  for (const [width, touch] of [[1280, false], [390, true]]) for (const path of kinds) {
+    const p = await openPage(browser, base, path, { width, touch });
+    try {
+      assert.equal(await p.evalJs(`document.documentElement.hasAttribute("data-lens")`), false, `${path} at ${width}: a visitor`);
+      const seen = await p.evalJs(HELP_SEEN);
+      assert.equal(seen.length, 1, `${path} at ${width}: seen ${seen.length} times`);
+      assert.deepEqual({ inside: seen[0].inside, onTop: seen[0].onTop, href: seen[0].href }, { inside: true, onTop: true, href: "mailto:office@postmark.town" }, `${path} at ${width}`);
+    } finally { await p.close(); }
   }
 });
 
