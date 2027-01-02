@@ -1,0 +1,227 @@
+---
+// WORLD LOADING CHOICES (POS-2040): three small pixel-art loading animations, centred on the World page, for the first load and for stepping inside
+// and outside, in place of the small text in the upper left. A SHOWING to choose one from, not the feature: they run side by side on a copy of the
+// World page. Nothing here changes /world/.
+//
+// The copy is the World page's own shell (postmark-world spectator/index.html, the file /world/ emits), so the World really loads behind the choices
+// and the first-load state is the real one: the choices are in the page before the shell's module script, so they are drawn before the World's reads
+// begin. The page's site islands around /world/ (sign-in, the cockpit, the tour, the settlement notice) are left out, and no act is offered or made:
+// stepping inside and stepping outside are shown by their words, without stepping anywhere.
+//
+// Each animation is drawn from a small pixel map (below) into inline SVG at build time: no image file, no script to animate it. Its frames take
+// turns by CSS alone; a reader who asked for less motion (prefers-reduced-motion), or who presses "Still", gets the first frame and the words.
+//
+// The address can name a view: ?state=first|inside|outside, ?show=boat|letter|lantern (one choice alone, as it would ship), ?still=1.
+import rawHtml from 'postmark-world/spectator/index.html?raw';
+
+// ── the pixel art ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+const PALETTE: Record<string, string> = {
+  k: "#1b1f2a", w: "#f4ead5", c: "#e8c48b", o: "#c98b3e", r: "#b5452f", b: "#3a5f92", B: "#6f95c8",
+  s: "#9aa3b5", S: "#d8dce6", y: "#ffd66b", f: "#ff9a3c", g: "#8a7350",
+};
+const W = 24, H = 16;
+type Sprite = { rows: string[]; x: number; y: number };
+const sprite = (text: string, x: number, y: number): Sprite => ({ rows: text.trim().split("\n").map((r) => r.trim()), x, y });
+const mirror = (s: Sprite, x: number): Sprite => ({ rows: s.rows.map((r) => [...r].reverse().join("")), x: x, y: s.y });
+// one frame: sprites drawn in order onto a W × H grid ('.' is clear), then one path per colour, each row's runs of it as one-pixel-high bars
+function frame(sprites: Sprite[]): string {
+  const g = Array.from({ length: H }, () => Array(W).fill("."));
+  for (const s of sprites) s.rows.forEach((row, dy) => [...row].forEach((ch, dx) => {
+    const x = s.x + dx, y = s.y + dy;
+    if (ch !== "." && x >= 0 && x < W && y >= 0 && y < H) g[y][x] = ch;
+  }));
+  const runs: Record<string, string> = {};
+  g.forEach((row, y) => {
+    for (let x = 0; x < W;) {
+      const ch = row[x]; let n = 1;
+      while (x + n < W && row[x + n] === ch) n++;
+      if (ch !== ".") { if (!PALETTE[ch]) throw new Error(`no colour for '${ch}'`); runs[ch] = (runs[ch] ?? "") + `M${x} ${y}h${n}v1h-${n}z`; }
+      x += n;
+    }
+  });
+  return Object.entries(runs).map(([ch, d]) => `<path fill="${PALETTE[ch]}" d="${d}"/>`).join("");
+}
+// an animation: its frames, each a <g> the CSS shows in turn (frame 0 is the still)
+function art(frames: string[], ms: number): string {
+  const n = frames.length;
+  return `<svg class="pl-art" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true" focusable="false" style="--n:${n};--t:${ms}ms">`
+    + frames.map((f, i) => `<g class="pl-f pl-f${i} pl-n${n}" style="--i:${i}">${f}</g>`).join("") + `</svg>`;
+}
+
+// A · THE MAIL BOAT: it bobs on two waves, its funnel puffing
+const BOAT = sprite(`
+  ..........kk........
+  ..........rr........
+  ..........rr........
+  ....kkkkkkkkkkkk....
+  ....kwkwwkwwkwwk....
+  ....kwwwwwwwwwwk....
+  kkkkkkkkkkkkkkkkkkkk
+  .koooooooocwoooooook
+  ..kkkkkkkkkkkkkkkkk.`, 2, 4);
+const WAVE_A = sprite(`
+  BbbbBbbbBbbbBbbbBbbbBbbb
+  bbbbbbbbbbbbbbbbbbbbbbbb`, 0, 13);
+const WAVE_B = sprite(`
+  bbBbbbBbbbBbbbBbbbBbbbBb
+  bbbbbbbbbbbbbbbbbbbbbbbb`, 0, 13);
+const PUFFS = [
+  [sprite(`.S.\nSsS\n.s.`, 11, 1)],
+  [sprite(`SS\nsS`, 13, 0), sprite(`s`, 12, 3)],
+  [sprite(`.S\nSS`, 14, 0), sprite(`S.\nss`, 11, 2)],
+  [sprite(`S`, 15, 0), sprite(`.S\nSs`, 12, 1)],
+];
+const at = (s: Sprite, dy: number): Sprite => ({ ...s, y: s.y + dy });
+const boat = art([
+  frame([WAVE_A, at(BOAT, 0), ...PUFFS[0]]),
+  frame([WAVE_B, at(BOAT, 0), ...PUFFS[1]]),
+  frame([WAVE_A, at(BOAT, 1), ...PUFFS[2].map((p) => at(p, 1))]),
+  frame([WAVE_B, at(BOAT, 1), ...PUFFS[3].map((p) => at(p, 1))]),
+], 1000);
+
+// B · THE LETTER: an envelope with its seal, flying on two wings
+const ENVELOPE = `
+  kkkkkkkkkkkk
+  kwwwwwwwwwwk
+  kkwwwwwwwwkk
+  kwkwwwwwwkwk
+  kwwkwwwwkwwk
+  kwwwkrrkwwwk
+  kwwwwrrwwwwk
+  kkkkkkkkkkkk`;
+const WING_UP = sprite(`
+  S....
+  SS...
+  .SSS.
+  ..SSS`, 1, 0);
+const WING_DOWN = sprite(`
+  ..SSS
+  .SSS.
+  SS...
+  S....`, 1, 0);
+const TRAIL = [sprite(`s.s`, 0, 0), sprite(`.s.`, 0, 0)];
+function letterFrame(up: boolean, dy: number, trail: number): string {
+  const ey = 4 + dy;
+  const left = { ...(up ? WING_UP : WING_DOWN), y: up ? ey - 1 : ey + 3 };
+  return frame([{ ...TRAIL[trail], y: ey + 5 }, left, mirror(left, 18), sprite(ENVELOPE, 6, ey)]);
+}
+const letter = art([letterFrame(true, 0, 0), letterFrame(false, 1, 1), letterFrame(true, 1, 0), letterFrame(false, 0, 1)], 800);
+
+// C · THE LANTERN: a flame that flickers, and sparks of its light that twinkle around it
+const LANTERN = sprite(`
+  ....gg....
+  ...g..g...
+  ..gggggg..
+  .goooooog.
+  ..gcccccg.
+  ..gcccccg.
+  ..gcccccg.
+  ..gcccccg.
+  ..gcccccg.
+  .goooooog.
+  ..gggggg..`, 7, 2);
+const FLAMES = [`.y..\n.yy.\nyfy.\n.ff.`, `..y.\n.yy.\n.yfy\n.ff.`, `.y..\nyyy.\nyff.\n.ff.`].map((t) => sprite(t, 10, 7));
+const SPARKS = [[[5, 5, "y"], [18, 8, "c"], [6, 12, "c"]], [[4, 9, "c"], [19, 4, "y"], [17, 12, "y"]], [[6, 3, "c"], [18, 11, "c"], [5, 8, "y"]]]
+  .map((set) => set.map(([x, y, ch]) => sprite(String(ch), Number(x), Number(y))));
+const lantern = art([frame([...SPARKS[0], LANTERN, FLAMES[0]]), frame([...SPARKS[1], LANTERN, FLAMES[1]]), frame([...SPARKS[2], LANTERN, FLAMES[2]])], 900);
+
+const CHOICES = [
+  { id: "boat", name: "The mail boat", svg: boat },
+  { id: "letter", name: "A letter", svg: letter },
+  { id: "lantern", name: "A lantern", svg: lantern },
+];
+// the words under the art: the two lines as approved for stepping inside and outside, and a proposal for the first load
+const WORDS = {
+  first: "Loading the World…",
+  inside: "You're inside. Loading the room…",
+  outside: "You're outside. Loading what's around you…",
+};
+
+const STYLE = `<style data-pl-style>
+.pl{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#14171d;color:#e8e0cf;font:16px/1.4 Georgia,serif;overflow:auto}
+.pl:not([data-state="first"]){background:rgba(20,23,29,.96)}
+.pl[hidden]{display:none}
+.pl-row{display:flex;gap:clamp(10px,4vw,56px);align-items:flex-start;justify-content:center;padding:16px}
+.pl-choice{display:flex;flex-direction:column;align-items:center;gap:10px;width:clamp(104px,26vw,208px);margin:0;text-align:center}
+.pl[data-one] .pl-choice{width:clamp(168px,46vw,264px)}
+.pl[data-one] .pl-choice:not([data-on]){display:none}
+.pl-art{display:block;width:100%;height:auto}
+.pl-words{margin:0;font-size:clamp(.82rem,2.8vw,1.05rem);color:#e8e0cf}
+.pl[data-one] .pl-words{width:min(88vw,26em)}
+.pl-name{font:600 .68rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#9a9280}
+.pl[data-one] .pl-name{display:none}
+.pl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pl-f{opacity:0}.pl-f0{opacity:1}
+.pl-n2{animation:pl-n2 var(--t) steps(1,end) infinite;animation-delay:calc((var(--i) - var(--n)) * var(--t) / var(--n))}
+.pl-n3{animation:pl-n3 var(--t) steps(1,end) infinite;animation-delay:calc((var(--i) - var(--n)) * var(--t) / var(--n))}
+.pl-n4{animation:pl-n4 var(--t) steps(1,end) infinite;animation-delay:calc((var(--i) - var(--n)) * var(--t) / var(--n))}
+@keyframes pl-n2{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes pl-n3{0%{opacity:1}33.333%{opacity:0}100%{opacity:0}}
+@keyframes pl-n4{0%{opacity:1}25%{opacity:0}100%{opacity:0}}
+.pl[data-still] .pl-f{animation:none}
+@media (prefers-reduced-motion:reduce){.pl .pl-f{animation:none}}
+.pl-bar{position:fixed;z-index:2147483001;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;padding:10px 12px;background:#0d1015;border-top:1px solid #2a2f3a;font:13px/1.3 system-ui,sans-serif;color:#b9b2a2}
+.pl-bar[hidden]{display:none}
+.pl-group{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pl-bar button{font:inherit;color:#e8e0cf;background:#1b2030;border:1px solid #3a4152;border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer}
+.pl-bar button[aria-pressed="true"]{background:#e8c48b;color:#14171d;border-color:#e8c48b}
+.pl-note{flex-basis:100%;text-align:center;margin:0;color:#9a9280}
+.pl-back{position:fixed;right:12px;bottom:12px;z-index:2147483001;font:13px/1.3 system-ui,sans-serif;color:#14171d;background:#e8c48b;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+.pl-back[hidden]{display:none}
+</style>`;
+
+const button = (attr: string, value: string, label: string) => `<button type="button" ${attr}="${value}" aria-pressed="false">${label}</button>`;
+const OVERLAY = `<div class="pl" data-pl data-state="first">
+  <div class="pl-row">${CHOICES.map((c) => `<figure class="pl-choice" data-choice="${c.id}">${c.svg}<p class="pl-words" aria-hidden="true">${WORDS.first}</p><figcaption class="pl-name">${c.name}</figcaption></figure>`).join("")}</div>
+  <p class="pl-sr" role="status" aria-live="polite" data-pl-status>${WORDS.first}</p>
+</div>
+<div class="pl-bar" data-pl-bar role="group" aria-label="Loading choices: what to show">
+  <span class="pl-group" role="group" aria-label="When">${button("data-pl-state", "first", "First load")}${button("data-pl-state", "inside", "Stepping inside")}${button("data-pl-state", "outside", "Stepping outside")}</span>
+  <span class="pl-group" role="group" aria-label="Which">${button("data-pl-show", "all", "All three")}${CHOICES.map((c) => button("data-pl-show", c.id, c.name)).join("")}</span>
+  <span class="pl-group">${button("data-pl-still", "1", "Still (less motion)")}<button type="button" data-pl-hide>See the World</button></span>
+  <p class="pl-note" data-pl-note>The World is loading behind this.</p>
+</div>
+<button type="button" class="pl-back" data-pl-back hidden>Show the loading choices</button>`;
+
+// the page's few controls: which words, which choice, still or running; and when the World behind is ready (the readiness /world/ itself waits for:
+// the viewer's drawn overlay). While the choices show, everything else on the page is inert, the World's own welcome card included, so the keyboard
+// and a screen reader stay with what can be seen, and Tab and Shift+Tab go round the bar's buttons (the welcome card keeps Tab for itself otherwise,
+// even while inert, so the page takes Tab first while the choices show, and only then); "See the World" gives the World back, its own keys
+// included, and puts the focus on the way back to the choices, and that way back puts it on the bar again. A state the address names counts only if
+// it is one of the three.
+const CONTROL = `<script>(function(){
+var W=${JSON.stringify(WORDS)};var pl=document.querySelector("[data-pl]"),bar=document.querySelector("[data-pl-bar]"),back=document.querySelector("[data-pl-back]"),note=document.querySelector("[data-pl-note]"),status=document.querySelector("[data-pl-status]");
+var q=new URLSearchParams(location.search);var v={state:Object.prototype.hasOwnProperty.call(W,q.get("state"))?q.get("state"):"first",show:/^(boat|letter|lantern)$/.test(q.get("show")||"")?q.get("show"):"all",still:q.get("still")==="1"};
+var mine=[pl,bar,back],covered=false;
+function cover(on){covered=on;[].forEach.call(document.body.children,function(e){if(mine.indexOf(e)<0&&e.tagName!=="SCRIPT")e.inert=on;});}
+new MutationObserver(function(){if(covered)cover(true);}).observe(document.body,{childList:true});
+window.addEventListener("keydown",function(e){if(!covered||e.key!=="Tab"||e.altKey||e.ctrlKey||e.metaKey)return;
+var bs=[].filter.call(bar.querySelectorAll("button"),function(x){return x.getClientRects().length>0;});if(!bs.length)return;
+var i=bs.indexOf(document.activeElement),n=e.shiftKey?(i<=0?bs.length-1:i-1):(i<0||i===bs.length-1?0:i+1);
+e.preventDefault();e.stopImmediatePropagation();bs[n].focus();},true);
+function draw(){pl.setAttribute("data-state",v.state);var w=W[v.state];document.querySelectorAll(".pl-words").forEach(function(p){p.textContent=w;});status.textContent=w;
+if(v.show==="all")pl.removeAttribute("data-one");else pl.setAttribute("data-one","");document.querySelectorAll("[data-choice]").forEach(function(f){if(f.getAttribute("data-choice")===v.show)f.setAttribute("data-on","");else f.removeAttribute("data-on");});
+if(v.still)pl.setAttribute("data-still","");else pl.removeAttribute("data-still");
+bar.querySelectorAll("[data-pl-state]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-pl-state")===v.state));});
+bar.querySelectorAll("[data-pl-show]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-pl-show")===v.show));});
+bar.querySelector("[data-pl-still]").setAttribute("aria-pressed",String(v.still));
+var s=new URLSearchParams();if(v.state!=="first")s.set("state",v.state);if(v.show!=="all")s.set("show",v.show);if(v.still)s.set("still","1");try{history.replaceState(null,"",location.pathname+(s.toString()?"?"+s:""));}catch(e){}}
+bar.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+if(b.hasAttribute("data-pl-state"))v.state=b.getAttribute("data-pl-state");else if(b.hasAttribute("data-pl-show"))v.show=b.getAttribute("data-pl-show");else if(b.hasAttribute("data-pl-still"))v.still=!v.still;
+else if(b.hasAttribute("data-pl-hide")){pl.hidden=true;bar.hidden=true;cover(false);back.hidden=false;back.focus();return;}draw();});
+back.addEventListener("click",function(){pl.hidden=false;bar.hidden=false;cover(true);bar.querySelector("[data-pl-state][aria-pressed=true]").focus();back.hidden=true;});
+draw();cover(true);
+var t0=Date.now(),tries=0;(function ready(){var o=document.querySelector(".wv #wv-overlay");if(o&&o.childNodes.length){var s=(performance.now()/1000).toFixed(1);note.textContent="The World behind this finished loading "+s+" s after the page opened. On the real page the animation would leave then.";return;}
+if(tries++<480)setTimeout(ready,250);else note.textContent="The World behind this hasn't finished loading after two minutes.";})();
+})();</script>`;
+
+const html = rawHtml
+  .replace(/<head>/i, `<head>\n<meta name="robots" content="noindex,nofollow">`)
+  .replace(/<title>[^<]*<\/title>/i, `<title>World loading choices · Postmark</title>`)
+  .replace(/<\/head>/i, `${STYLE}\n</head>`)
+  .replace(/<body>/i, `<body>\n${OVERLAY}\n${CONTROL}`);
+if (!html.includes("data-pl-style") || !html.includes("data-pl-bar") || html.indexOf("data-pl-bar") > html.indexOf("mountViewer")) {
+  throw new Error("world-loading-choices: the World shell changed shape; the choices could not be put ahead of its viewer");
+}
+---
+<Fragment set:html={html} />
