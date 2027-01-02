@@ -385,7 +385,7 @@ export default function worldEngineIsland() {
     hooks: {
       "astro:config:setup": ({ config, command, updateConfig }) => {
         projectRoot = fileURLToPath(config.root);
-        // a list of words to hide that can't be used stops the build here, before a page is drawn
+        // a list of words to hide that can't be used, with no good copy of it, stops the build here, before a page is drawn
         if (command === "build") readCover();
         // Windows cannot emit sibling /world and /WORLD directories. Astro's
         // static preview also matches URL case strictly, so proxy the public

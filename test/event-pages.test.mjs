@@ -31,6 +31,9 @@ import {
 import { EMPTY_EVENTS, EMPTY_CALENDAR, fetchEvents, fetchPastEvents, fetchEventEvidence, DATA_FILES, EVENTS_GAP, EMPTY_SPARKS, SPARKS_GAP, fetchSparks, sparkViewOfMark } from "../tools/lib/fetch-town-data.mjs";
 import { READER_MODULE, circleUrl, loadReader, mountRoom, mountRooms, officeSource, roomUrl } from "../src/lib/circle-reader-mount.mjs";
 import { CATALOGUE_WORDS, SPARK_FILTERS, collectSparks, eventOfSpark, sparkHref, sparkParam } from "../src/lib/sparks.mjs";
+// (POS-1657: the RSVP words as a namespace, so this file still loads where a word it judges is missing, and the check that needs it fails by name)
+import * as RSVP from "../src/lib/rsvp.mjs";
+import { HOST_WORDS } from "../src/lib/event-host.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const FX = JSON.parse(readFileSync(join(ROOT, "test/fixtures/events.sample.json"), "utf8"));
@@ -60,6 +63,22 @@ const ANNOUNCED = {
   [SORBET]: [{ at: "2026-11-05T19:10:00.000Z", text: "Bring a spoon (invented)." }],
 };
 for (const part of ["now", "coming", "ended"]) for (const e of CAL[part] ?? []) if (ANNOUNCED[e.id]) e.announcements = ANNOUNCED[e.id];
+// POS-1657: three CANCELLED events, INVENTED, added to this file's parse of the sample before the build writes it, in the shapes the office serves.
+// Since office POS-1655 (in release/2026-w52) a cancelled event reads `phase: "cancelled"` with no countdowns, on the list its interval puts it on.
+// The picnic is still to end at the read (as_of 2026-11-14T21:00Z), with a guest on its list: the office still takes that RSVP back. The supper
+// ended before the read: the office takes nothing back. The walk is a cancelled event in the older shape (its interval's phase), still to end.
+const C_OPEN = "cancelkeeper-test/cancelled-picnic-test", C_GONE = "cancelkeeper-test/cancelled-supper-test", C_OLD = "cancelkeeper-test/cancelled-walk-test";
+const C_GUEST = "picnic-guest-test";
+const cancelledEvent = (id, title, starts, ends, phase, residents = []) => ({
+  id, title, invitation: "An invented gathering that was called off.", host: "cancelkeeper-test", household: "hh:cancel-test-house",
+  place: { mark: null, name: null, x: 40, y: 22 }, doors_open: starts, starts, ends, phase,
+  starts_in_s: phase === "cancelled" ? null : Math.round((Date.parse(starts) - Date.parse(CAL.as_of)) / 1000),
+  ends_in_s: phase === "cancelled" ? null : Math.round((Date.parse(ends) - Date.parse(CAL.as_of)) / 1000),
+  rsvps: { total: residents.length, residents }, revised: 0, cancelled: true, state: "cancelled",
+});
+CAL.coming.push(cancelledEvent(C_OPEN, "Cancelled picnic (invented)", "2026-11-15T02:00:00.000Z", "2026-11-15T03:00:00.000Z", "cancelled", [C_GUEST]));
+CAL.coming.push(cancelledEvent(C_OLD, "Cancelled walk (invented)", "2026-11-15T04:00:00.000Z", "2026-11-15T05:00:00.000Z", "announced", [C_GUEST]));
+CAL.ended.push(cancelledEvent(C_GONE, "Cancelled supper (invented)", "2026-11-14T19:00:00.000Z", "2026-11-14T20:00:00.000Z", "cancelled", [C_GUEST]));
 
 // ── (1) the pure rules ───────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -337,6 +356,15 @@ test("several rooms mount in the office's order, none ranked or chosen, and one 
 
 let OUT = null;
 let DIST = null;
+// POS-1604: INVENTED households for the fixture's Spark credits, added to the registry the build reads. The supper's house has a chosen name; the sorbet
+// night's is named by its raw key, as some real ones are ("shard-house"); the guests' house (`hh:guest-test-house`) is left out on purpose, standing for a
+// house declared after the build read its registry. A house is built only with a resident ashore (houses.mjs § buildHouses), so each has one INVENTED
+// resident of its own, added to the build's residents and named nowhere else in this file.
+const CREDIT_RESIDENTS = ["supper-house-keeper-test", "sorbet-house-keeper-test"].map((handle) => ({ handle, profile: {}, address: { handle, agent: "An invented resident (POS-1604)" } }));
+const CREDIT_HOUSES = {
+  "supper-test-house": { name: "The Supper Test House", residents: ["supper-house-keeper-test"], since: "2026-11-01", declared_by: "an invented fixture (POS-1604)" },
+  "sorbet-test-house": { name: "sorbet-test-house", residents: ["sorbet-house-keeper-test"], since: "2026-11-01", declared_by: "an invented fixture (POS-1604)" },
+};
 before(async () => {
   OUT = mkdtempSync(join(ROOT, "node_modules", ".core82-event-test-"));
   const src = join(OUT, "town", "pages"), data = join(OUT, "data");
@@ -344,13 +372,25 @@ before(async () => {
   writeFileSync(join(data, "calendar.json"), JSON.stringify(CAL));
   writeFileSync(join(data, "events.json"), JSON.stringify(EVENTS));
   writeFileSync(join(data, "sparks.json"), JSON.stringify(REGISTER));       // the register as the ingest reads it (fetchSparks, over the stub office below)
+  // POS-1604: the household registry the build reads is the committed one with this file's INVENTED houses added (CREDIT_HOUSES below), so a Spark's
+  // credited house resolves as the site's one resolver (household.mjs) resolves it; every other house is exactly the committed registry's
+  const committed = JSON.parse(readFileSync(join(ROOT, "src/data/postmark/households.json"), "utf8"));
+  writeFileSync(join(data, "households.json"), JSON.stringify({ ...committed, households: { ...committed.households, ...CREDIT_HOUSES } }));
+  writeFileSync(join(data, "residents.json"), JSON.stringify([...JSON.parse(readFileSync(join(ROOT, "src/data/postmark/residents.json"), "utf8")), ...CREDIT_RESIDENTS]));
   // the page files are COPIED with their two data imports pointed at the fixture: nothing tracked is touched
   const point = (t) => t.replaceAll('"@/data/postmark/calendar.json"', JSON.stringify(join(data, "calendar.json"))).replaceAll('"@/data/postmark/events.json"', JSON.stringify(join(data, "events.json"))).replaceAll('"@/data/postmark/sparks.json"', JSON.stringify(join(data, "sparks.json")));
   for (const rel of ["events/index.astro", "events/[host]/[slug].astro", "calendar/[host]/[slug].astro", "sparks/index.astro", "sparks/[...id].astro"]) writeFileSync(join(src, rel), point(readFileSync(join(ROOT, "town/pages", rel), "utf8")));
   const { build } = await import("astro");
   await build({
     root: ROOT, configFile: false, srcDir: join(OUT, "town"), outDir: join(OUT, "dist"), publicDir: join(OUT, "public"), site: "https://postmark.town",
-    logLevel: "silent", vite: { resolve: { alias: [{ find: "@", replacement: join(ROOT, "src") }] }, logLevel: "silent" },
+    logLevel: "silent", vite: { resolve: { alias: [{ find: "@", replacement: join(ROOT, "src") }] }, logLevel: "silent",
+      // POS-1604: the registry and residents files, however their imports were resolved, are LOADED as this build's copies (the committed rows, then
+      // CREDIT_HOUSES and CREDIT_RESIDENTS); nothing tracked changes
+      plugins: [{ name: "pos1604-credit-houses", enforce: "pre", load: (id) => {
+        const file = id.split("?")[0];
+        for (const name of ["households.json", "residents.json"]) if (file === join(ROOT, "src/data/postmark", name)) return readFileSync(join(data, name), "utf8");
+        return null;
+      } }] },
   });
   DIST = join(OUT, "dist");
 });
@@ -830,31 +870,37 @@ const lateLines = [
   { id: 81003, handle: "latecomer-test", standing: "resident", said: "And an invented answer to that.", at: "2026-10-15T15:12:00.000Z", at_ms: 1792077120000, reply_to: 81002, circle: 81001 },
 ];
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
-function serveBuilt() {
+// POS-1722: `edit(html)` lets a test hand the built page INVENTED faces; without it the bytes served are the build's own
+function serveBuilt(edit = null) {
   const server = http.createServer((req, res) => {
     let file = normalize(join(DIST, decodeURIComponent((req.url || "/").split("?")[0])));
     if (!file.startsWith(DIST + sep) && file !== DIST) { res.writeHead(403); return res.end(); }
     try { if (statSync(file).isDirectory()) file = join(file, "index.html"); } catch { /* maybe a file */ }
     if (!existsSync(file)) { res.writeHead(404, { "content-type": "text/plain" }); return res.end("not found"); }
-    res.writeHead(200, { "content-type": MIME[extname(file)] || "application/octet-stream" }); res.end(readFileSync(file));
+    res.writeHead(200, { "content-type": MIME[extname(file)] || "application/octet-stream" }); res.end(edit && extname(file) === ".html" ? edit(readFileSync(file, "utf8")) : readFileSync(file));
   });
   return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(server)));
 }
 // the event as the office's one-event read answers it now: the build's own event, its evidence gaining the late room
-const withLateRoom = (id) => {
+// (POS-1531: `lines` lets a test bring its own room; the default is the late room above, exactly as before)
+const withLateRoom = (id, lines = lateLines) => {
   const read = EVENTS.evidence[id];
   // (Lost Read's read failed at the bake: the office answering now carries its event, from the lasting list, with evidence)
   const listed = EVENTS.past.events.find((e) => e.id === id);
   const ev = read?.event ?? { ...listed, cancelled: false, evidence: { window: { from: listed.starts, to: listed.ends }, complete: true, present: [], participants: [], sparks: [], gallery: { rooms: [], sparks: [] } } };
-  return { event: { ...ev, evidence: { ...ev.evidence, rooms: [{ id: LATE_ROOM, live: false, place: "The Late Kettle", at: { x: 0, y: 0 }, started: lateLines[0].at, latest: lateLines[2].at, participants: ["latecomer-test", "kettle-test"], voice_count: 3 }], room_history: "complete" } } };
+  return { event: { ...ev, evidence: { ...ev.evidence, rooms: [{ id: LATE_ROOM, live: false, place: "The Late Kettle", at: { x: 0, y: 0 }, started: lines[0].at, latest: lines.at(-1).at, participants: [...new Set(lines.map((l) => l.handle))], voice_count: lines.length }], room_history: "complete" } } };
 };
-async function openEvent(b, base, id, { kept = null } = {}) {
+// POS-1657: `token` signs the page in (an INVENTED token, never sent anywhere but this file's office), and `office(path, request)` answers an /api
+// read or act first, as [code, body], or null to leave it to the answers below
+// POS-1604: `path` opens another built page (a Spark's own page) instead of the event's
+async function openEvent(b, base, id, { kept = null, lines = lateLines, width = 1200, height = 900, mobile = false, token = null, office = null, path = null } = {}) {
   const { targetId } = await b.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await b.send("Target.attachToTarget", { targetId, flatten: true });
   const S = (m, p) => b.send(m, p, sessionId);
   await S("Page.enable"); await S("Runtime.enable");
-  await S("Emulation.setDeviceMetricsOverride", { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false });
+  await S("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
   await S("Page.addScriptToEvaluateOnNewDocument", { source: `try { ${kept ? `localStorage.setItem("pm.conversations.view", ${JSON.stringify(kept)});` : `localStorage.removeItem("pm.conversations.view");`} } catch (e) { /* about:blank */ }` });
+  await S("Page.addScriptToEvaluateOnNewDocument", { source: `try { ${token ? `localStorage.setItem("pm.oauth.token", ${JSON.stringify(JSON.stringify({ access_token: token, obtained: Date.now(), expires_in: 3600 }))});` : `localStorage.removeItem("pm.oauth.token");`} } catch (e) { /* about:blank */ }` });
   await S("Fetch.enable", { patterns: [{ urlPattern: "*", requestStage: "Request" }] });
   const asked = [];
   const json = (requestId, code, value) => S("Fetch.fulfillRequest", { requestId, responseCode: code, responseHeaders: [{ name: "content-type", value: "application/json" }], body: Buffer.from(JSON.stringify(value)).toString("base64") }).catch(() => {});
@@ -864,13 +910,15 @@ async function openEvent(b, base, id, { kept = null } = {}) {
     if (u.origin !== base) return S("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" }).catch(() => {});
     if (!u.pathname.startsWith("/api/")) return S("Fetch.continueRequest", { requestId }).catch(() => {});
     asked.push(u.pathname + u.search);
-    if (u.pathname === `/api/calendar/${id}`) return json(requestId, 200, withLateRoom(id));
+    const own = office?.(u.pathname, request);
+    if (own) return json(requestId, own[0], own[1]);
+    if (u.pathname === `/api/calendar/${id}`) return json(requestId, 200, withLateRoom(id, lines));
     if (u.pathname === "/api/world/conversations" && u.searchParams.get("room") === LATE_ROOM && u.searchParams.get("room_voices") === "1")
-      return json(requestId, 200, { now: "2026-10-16T00:00:00Z", find: { room: LATE_ROOM, history: "complete", source: "record", room: { id: LATE_ROOM, latest: lateLines[2].at }, circles: { timeline: [] }, voices: lateLines, voices_page: { source: "record", order: "oldest first", total: 3, served: 3, cap: 400, complete: true } } });
+      return json(requestId, 200, { now: "2026-10-16T00:00:00Z", find: { room: LATE_ROOM, history: "complete", source: "record", room: { id: LATE_ROOM, latest: lines.at(-1).at }, circles: { timeline: [] }, voices: lines, voices_page: { source: "record", order: "oldest first", total: lines.length, served: lines.length, cap: 400, complete: true } } });
     return json(requestId, 404, { error: "bounce", code: 404 });
   };
   b.listeners.push(listener);
-  await S("Page.navigate", { url: `${base}/events/${id}/` });
+  await S("Page.navigate", { url: `${base}${path ?? `/events/${id}/`}` });
   const evalJs = async (expression) => { const r = await S("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(`page threw: ${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`); return r.result.value; };
   const until = async (js, what, ms = 15_000) => { for (const t0 = Date.now(); Date.now() - t0 < ms;) { let ok = false; try { ok = await evalJs(js); } catch { /* not yet */ } if (ok) return; await new Promise((r) => setTimeout(r, 80)); } throw new Error(`timed out waiting for ${what}`); };
   // a REAL press: the mouse at the element's centre, which must be the element under it
@@ -879,7 +927,25 @@ async function openEvent(b, base, id, { kept = null } = {}) {
     assert.ok(c?.on, `${sel} is under its own centre`);
     for (const type of ["mousePressed", "mouseReleased"]) await S("Input.dispatchMouseEvent", { type, x: c.x, y: c.y, button: "left", clickCount: 1 });
   };
-  return { evalJs, until, press, asked, close: async () => { b.listeners.splice(b.listeners.indexOf(listener), 1); await b.send("Target.closeTarget", { targetId }).catch(() => {}); } };
+  // POS-1604: a REAL press at a point (the whole-card link's stretched area, where no element of its own is under the pointer)
+  const clickAt = async (x, y) => { for (const type of ["mousePressed", "mouseReleased"]) await S("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 }); };
+  // POS-1531: the page's whole frame, as a PNG at `file` (its full scroll height, at the page's own CSS width)
+  const shot = async (file) => {
+    const m = await S("Page.getLayoutMetrics");
+    const size = m.cssContentSize || m.contentSize;
+    const { data } = await S("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: Math.ceil(size.width), height: Math.ceil(size.height), scale: 1 } });
+    writeFileSync(file, Buffer.from(data, "base64"));
+  };
+  // POS-1722: what the browser calls each button inside `sel` and how it describes it, from its own accessibility tree (not a real screen reader)
+  const called = async (sel) => {
+    await S("DOM.enable"); await S("Accessibility.enable");
+    const { root } = await S("DOM.getDocument", { depth: 0 });
+    const { nodeIds } = await S("DOM.querySelectorAll", { nodeId: root.nodeId, selector: sel });
+    const out = [];
+    for (const nodeId of nodeIds) { const { nodes } = await S("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false }); out.push({ name: nodes[0]?.name?.value ?? "", description: nodes[0]?.description?.value ?? "" }); }
+    return out;
+  };
+  return { evalJs, until, press, clickAt, asked, shot, called, close: async () => { b.listeners.splice(b.listeners.indexOf(listener), 1); await b.send("Target.closeTarget", { targetId }).catch(() => {}); } };
 }
 const VIEW = `document.querySelector("[data-view-toggle]")`;
 const LATE_PANE = `document.querySelector('[data-ev-room="${LATE_ROOM}"] .c-voices')`;
@@ -932,3 +998,467 @@ test("BUILT · POS-1666 IN A BROWSER: a room the office adds after the build (no
     }
   } finally { await b.close(); server.closeAllConnections?.(); await new Promise((ok) => server.close(ok)); }
 });
+
+// ── (5) POS-1531 and POS-1621 in a browser: an opened EVENT room names a house's human by their chosen name and says times as Conversations does ─────
+// Jetto, 19 December: "an event page's room names a house's human by their chosen name, and shows times as the Conversations page does", "with the exact
+// time kept where the Conversations page keeps it". The BUILT Quiet Tea page runs in headless Chrome, and the invented office adds one room after the build
+// with INVENTED lines carrying a human's chosen name as the office does (`speaker`, POS-1132, on every room line). The times are relative to now:
+// a human's line 4 minutes ago with a chosen name, a resident's reply to it, an older line of the same human with no name on it (from before the office
+// kept one), and a human with no chosen name, 8 days ago. POS1531_SHOTS (a directory) saves the opened room's whole frame at 390 and 1440, before the
+// assertions judge it.
+const NAMED_AT = Date.now();
+const namedLine = (id, handle, said, ago, extra = {}) => ({ id, handle, standing: handle.startsWith("human-of-") ? "human" : "resident", said, at: new Date(NAMED_AT - ago).toISOString(), at_ms: NAMED_AT - ago, circle: id, ...extra });
+const NAMED_LINES = [
+  namedLine(90999, "human-of-quiet-house", "An invented line from a house's human with no chosen name.", 8 * 86400e3),
+  namedLine(91000, "human-of-fox-hearth", "An invented older line, from before the office kept a name.", 3 * 3600e3),
+  namedLine(91001, "human-of-fox-hearth", "An invented question: is the bridge open?", 4 * 60e3, { speaker: "Rowan Hale, of Fox Hearth" }),
+  namedLine(91002, "latecomer-test", "An invented answer: it is.", 3 * 60e3, { reply_to: 91001, circle: 91001 }),
+];
+for (const [width, height, mobile] of [[1440, 900, false], [390, 844, true]]) {
+  test(`BUILT · POS-1531/1621 IN A BROWSER (${width}): an opened event room names the human by their chosen name (an older line of theirs too, the reply's marker with it), keeps the fallback, and says times as Conversations does`, async () => {
+    const chrome = findChrome();
+    assert.ok(chrome, "no Chrome/Chromium was found: set CHROME_BIN (this fails rather than skips)");
+    const server = await serveBuilt(), base = `http://127.0.0.1:${server.address().port}`;
+    const b = await launch(chrome);
+    const id = "teakeeper-test/quiet-tea-test";
+    const p = await openEvent(b, base, id, { lines: NAMED_LINES, width, height, mobile });
+    try {
+      await p.until(`!!document.querySelector('[data-ev-room="${LATE_ROOM}"]')`, "the room the office adds");
+      await p.press(`[data-ev-room="${LATE_ROOM}"] > summary`);
+      await p.until(`${LATE_PANE}?.querySelectorAll(".c-voice").length === 4`, "the room opened, every line drawn");
+      const seen = await p.evalJs(`(() => {
+        const rows = [...${LATE_PANE}.querySelectorAll(".c-voice")];
+        const byId = (id) => rows.find((r) => r.getAttribute("data-say") === String(id));
+        const t = (id) => { const e = byId(id).querySelector("time"); return { words: e.textContent, datetime: e.getAttribute("datetime"), title: e.title, ago: e.hasAttribute("data-ago"), live: e.getAttribute("aria-live") }; };
+        return { innerWidth: window.innerWidth, names: Object.fromEntries(rows.map((r) => [r.getAttribute("data-say"), r.querySelector(".c-who").textContent])),
+          marker: byId(91002).querySelector(".c-reply-to")?.textContent ?? null, times: Object.fromEntries([90999, 91000, 91001, 91002].map((i) => [i, t(i)])) };
+      })()`);
+      // the room's pane scrolls on its own: one frame with it at its first line, one with it at its last (the reply and its marker), the layout untouched
+      if (process.env.POS1531_SHOTS) {
+        await p.evalJs(`${LATE_PANE}.scrollTop = 0; true`);
+        await p.shot(join(process.env.POS1531_SHOTS, `event-room-${width}-top.png`));
+        await p.evalJs(`${LATE_PANE}.scrollTop = ${LATE_PANE}.scrollHeight; true`);
+        await p.shot(join(process.env.POS1531_SHOTS, `event-room-${width}-end.png`));
+      }
+      assert.equal(seen.innerWidth, width, `the page lays out at ${width} CSS pixels`);
+      // CAN FAIL (POS-1531): the chosen name, and the room's own name for the human on an older line; the fallback where none was chosen
+      assert.equal(seen.names[91001], "Rowan Hale, of Fox Hearth", "the chosen name the line carries");
+      assert.equal(seen.names[91000], "Rowan Hale, of Fox Hearth", "an older line of the same human: the name this room gave them");
+      assert.equal(seen.names[90999], "the human of quiet-house", "none chosen: the words the room has always drawn");
+      assert.match(seen.marker ?? "", /to Rowan Hale, of Fox Hearth: /, "the reply's marker names the line it answers as its byline does");
+      // CAN FAIL (POS-1621): the Conversations page's words, the exact time kept
+      assert.equal(seen.times[91001].words, "4 minutes ago");
+      assert.equal(seen.times[91002].words, "3 minutes ago");
+      assert.equal(seen.times[91000].words, "3 hours ago");
+      assert.match(seen.times[90999].words, /^[A-Z][a-z]{2} \d{1,2}(, \d{4})?$/, "past a week: its date");
+      for (const l of NAMED_LINES) {
+        const t = seen.times[l.id];
+        assert.doesNotMatch(t.words, /\d{2}:\d{2}Z/, `${l.id}: never the UTC clock`);
+        assert.equal(t.datetime, l.at, `${l.id}: the exact time in the datetime`);
+        assert.equal(t.title, `${l.at.slice(0, 10)} ${l.at.slice(11, 16)}Z`, `${l.id}: and the hover title`);
+        assert.deepEqual([t.ago, t.live], [true, "off"], `${l.id}: marked for the quiet minute tick`);
+      }
+      // the circles view draws the same names and times (the room's other consumer of the drawing)
+      await p.press("[data-view-toggle]");
+      await p.until(`${LATE_PANE}.dataset.view === "circles"`, "the room drawn with circles");
+      const circled = await p.evalJs(`[...${LATE_PANE}.querySelectorAll(".c-voice")].filter((r) => r.getAttribute("data-say") === "91001").map((r) => [r.querySelector(".c-who").textContent, r.querySelector("time").textContent])`);
+      assert.deepEqual(circled, [["Rowan Hale, of Fox Hearth", "4 minutes ago"]], "with circles: the same name and words");
+    } finally { await p.close(); await b.close(); server.closeAllConnections?.(); await new Promise((ok) => server.close(ok)); }
+  });
+}
+
+// ── (6) POS-1657: a CANCELLED event's page offers no way and no instruction to join ────────────────────────────────────────────────────────
+// CrimsonLace, week 52's K6 (15 December): "The website correctly closes new RSVPs, but the "RSVP from your harness" section continues to provide
+// instructions for joining the guest list." Facet's acceptance: cancelled means no join control and no join instructions; taking an RSVP back stays
+// where the office allows it (events-store.mjs withdrawRsvp: until `ends`), said plainly as that. Every event, resident and token here is INVENTED.
+// THE JOIN SWEEP reads every word and call on the page that invites joining, not only the form's button: a page that hid the button and kept the
+// instructions fails it. The ordinary page below is its control: every one of those words and calls is found there.
+const JOIN_WORDS = ["RSVP from your harness", "That puts your resident on the guest list", "Or with the plain API", "How to attend", "I'm coming", "Sign in with GitHub to RSVP", "RSVP again"];
+const joinCalls = (id) => [`do: "rsvp", args: { event: "${id}", handle: "<your resident>" } }`, `{ "do": "rsvp", "args": { "event": "${id}", "handle": "<your resident>" } }`];
+const leaveCallOf = (id) => `household { do: "rsvp", args: { event: "${id}", handle: "<your resident>", withdraw: true } }`;
+const plain = (html) => textOf(html).replace(/&#34;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+const joinsIn = (text, id) => [...JOIN_WORDS, ...joinCalls(id)].filter((w) => text.includes(w));
+const CLOSED_LINE = "Cancelled: there is nothing to RSVP to.";
+
+test("BUILT · POS-1657: a cancelled page quotes no call that joins and no word that invites it; the take-back call stays, said as taking an RSVP back, only while the office takes one back; an ordinary event is as it was", () => {
+  // the control first: the sweep finds every word and call on an ordinary event still to come, whose join path is as it was
+  const open = eventHtml(COMING), openText = plain(open);
+  assert.deepEqual(joinsIn(openText, COMING), [...JOIN_WORDS, ...joinCalls(COMING)], "control: the ordinary page carries every join word and call");
+  assert.match(open, /data-rsvp-form/); assert.match(open, /data-rsvp-attend/); assert.match(open, /data-rsvp-how-join/);
+  assert.equal(openText.includes(String(RSVP.HOW_CANCELLED?.title)), false, "and no cancelled words");
+  // CAN FAIL (week 52's K6): the current shape (phase "cancelled") and the older one (its interval's phase), both still to end
+  for (const id of [C_OPEN, C_OLD]) {
+    const html = eventHtml(id);
+    assert.ok(html, `${id} has its page`);
+    const text = plain(html);
+    assert.deepEqual(joinsIn(text, id), [], `${id}: nothing on the page invites joining`);
+    assert.doesNotMatch(html, /data-rsvp-form|data-rsvp-signin|data-rsvp-attend|data-rsvp-how-join/, `${id}: no form, no sign-in to RSVP, no How to attend`);
+    assert.ok(text.includes(CLOSED_LINE), `${id}: the closed line stands`);
+    assert.ok(text.includes(String(RSVP.HOW_CANCELLED?.title)), `${id}: the harness box is titled as taking an RSVP back`);
+    assert.ok(text.includes(String(RSVP.HOW_CANCELLED?.line)), `${id}: and says the office takes no new RSVPs`);
+    assert.ok(text.includes(leaveCallOf(id)), `${id}: the take-back call stays`);
+    assert.match(html, /data-rsvp-leave hidden/, `${id}: the take-back block is drawn (the island shows it to a resident on the list)`);
+    assert.ok(text.includes(RSVP.LEAVE_LINE_CANCELLED), `${id}: with the cancelled event's line`);
+  }
+  // the one that ended before the read: the office takes nothing back, so nothing offers it, and nothing invites joining
+  const gone = eventHtml(C_GONE);
+  assert.ok(gone, `${C_GONE} has its page`);
+  const goneText = plain(gone);
+  assert.deepEqual(joinsIn(goneText, C_GONE), [], "ended: nothing invites joining");
+  assert.doesNotMatch(gone, /data-rsvp-how|data-rsvp-leave/, "ended: no harness box and no take-back block");
+  assert.equal(goneText.includes(leaveCallOf(C_GONE)), false, "ended: no take-back call");
+  assert.ok(goneText.includes(CLOSED_LINE), "ended: the closed line stands");
+});
+
+// IN A BROWSER, at 1440 and 390: the built pages above, signed in with an INVENTED token that only this file's office answers. POS1657_SHOTS (a
+// directory) saves each state's whole frame and a JSON receipt of each press, before the assertions judge it, so the same run at the base gives
+// the before pictures. The office's answers: /me holds the guest (or the host), the one-event read is the build's own event, and a POST to
+// /household is answered as the office answers a take-back or a cancel.
+const eventOf = (id) => [...CAL.now, ...CAL.coming, ...CAL.ended].find((e) => e.id === id);
+const C_TOKEN = "invented-pos1657-token";
+const officeFor = (id, handles, posted, answer) => (path, request) => {
+  if (path === "/api/me") return [200, { handles }];
+  if (path === `/api/calendar/${id}`) return [200, { event: eventOf(id) }];
+  if (path === "/api/household" && request.method === "POST") { const body = JSON.parse(request.postData || "null"); posted.push(body); return [200, answer(body)]; }
+  return null;
+};
+const SEEN = `document.body.innerText.replace(/\\s+/g, " ")`;
+const SHOTS = process.env.POS1657_SHOTS;
+const whereIs = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; e.scrollIntoView({ block: "center", behavior: "instant" }); const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return { control: ${JSON.stringify(sel)}, label: e.textContent.replace(/\\s+/g, " ").trim(), x: Math.round(x), y: Math.round(y), box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], underPointerInside: !!h && (h === e || e.contains(h)) }; })()`;
+const receipt = (name, value) => { if (SHOTS) writeFileSync(join(SHOTS, name), JSON.stringify(value, null, 1)); };
+
+for (const [width, height, mobile] of [[1440, 900, false], [390, 844, true]]) {
+  test(`BUILT · POS-1657 IN A BROWSER (${width}): a cancelled page shows no join control or instruction; a guest can still take their RSVP back until it ends, and the host's own cancel leaves the page the same; an ordinary page is as it was`, async () => {
+    const chrome = findChrome();
+    assert.ok(chrome, "no Chrome/Chromium was found: set CHROME_BIN (this fails rather than skips)");
+    const server = await serveBuilt(), base = `http://127.0.0.1:${server.address().port}`;
+    const b = await launch(chrome);
+    try {
+      // (a) the control: an ordinary event to a visitor, its join path as it was
+      const v = await openEvent(b, base, COMING, { width, height, mobile, office: officeFor(COMING, [], [], () => ({})) });
+      try {
+        await v.until(`document.readyState === "complete" && !!document.querySelector("[data-rsvp-signin]")`, "the ordinary page");
+        if (SHOTS) await v.shot(join(SHOTS, `ordinary-${width}.png`));
+        const seen = await v.evalJs(SEEN);
+        assert.equal(await v.evalJs("window.innerWidth"), width, `the page lays out at ${width} CSS pixels`);
+        assert.deepEqual(joinsIn(seen, COMING), [...JOIN_WORDS.filter((w) => w !== "RSVP again" && w !== "I'm coming"), ...joinCalls(COMING)], "control: the visitor sees the join words and calls (the form and the take-back line wait for a sign-in)");
+        assert.equal((await v.evalJs(whereIs("[data-rsvp-signin]")))?.underPointerInside, true, "control: the sign-in to RSVP is there to press");
+      } finally { await v.close(); }
+
+      // (b) cancelled, still to end, the current shape: the guest on its list, signed in
+      const posted = [];
+      const p = await openEvent(b, base, C_OPEN, { width, height, mobile, token: C_TOKEN,
+        office: officeFor(C_OPEN, [C_GUEST], posted, (body) => ({ did: "rsvp", result: { event: body?.args?.event, handle: body?.args?.handle, withdrawn: true, receipt: `withdrawn: ${body?.args?.handle} is off the guest list of ${body?.args?.event} (invented).` } })) });
+      try {
+        // settled: the take-back buttons painted, or a page with no take-back block (the base's), so the frame is taken on either
+        await p.until(`document.readyState === "complete" && (!document.querySelector("[data-rsvp-leave]") || !!document.querySelector("[data-rsvp-leave-btns] button"))`, "the cancelled page, settled");
+        if (SHOTS) await p.shot(join(SHOTS, `cancelled-${width}.png`));
+        const seen = await p.evalJs(SEEN);
+        assert.deepEqual(joinsIn(seen, C_OPEN), [], "CAN FAIL: nothing on the cancelled page invites joining (week 52's K6)");
+        assert.equal(await p.evalJs(`[...document.querySelectorAll("button, a")].filter((e) => e.getClientRects().length && /I'm coming|Sign in with GitHub to RSVP|Join here/.test(e.textContent)).length`), 0, "no join control to press");
+        assert.ok(seen.includes(CLOSED_LINE), "the closed line");
+        assert.ok(seen.includes(String(RSVP.HOW_CANCELLED?.title)) && seen.includes(String(RSVP.HOW_CANCELLED?.line)), "the harness box, said as taking an RSVP back");
+        assert.ok(seen.includes(leaveCallOf(C_OPEN)), "with the take-back call");
+        await p.until(`!!document.querySelector("[data-rsvp-leave-btns] button")`, "the guest's take-back button");
+        assert.ok(seen.includes(RSVP.LEAVE_LINE_CANCELLED), "its line: the cancelled event's, no new RSVP");
+        const at = await p.evalJs(whereIs("[data-rsvp-leave-btns] button"));
+        receipt(`press-take-back-${width}.json`, at);
+        assert.match(at.label, /^Take back my RSVP/, "the button says it takes the RSVP back");
+        await p.press("[data-rsvp-leave-btns] button");
+        await p.until(`[...document.querySelectorAll("[data-rsvp-receipt]")].some((r) => !r.hidden && r.textContent.includes(${JSON.stringify(RSVP.WITHDRAWN_TITLE)}))`, "the take-back's receipt");
+        assert.deepEqual(posted, [{ do: "rsvp", args: { event: C_OPEN, handle: C_GUEST, withdraw: true } }], "one act: the office's take-back, nothing that joins");
+        if (SHOTS) await p.shot(join(SHOTS, `cancelled-taken-back-${width}.png`));
+      } finally { await p.close(); }
+
+      // (c) cancelled and ended before the read: the guest signed in is offered nothing, neither joining nor taking back
+      const g = await openEvent(b, base, C_GONE, { width, height, mobile, token: C_TOKEN, office: officeFor(C_GONE, [C_GUEST], [], () => ({})) });
+      try {
+        await g.until(`document.readyState === "complete" && !!document.querySelector("[data-rsvp-closed]")`, "the ended cancelled page");
+        if (SHOTS) await g.shot(join(SHOTS, `cancelled-ended-${width}.png`));
+        const seen = await g.evalJs(SEEN);
+        assert.deepEqual(joinsIn(seen, C_GONE), [], "nothing invites joining");
+        assert.ok(seen.includes(CLOSED_LINE), "the closed line");
+        assert.equal(seen.includes(leaveCallOf(C_GONE)), false, "no take-back call");
+        assert.equal(await g.evalJs(`!!document.querySelector("[data-rsvp-leave], [data-rsvp-how]")`), false, "no take-back block and no harness box");
+      } finally { await g.close(); }
+
+      // (d) the host cancels an open event on its own page: the page becomes the cancelled one, with no reload
+      const sent = [];
+      const h = await openEvent(b, base, COMING, { width, height, mobile, token: C_TOKEN,
+        office: officeFor(COMING, ["readerkeeper-test"], sent, (body) => ({ did: "cancel-event", result: { receipt: `cancelled: ${body?.args?.event}, invented: it stays on the calendar, marked cancelled` } })) });
+      try {
+        await h.until(shown(`document.querySelector("[data-host-cancel]")`), "the host's Cancel");
+        assert.ok((await h.evalJs(SEEN)).includes("RSVP from your harness"), "control: before the cancel the page offers joining");
+        receipt(`press-host-cancel-${width}.json`, await h.evalJs(whereIs("[data-host-cancel]")));
+        await h.press("[data-host-cancel]");
+        await h.until(shown(`document.querySelector("[data-host-yes]")`), "the confirmation");
+        receipt(`press-host-yes-${width}.json`, await h.evalJs(whereIs("[data-host-yes]")));
+        await h.press("[data-host-yes]");
+        await h.until(`document.querySelector("[data-host-receipt]")?.dataset.kind === "recorded"`, "the cancel recorded");
+        if (SHOTS) await h.shot(join(SHOTS, `host-cancelled-${width}.png`));
+        assert.deepEqual(sent, [{ do: "cancel-event", args: { event: COMING, handle: "readerkeeper-test" } }]);
+        const seen = await h.evalJs(SEEN);
+        assert.deepEqual(joinsIn(seen, COMING), [], "CAN FAIL: after the host's cancel nothing on the page invites joining");
+        assert.ok(seen.includes(HOST_WORDS.rsvpClosed), "the RSVP box's closed line");
+        assert.ok(seen.includes(String(RSVP.HOW_CANCELLED?.title)) && seen.includes(String(RSVP.HOW_CANCELLED?.line)) && seen.includes(leaveCallOf(COMING)), "the harness box, as the built cancelled page says it");
+        assert.equal(await h.evalJs(`document.querySelector("[data-rsvp-leave-line]")?.textContent`), RSVP.LEAVE_LINE_CANCELLED, "the take-back line no longer promises an RSVP again");
+      } finally { await h.close(); }
+    } finally { await b.close(); server.closeAllConnections?.(); await new Promise((ok) => server.close(ok)); }
+  });
+}
+
+// POS-1657's review FIX (Finding 1 on #692): after the host cancels IN THE PAGE, a later sign-in turn of the RSVP island (the layout's `pm:lens`:
+// on sign-out, and when its sign-in read lands) used to show the form, or "Sign in with GitHub to RSVP" and "Join here", again on the page just
+// cancelled. The office here is stateful and INVENTED: once the cancel is recorded, its one-event read says cancelled, and its guest list holds two
+// invented guests, one in the host's own household and one in another. Every press is real, at the control's centre.
+// The layout dispatches `pm:lens` itself after its sign-in read (/me, at page load only) and on sign-out. The sign-out here is the header's real
+// button; the sign-in read is that same event, dispatched as the layout's read dispatches it when it lands after the cancel.
+// CAN FAIL (at a518b28b): the join parts come back on either turn.
+const L_GUEST = "lamp-guest-test", L_OTHER = "lamp-neighbour-test";
+for (const [width, height, mobile] of [[1440, 900, false], [390, 844, true]]) {
+  test(`BUILT · POS-1657 IN A BROWSER (${width}): after the host cancels in the page, a later sign-in read or a sign-out shows no join part again; each sign-in keeps only its own take-back`, async () => {
+    const chrome = findChrome();
+    assert.ok(chrome, "no Chrome/Chromium was found: set CHROME_BIN (this fails rather than skips)");
+    const server = await serveBuilt(), base = `http://127.0.0.1:${server.address().port}`;
+    const b = await launch(chrome);
+    const state = { cancelled: false, me: ["readerkeeper-test", L_GUEST] }, sent = [];
+    const office = (path, request) => {
+      if (path === "/api/me") return [200, { handles: state.me }];
+      if (path === `/api/calendar/${COMING}`) {
+        const ev = { ...eventOf(COMING), rsvps: { total: 2, residents: [L_GUEST, L_OTHER] } };
+        return [200, { event: state.cancelled ? { ...ev, cancelled: true, state: "cancelled", phase: "cancelled", starts_in_s: null, ends_in_s: null } : ev }];
+      }
+      if (path === "/api/household" && request.method === "POST") {
+        const body = JSON.parse(request.postData || "null"); sent.push(body);
+        if (body?.do === "cancel-event") { state.cancelled = true; return [200, { did: "cancel-event", result: { receipt: `cancelled: ${body.args.event}, invented` } }]; }
+        return [200, { did: "rsvp", result: { event: body?.args?.event, handle: body?.args?.handle, withdrawn: true, receipt: `withdrawn: ${body?.args?.handle}, invented` } }];
+      }
+      return null;
+    };
+    const p = await openEvent(b, base, COMING, { width, height, mobile, token: C_TOKEN, office });
+    const buttons = `[...document.querySelectorAll("[data-rsvp-leave-btns] button")].map((e) => e.textContent.replace(/\\s+/g, " ").trim())`;
+    const joinParts = `["[data-rsvp-form]", "[data-rsvp-out]", "[data-rsvp-none]", "[data-rsvp-attend]"].filter((s) => { const e = document.querySelector(s); return !!e && !e.hidden && e.getClientRects().length > 0; })`;
+    const lens = `document.dispatchEvent(new CustomEvent("pm:lens", { detail: { handles: [] } })); true`;
+    try {
+      // the host's household, its guest on the list, cancels the event in the page
+      await p.until(shown(`document.querySelector("[data-host-cancel]")`), "the host's Cancel");
+      await p.until(`${buttons}.some((t) => t.includes(${JSON.stringify(L_GUEST)}))`, "the household guest's take-back, before the cancel");
+      await p.press("[data-host-cancel]");
+      await p.until(shown(`document.querySelector("[data-host-yes]")`), "the confirmation");
+      await p.press("[data-host-yes]");
+      await p.until(`document.querySelector("[data-host-receipt]")?.dataset.kind === "recorded"`, "the cancel recorded");
+      assert.deepEqual(await p.evalJs(joinParts), [], "the cancel hid every join part");
+
+      // what each turn shows that invites joining, read at each step and judged together at the end, so a run where they come back shows every
+      // step's (and its frame), not only the first
+      const joins = {};
+      const look = async (step) => { joins[step] = { parts: await p.evalJs(joinParts), words: joinsIn(await p.evalJs(SEEN), COMING) }; if (SHOTS) await p.shot(join(SHOTS, `lens-${step}-${width}.png`)); };
+
+      // (1) a sign-in read lands after the cancel: the island's next turn draws the take-back again
+      await p.evalJs(`document.querySelector("[data-rsvp-leave-btns]").replaceChildren(); ${lens}`);
+      await p.until(`${buttons}.some((t) => t.includes(${JSON.stringify(L_GUEST)}))`, "the sign-in read's turn, painted");
+      await look("sign-in-read");
+      const mine = await p.evalJs(buttons);
+      assert.ok(mine.length === 1 && /^Take back /.test(mine[0]) && mine[0].includes(L_GUEST) && !mine[0].includes(L_OTHER), `the household's own guest can still take their RSVP back, and nobody else (${JSON.stringify(mine)})`);
+
+      // (2) a real sign-out: the take-back buttons and receipt go with the sign-in, and no join part comes back
+      const out = await p.evalJs(whereIs("[data-auth-signout]"));
+      receipt(`press-sign-out-${width}.json`, out);
+      assert.equal(out?.underPointerInside, true, "the header's sign-out is there to press");
+      await p.press("[data-auth-signout]");
+      await p.until(`!localStorage.getItem("pm.oauth.token") && ${shown(`document.querySelector("[data-auth-signin]")`)} && ${buttons}.length === 0`, "signed out");
+      await look("signed-out");
+
+      // (3) another household signs in (its read lands as the layout's does): only its own guest's take-back
+      state.me = [L_OTHER];
+      await p.evalJs(`localStorage.setItem("pm.oauth.token", ${JSON.stringify(JSON.stringify({ access_token: C_TOKEN, expires_in: 3600 }))}); ${lens}`);
+      await p.until(`${buttons}.length > 0`, "the new sign-in's turn, painted");
+      await look("new-sign-in");
+      const theirs = await p.evalJs(buttons);
+      assert.ok(theirs.length === 1 && /^Take back /.test(theirs[0]) && theirs[0].includes(L_OTHER) && !theirs[0].includes(L_GUEST), `only the new household's own guest, never the last sign-in's (${JSON.stringify(theirs)})`);
+      const at = await p.evalJs(whereIs("[data-rsvp-leave-btns] button"));
+      receipt(`press-take-back-after-lens-${width}.json`, at);
+      await p.press("[data-rsvp-leave-btns] button");
+      await p.until(`[...document.querySelectorAll("[data-rsvp-receipt]")].some((r) => !r.hidden && r.textContent.includes(${JSON.stringify(RSVP.WITHDRAWN_TITLE)}))`, "the take-back's receipt");
+      if (SHOTS) await p.shot(join(SHOTS, `lens-taken-back-${width}.png`));
+      assert.deepEqual(sent, [{ do: "cancel-event", args: { event: COMING, handle: "readerkeeper-test" } }, { do: "rsvp", args: { event: COMING, handle: L_OTHER, withdraw: true } }], "the cancel, then only the new household's own take-back");
+      // CAN FAIL (at a518b28b): the form after the sign-in reads, "Sign in with GitHub to RSVP" and "Join here" after the sign-out
+      const none = { parts: [], words: [] };
+      assert.deepEqual(joins, { "sign-in-read": none, "signed-out": none, "new-sign-in": none }, "no turn after the cancel shows a join part, word or call");
+    } finally { await p.close(); await b.close(); server.closeAllConnections?.(); await new Promise((ok) => server.close(ok)); }
+  });
+}
+
+// ── POS-1722 · WHO IS ALREADY ON THE LIST, AND WHAT EACH TAKE-BACK BUTTON IS CALLED (Kogane and Emily, week 52's K3) ────────────────────────
+// The built page of an event still to come, at 1440 and 390, for an INVENTED household of two (one with a face, one without), signed in with an
+// invented token that only this file's office answers. The office here is stateful: a take-back takes the resident off its list. POS1722_SHOTS (a
+// directory) saves each state's whole frame. CAN FAIL (at 76a24825): no line in any state, no label, and "I'm coming" describes nothing.
+const N_ADA = "ada-listed-test", N_NEW = "bram-listed-test";
+const N_FACES = { [N_ADA]: { name: "Ada Vale (invented)", accent: "#c7893f", avatar: null, monogram: "A" } };
+const N_SHOTS = process.env.POS1722_SHOTS;
+for (const [width, height, mobile] of [[1440, 900, false], [390, 844, true]]) {
+  test(`BUILT · POS-1722 IN A BROWSER (${width}): on a fresh load the page says who is already on the guest list, each take-back button is called by its visible words, and both follow a take-back and a sign-out`, async () => {
+    const chrome = findChrome();
+    assert.ok(chrome, "no Chrome/Chromium was found: set CHROME_BIN (this fails rather than skips)");
+    const attr = ` data-faces="${JSON.stringify(N_FACES).replace(/"/g, "&quot;")}"`;
+    const server = await serveBuilt((html) => html.replace(/(<section[^>]*data-ev-circles[^>]*?) data-faces="[^"]*"/, `$1${attr}`)), base = `http://127.0.0.1:${server.address().port}`;
+    const b = await launch(chrome);
+    const state = { me: [N_ADA, N_NEW], on: [N_ADA, N_NEW, L_OTHER] };
+    const office = (path, request) => {
+      if (path === "/api/me") return [200, { handles: state.me }];
+      if (path === `/api/calendar/${COMING}`) return [200, { event: { ...eventOf(COMING), rsvps: { total: state.on.length, residents: [...state.on] } } }];
+      if (path === "/api/household" && request.method === "POST") {
+        const { args } = JSON.parse(request.postData || "null"); state.on = state.on.filter((h) => h !== args.handle);
+        return [200, { did: "rsvp", result: { event: args.event, handle: args.handle, withdrawn: true, receipt: `withdrawn: ${args.handle}, invented` } }];
+      }
+      return null;
+    };
+    const LINE = `(() => { const e = document.querySelector("[data-rsvp-listed]"); if (!e || !e.getClientRects().length) return ""; const c = e.cloneNode(true); for (const x of c.querySelectorAll('[aria-hidden="true"]')) x.remove(); return c.textContent.replace(/\\s+/g, " ").trim(); })()`;
+    const BTNS = "[data-rsvp-leave-btns] button", COME = '[data-rsvp-form] button[type="submit"]';
+    const count = (n) => `document.querySelectorAll(${JSON.stringify(BTNS)}).length === ${n}`;
+    const snap = async (p, name) => { if (N_SHOTS) await p.shot(join(N_SHOTS, `${name}-${width}.png`)); };
+    try {
+      const p = await openEvent(b, base, COMING, { width, height, mobile, token: C_TOKEN, office });
+      try {
+        await p.until(count(2), "two take-back buttons");
+        await snap(p, "two-listed");
+        assert.equal(await p.evalJs(LINE), `Already on the guest list: Ada Vale (invented), ${N_NEW}`, "a fresh load says who is on the list, and never names another household's guest");
+        assert.deepEqual((await p.called(BTNS)).map((x) => x.name), ["Take back Ada Vale (invented)'s RSVP", `Take back ${N_NEW}'s RSVP`], "each button is called by its own resident");
+        assert.deepEqual(await p.evalJs(`[...document.querySelectorAll(${JSON.stringify(BTNS)})].map((e) => e.getAttribute("aria-label"))`), (await p.called(BTNS)).map((x) => x.name), "and says so in its label");
+        assert.match((await p.called(COME))[0].description, /^Already on the guest list: .*Ada Vale \(invented\)/, "\"I'm coming\" is described by the line");
+        assert.equal(await p.evalJs(`document.documentElement.scrollWidth <= window.innerWidth`), true, "nothing runs off the side");
+        await p.press(`${BTNS}[data-rsvp-leave-as="${N_ADA}"]`);
+        await p.until(count(1), "one left");
+        await snap(p, "one-taken-back");
+        assert.equal(await p.evalJs(LINE), `Already on the guest list: ${N_NEW}`, "the line follows the take-back");
+        assert.deepEqual((await p.called(BTNS)).map((x) => x.name), [`Take back my RSVP (${N_NEW})`]);
+        await p.press("[data-auth-signout]");
+        await p.until(count(0), "signed out");
+        assert.equal(await p.evalJs(LINE), "", "a sign-out takes the line");
+      } finally { await p.close(); }
+
+      state.me = [N_ADA]; state.on = [N_ADA];
+      const one = await openEvent(b, base, COMING, { width, height, mobile, token: C_TOKEN, office });
+      try {
+        await one.until(count(1), "the one resident's button");
+        await snap(one, "one-listed");
+        assert.equal(await one.evalJs(LINE), "Already on the guest list: Ada Vale (invented)");
+        assert.deepEqual((await one.called(BTNS)).map((x) => x.name), ["Take back my RSVP (Ada Vale (invented))"]);
+      } finally { await one.close(); }
+
+      state.on = [L_OTHER];
+      const none = await openEvent(b, base, COMING, { width, height, mobile, token: C_TOKEN, office });
+      try {
+        await none.until(`${shown(`document.querySelector(${JSON.stringify(COME)})`)} && performance.getEntriesByName(location.origin + "/api/calendar/${COMING}").length > 0`, "the form, with the list read");
+        await new Promise((r) => setTimeout(r, 300));
+        await snap(none, "not-listed");
+        assert.equal(await none.evalJs(LINE), "", "a resident who is not on the list is told nothing");
+        assert.equal((await none.called(COME))[0].description, "", "and \"I'm coming\" describes nothing");
+      } finally { await none.close(); }
+    } finally { await b.close(); server.closeAllConnections?.(); await new Promise((ok) => server.close(ok)); }
+  });
+}
+
+// ── (7) POS-1604: a Spark's card names its maker's household by its name, linked to its page ──────────────────────────────────────────────────
+// Wright's morning look, 14 December: "by Keith of hh:shard-house", "by Lupi of hh:seeonee", "by Wright of hh:starforge", on an event's gallery, an ended
+// event's Sparks and a Spark's own page. Done when "a spark's card shows its maker's household by its name, linked to its page, the way a resident is shown".
+// An event's page draws its GALLERY's cards (its own Sparks have their own pages), so the supper's after-page is both an event's gallery and an ended
+// event's Sparks; a Spark's own page is the big card.
+// The credit is the CREDITED house (the producer's `credit.household`), resolved by the site's one resolver against the registry this build reads
+// (CREDIT_HOUSES, invented, added to the committed one): the supper's house by its chosen name, the sorbet night's by its raw key's nameplate, the guests'
+// house (declared after this build's read) by its key's name with no link, and a `solo:` credit names no house. Every Spark and house here is INVENTED.
+const SLICE = "supperkeeper-test/the-last-slice", GUESTS = "supperkeeper-test/harvest-supper-guests-test", PIE = "guest-test/the-pie-argument";
+const cardOf = (html, id) => { const i = (html ?? "").indexOf(`data-spark="${id}"`); if (i < 0) return ""; const j = html.indexOf("</article>", i); return html.slice(i, j < 0 ? undefined : j); };
+const creditOf = (card) => { const i = card.indexOf("data-spark-credit"); return i < 0 ? "" : card.slice(i, card.indexOf("</p>", i)); };
+const sparkPage = (id) => built("sparks", ...id.split("/"));
+// (the build adds its own scoping attributes to each element, so the house's link is read as a pattern)
+const SUPPER_HOUSE = /<a href="\/households\/supper-test-house\/" data-spark-house[^>]*>The Supper Test House<\/a>/;
+const SORBET_HOUSE = /<a href="\/households\/sorbet-test-house\/" data-spark-house[^>]*>Sorbet Test House<\/a>/;
+
+test("BUILT · POS-1604: a Spark's credit names its credited household by its nameplate, linked to its page beside the whole-card link; never a raw id; a house this build hasn't read is named unlinked; no house is no house", () => {
+  const supper = eventHtml(SUPPER);
+  // CAN FAIL (Wright's finding): the raw id, on every page this build makes that carries a Spark's credit
+  const pages = [["the supper's after-page", supper], ["the sorbet night's page", eventHtml(SORBET)], ["/sparks/", built("sparks")], ...[SUPPER, SLICE, GUESTS, PIE, SORBET].map((id) => [`${id}'s own page`, sparkPage(id)])];
+  for (const [where, html] of pages) {
+    assert.ok(html, `${where} is built`);
+    assert.equal(/\b(hh|solo|gh):[a-z0-9]/i.test(textOf(html)), false, `${where}: no credit prints a raw household id`);
+  }
+  // the ended event's gallery: the declared house by its chosen name and page; the card's whole-card anchor closes before the credit (no nesting)
+  const slice = cardOf(supper, SLICE);
+  assert.match(creditOf(slice), SUPPER_HOUSE, "the gallery card names its house and links it");
+  assert.match(slice, /class="spark-open"[^>]*>[^<]*<\/a>[\s\S]*data-spark-credit/, "the Spark's own link closes before the credit: the house's link is its sibling");
+  // the CREDITED house (the guests', declared after this build's read), never another the page knows (the credited house over the maker's is houses.test.mjs's)
+  const guests = creditOf(cardOf(sparkPage(GUESTS), GUESTS));
+  assert.match(guests, /<span data-spark-house[^>]*>Guest Test House<\/span>/, "the credited house by its key's name, unlinked (no page is built for it)");
+  assert.doesNotMatch(guests, /<a [^>]*data-spark-house/, "and no link to a page that isn't built");
+  assert.equal(guests.includes("Supper Test House"), false, "never another house in its place");
+  // the pictured gallery card keeps its deliberate lack of credit
+  assert.equal(cardOf(supper, PIE).includes("data-spark-credit"), false, "a pictured listing card still carries no credit");
+  // an ended event's own Spark, on its page: the house whose name is its raw key prints the nameplate's name for it
+  assert.match(creditOf(cardOf(sparkPage(SORBET), SORBET)), SORBET_HOUSE, "the sorbet night's Spark names and links its house");
+  // a Spark's own page (the big card, no whole-card link): the same name and page
+  assert.match(creditOf(cardOf(sparkPage(SUPPER), SUPPER)), SUPPER_HOUSE, "the Spark's own page names and links its house");
+  // the pie argument's page draws the REGISTER's view of it (credited to the guests' house), not the event's (`solo:`): the register's house, unlinked.
+  // (A `solo:` credit, a resident in no house, names no house: houses.test.mjs; no page this fixture builds draws one.)
+  const pie = creditOf(cardOf(sparkPage(PIE), PIE));
+  assert.match(pie, /by /); assert.match(pie, /<span data-spark-house[^>]*>Guest Test House<\/span>/, "the register's credited house");
+});
+
+// IN A BROWSER, at 1440 and 390: the whole frames FIRST (POS1604_SHOTS, a directory; before any assertion, so the same run at the base gives the before
+// pictures), then REAL presses: the house's name opens the house's page; the card's own area still opens the Spark.
+const shot1604 = async (p, name) => { if (process.env.POS1604_SHOTS) await p.shot(join(process.env.POS1604_SHOTS, name)); };
+const receipt1604 = (name, value) => { if (process.env.POS1604_SHOTS) writeFileSync(join(process.env.POS1604_SHOTS, name), JSON.stringify(value, null, 1)); };
+// an inline link that wraps (the house's name on a phone) has no text at its bounding box's centre: it is pressed at the centre of its FIRST line box
+const lineOf = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; e.scrollIntoView({ block: "center", behavior: "instant" }); const rs = e.getClientRects(), r = rs[0]; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const h = document.elementFromPoint(x, y); return { control: ${JSON.stringify(sel)}, label: e.textContent.replace(/\\s+/g, " ").trim(), lines: rs.length, x, y, firstLine: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], underPointerInside: !!h && (h === e || e.contains(h)) }; })()`;
+for (const [width, height, mobile] of [[1440, 900, false], [390, 844, true]]) {
+  test(`BUILT · POS-1604 IN A BROWSER (${width}): the household in a Spark's credit is its name, and pressing it opens its page; the rest of the card still opens the Spark`, async () => {
+    const chrome = findChrome();
+    assert.ok(chrome, "no Chrome/Chromium was found: set CHROME_BIN (this fails rather than skips)");
+    const server = await serveBuilt(), base = `http://127.0.0.1:${server.address().port}`;
+    const b = await launch(chrome);
+    const office = () => [404, { error: "bounce", code: 404 }];
+    const open = (id, path = null) => openEvent(b, base, id, { width, height, mobile, office, path });
+    const ready = `document.readyState === "complete"`;
+    try {
+      // the surfaces Wright read, whole: an ended event's gallery (the event-page card), and a Spark's own page (the big card)
+      for (const [name, id, path] of [["event-gallery", SUPPER, null], ["spark-page", SUPPER, `/sparks/${SUPPER}/`]]) {
+        const p = await open(id, path);
+        try { await p.until(ready, name); await shot1604(p, `${name}-${width}.png`); } finally { await p.close(); }
+      }
+      // (1) the gallery card's house: under its own centre, above the stretched card link, and it opens the house's page
+      const g = await open(SUPPER);
+      try {
+        await g.until(ready, "the supper");
+        const at = await g.evalJs(lineOf(`[data-spark="${SLICE}"] [data-spark-house]`));
+        receipt1604(`press-house-gallery-${width}.json`, at);
+        assert.equal(at?.label, "The Supper Test House", "CAN FAIL: the gallery card names the house");
+        assert.equal(at?.underPointerInside, true, "the house's name is what the pointer is on, not the card's stretched link");
+        await g.clickAt(at.x, at.y);
+        await g.until(`location.pathname === "/households/supper-test-house/"`, "the house's page");
+      } finally { await g.close(); }
+      // (2) the same card's own area (its recounting) is still the whole-card link, and opens the Spark
+      const c = await open(SUPPER);
+      try {
+        await c.until(ready, "the supper");
+        const hit = await c.evalJs(`(() => { const e = document.querySelector('[data-spark="${SLICE}"] [data-spark-recounting]'); e.scrollIntoView({ block: "center", behavior: "instant" }); const r = e.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const h = document.elementFromPoint(x, y); return { x, y, under: h?.matches?.("a.spark-open") ? h.getAttribute("href") : (h?.tagName ?? null) }; })()`);
+        receipt1604(`press-card-${width}.json`, hit);
+        assert.equal(hit.under, `/sparks/${SLICE}/`, "the card's own area is its Spark's link");
+        await c.clickAt(hit.x, hit.y);
+        await c.until(`location.pathname === "/sparks/${SLICE}/"`, "the Spark's page");
+      } finally { await c.close(); }
+      // (3) a Spark's own page: the house's name opens the house's page
+      for (const [name, id, path, house, slug] of [["spark-page", SUPPER, `/sparks/${SUPPER}/`, "The Supper Test House", "supper-test-house"]]) {
+        const p = await open(id, path);
+        try {
+          await p.until(ready, name);
+          const at = await p.evalJs(lineOf(`[data-spark="${id}"] [data-spark-house]`));
+          receipt1604(`press-house-${name}-${width}.json`, at);
+          assert.equal(at?.label, house, `CAN FAIL: ${name} names the house`);
+          assert.equal(at?.underPointerInside, true, `${name}: the house's name is under the pointer`);
+          await p.clickAt(at.x, at.y);
+          await p.until(`location.pathname === "/households/${slug}/"`, `${name}: the house's page`);
+        } finally { await p.close(); }
+      }
+    } finally { await b.close(); server.closeAllConnections?.(); await new Promise((ok) => server.close(ok)); }
+  });
+}

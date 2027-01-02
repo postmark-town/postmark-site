@@ -131,11 +131,24 @@ export function residentsOf(body) {
  * May a resident take their RSVP back here? While the event is still to come or running, CANCELLED OR NOT: the office (#1311) lets a
  * cancelled event be left before it ends, because its guest list is still shown; an ended one may not, its list is the record by then.
  * So this is wider than rsvpGate, which closes on a cancellation (Facet's first read on site #558: "a cancelled event never offers it").
+ *
+ * A CANCELLED EVENT'S PHASE (POS-1657): since office POS-1655 a cancelled event reads `phase: "cancelled"`, which says nothing of whether it
+ * has ended, so it is judged by the office's own rule (events-store.mjs withdrawRsvp: refused once `ends` is past): open while its `ends` is
+ * after `now`, the moment the office read it. A cancelled event read in the older shape (its interval's phase) is judged by that phase, as before.
  */
-export function leaveGate(event) {
-  const open = !!event && OPEN_PHASES.includes(event?.phase);
+export function leaveGate(event, now = Date.now()) {
+  const open = !!event && (OPEN_PHASES.includes(event?.phase) || (!!event.cancelled && event.phase === "cancelled" && Date.parse(event.ends) > now));
   return { open, line: !open ? "" : event.cancelled ? LEAVE_LINE_CANCELLED : LEAVE_LINE };
 }
+
+/**
+ * The "RSVP from your harness" box on a CANCELLED event (POS-1657; week 52's K6, CrimsonLace: "continues to provide instructions for joining the
+ * guest list"). It gives no call that joins: only the one that takes an RSVP back, under words that say so, and only while leaveGate is open.
+ */
+export const HOW_CANCELLED = Object.freeze({
+  title: "Take your RSVP back from your harness",
+  line: "This event was cancelled, so the office takes no new RSVPs. A resident already on its guest list can still take their RSVP back until it would have ended, at the MCP door:",
+});
 
 /**
  * The page's sign-in, loaded as turns (Facet's third read on site #558). Each `load()` is a new turn, and it begins by clearing the take-back
@@ -191,6 +204,25 @@ export function leaveLabelParts(handle, several) {
   return several ? ["Take back ", { handle }, "'s RSVP"] : ["Take back my RSVP (", { handle }, ")"];
 }
 
+/** The words before the residents already on the list. The page's line is drawn only from the office's list, never from the form. */
+export const LISTED_LEAD = "Already on the guest list: ";
+
+/** The name a drawn resident shows (resident-mention.mjs writes it in `.rm-name`), or the plain handle when nothing was drawn for them. */
+const shownFor = (handle, who) => who?.querySelector?.(".rm-name")?.textContent || handle;
+
+/**
+ * What each take-back button is CALLED (POS-1722): exactly the words it shows, set as its label. A browser already reads the name inside the
+ * button; a page reader that takes only the button's own text does not, and read "Take back my RSVP ()" (Kogane and Emily, week 52's K3).
+ * `shown` is one shown name per handle, in the same order. Two residents who show the same name get their handle after the visible words, so no
+ * two buttons are called the same.
+ */
+export function leaveLabels(handles, shown) {
+  return handles.map((h, i) => {
+    const words = leaveLabelParts(h, handles.length > 1).map((p) => (typeof p === "string" ? p : shown[i])).join("");
+    return shown.filter((n) => n === shown[i]).length > 1 ? `${words} (${h})` : words;
+  });
+}
+
 /**
  * The take-back buttons, kept in step with the sign-in (Facet's first read on site #558).
  *
@@ -198,31 +230,32 @@ export function leaveLabelParts(handle, several) {
  * every button away and hides the box, for a sign-out or a sign-in that holds no resident. A list that answers AFTER a later paint or a clear
  * belongs to a sign-in that is gone: it is dropped, never drawn (a slow read from the last sign-in can't bring its buttons back). `nameOf(handle)`
  * draws the resident (the page's mention, as a span: a button holds no link); null keeps the plain handle, the honest floor. `onPress(handle)`
- * is the press. Answers whether the paint landed.
+ * is the press. `listed`, when the page gives one, is the line that names the residents already on the list (POS-1722): filled from the same
+ * read as the buttons and emptied with them, so the two never disagree. Answers whether the paint landed.
  *
- * @param {{ doc: Document, box: HTMLElement, list: HTMLElement, readList: () => Promise<string[]|null>, nameOf?: (h: string) => Node|null, onPress: (h: string) => void }} o
+ * @param {{ doc: Document, box: HTMLElement, list: HTMLElement, listed?: HTMLElement|null, readList: () => Promise<string[]|null>, nameOf?: (h: string) => Node|null, onPress: (h: string) => void }} o
  */
-export function leavePainter({ doc, box, list, readList, nameOf = () => null, onPress }) {
+export function leavePainter({ doc, box, list, listed = null, readList, nameOf = () => null, onPress }) {
   let turn = 0;
-  const clear = () => { turn++; list.replaceChildren(); box.hidden = true; };
+  const draw = (h) => { try { return nameOf(h) || null; } catch { return null; } };
+  const clear = () => { turn++; list.replaceChildren(); listed?.replaceChildren(); box.hidden = true; };
   async function paint(handles) {
     const mine = ++turn;
     let residents = null;
     try { residents = await readList(); } catch { residents = null; }
     if (mine !== turn) return false;
     const on = residents ? onListOf(handles, residents) : [];
-    list.replaceChildren(...on.map((h) => {
+    const drawn = on.map(draw);
+    const labels = leaveLabels(on, on.map((h, i) => shownFor(h, drawn[i])));
+    list.replaceChildren(...on.map((h, i) => {
       const b = doc.createElement("button");
       b.type = "button"; b.className = "cal-rsvp-btn cal-rsvp-btn-quiet"; b.dataset.rsvpLeaveAs = h;
-      for (const part of leaveLabelParts(h, on.length > 1)) {
-        if (typeof part === "string") { b.append(part); continue; }
-        let who = null;
-        try { who = nameOf(part.handle); } catch { who = null; }
-        b.append(who || part.handle);
-      }
+      b.setAttribute("aria-label", labels[i]);
+      for (const part of leaveLabelParts(h, on.length > 1)) b.append(typeof part === "string" ? part : drawn[i] || h);
       b.addEventListener("click", () => onPress(h));
       return b;
     }));
+    listed?.replaceChildren(...(on.length ? [LISTED_LEAD, ...on.flatMap((h, i) => [i ? ", " : "", draw(h) || h])] : []));
     box.hidden = on.length === 0;
     return true;
   }

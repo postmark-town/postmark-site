@@ -55,8 +55,8 @@ async function moveInPage({ L, T }) {
 const LAYOUT = "src/layouts/PostmarkLayout.astro", KEYS = { token: "pm.oauth.token" };
 const clearTokOf = ({ L, T }) => new Function("localStorage", "sessionStorage", "KEYS", "endSignIn", lift(LAYOUT, /\n(      const clearTok = [^\n]*)/) + "\nreturn clearTok;")(L, T, KEYS, copies.endSignIn);
 const SIGN_OUTS = {
-  "the header's": (b) => new Function("sessionStorage", "clearTok", "paint", "document", "CustomEvent", lift(LAYOUT, /signoutBtn\.addEventListener\("click", \(\) => \{([\s\S]*?)\n      \}\);/))(b.T, clearTokOf(b), () => {}, { dispatchEvent() {} }, class {}),
-  "the World's": (b) => new Function("localStorage", "sessionStorage", "KEYS", "location", "endSignIn", lift("src/components/WorldSignIn.astro", /signoutBtn\.addEventListener\("click", \(\) => \{([\s\S]*?)\n    \}\);/))(b.L, b.T, KEYS, { reload() {} }, copies.endSignIn),
+  "the header's": (b) => new Function("localStorage", "sessionStorage", "clearTok", "paint", "document", "CustomEvent", "forgetDrafts", lift(LAYOUT, /signoutBtn\.addEventListener\("click", \(\) => \{([\s\S]*?)\n      \}\);/))(b.L, b.T, clearTokOf(b), () => {}, { dispatchEvent() {} }, class {}, () => {}),   // an unsent message's going is conversations-draft.test.mjs's
+  "the World's": (b) => new Function("localStorage", "sessionStorage", "KEYS", "location", "endSignIn", "forgetDrafts", lift("src/components/WorldSignIn.astro", /signoutBtn\.addEventListener\("click", \(\) => \{([\s\S]*?)\n    \}\);/))(b.L, b.T, KEYS, { reload() {} }, copies.endSignIn, () => {}),
 };
 
 for (const [which, signOut] of Object.entries(SIGN_OUTS)) test(`signed in; a town page, the World and the move-in page opened; signed out (${which} button): nothing holds the sign-in`, async () => {

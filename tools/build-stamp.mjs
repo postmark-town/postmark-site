@@ -278,12 +278,20 @@ export function readWorldSha({ root = process.cwd(), read = (p) => readFileSync(
  * — rather than from src/data/, because the served file is the one a reader of
  * /data/index.json will see and the stamp must not be able to disagree with it.
  * Every failure is a null, never an empty list: see composeStamp's `problems`.
+ *
+ * One line is the build's own and not the fetch's (POS-2084): the replay was covered by the last good copy of the list of words to hide, because the
+ * list itself could not be used (town/scripts/covered-lines.mjs). The built replay's index says so. It comes first: the sentinel shows three.
  */
 export function readProblems({ root = process.cwd(), read = (p) => readFileSync(p, "utf8") } = {}) {
+  let fetched = null, copyStands = false;
   try {
     const manifest = JSON.parse(read(join(root, "public", "atelier", "postmark", "data", "index.json")));
-    return Array.isArray(manifest?.problems) ? manifest.problems : null;
-  } catch { return null; }
+    fetched = Array.isArray(manifest?.problems) ? manifest.problems : null;
+  } catch { /* unread: null */ }
+  try { copyStands = JSON.parse(read(join(root, "dist-town", "world-engine", "replay", "index.json"))).list_from_copy === true; } catch { /* no replay in this build */ }
+  if (!copyStands) return fetched;
+  return ["replay: the list of words to hide can't be read, so its last good copy stands; mend the list",
+    ...(fetched ?? ["the town manifest's `problems` list could not be read, so there may be more"])];
 }
 
 /**
