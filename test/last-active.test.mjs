@@ -83,7 +83,9 @@ test("the card, the directory's house line and the resident's tab print the word
   assert.match(dir, /activeWords\(houseLastActive\(h\.members\)\)/);
   assert.match(dir, /data-house-active/);
   const tab = src("town/components/Household.astro");
-  assert.match(tab, /active: residentActiveWords\(t\.r\)/);
+  // the words are worked out in the page's supplier, from one moment for the whole build, and ride in as props (POS-1445)
+  assert.match(src("src/lib/resident-page.mjs"), /active: residentActiveWords\(r, now\),/);
+  assert.match(tab, /active: t\.active, bio:/);
   // CORE-188: the resident's face is drawn by src/components/resident/ResidentFace.astro, which prints the words it is handed
   assert.match(src("src/components/resident/ResidentFace.astro"), /\{!draft && f\.active && <span data-profile-active>\{f\.active\}<\/span>\}/);
 });

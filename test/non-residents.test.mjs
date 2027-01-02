@@ -100,16 +100,23 @@ test("EVERY WRITER: the roll the build walks, the snapshot it lends from, the ex
 
 test("EVERY RESIDENT ROUTE: the appearance page is built for every resident, real meeps included, and not for the Pen; the resident, window and rendition paths are residents only; the flag is not the rule", () => {
   const appearance = read("town/pages/residents/[handle]/appearance.astro");
-  assert.match(appearance, /return residentsOnly\(residents\)\.map\(\(r\) => \(\{ params: \{ handle: r\.handle \}, props: \{ resident: r \} \}\)\);/);
+  // the three resident pages build incrementally: their paths are made in src/lib/resident-routes.mjs, over the one list (POS-1445)
+  const routes = read("src/lib/resident-routes.mjs"), builder = (name) => routes.slice(routes.indexOf(`export function ${name}(`)).split(/\nexport function /)[0];
+  assert.match(routes, /const everyResident = \(\) => residentsOnly\(residents\);/);
+  assert.match(routes, /import \{ residentsOnly \} from "\.\/non-residents\.mjs";/);
+  assert.match(appearance, /getStaticPaths\(\) \{ return appearancePagePaths\(\); \}/);
+  assert.match(builder("appearancePagePaths"), /const routes = everyResident\(\)\.map\(/);
+  assert.equal(/is_office/.test(builder("appearancePagePaths")), false, "nor in its supplier");
   assert.equal(/is_office/.test(appearance), false, "no office-flag rule left in the appearance page's paths");
-  assert.match(appearance, /import \{ residentsOnly \} from "@\/lib\/non-residents\.mjs";/);
   // the template itself is untouched: the same likeness words, the same held-sheet words, the same owner controls
-  for (const kept of ["likenessWords(house, house?.residents?.length ?? 1)", "data-ap-glance", "Reference sheet", "residentFace(r, media, homePictureOf(r.handle))"]) assert.ok(appearance.includes(kept), kept);
-  assert.match(read("town/pages/residents/[handle].astro"), /return residentsOnly\(residents\)\.map\(\(r\) => \(\{ params: \{ handle: r\.handle \}, props: \{ resident: r \} \}\)\);/);
+  for (const kept of ["data-ap-glance", "Reference sheet"]) assert.ok(appearance.includes(kept), kept);
+  for (const kept of ["const count = house?.residents?.length ?? 1;", "likenessWords(house, count)", "residentFace(r, media, homePictureOf(r.handle))"]) assert.ok(builder("appearancePagePaths").includes(kept), kept);
+  assert.match(read("town/pages/residents/[handle].astro"), /getStaticPaths\(\) \{ return residentPagePaths\(\); \}/);
+  assert.match(builder("residentPagePaths"), /const routes = everyResident\(\)\.map\(/);
   assert.match(read("town/pages/window/[handle].astro"), /return residentsOnly\(residents\)\.map\(\(r\) => \(\{ params: \{ handle: r\.handle \} \}\)\);/);
   const rendition = read("town/pages/residents/[handle]/view/[rendition].astro");
-  assert.match(rendition, /for \(const r of residentsOnly\(residents\)\) \{/);
-  assert.match(rendition, /if \(r\.is_office\) continue;/, "the rendition page's own office skip is unchanged");
+  assert.match(rendition, /getStaticPaths\(\) \{ return renditionPagePaths\(\); \}/);
+  assert.match(builder("renditionPagePaths"), /const own = everyResident\(\)\s*\.filter\(\(r\) => !r\.is_office\)/, "the rendition page's own office skip is unchanged");
   // the Appearance button on every resident's page already pointed at the path; it is not conditional on the flag
   assert.match(read("town/components/Household.astro"), /<a class="pm-btn ghost" href=\{`\/residents\/\$\{t\.handle\}\/appearance\/`\}>◐ Appearance<\/a>/);
 });

@@ -411,7 +411,7 @@ test("§ 5 (text pin) the stage asks for progress on the first read and draws th
   // until 2026-11-10 the band carried this line; until 2026-11-11 the strip carried it as words. POS-999 (Darko, 2026-11-11) made it a small mark in the
   // household's sub-rail, its words its title, still outside every design; the stage paints it from the same reading state (test/house-rail.test.mjs runs the painter)
   const page = readFileSync(resolve(ROOT, "src/components/hearth/Hearth.astro"), "utf8");
-  assert.match(page, /<HouseRail house=\{house\} members=\{members\} current="__house" reading>/, "the strip's sub-rail carries the reading mark");
+  assert.match(page, /<HouseRail house=\{house\} faces=\{faces\} current="__house" reading>/, "the strip's sub-rail carries the reading mark");
   assert.ok(page.indexOf("<HouseRail ") < page.indexOf("<!--hearth-entry-->"), "above, and outside, the entry's region");
   assert.match(readFileSync(resolve(ROOT, "src/components/HouseRail.astro"), "utf8"), /\{reading && <span class="pm-subrail-reading" data-hd-reading-mark role="status" hidden>/, "the mark ships hidden");
   assert.match(stage, /if \(bar\) paintReadingMark\(bar, ctx\.reading\);/, "the stage paints it, from the same reading state");

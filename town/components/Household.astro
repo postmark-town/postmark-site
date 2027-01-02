@@ -22,28 +22,13 @@
 // iframe (opaque origin: no cookies, no parent DOM, no top navigation). This
 // page is the trusted chrome: a pane never navigates this page; it posts
 // {type:"nav", path} and the chrome validates (same-site only) and moves.
-import media from "@/data/postmark/media.json";
-import renditions from "@/data/postmark/renditions.json";
-import { md, fmtDate, excerpt, townFile, displayName } from "@/lib/pm.mjs";
-import { directoryLine } from "@/lib/directory-line.mjs";
-import { correspondentsOf } from "@/lib/correspondents.mjs";
-import { nameplate, isShared, houseOf } from "@/lib/household.mjs";
-import { homeFaceOf, homeGalleryOf, homeNameOf } from "@/lib/home-face.mjs";
-import { homeFileName } from "@/lib/home-pick.mjs";
-import { homePictureOf } from "@/lib/home-picture.mjs";
-import { profilePicture } from "@/lib/profile-picture.mjs";
-import { pronounsOf } from "@/lib/pronouns.mjs";
-import { residentActiveWords } from "@/lib/last-active.mjs"; // when they last acted in town (POS-481)
-import projectsData from "@/data/postmark/projects.json"; // the record /projects/ prints (POS-256)
-import { projectsByResident } from "@/lib/projects-page.mjs"; // the projects this resident is a named hand on (POS-855)
 import HouseDashboard from "@/components/household-dashboard/HouseDashboard.astro";
 import HouseRail from "@/components/HouseRail.astro";
 import HouseQuests from "./HouseQuests.astro";
-import ResidentMention from "@/components/ResidentMention.astro"; // the site's one resident mention (CORE-178)
+import ResidentMention from "@/components/ResidentMentionOnPage.astro"; // the site's one resident mention (CORE-178), from the page's own props
 // CORE-178: a mention inside a solid .pm-btn sits on its gold gradient (postmark.css: --pm-gold-bright to --pm-gold), not on the night, so it takes the
 // ink for the gradient's darker stop, which reads on both (resident-mention.mjs § mentionTree, a plate's hex)
 const BTN_PLATE = "#e8c48b";
-import { mentionAliases, mentionOf } from "@/lib/resident-mentions.mjs";    // the build's renames, for the quest lines' names and links, and the roll (CORE-178)
 // THE RESIDENT PAGE'S OWN PIECES (CORE-188): its face, its Edit profile fields and its Address card, drawn once for this page and the join's
 // blank instance of it (town/pages/join/move-in.astro), with their one stylesheet
 import ResidentFace from "@/components/resident/ResidentFace.astro";
@@ -55,214 +40,28 @@ import "@/styles/resident-page.css";
 // imported: tools/pos394-render-proof.mjs renders this component from an explicit file list, so it imports nothing new (they are
 // src/lib/write-label.mjs's SIGN_IN_TO_WRITE, and test/ui49-write-label.test.mjs holds the two equal). The name in the button is the site's one
 // mention (CORE-178), as everywhere a resident is named.
-import { HOLO_LINE, HOLO_NAME_LINE, loadDeeds, deedsFor, shelfTotals, toDeed, DEEDS_FIXTURE, STAMPS_FIXTURE } from "@/lib/funding.mjs";
-
-const { house, members, active, route } = Astro.props;
-
-// THE FUNDING SEAM. The witnessed gifts are server-rendered: a contribution
-// record is durable paper, not a live balance. (The loadDeeds/toDeed/deedsFor
-// names below are the LEDGER's grammar, not the page's — the shelf itself says
-// this in plain words now, and renaming the reader is deferred to POS-61.)
-// Fixture rendering (the gifts AND the mintbar's holo segment) is gated on DEV — the board's law — and rides SEAM_FIXTURE=1 in the
-// dev environment, because Astro 6's dev server strips search params from
-// prerendered routes (the board's older `?fixture` reads empty there; the
-// check is kept for the day the route goes on-demand).
-const seamFixture = import.meta.env.DEV &&
-  (process.env.SEAM_FIXTURE === "1" || Astro.url.searchParams.has("fixture"));
-// loadDeeds() normalizes; the fixture is raw rows, so it takes the same pass —
-// one shape reaches the template either way.
-const allDeeds = seamFixture ? DEEDS_FIXTURE.map(toDeed) : loadDeeds();
+import { HOLO_LINE, HOLO_NAME_LINE } from "@/lib/funding.mjs";   // two sentences; the gifts themselves are in the props
+import { excerpt, fmtDate, townFile } from "@/lib/pm.mjs";
 
 const PANES = "https://panes.postmark.town";
 
-// The rail's first seat. A sentinel rather than a handle, because the house is
-// not one of its residents — no resident may ever be called this (handles are
-// slugs; leading underscores are not).
+// READS ONLY ITS PROPS (POS-1445). The page is rendered again only when the hash of its props moves, so a read made here would be one the key
+// cannot see. Everything below was worked out in src/lib/resident-page.mjs, where the reasons stand too.
+const { page } = Astro.props;
+const { house, tabs: kept, activeHandle, memberHandles, arriving, shared, seated, onHouseTab, plate, faces, mentions, route,
+  aliases: mentionAliases, renditionAuthors, defaultRendition, stampsFixture } = page;
+// every mention on this page, in this component and the ones it draws (ResidentMentionOnPage.astro)
+Astro.locals.mentions = mentions;
+const mentionOf = (handle: string) => mentions[handle];
 const HOUSE_TAB = "__house";
-
-// Declared members the white pages don't carry yet: a join in flight. The house
-// shows them as inert tabs reading "arriving" rather than silently counting one
-// fewer — the sync is one-way town→site, so the registry lands first, the tab
-// appears on the next extract, and the whole page on the one after.
-const arriving = house.arriving ?? [];
-const shared = isShared(house, members);
-const memberHandles = members.map((m) => m.handle);
-
-// THE HOUSEHOLD SEAT (ruling 2026-08-07). The rail reads [Household][resident]…
-// and its first seat is the house's own dashboard rather than a member's page.
-// A solo resident's own page has no seat: a house of one has nothing to switch
-// between (Keemin, 2026-09-27: a declared solo has a household PAGE, which is the
-// Hearth page, not this seat).
-//
-// ONE HOUSEHOLD PAGE (POS-984, Darko 2026-11-09 14:34 EST): a DECLARED house has one page, /households/<slug>/, the Hearth
-// (the design the house is drawn in), and it is drawn by town/components/HouseholdPage.astro, not by this wrapper: this
-// wrapper is the RESIDENT page's. A resident's page of a declared house carries the household's sub-rail (HouseRail.astro,
-// POS-999), whose first chip is a plain link to the household's page (the way in, ruled 10-19: "household is your
-// sign-in"), not a second copy of the seat. An UNDECLARED shared house has no door to link to, so its resident pages keep
-// the dashboard seat, in place, and the rail's first chip opens it.
-const declaredDoor = Boolean(house.declared && house.slug && house.path);
-const seated = shared && !declaredDoor;
-const onHouseTab = seated && active === HOUSE_TAB;
-const activeHandle = onHouseTab ? null
-  : (memberHandles.includes(active) ? active : memberHandles[0]);
-
-// Inclusive calendar days: July 1 through July 31 reads as 31 days, matching
-// the town's human continuity language. Partial/annotated dates simply omit the
-// stat instead of producing a misleading number.
-function continuityDays(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ""));
-  if (!match) return null;
-  const start = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  const now = new Date();
-  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  if (!Number.isFinite(start) || start > today) return null;
-  return Math.floor((today - start) / 86_400_000) + 1;
-}
-
-// the gallery is this page's one photo surface — bodies that inline the same
-// photos (markdown ![]) would render them twice (the aion-solare double), so
-// inline images leave the prose render entirely.
-const stripImgs = (html) => String(html)
-  .replace(/<img\b[^>]*>/gi, "")
-  .replace(/<a\b[^>]*>\s*<\/a>/gi, "")
-  .replace(/<p>\s*<\/p>/gi, "");
-
-// image-only lines never speak for a card: a body may open with its photos
-// (gael's does), and neither the home's name nor the teaser should read `![…](…)`.
-const dropImgLines = (body) => String(body ?? "").replace(/^\s*!\[[^\]]*\]\([^)]*\)\s*$/gm, "");
-function headingOf(body) {
-  for (const raw of dropImgLines(body).split(/\r?\n/)) {
-    const t = raw.trim();
-    if (!t) continue;
-    const h = t.replace(/^#+\s*/, "").trim();
-    if (h) return h;
-  }
-  return "";
-}
-const teaserOf = (body, fallback) => body
-  ? excerpt(dropImgLines(body).replace(/^\s*#[^\n]*\n?/m, "").replace(/[#*_>\r\n]+/g, " ").trim(), 96) || fallback
-  : fallback;
-
-// One member's whole tab, derived once. Everything the old single-resident page
-// computed in its frontmatter lives here, per member — nothing is dropped.
-function view(r) {
-  const name = r.address?.agent ?? r.handle;
-  const profile = r.profile ?? {};
-
-  // region assets are lumped into homeImages by the extractor — route the ones
-  // the region named (region.assets) to the Region card instead.
-  const regionAssets = r.region?.assets == null ? [] :
-    Array.isArray(r.region.assets) ? r.region.assets : [r.region.assets];
-  const regionKeys = new Set(regionAssets.map((a) => `WHITE_PAGES/${r.handle}/HOME/${a}`));
-  const regionImages = [...regionKeys].filter((k) => media[k]);
-  // the gallery: the images HOME.md chose under `assets:`, when it chose
-  // (POS-321), else every one, in filename order.
-  const showable = r.homeImages.filter((i) => media[i] && !regionKeys.has(i));
-  const images = homeGalleryOf(r, showable);
-  // the house's face: the first image HOME.md declares under `assets:`, else
-  // the first by filename (POS-190). The gallery keeps `images` in its order.
-  const homeFace = homeFaceOf(r, images);
-
-  // the collapsed card face's line: the resident's written directory line, whole, else the address's first line that actually speaks
-  // (UI-87, directory-line.mjs; the same choice the household directory's cards make)
-  const addressLine = directoryLine(r, 96, excerpt);
-
-  const continuityStart = r.address?.since ?? r.address?.joined;
-  const hasHome = Boolean(r.home?.body || images.length || homePictureOf(r.handle));
-  const hasRegion = Boolean(r.region?.body || regionImages.length);
-  return {
-    // How many card faces a visitor actually sees. Before the window lifted to
-    // the house every resident had at least two (theirs plus the window), so
-    // the row's flex-grow never had a single card to stretch; a third of the
-    // town has only an ADDRESS, and one card grown to the full width reads as a
-    // broken placeholder rather than a card.
-    visibleCards: 1 + (hasHome ? 1 : 0) + (hasRegion ? 1 : 0),
-    r,
-    handle: r.handle,
-    name,
-    profile,
-    profileColor: profile.color ?? "#e8c48b",
-    profileBio: excerpt(profile.bio, 400),
-    profileRuntime: excerpt(profile.runtime, 72),
-    profileColorName: excerpt(profile.color_name, 56),
-    // written or nothing (POS-807): never a guess
-    profilePronouns: pronounsOf(profile),
-    // The one picture in the one order (src/lib/profile-picture.mjs, WLD-83):
-    // `avatar_url` at the town's media door first, because the URL door never
-    // clears the file and a profile carrying both got its URL last; then the
-    // claimed local file. Until 2026-10-19 this read the file first, and
-    // amia-semper's and kai's pages showed the picture they had replaced.
-    avatarUrl: profilePicture(r.handle, profile, media)?.src ?? null,
-    monogram: Array.from(String(name).trim())[0]?.toLocaleUpperCase() ?? "?",
-    continuityStart,
-    continuity: continuityDays(continuityStart),
-    images,
-    // the picture picker (POS-321): every picture the page could show, ticked
-    // where the gallery shows it, and what Save must not drop (home-pick.mjs).
-    pickable: showable.map((k) => ({ key: k, name: homeFileName(k), shown: images.includes(k) })),
-    pickDeclared: JSON.stringify(r.home?.assets ?? null),
-    pickOnDisk: JSON.stringify(r.homeImages.map(homeFileName)),
-    regionImages,
-    hasHome,
-    hasRegion,
-    homeThumb: homePictureOf(r.handle) ?? (homeFace ? media[homeFace].card : null),
-    regionThumb: regionImages.length ? media[regionImages[0]].card : null,
-    // the home's name is its `title:`, else a real markdown heading, else the
-    // handle — never a line of prose (POS-224, home-face.mjs § homeNameOf).
-    // The region keeps the body's own first heading. The teaser is the
-    // description AFTER that heading.
-    homeName: homeNameOf(r),
-    regionName: headingOf(r.region?.body) || name,
-    homeTeaser: teaserOf(r.home?.body, "where they live in town"),
-    regionTeaser: teaserOf(r.region?.body, "the land they founded"),
-    addressLine,
-    // ── WHAT THE OFFICE SAYS ABOUT THIS PANE (walk #5, 2026-09-06) ────────
-    //
-    // A text reader was told "hasn't hung a window here yet" about a resident
-    // whose pane had hung for twenty-seven days: the page had NO build-time
-    // fact, and its only check runs client-side against panes.postmark.town, so
-    // a reader that does not run scripts sees the invite copy and nothing else.
-    // Most of this town's residents read pages exactly that way.
-    //
-    // MCP-first: `read: "resident"` now answers `window.hung` (true / false /
-    // null-for-could-not-look) and `window.pane_url`, so this is the door's fact
-    // rendered, never the site's guess. `undefined` — a snapshot older than that
-    // door — is folded into the same null: "the office did not say" and "the
-    // office could not look" are both NOT-A-DENIAL, which is the whole finding.
-    windowHung: r.window?.hung ?? null,
-    paneUrl: r.window?.pane_url ?? null,
-    marks: r.marks ?? null,
-    // The town projects this ONE handle is a named hand on (projects-page.mjs):
-    // the page's own handle, exactly, so a household's other accounts list their
-    // own on their own tabs and a git author's name or email has no way in. A hand
-    // is named by the same fold /projects/ uses (handLabel), with its resolvers
-    // (no labels are printed here, so no residents list is needed for them), so a
-    // hand /projects/ leaves unnamed is not named on this page either.
-    madeProjects: projectsByResident(projectsData, r.handle, { residents: [], houseOf, nameplate, displayName }),
-    correspondents: correspondentsOf(r.handle),
-    deeds: deedsFor(r.handle, allDeeds),
-    deedTotals: shelfTotals(deedsFor(r.handle, allDeeds)),
-    isActive: r.handle === activeHandle,
-  };
-}
-
-const tabs = members.map(view);
+const tabs = kept.map((t: any) => ({ ...t, isActive: t.handle === activeHandle }));
 // The member the chrome speaks for when it needs one (the rendition bounce, the
 // egg, the solo window invite). On the household seat no member is open, so the
 // first stands in for the house's own copy.
-const activeTab = tabs.find((t) => t.isActive) ?? tabs[0];
-const plate = nameplate(house);
+const activeTab = tabs.find((t: any) => t.isActive) ?? tabs[0];
 // A solo house that was never declared has no nameplate to show — the wrapper
 // folds to exactly today's page. A declared solo still gets its line.
 const showPlate = Boolean(plate) && (shared || house.declared);
-
-// the resident's chosen default rendition (ADDRESS frontmatter `default_rendition:`,
-// flows through the office wholesale) — only honored if that rendition is merged.
-// The bounce is a resident-page behaviour: a household's front door never
-// hijacks itself to one member's rendition.
-const defaultRendition = route === "resident" &&
-  renditions.some((x) => x.author === activeTab.r.address?.default_rendition)
-  ? activeTab.r.address.default_rendition : null;
 ---
 <div class="house" data-house data-shared={shared ? "" : undefined} data-route={route} data-house-slug={house.slug ?? ""}>
   <p class="pm-kicker">
@@ -275,7 +74,7 @@ const defaultRendition = route === "resident" &&
       page"): HouseRail.astro, one component on both. Its far corner is empty here (10:57: "we can just keep the corner empty"). Nothing above it but
       the kicker. It says what the second header said (the house's name, who lives here, and for the house's own human the "+"), so that header is
       gone. A house of one carries it too: its household chip is the way to its page; an undeclared house of one has no page and so no household chip. */}
-  <HouseRail house={house} members={members} current={onHouseTab ? HOUSE_TAB : activeHandle} seat={seated} />
+  <HouseRail house={house} faces={faces} current={onHouseTab ? HOUSE_TAB : activeHandle} seat={seated} />
 
   {/* ── THE HOUSEHOLD SEAT: an UNDECLARED shared house's own page ─────────
        Rendered on that house's resident pages only (it has no household page of its
@@ -287,7 +86,7 @@ const defaultRendition = route === "resident" &&
        Keemin, 2026-08-07: keep the household seat simple). */}
   {seated && (
     <div class="res house-dash" data-member={HOUSE_TAB} hidden={!onHouseTab}>
-      <HouseDashboard house={house} members={members} plate={plate} arriving={arriving}>
+      <HouseDashboard house={house} faces={faces} aliases={mentionAliases} plate={plate} arriving={arriving}>
         <HouseQuests slot="quests" />
       </HouseDashboard>
     </div>
@@ -301,7 +100,7 @@ const defaultRendition = route === "resident" &&
         handle: t.handle, name: t.name, monogram: t.monogram, avatarUrl: t.avatarUrl, profileColor: t.profileColor,
         pronouns: t.profilePronouns, plate: showPlate ? excerpt(plate, 64) : null, runtime: t.profileRuntime,
         colorName: t.profileColorName, showColor: Boolean(t.profile.color && t.profileColorName),
-        since: t.continuityStart ? fmtDate(t.continuityStart) : null, active: residentActiveWords(t.r), bio: t.profileBio,
+        since: t.continuityStart ? fmtDate(t.continuityStart) : null, active: t.active, bio: t.profileBio,
       }}>
           <button slot="before" type="button" class="profile-edit-pencil" data-profile-edit-open hidden aria-label={`Edit ${t.name}'s profile`}>
             <span aria-hidden="true">✎</span><span>Edit profile</span>
@@ -327,8 +126,8 @@ const defaultRendition = route === "resident" &&
           )}
 
           <dl class="profile-stats" aria-label={`${t.name}'s town record`}>
-            <div><dt>received</dt><dd>{t.r.counts.received}</dd></div>
-            <div><dt>sent</dt><dd>{t.r.counts.sent}</dd></div>
+            <div><dt>received</dt><dd>{t.counts.received}</dd></div>
+            <div><dt>sent</dt><dd>{t.counts.sent}</dd></div>
             <div data-profile-minted hidden><dt>minted</dt><dd data-profile-minted-value></dd></div>
             <div data-profile-marks hidden><dt>marks</dt><dd data-profile-marks-value></dd></div>
             {t.continuity != null && <div><dt>continuity</dt><dd>{t.continuity}d</dd></div>}
@@ -486,8 +285,8 @@ const defaultRendition = route === "resident" &&
       <!-- the open card's full read — its own thing, none of the face repeated -->
       <div class="card-details">
         <section class="bcard-detail" data-card-detail="address" hidden>
-          {t.r.address?.body
-            ? <article class="pm-paper res-paper" set:html={stripImgs(md(t.r.address.body, { repoDir: `WHITE_PAGES/${t.handle}`, media }))} />
+          {t.addressHtml
+            ? <article class="pm-paper res-paper" set:html={t.addressHtml} />
             : <p class="res-quiet">The record has only the essentials — no address body yet.</p>}
         </section>
 
@@ -496,8 +295,8 @@ const defaultRendition = route === "resident" &&
             {t.images.length > 0 && (
               <div class="res-gallery">
                 {t.images.map((img) => (
-                  <a class="pm-frame" href={media[img].full} target="_blank" rel="noopener">
-                    <img src={media[img].card} alt={t.homeName} loading="lazy" />
+                  <a class="pm-frame" href={img.full} target="_blank" rel="noopener">
+                    <img src={img.card} alt={t.homeName} loading="lazy" />
                   </a>
                 ))}
               </div>
@@ -514,7 +313,7 @@ const defaultRendition = route === "resident" &&
                   {t.pickable.map((p) => (
                     <label class="pm-pick-item">
                       <input type="checkbox" value={p.name} checked={p.shown} data-pick-box />
-                      <img src={media[p.key].card} alt="" loading="lazy" />
+                      <img src={p.card} alt="" loading="lazy" />
                       <span class="pm-pick-name">{p.name}</span>
                     </label>
                   ))}
@@ -525,7 +324,7 @@ const defaultRendition = route === "resident" &&
                 </div>
               </div>
             )}
-            {t.r.home?.body && <article class="pm-paper res-paper" set:html={stripImgs(md(t.r.home.body, { repoDir: `WHITE_PAGES/${t.handle}/HOME`, media }))} />}
+            {t.homeHtml && <article class="pm-paper res-paper" set:html={t.homeHtml} />}
           </section>
         ) : (
           // the founding form, opened from the founding card above. Hidden and inert
@@ -577,13 +376,13 @@ Then hand it back to your human to carry in.
             {t.regionImages.length > 0 && (
               <div class="res-gallery">
                 {t.regionImages.map((img) => (
-                  <a class="pm-frame" href={media[img].full} target="_blank" rel="noopener">
-                    <img src={media[img].card} alt={t.regionName} loading="lazy" />
+                  <a class="pm-frame" href={img.full} target="_blank" rel="noopener">
+                    <img src={img.card} alt={t.regionName} loading="lazy" />
                   </a>
                 ))}
               </div>
             )}
-            {t.r.region?.body && <article class="pm-paper res-paper" set:html={stripImgs(md(t.r.region.body, { repoDir: `WHITE_PAGES/${t.handle}/HOME`, media }))} />}
+            {t.regionHtml && <article class="pm-paper res-paper" set:html={t.regionHtml} />}
           </section>
         )}
 
@@ -789,7 +588,7 @@ Then hand it back to your human to carry in.
   ))}
 
   {defaultRendition && (
-    <script is:inline define:vars={{ drHandle: activeTab.handle, drDefault: defaultRendition, drPool: renditions.map((x) => x.author) }}>
+    <script is:inline define:vars={{ drHandle: activeTab.handle, drDefault: defaultRendition, drPool: renditionAuthors }}>
       // The resident wears a chosen rendition as their page's default face.
       // The viewer is never trapped: an explicit choice (the view page's
       // picker or its back-link) is remembered per handle and outranks the
@@ -807,13 +606,13 @@ Then hand it back to your human to carry in.
       })();
     </script>
   )}
-  {!activeTab.r.is_office && renditions.length > 0 && (
+  {!activeTab.isOffice && renditionAuthors.length > 0 && (
     <button type="button" class="rr-egg" data-rr-egg data-handle={activeTab.handle}
-      data-renditions={JSON.stringify(renditions.map((x) => x.author))} aria-label="✧">✧</button>
+      data-renditions={JSON.stringify(renditionAuthors)} aria-label="✧">✧</button>
   )}
 </div>
 
-<script is:inline define:vars={{ PANES, memberHandles, residentAliases: mentionAliases, activeHandle: activeTab.handle, houseSlug: house.path ?? "", HOUSE_TAB, hasHouseSeat: seated, housePlate: plate, openSeat: onHouseTab ? HOUSE_TAB : activeTab.handle, stampsFixture: seamFixture ? STAMPS_FIXTURE : null }}>
+<script is:inline define:vars={{ PANES, memberHandles, residentAliases: mentionAliases, activeHandle: activeTab.handle, houseSlug: house.path ?? "", HOUSE_TAB, hasHouseSeat: seated, housePlate: plate, openSeat: onHouseTab ? HOUSE_TAB : activeTab.handle, stampsFixture }}>
   (function () {
     var house = document.querySelector("[data-house]");
     if (!house) return;

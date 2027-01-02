@@ -63,8 +63,10 @@ for (const [when, day, words] of BUILDS) test(`the directory's card carries the 
 
 for (const [when, day, words] of BUILDS) test(`the resident's tab carries the words, built ${when}`, async () => {
   const { default: House } = await server.ssrLoadModule("/town/components/Household.astro");
+  const { residentBook } = await server.ssrLoadModule("/src/lib/resident-page.mjs");
   const html = await renderedOn(day, House, {
-    props: { house: { slug: null, declared: false, residents: [ROW.handle], arriving: [] }, members: [ROW], active: ROW.handle, route: "resident" },
+    // the page draws only its props, and the words are in them: the supplier makes them for the day the site is built (POS-1445)
+    props: { page: residentBook({ now: Date.parse(day) }).draws({ house: { slug: null, declared: false, residents: [ROW.handle], arriving: [] }, members: [ROW], active: ROW.handle, route: "resident" }) },
   });
   assert.equal(text(html, "data-profile-active"), words);
 });

@@ -226,16 +226,17 @@ test(`TEXT PIN: each of the ${Object.keys(MOVED).length} moved build-time callsi
   for (const [rel, pins] of Object.entries(MOVED)) {
     const src = code(read(rel));
     for (const pin of pins) assert.match(src, pin, `${rel}: ${pin}`);
-    assert.match(src, /import ResidentMention(?:Model)? from "@\/components\/ResidentMention(?:Model)?\.astro"|import ResidentMention from "\.\.\/ResidentMention\.astro"/, `${rel} imports the component`);
+    assert.match(src, /import ResidentMention(?:Model)? from "@\/components\/ResidentMention(?:Model|OnPage)?\.astro"|import ResidentMention from "\.\.\/ResidentMention\.astro"/, `${rel} imports the component`);
   }
 });
 
 test("TEXT PIN: the build's adapters write no set:html, and the model drawer imports no data (an incremental page may use it)", () => {
-  for (const rel of ["src/components/ResidentMention.astro", "src/components/ResidentMentionModel.astro"]) {
+  for (const rel of ["src/components/ResidentMention.astro", "src/components/ResidentMentionModel.astro", "src/components/ResidentMentionOnPage.astro"]) {
     assert.equal(/\sset:html\s*=/.test(code(read(rel))), false, `${rel} writes set:html: resident words must stay text`);
   }
   const model = code(read("src/components/ResidentMentionModel.astro"));
   assert.doesNotMatch(model, /data\/postmark|resident-mentions/, "ResidentMentionModel reads nothing outside its props");
+  assert.doesNotMatch(code(read("src/components/ResidentMentionOnPage.astro")), /data\/postmark|resident-mentions/, "nor does the one a page that builds incrementally uses (POS-1445)");
   assert.match(model, /mentionTree\(model/, "and it draws the one tree");
 });
 

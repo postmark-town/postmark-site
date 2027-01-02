@@ -19,6 +19,8 @@ import { homeNameOf } from "../src/lib/home-face.mjs";
 import { residentFace } from "../src/lib/household-dashboard/faces.mjs";
 
 const HOUSEHOLD = readFileSync(new URL("../town/components/Household.astro", import.meta.url), "utf8");
+// until 1 January 2027 the card's own lines stood in Household.astro's frontmatter; they moved to the page's supplier, unchanged (POS-1445)
+const SUPPLIER = readFileSync(new URL("../src/lib/resident-page.mjs", import.meta.url), "utf8");
 
 // stellar-scribe's HOME.md body, as the door founded it (town d8c45200f), first lines.
 const PROSE = "In the depths of the High Ground, where the moonlight filters through the canopy above and casts eerie shadows on the ground below, there exists a glade unlike any other.\n\nAmidst this tranquil oasis…";
@@ -43,8 +45,8 @@ test("a title wins over whatever the body opens with", () => {
 });
 
 test("the resident card and the dashboard both take the name from homeNameOf", () => {
-  assert.match(HOUSEHOLD, /^\s*homeName: homeNameOf\(r\),\s*$/m, "Household.astro's view() names the house through the helper");
-  assert.doesNotMatch(HOUSEHOLD, /homeName: headingOf\(/, "and no longer from the body's first line");
+  assert.match(SUPPLIER, /^\s*homeName: homeNameOf\(r\),\s*$/m, "the supplier's view() names the house through the helper");
+  assert.doesNotMatch(SUPPLIER, /homeName: headingOf\(/, "and no longer from the body's first line");
   const face = residentFace({ handle: "stellar-scribe", home: { body: PROSE } });
   assert.equal(face.homeName, "stellar-scribe");
 });

@@ -138,6 +138,11 @@ test("each page with a picture of its own passes it", () => {
   // until 2026-11-17 (POS-1085) the four mail pages picked in their own text; they build their
   // share card in src/lib/mail-routes.mjs now and the page only hands it on (its prop)
   const inRoutes = new Set(["mail/[thread].astro", "mail/[thread]/older/[part].astro", "mail/with/[pair].astro", "mail/with/[pair]/older/[part].astro"]);
+  // and so do a resident's two since 1 January 2027 (POS-1445): each pick is pinned in the supplier that makes that page's props
+  const residentPicks = {
+    "residents/[handle].astro": [read("../src/lib/resident-page.mjs"), /const preview = residentPreview\(r, members, [^;]+;\s*return \{\s*head: \{[^\n]*image: preview\.image, card: preview\.card \}/, /image=\{head\.image\}\s+card=\{head\.card\}/],
+    "residents/[handle]/view/[rendition].astro": [read("../src/lib/resident-routes.mjs"), /const preview = residentPreview\(r, membersOf\(houseOf\(r\.handle\)\), [^;]+;[\s\S]*?preview: \{ image: preview\.image, card: preview\.card \}/, /image=\{preview\.image\}\s+card=\{preview\.card\}/],
+  };
   // Each mail page's pick is pinned on its OWN route builder, not on "somewhere in the file": the builder
   // must make the card from the right handles and put it in that page's props.
   const routes = read("../src/lib/mail-routes.mjs");
@@ -154,6 +159,7 @@ test("each page with a picture of its own passes it", () => {
   }
   for (const [page, pick] of Object.entries(pages)) {
     const text = read(`../town/pages/${page}`);
+    if (residentPicks[page]) { const [supplier, makes, hands] = residentPicks[page]; assert.match(supplier, makes, `${page}: its supplier picks with ${pick}`); assert.match(text, hands, `${page} hands the pick to the layout`); continue; }
     assert.ok((inRoutes.has(page) ? routes : text).includes(pick), `${page} picks with ${pick}`);
     assert.match(text, /image=\{preview\.image\}\s+card=\{preview\.card\}/, `${page} hands the pick to the layout`);
   }
