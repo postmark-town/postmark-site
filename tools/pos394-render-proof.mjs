@@ -183,7 +183,9 @@ const EDIT = Object.freeze({
   desc: { path: "town/pages/households/[slug].astro",
     from: "  description={`${plate} — ${members.length} ${members.length === 1 ? \"resident\" : \"residents\"} of Postmark: ${who}.`}\n", to: OLD.desc },
   // POS-1445: a resident's page gets the named parts of its house and nothing else, so an old clause there finds no human unless the part is let through too
-  parts: { path: "src/lib/resident-page.mjs", from: "house: pick(house, [\"slug\",", to: "house: pick(house, [\"human\", \"slug\"," },
+  parts: { path: "src/lib/resident-page.mjs",
+    from: "    house: pick(house, [\"slug\", \"path\", \"declared\", \"since\", \"likeness\", \"arriving\", \"name\", \"residents\", \"humanProfile\"]),\n",
+    to: "    house: pick(house, [\"slug\", \"path\", \"declared\", \"since\", \"likeness\", \"arriving\", \"name\", \"residents\", \"humanProfile\"]),\n" + "    house: { ...pick(house, [\"slug\", \"path\", \"declared\", \"since\", \"likeness\", \"arriving\", \"name\", \"residents\", \"humanProfile\"]), human: house.human },\n" },
   fold: { path: "src/lib/houses.mjs", from: "      // no `human` (POS-394): the fold is public, and the private name never enters it\n", to: OLD.fold },
 });
 // Each mutant: its edits and EXACTLY the (case, check) pairs it turns red. A
