@@ -2,8 +2,9 @@
 // LegalPage — one of the town's two plain policy pages (CORE-143): /privacy/ and /terms/.
 //
 // The text is the approved text from postmark-blueprints (root PRIVACY.md and TERMS.md, merged in
-// blueprints#93; PRIVACY.md changed by blueprints#297 and #302, by the stake note, blueprints#363, and by the
-// backup copies, blueprints#412; TERMS.md by blueprints#358, CORE-364's adults and PG-13), each at its own pin below,
+// blueprints#93; PRIVACY.md changed by blueprints#297 and #302, by the stake note, blueprints#363, by the
+// backup copies, blueprints#412, and by what a browser keeps of an invitation, a tagged link and an unsent message,
+// blueprints#432; TERMS.md by blueprints#358, CORE-364's adults and PG-13), each at its own pin below,
 // and is shown AS IT STANDS. The site has no build-time
 // read of that repo for these two files (the chest's fetch is for its proposals), and Wright's ruling allowed a
 // verbatim copy with a note pointing at the source over new fetch machinery, so src/data/legal/ holds the
@@ -24,7 +25,7 @@ const { title, description, source, markdown, canonical } = Astro.props;
 const html = marked.parse(markdown, { async: false }) as string;
 // one pin a document: they change in different pull requests, and each link has to open the words this page shows
 const PINS: Record<string, string> = {
-  "PRIVACY.md": "6841a2d930825bd317a77fe5567dfba78935fdd1",
+  "PRIVACY.md": "0f20314abce5d789076c7ca07783729f69237ecb",
   "TERMS.md": "33e81a26129e58e0e70ca820b07ee003b32d10d6",
 };
 ---
